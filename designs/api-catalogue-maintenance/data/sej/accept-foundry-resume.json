@@ -1,0 +1,51 @@
+{
+ "id": "accept-foundry-resume",
+ "revision": 1,
+ "intent": "The Foundry's resume scene, as a circuit its acceptance runs: a saved change makes the configured build history, the build on the new revision supplies a new artifact the launch is handed, and opening the library again reuses the working copy with every run where it was left.",
+ "given": [
+  { "name": "organization", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "credentialRef", "type": "string", "schema": { "type": "string", "pattern": "^vault:" } },
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "build", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "entry", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "path", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "operation", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "target", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "x", "type": "number", "schema": { "type": "number" } },
+  { "name": "y", "type": "number", "schema": { "type": "number" } }
+ ],
+ "providers": [
+  { "id": "workspace-environment", "request": { "type": "object", "required": ["repository"], "properties": { "repository": { "type": "string" } } }, "answer": { "type": "object", "required": ["id", "path", "text"] } },
+  { "id": "workspace-files", "request": { "type": "object", "required": ["folder", "path"], "properties": { "folder": { "type": "string", "minLength": 1 }, "path": { "type": "string", "minLength": 1 } } }, "answer": { "type": "object", "required": ["path", "digest"] } },
+  { "id": "consumer-page", "request": { "type": "object", "required": ["artifact", "operation", "args"], "properties": { "artifact": { "type": "object", "required": ["path", "digest"], "properties": { "digest": { "type": "string", "pattern": "^sha256:" } } }, "operation": { "type": "string" }, "args": { "type": "object" } } }, "answer": { "type": "object", "required": ["result", "changes", "attributes"] } }
+ ],
+ "steps": [
+  { "name": "read", "provider": "read-source-repository", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" } } } },
+  { "name": "copy", "provider": "make-working-copy", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "install": { "op": "literal", "value": true }, "kept": { "op": "literal", "value": null } } } },
+  { "name": "offer", "provider": "workspace-environment", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" } } } },
+  { "name": "attach", "provider": "attach-environment-file", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "tracked": { "op": "path", "path": "read.files" }, "file": { "op": "path", "path": "offer" } } } },
+  { "name": "first", "provider": "run-project-task", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "folder": { "op": "path", "path": "copy.folder" }, "task": { "op": "path", "path": "build" }, "lock": { "op": "path", "path": "copy.lock" }, "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "entry": { "op": "path", "path": "entry" } } } },
+  { "name": "before", "provider": "keep-run-identity", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "copy.commit" }, "tracked": { "op": "path", "path": "read.kept" }, "saved": { "op": "literal", "value": [] },
+   "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "lock": { "op": "path", "path": "copy.lock" }, "artifact": { "op": "path", "path": "first.artifact" }, "runs": { "op": "literal", "value": [] }
+  } } },
+  { "name": "save", "provider": "workspace-files", "expression": { "op": "object", "fields": { "folder": { "op": "path", "path": "copy.folder" }, "path": { "op": "path", "path": "path" } } } },
+  { "name": "rebuild", "provider": "run-project-task", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "folder": { "op": "path", "path": "copy.folder" }, "task": { "op": "path", "path": "build" }, "lock": { "op": "path", "path": "copy.lock" }, "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "entry": { "op": "path", "path": "entry" } } } },
+  { "name": "after", "provider": "keep-run-identity", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "copy.commit" }, "tracked": { "op": "path", "path": "read.kept" }, "saved": { "op": "array", "items": [ { "op": "path", "path": "save" } ] },
+   "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "lock": { "op": "path", "path": "copy.lock" }, "artifact": { "op": "path", "path": "rebuild.artifact" },
+   "runs": { "op": "array", "items": [ { "op": "object", "fields": { "run": { "op": "path", "path": "first.run" }, "inputs": { "op": "path", "path": "before.inputs" } } } ] }
+  } } },
+  { "name": "launch", "provider": "consumer-page", "expression": { "op": "object", "fields": { "artifact": { "op": "path", "path": "after.artifact" }, "operation": { "op": "path", "path": "operation" }, "args": { "op": "object", "fields": { "target": { "op": "path", "path": "target" }, "x": { "op": "path", "path": "x" }, "y": { "op": "path", "path": "y" } } } } } },
+  { "name": "reopen", "provider": "make-working-copy", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "install": { "op": "literal", "value": false }, "kept": { "op": "path", "path": "copy" } } } },
+  { "name": "back", "provider": "keep-run-identity", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "reopen.commit" }, "tracked": { "op": "path", "path": "read.kept" }, "saved": { "op": "array", "items": [ { "op": "path", "path": "save" } ] },
+   "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "lock": { "op": "path", "path": "reopen.lock" }, "artifact": { "op": "path", "path": "rebuild.artifact" },
+   "runs": { "op": "array", "items": [ { "op": "object", "fields": { "run": { "op": "path", "path": "first.run" }, "inputs": { "op": "path", "path": "before.inputs" } } }, { "op": "object", "fields": { "run": { "op": "path", "path": "rebuild.run" }, "inputs": { "op": "path", "path": "after.inputs" } } } ] }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "ACCEPTED", "when": { "op": "every", "from": { "op": "array", "items": [ { "op": "equals", "left": { "op": "path", "path": "reopen.folder" }, "right": { "op": "path", "path": "copy.folder" } }, { "op": "equals", "left": { "op": "path", "path": "back.inputs" }, "right": { "op": "path", "path": "after.inputs" } } ] }, "as": "b", "where": { "op": "path", "from": "b" } } },
+  { "id": "NOT_ACCEPTED", "classification": "failure", "when": { "op": "if", "when": { "op": "every", "from": { "op": "array", "items": [ { "op": "equals", "left": { "op": "path", "path": "reopen.folder" }, "right": { "op": "path", "path": "copy.folder" } }, { "op": "equals", "left": { "op": "path", "path": "back.inputs" }, "right": { "op": "path", "path": "after.inputs" } } ] }, "as": "b", "where": { "op": "path", "from": "b" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ]
+}

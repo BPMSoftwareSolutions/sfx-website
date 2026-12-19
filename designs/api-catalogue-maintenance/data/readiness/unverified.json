@@ -1,0 +1,69 @@
+{
+ "$schema": "../../contracts/readiness-objective.draft.schema.json",
+ "scene": "unverified",
+ "acceptance": "accept-foundry-unverified",
+ "records": {
+  "nodeRuns": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/bindings/1/runs" },
+  "found": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/9" },
+  "prior0": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/34" },
+  "nodeAnswer": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/35" },
+  "wrote": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/36" },
+  "droppedFound": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/5/answers/9" },
+  "droppedHeld": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/5/answers/34" },
+  "moved": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/observed" },
+  "element": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/consumer/page/element/attributes" }
+ },
+ "fixture": {
+  "label": "translate()'s compose step on Node, 48 and 22 on #r: its first fixture holding, the connection dropped with no answer from Node, then the connection back",
+  "given": {
+   "binding": { "capability": "compose-transform", "kernel": "node", "via": "http" },
+   "held": { "launch": "move-48-22", "target": "#r", "x": 48, "y": 22 },
+   "dropped": { "launch": "move-48-22", "target": "#r", "x": 48, "y": 22 },
+   "back": { "launch": "move-48-22", "target": "#r", "x": 48, "y": 22 }
+  },
+  "answers": {
+   "find-held": { "$record": "found" },
+   "prior-held": { "$record": "prior0" },
+   "compose-held": {
+    "answers": { "call": { "answered": true, "answer": { "$record": "nodeAnswer" }, "receipt": { "kernel": "node", "runs": { "$record": "nodeRuns" }, "status": 200 } } },
+    "expect": { "outcome": "ANSWERED" }
+   },
+   "write-held": { "$record": "wrote" },
+   "parity-held": {
+    "answers": { "original": { "observed": { "$record": "moved" }, "element": { "$record": "element" } } },
+    "expect": { "outcome": "SAME" }
+   },
+   "find-dropped": { "$record": "droppedFound" },
+   "prior-dropped": { "$record": "droppedHeld" },
+   "compose-dropped": {
+    "answers": { "call": { "answered": false } },
+    "expect": { "outcome": "UNANSWERED" }
+   },
+   "parity-dropped": {
+    "answers": { "original": { "observed": { "$record": "moved" }, "element": { "$record": "element" } } },
+    "expect": { "outcome": "UNVERIFIED" }
+   },
+   "find-back": { "$record": "found" },
+   "prior-back": { "$record": "prior0" },
+   "compose-back": {
+    "answers": { "call": { "answered": true, "answer": { "$record": "nodeAnswer" }, "receipt": { "kernel": "node", "runs": { "$record": "nodeRuns" }, "status": 200 } } },
+    "expect": { "outcome": "ANSWERED" }
+   },
+   "write-back": { "$record": "wrote" },
+   "parity-back": {
+    "answers": { "original": { "observed": { "$record": "moved" }, "element": { "$record": "element" } } },
+    "expect": { "outcome": "SAME" }
+   }
+  },
+  "expect": { "outcome": "ACCEPTED" }
+ },
+ "ties": [
+  { "id": "held", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-held"], "expected": { "op": "object", "fields": { "result": { "op": "path", "path": "moved.result" }, "changes": { "op": "path", "path": "moved.changes" }, "attributes": { "op": "path", "path": "moved.attributes" } } }, "observed": { "op": "path", "path": "parity-held.circuit" } },
+  { "id": "unverified", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-dropped"], "expected": { "op": "literal", "value": "UNVERIFIED" }, "observed": { "op": "path", "path": "parity-dropped.verdict" } },
+  { "id": "stopped", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-dropped"], "expected": { "op": "literal", "value": ["compose"] }, "observed": { "op": "path", "path": "parity-dropped.unanswered" } },
+  { "id": "blank", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-dropped"], "expected": { "op": "path", "path": "element" }, "observed": { "op": "path", "path": "parity-dropped.circuit.attributes" } },
+  { "id": "claims-nothing", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-dropped"], "expected": { "op": "literal", "value": [] }, "observed": { "op": "path", "path": "parity-dropped.differs" } },
+  { "id": "back", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-back"], "expected": { "op": "path", "path": "parity-held.circuit" }, "observed": { "op": "path", "path": "parity-back.circuit" } },
+  { "id": "node-answer", "level": "end-to-end", "need": "bound-capability", "integration": "kernel:node", "at": ["operation:compose-held"], "expected": { "op": "path", "path": "nodeAnswer" }, "observed": { "op": "path", "path": "compose-held.answer" } }
+ ]
+}

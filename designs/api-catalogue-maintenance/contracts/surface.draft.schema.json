@@ -171,6 +171,7 @@
     "player": { "$ref": "#/$defs/words" },
     "security": { "$ref": "#/$defs/words", "description": "The Security place: the vault and the classes of data (js/vault.js)." },
     "publishing": { "$ref": "#/$defs/words", "description": "The publishing view's words (js/publishing-draw.js): every state, cost and refusal it draws." },
+    "readiness": { "$ref": "#/$defs/words", "description": "The readiness view's words (js/readiness-draw.js): its stages, the states an objective stands in, where each node is declared, each level and class of variation, the board, and every button and toast." },
     "engineering": {
       "allOf": [
         { "$ref": "#/$defs/words" },

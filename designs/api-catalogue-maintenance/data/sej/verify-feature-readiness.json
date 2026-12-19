@@ -1,0 +1,56 @@
+{
+ "id": "verify-feature-readiness",
+ "revision": 1,
+ "intent": "Verify a consumer's design before publication: its scenes as acceptance, every capability they reach resolved, the change set composed apart from the active catalogue, each scene run on it, a report by level, then one generation published whose activation exercises the real integrations.",
+ "given": [
+  { "name": "design", "type": "string", "schema": { "type": "string", "pattern": "^designs/[a-z0-9-]+$" } },
+  { "name": "basis", "type": "integer", "schema": { "type": "integer", "minimum": 1 } }
+ ],
+ "steps": [
+  { "name": "objective", "provider": "read-consumer-objective", "expression": { "op": "object", "fields": { "design": { "op": "path", "path": "design" } } } },
+  { "name": "graph", "provider": "resolve-dependency-graph", "expression": { "op": "object", "fields": { "acceptance": { "op": "path", "path": "objective.acceptance" }, "basis": { "op": "path", "path": "basis" } } } },
+  { "name": "composition", "provider": "compose-isolated-catalogue", "expression": { "op": "object", "fields": { "basis": { "op": "path", "path": "basis" }, "changes": { "op": "path", "path": "graph.changes" } } } },
+  { "name": "scenarios", "provider": "run-objective-scenarios", "expression": { "op": "object", "fields": { "composition": { "op": "path", "path": "composition.digest" }, "acceptance": { "op": "path", "path": "objective.acceptance" } } } },
+  {
+   "name": "report",
+   "expression": { "op": "object", "fields": {
+    "objectives": { "op": "length", "value": { "op": "path", "path": "objective.acceptance" } },
+    "passing": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "scenarios.results" }, "as": "r", "where": { "op": "equals", "left": { "op": "path", "from": "r", "path": "state" }, "right": { "op": "literal", "value": "passes" } } } },
+    "failing": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "scenarios.results" }, "as": "r", "where": { "op": "equals", "left": { "op": "path", "from": "r", "path": "state" }, "right": { "op": "literal", "value": "fails" } } } },
+    "unverified": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "scenarios.results" }, "as": "r", "where": { "op": "equals", "left": { "op": "path", "from": "r", "path": "state" }, "right": { "op": "literal", "value": "unverified" } } } }
+   } }
+  },
+  {
+   "name": "publication",
+   "provider": "publish-host-capabilities",
+   "when": { "op": "equals", "left": { "op": "path", "path": "report.passing" }, "right": { "op": "path", "path": "report.objectives" } },
+   "expression": { "op": "object", "fields": { "basis": { "op": "path", "path": "basis" }, "composition": { "op": "path", "path": "composition.digest" }, "changes": { "op": "path", "path": "composition.changes" } } }
+  }
+ ],
+ "outcomes": [
+  { "id": "READY", "classification": "success", "when": { "op": "equals", "left": { "op": "path", "path": "publication.status" }, "right": { "op": "literal", "value": "ACTIVATED" } } },
+  { "id": "NOT_READY", "classification": "failure", "when": { "op": "greater-than", "left": { "op": "path", "path": "report.objectives" }, "right": { "op": "path", "path": "report.passing" } } }
+ ],
+ "providers": [
+  { "id": "read-consumer-objective", "request": { "type": "object", "required": ["design"], "properties": { "design": { "type": "string" } } }, "answer": { "type": "object", "required": ["acceptance"], "properties": { "acceptance": { "type": "array", "items": { "type": "string" } } } } },
+  { "id": "resolve-dependency-graph", "request": { "type": "object", "required": ["acceptance", "basis"] }, "answer": { "type": "object", "required": ["changes", "missing"], "properties": { "changes": { "type": "array" }, "missing": { "type": "array" } } } },
+  { "id": "compose-isolated-catalogue", "request": { "type": "object", "required": ["basis", "changes"] }, "answer": { "type": "object", "required": ["digest", "changes", "findings"], "properties": { "digest": { "type": "string", "pattern": "^sha256:" }, "changes": { "type": "array" }, "findings": { "type": "array", "maxItems": 0 } } } },
+  { "id": "run-objective-scenarios", "request": { "type": "object", "required": ["composition", "acceptance"] }, "answer": { "type": "object", "required": ["results"], "properties": { "results": { "type": "array", "items": { "type": "object", "required": ["scene", "state"], "properties": { "state": { "enum": ["passes", "fails", "unverified"] } } } } } } },
+  { "id": "publish-host-capabilities", "request": { "type": "object", "required": ["basis", "changes"] }, "answer": { "type": "object", "required": ["status"], "properties": { "status": { "type": "string" }, "generation": { "type": "integer" } } } }
+ ],
+ "answer": { "type": "object" },
+ "examples": [
+  {
+   "label": "the SideFX Foundry's eleven scenes over generation 93",
+   "given": { "design": "designs/sidefx-foundry", "basis": 93 },
+   "answers": {
+    "objective": { "acceptance": ["accept-foundry-connect", "accept-foundry-open", "accept-foundry-build", "accept-foundry-run", "accept-foundry-resume", "accept-foundry-transform", "accept-foundry-boundary", "accept-foundry-defect", "accept-foundry-unverified", "accept-foundry-reconstruct", "accept-foundry-replace"] },
+    "graph": { "changes": ["account-repository-files", "find-ways-in", "measure-modernization"], "missing": [] },
+    "composition": { "digest": "sha256:d67054c8ff15", "changes": ["account-repository-files", "find-ways-in", "measure-modernization"], "findings": [] },
+    "scenarios": { "results": [{ "scene": "connect", "state": "passes" }, { "scene": "open", "state": "passes" }, { "scene": "build", "state": "passes" }, { "scene": "run", "state": "passes" }, { "scene": "resume", "state": "passes" }, { "scene": "transform", "state": "passes" }, { "scene": "boundary", "state": "passes" }, { "scene": "defect", "state": "passes" }, { "scene": "unverified", "state": "passes" }, { "scene": "reconstruct", "state": "passes" }, { "scene": "replace", "state": "passes" }] },
+    "publication": { "status": "ACTIVATED", "generation": 94 }
+   },
+   "expect": { "outcome": "READY" }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "$schema": "../../contracts/readiness-objective.draft.schema.json",
+ "scene": "open",
+ "acceptance": "accept-foundry-open",
+ "records": {
+  "pinnedCommit": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/commit" },
+  "trackedFiles": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/files" },
+  "trackedDigests": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept" },
+  "sourceFile": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept/3" },
+  "checkoutFolder": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/worktree/folder" },
+  "editedSource": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/2/on/0" },
+  "editedOn": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/2/on" }
+ },
+ "fixture": {
+  "label": "tiny-svg-editor read at its pinned commit, checked out once, and src/index.ts saved with the line the scene adds",
+  "given": {
+   "organization": "BPMSoftwareSolutions",
+   "credentialRef": "vault:github-bpmsoftwaresolutions",
+   "repository": "tiny-svg-editor",
+   "path": "src/index.ts"
+  },
+  "answers": {
+   "read": { "id": "tiny-svg-editor", "commit": { "$record": "pinnedCommit" }, "files": { "$record": "trackedFiles" }, "kept": { "$record": "trackedDigests" } },
+   "file": { "$record": "sourceFile" },
+   "copy": {
+    "answers": { "clone": { "folder": { "$record": "checkoutFolder" }, "head": { "$record": "pinnedCommit" } } },
+    "expect": { "outcome": "MADE" }
+   },
+   "save": { "$record": "editedSource" },
+   "identity": { "answers": {}, "expect": { "outcome": "KEPT" } }
+  },
+  "expect": { "outcome": "ACCEPTED" }
+ },
+ "ties": [
+  { "id": "made", "level": "behavior", "need": "working-copy", "at": ["operation:copy"], "expected": { "op": "path", "path": "pinnedCommit" }, "observed": { "op": "path", "path": "copy.commit" } },
+  { "id": "nothing-installed", "level": "behavior", "need": "working-copy", "at": ["operation:copy"], "expected": { "op": "literal", "value": null }, "observed": { "op": "path", "path": "copy.lock" } },
+  { "id": "one-change", "level": "behavior", "need": "run-identity", "at": ["operation:identity"], "expected": { "op": "map", "from": { "op": "path", "path": "editedOn" }, "as": "f", "value": { "op": "path", "from": "f", "path": "path" } }, "observed": { "op": "path", "path": "identity.changed" } },
+  { "id": "moved", "level": "behavior", "need": "run-identity", "at": ["operation:identity"], "expected": { "op": "literal", "value": true }, "observed": { "op": "path", "path": "identity.moved" } },
+  { "id": "checked-out", "level": "end-to-end", "need": "working-copy", "integration": "git", "at": ["operation:copy"], "expected": { "op": "path", "path": "pinnedCommit" }, "observed": { "op": "path", "path": "copy.head" } },
+  { "id": "snapshot", "level": "end-to-end", "need": "github-source", "integration": "github", "at": ["operation:file"], "expected": { "op": "path", "path": "sourceFile.digest" }, "observed": { "op": "path", "path": "file.digest" } }
+ ]
+}

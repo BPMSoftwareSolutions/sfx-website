@@ -1,0 +1,65 @@
+{
+ "id": "tie-module-proposals",
+ "revision": 1,
+ "intent": "Decide each proposal on a member's modules by the ties that decide it: a merge accepted only where every site makes the same call over the same values and fails the same way, a split declined where it would move an effect after another it now comes before.",
+ "given": [
+  { "name": "proposals", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["id", "kind"], "properties": { "id": { "type": "string" }, "kind": { "enum": ["merge", "split"] } } } } },
+  { "name": "forms", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["line"], "properties": { "line": { "type": "integer" }, "provider": { "type": ["string", "null"] }, "call": { "type": ["object", "null"] } } } } },
+  { "name": "fails", "type": "object", "schema": { "type": "object" } },
+  { "name": "effects", "type": "array", "schema": { "type": "array", "items": { "type": "string" } } }
+ ],
+ "steps": [
+  { "name": "decided", "expression": { "op": "map", "from": { "op": "path", "path": "proposals" }, "as": "p", "value": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "from": "p", "path": "kind" }, "right": { "op": "literal", "value": "merge" } },
+   "then": { "op": "let", "bindings": {
+     "sites": { "op": "map", "from": { "op": "path", "from": "p", "path": "sites" }, "as": "l", "value": { "op": "find", "from": { "op": "path", "path": "forms" }, "as": "f", "where": { "op": "equals", "left": { "op": "path", "from": "f", "path": "line" }, "right": { "op": "path", "from": "l" } } } },
+     "provider": { "op": "equals", "left": { "op": "length", "value": { "op": "unique", "value": { "op": "map", "from": { "op": "path", "from": "sites" }, "as": "s", "value": { "op": "path", "from": "s", "path": "provider" } } } }, "right": { "op": "literal", "value": 1 } },
+     "request": { "op": "equals", "left": { "op": "length", "value": { "op": "unique", "value": { "op": "map", "from": { "op": "path", "from": "sites" }, "as": "s", "value": { "op": "json-canonical", "value": { "op": "path", "from": "s", "path": "call.args" } } } } }, "right": { "op": "literal", "value": 1 } },
+     "failure": { "op": "equals", "left": { "op": "length", "value": { "op": "unique", "value": { "op": "map", "from": { "op": "path", "from": "p", "path": "sites" }, "as": "l", "value": { "op": "let", "bindings": { "x": { "op": "lookup", "value": { "op": "path", "path": "fails" }, "path": { "op": "format", "template": "{l}", "values": { "l": { "op": "path", "from": "l" } } } } }, "value": { "op": "path", "from": "x", "path": "outcome" } } } } }, "right": { "op": "literal", "value": 1 } }
+    }, "value": { "op": "object", "fields": {
+     "id": { "op": "path", "from": "p", "path": "id" },
+     "kind": { "op": "path", "from": "p", "path": "kind" },
+     "ties": { "op": "object", "fields": { "same-provider": { "op": "path", "from": "provider" }, "same-request": { "op": "path", "from": "request" }, "same-failure": { "op": "path", "from": "failure" } } },
+     "reorders": { "op": "literal", "value": null },
+     "decision": { "op": "if", "when": { "op": "every", "from": { "op": "array", "items": [ { "op": "path", "from": "provider" }, { "op": "path", "from": "request" }, { "op": "path", "from": "failure" } ] }, "as": "t", "where": { "op": "path", "from": "t" } }, "then": { "op": "literal", "value": "accepted" }, "else": { "op": "literal", "value": "declined" } }
+    } } },
+   "else": { "op": "let", "bindings": {
+     "moved": { "op": "filter", "from": { "op": "path", "path": "forms" }, "as": "f", "where": { "op": "if", "when": { "op": "includes", "in": { "op": "path", "path": "effects" }, "value": { "op": "path", "from": "f", "path": "provider" } }, "then": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "p", "path": "moves.lines.0" }, "right": { "op": "path", "from": "f", "path": "line" } }, "then": { "op": "literal", "value": false }, "else": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "f", "path": "line" }, "right": { "op": "path", "from": "p", "path": "moves.lines.1" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }, "else": { "op": "literal", "value": false } } },
+     "after": { "op": "filter", "from": { "op": "path", "path": "forms" }, "as": "f", "where": { "op": "if", "when": { "op": "includes", "in": { "op": "path", "path": "effects" }, "value": { "op": "path", "from": "f", "path": "provider" } }, "then": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "p", "path": "moves.after.0" }, "right": { "op": "path", "from": "f", "path": "line" } }, "then": { "op": "literal", "value": false }, "else": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "f", "path": "line" }, "right": { "op": "path", "from": "p", "path": "moves.after.1" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }, "else": { "op": "literal", "value": false } } }
+    }, "value": { "op": "let", "bindings": {
+     "reorders": { "op": "if", "when": { "op": "path", "from": "moved" }, "then": { "op": "if", "when": { "op": "path", "from": "after" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } }, "else": { "op": "literal", "value": false } }
+    }, "value": { "op": "object", "fields": {
+     "id": { "op": "path", "from": "p", "path": "id" },
+     "kind": { "op": "path", "from": "p", "path": "kind" },
+     "ties": { "op": "literal", "value": null },
+     "reorders": { "op": "if", "when": { "op": "path", "from": "reorders" }, "then": { "op": "object", "fields": { "effect": { "op": "path", "from": "after", "path": "0.provider" }, "before": { "op": "path", "from": "moved", "path": "0.provider" } } }, "else": { "op": "literal", "value": null } },
+     "decision": { "op": "if", "when": { "op": "path", "from": "reorders" }, "then": { "op": "literal", "value": "declined" }, "else": { "op": "literal", "value": "accepted" } }
+    } } } } } } },
+  { "name": "tied", "expression": { "op": "object", "fields": {
+   "decisions": { "op": "path", "path": "decided" },
+   "accepted": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "decided" }, "as": "d", "where": { "op": "equals", "left": { "op": "path", "from": "d", "path": "decision" }, "right": { "op": "literal", "value": "accepted" } } } },
+   "declined": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "decided" }, "as": "d", "where": { "op": "equals", "left": { "op": "path", "from": "d", "path": "decision" }, "right": { "op": "literal", "value": "declined" } } } }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "TIED", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "decided" } }, "right": { "op": "length", "value": { "op": "path", "path": "proposals" } } } },
+  { "id": "UNTIED", "classification": "failure", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "decided" } }, "right": { "op": "length", "value": { "op": "path", "path": "proposals" } } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ],
+ "answer": { "type": "object", "required": ["decisions", "accepted", "declined"], "properties": { "decisions": { "type": "array" }, "accepted": { "type": "integer" }, "declined": { "type": "integer" } } },
+ "examples": [
+  {
+   "label": "a check merged across two sites, and a split that would send before it claims",
+   "given": {
+    "proposals": [ { "id": "check", "kind": "merge", "sites": [2, 6] }, { "id": "late-claim", "kind": "split", "moves": { "lines": [2, 3], "after": [5, 6] } } ],
+    "forms": [
+     { "line": 2, "provider": "identity.current", "call": { "object": "collaborator", "field": "identity", "method": "current", "args": {} } },
+     { "line": 3, "provider": "jdbc.update", "call": { "object": "collaborator", "field": "jdbc", "method": "update", "args": {} } },
+     { "line": 5, "provider": "host.admitRun", "call": { "object": "collaborator", "field": "host", "method": "call", "args": {} } },
+     { "line": 6, "provider": "identity.current", "call": { "object": "collaborator", "field": "identity", "method": "current", "args": {} } }
+    ],
+    "fails": { "2": { "outcome": "SIGNED_OUT" }, "6": { "outcome": "SIGNED_OUT" } },
+    "effects": ["jdbc.update", "host.admitRun"]
+   },
+   "expect": { "outcome": "TIED" }
+  }
+ ]
+}

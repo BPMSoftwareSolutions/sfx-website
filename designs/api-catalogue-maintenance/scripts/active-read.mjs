@@ -12,6 +12,9 @@
  *
  *   node designs/api-catalogue-maintenance/scripts/active-read.mjs [--bucket <name>] [--back <n>]           write data/active.json
  *   node designs/api-catalogue-maintenance/scripts/active-read.mjs [--bucket <name>] [--back <n>] --check   write nothing; exit 1 when it differs from the store now
+ *   node designs/api-catalogue-maintenance/scripts/active-read.mjs --back 10 --out data/ready-store.json   the store as the readiness scenes start
+ *                                                                                                            from (generation 93, back to 83),
+ *                                                                                                            beside data/active.json, which stays
  *
  * The bucket defaults to the one data/catalogue.json names for the host's store. Downloads are cached by digest under the system's temporary
  * folder (a document under its digest never changes), so a second read fetches only the pointer and what is new.
@@ -30,7 +33,7 @@ const opt = (/** @type {string} */ k, /** @type {string} */ d) => (args.includes
 const catalogue = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/catalogue.json'), 'utf8'));
 const BUCKET = opt('--bucket', catalogue.host.store.bucket);
 const BACK = Number(opt('--back', '5'));
-const OUT = path.join(DESIGN, 'data/active.json');
+const OUT = path.join(DESIGN, opt('--out', 'data/active.json'));
 const SELF = 'designs/api-catalogue-maintenance/scripts/active-read.mjs';
 const CACHE = path.join(os.tmpdir(), 'sfx-active-read');
 fs.mkdirSync(CACHE, { recursive: true });
@@ -164,6 +167,7 @@ const text = `${JSON.stringify(out, null, 1)}\n`;
 // --check holds everything but when it was read.
 const same = (/** @type {string} */ a, /** @type {string} */ b) => a.replace(/"read": "[^"]*"/g, '') === b.replace(/"read": "[^"]*"/g, '');
 const was = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-if (check) { const ok = same(was, text); console.log(ok ? `data/active.json is what the store holds now (generation ${active.generation})` : `data/active.json differs from the store now (generation ${active.generation}): run scripts/active-read.mjs`); process.exit(ok ? 0 : 1); }
+const NAME = path.relative(DESIGN, OUT).replace(/\\/g, '/');
+if (check) { const ok = same(was, text); console.log(ok ? `${NAME} is what the store holds now (generation ${active.generation})` : `${NAME} differs from the store now (generation ${active.generation}): run scripts/active-read.mjs`); process.exit(ok ? 0 : 1); }
 if (!same(was, text)) fs.writeFileSync(OUT, text);
-console.log(`data/active.json from gs://${BUCKET}: generation ${active.generation} (${hex(activeDigest).slice(0, 8)}), pointer version ${pointerMeta.generation}, ${commands.length} commands, ${active.operations.length} routes, ${generations.length} generations read; the manifest ${(chain[chain.length - 1].bytes / 1024).toFixed(0)} KB and its documents ${(documents / 1024).toFixed(0)} KB; the index ${(Buffer.byteLength(text) / 1024).toFixed(0)} KB`);
+console.log(`${NAME} from gs://${BUCKET}: generation ${active.generation} (${hex(activeDigest).slice(0, 8)}), pointer version ${pointerMeta.generation}, ${commands.length} commands, ${active.operations.length} routes, ${generations.length} generations read; the manifest ${(chain[chain.length - 1].bytes / 1024).toFixed(0)} KB and its documents ${(documents / 1024).toFixed(0)} KB; the index ${(Buffer.byteLength(text) / 1024).toFixed(0)} KB`);

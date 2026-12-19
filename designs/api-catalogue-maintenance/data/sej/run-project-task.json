@@ -1,0 +1,56 @@
+{
+ "id": "run-project-task",
+ "revision": 1,
+ "intent": "Run a project's own task in its working copy on its lock and effective configuration, apart from the engineer's credentials, keeping its exit, its diagnostics by file and line and every file it emitted by digest, and supply the artifact only when it held.",
+ "given": [
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "folder", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "task", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "lock", "type": "object", "schema": { "type": "object", "required": ["digest"], "properties": { "digest": { "type": "string", "pattern": "^sha256:" } } } },
+  { "name": "environment", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["id", "digest"], "properties": { "id": { "type": "string" }, "digest": { "type": "string", "pattern": "^sha256:" } } } } },
+  { "name": "entry", "type": "string", "schema": { "type": "string", "minLength": 1 } }
+ ],
+ "providers": [
+  {
+   "id": "process",
+   "request": { "type": "object", "additionalProperties": false, "required": ["folder", "task", "lock", "environment"], "properties": { "folder": { "type": "string", "minLength": 1 }, "task": { "type": "string", "minLength": 1 }, "lock": { "type": "string", "pattern": "^sha256:" }, "environment": { "type": "array", "items": { "type": "string", "pattern": "^sha256:" } } } },
+   "answer": { "type": "object", "required": ["id", "exit", "diagnostics", "emitted"], "properties": { "id": { "type": "string" }, "exit": { "type": "integer" }, "diagnostics": { "type": "array" }, "emitted": { "type": "array", "items": { "type": "object", "required": ["path", "digest"] } }, "tests": { "type": "array" } } }
+  }
+ ],
+ "steps": [
+  { "name": "process", "provider": "process", "expression": { "op": "object", "fields": {
+   "folder": { "op": "path", "path": "folder" },
+   "task": { "op": "path", "path": "task" },
+   "lock": { "op": "path", "path": "lock.digest" },
+   "environment": { "op": "map", "from": { "op": "path", "path": "environment" }, "as": "e", "value": { "op": "path", "from": "e", "path": "digest" } }
+  } } },
+  { "name": "artifact", "expression": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "process.exit" }, "right": { "op": "literal", "value": 0 } },
+   "then": { "op": "find", "from": { "op": "path", "path": "process.emitted" }, "as": "f", "where": { "op": "equals", "left": { "op": "path", "from": "f", "path": "path" }, "right": { "op": "path", "path": "entry" } } },
+   "else": { "op": "literal", "value": null } } },
+  { "name": "ran", "expression": { "op": "object", "fields": {
+   "run": { "op": "path", "path": "process.id" },
+   "task": { "op": "path", "path": "task" },
+   "exit": { "op": "path", "path": "process.exit" },
+   "held": { "op": "equals", "left": { "op": "path", "path": "process.exit" }, "right": { "op": "literal", "value": 0 } },
+   "problems": { "op": "map", "from": { "op": "path", "path": "process.diagnostics" }, "as": "d", "value": { "op": "object", "fields": { "code": { "op": "path", "from": "d", "path": "code" }, "file": { "op": "path", "from": "d", "path": "file" }, "line": { "op": "path", "from": "d", "path": "line" } } } },
+   "emitted": { "op": "map", "from": { "op": "path", "path": "process.emitted" }, "as": "f", "value": { "op": "object", "fields": { "path": { "op": "path", "from": "f", "path": "path" }, "digest": { "op": "path", "from": "f", "path": "digest" } } } },
+   "passed": { "op": "length", "value": { "op": "filter", "from": { "op": "if", "when": { "op": "path", "path": "process.tests" }, "then": { "op": "path", "path": "process.tests" }, "else": { "op": "literal", "value": [] } }, "as": "t", "where": { "op": "path", "from": "t", "path": "passed" } } },
+   "artifact": { "op": "if", "when": { "op": "path", "path": "artifact" }, "then": { "op": "object", "fields": { "path": { "op": "path", "path": "artifact.path" }, "digest": { "op": "path", "path": "artifact.digest" } } }, "else": { "op": "literal", "value": null } }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "HELD", "when": { "op": "equals", "left": { "op": "path", "path": "process.exit" }, "right": { "op": "literal", "value": 0 } } },
+  { "id": "FAILED", "when": { "op": "greater-than", "left": { "op": "path", "path": "process.exit" }, "right": { "op": "literal", "value": 0 } } }
+ ],
+ "answer": { "type": "object", "required": ["run", "task", "exit", "held", "problems", "emitted", "passed", "artifact"], "properties": { "run": { "type": "string" }, "task": { "type": "string" }, "exit": { "type": "integer" }, "held": { "type": "boolean" }, "problems": { "type": "array" }, "emitted": { "type": "array" }, "passed": { "type": "integer" }, "artifact": { "type": ["object", "null"] } } },
+ "examples": [
+  {
+   "label": "the pilot's build as it comes: TS5083, exit 2, its output written but nothing supplied",
+   "given": { "repository": "tiny-svg-editor", "folder": "<workspace>/work/tiny-svg-editor", "task": "build", "lock": { "digest": "sha256:df6e3d63706dc2fb4fe24ab8d2f264e80c1d5f8de5744d3195ba46d42056d84e" }, "environment": [], "entry": "dist/index.js" },
+   "answers": {
+    "process": { "id": "build-clean", "exit": 2, "diagnostics": [ { "code": "TS5083", "severity": "error", "file": "tsconfig.build.json", "line": 2 } ], "emitted": [ { "path": "dist/index.js", "digest": "sha256:a52a0dd893067662ea049d380fc761b31d347705b3a00128f52f743e2ea7457a" } ] }
+   },
+   "expect": { "outcome": "FAILED" }
+  }
+ ]
+}

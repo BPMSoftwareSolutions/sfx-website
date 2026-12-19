@@ -1,0 +1,65 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "ready-graph",
+  "short": "Dependency graph",
+  "title": "Readiness, step two: the whole dependency graph, resolved against the store before anything is proposed",
+  "about": "Every acceptance is followed through what it calls and what those call, and every node is looked up in the catalogue's store at generation 93 first: what is active, what is staged, what the change set proposes, what runs on a kernel profile, what is a provider outside the catalogue, and what is sfx-platform's. What nothing declares is missing, and it is written as SEJ before anything is composed, instead of being found one publication at a time.",
+  "covers": [
+    "readiness",
+    "graph",
+    "reads"
+  ],
+  "start": {
+    "after": "ready-objective"
+  },
+  "chapters": [
+    {
+      "id": "resolve",
+      "title": "Resolve",
+      "beats": [
+        {
+          "id": "resolve",
+          "say": "Resolve the graph. Each acceptance is followed through everything it calls, and each node is looked up in the store at generation 93 before anything new is proposed.",
+          "do": [
+            {
+              "click": "ready:resolve"
+            }
+          ]
+        },
+        {
+          "id": "active",
+          "say": "Four are active already, and two are staged drafts. Everything else the scenes need is in the change set, on a kernel profile, or a provider outside the catalogue.",
+          "do": [
+            {
+              "hover": "tile:status-active"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "title": "What is missing",
+      "beats": [
+        {
+          "id": "node",
+          "say": "Open make-working-copy. Its lock step calls lock-dependencies, and nothing declares that: not the store, not the drafts, not the change set.",
+          "do": [
+            {
+              "click": "node:make-working-copy"
+            }
+          ]
+        },
+        {
+          "id": "add",
+          "say": "Add it. The missing declaration is written as SEJ now, before anything is composed, so it isn't discovered one publication at a time.",
+          "do": [
+            {
+              "click": "ready:add"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

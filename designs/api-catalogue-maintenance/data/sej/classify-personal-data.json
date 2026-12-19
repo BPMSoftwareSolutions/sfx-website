@@ -1,0 +1,44 @@
+{
+ "id": "classify-personal-data",
+ "revision": 1,
+ "intent": "Mark every value a circuit reads with the class its spec gives the path it reads (personal data, a secret, or none), redact personal data, and stand each secret only as the vault reference kept for its path, so no classified value reaches a model.",
+ "given": [
+  { "name": "values", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["line", "reads"], "properties": { "line": { "type": "integer" }, "reads": { "type": "string" } } } } },
+  { "name": "classified", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["path", "as"], "properties": { "path": { "type": "string" }, "as": { "enum": ["pii", "phi", "secret"] } } } } },
+  { "name": "references", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["path", "reference"], "properties": { "path": { "type": "string" }, "reference": { "type": "string", "pattern": "^vault:" } } } } }
+ ],
+ "steps": [
+  { "name": "marks", "expression": { "op": "map", "from": { "op": "path", "path": "values" }, "as": "v", "value": { "op": "let", "bindings": {
+   "c": { "op": "find", "from": { "op": "path", "path": "classified" }, "as": "k", "where": { "op": "if", "when": { "op": "equals", "left": { "op": "format", "template": "{p}()", "values": { "p": { "op": "path", "from": "k", "path": "path" } } }, "right": { "op": "path", "from": "v", "path": "reads" } }, "then": { "op": "literal", "value": true }, "else": { "op": "equals", "left": { "op": "path", "from": "k", "path": "path" }, "right": { "op": "path", "from": "v", "path": "reads" } } } }
+  }, "value": { "op": "object", "fields": {
+   "line": { "op": "path", "from": "v", "path": "line" },
+   "reads": { "op": "path", "from": "v", "path": "reads" },
+   "path": { "op": "path", "from": "c", "path": "path" },
+   "as": { "op": "if", "when": { "op": "path", "from": "c" }, "then": { "op": "path", "from": "c", "path": "as" }, "else": { "op": "literal", "value": "none" } }
+  } } } } },
+  { "name": "secrets", "expression": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "marks" }, "as": "m", "where": { "op": "equals", "left": { "op": "path", "from": "m", "path": "as" }, "right": { "op": "literal", "value": "secret" } } }, "as": "m", "value": { "op": "let", "bindings": {
+   "r": { "op": "find", "from": { "op": "path", "path": "references" }, "as": "x", "where": { "op": "equals", "left": { "op": "path", "from": "x", "path": "path" }, "right": { "op": "path", "from": "m", "path": "path" } } }
+  }, "value": { "op": "object", "fields": { "line": { "op": "path", "from": "m", "path": "line" }, "path": { "op": "path", "from": "m", "path": "path" }, "reference": { "op": "path", "from": "r", "path": "reference" } } } } } },
+  { "name": "classification", "expression": { "op": "object", "fields": {
+   "classified": { "op": "unique", "value": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "marks" }, "as": "m", "where": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "from": "m", "path": "as" }, "right": { "op": "literal", "value": "none" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }, "as": "m", "value": { "op": "path", "from": "m", "path": "path" } } },
+   "redacted": { "op": "unique", "value": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "marks" }, "as": "m", "where": { "op": "includes", "in": { "op": "literal", "value": ["pii", "phi"] }, "value": { "op": "path", "from": "m", "path": "as" } } }, "as": "m", "value": { "op": "path", "from": "m", "path": "path" } } },
+   "secrets": { "op": "path", "path": "secrets" }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "CLASSIFIED", "when": { "op": "every", "from": { "op": "path", "path": "secrets" }, "as": "s", "where": { "op": "path", "from": "s", "path": "reference" } } },
+  { "id": "UNREFERENCED_SECRET", "classification": "failure", "when": { "op": "some", "from": { "op": "path", "path": "secrets" }, "as": "s", "where": { "op": "if", "when": { "op": "path", "from": "s", "path": "reference" }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } } }
+ ],
+ "answer": { "type": "object", "required": ["classified", "redacted", "secrets"], "properties": { "classified": { "type": "array", "items": { "type": "string" } }, "redacted": { "type": "array", "items": { "type": "string" } }, "secrets": { "type": "array" } } },
+ "examples": [
+  {
+   "label": "an approver's identifier redacted and a bearer stood as its vault reference",
+   "given": {
+    "values": [ { "line": 3, "reads": "id" }, { "line": 3, "reads": "session.principalId()" }, { "line": 7, "reads": "session.bearer()" } ],
+    "classified": [ { "path": "session.principalId", "as": "pii" }, { "path": "session.bearer", "as": "secret" } ],
+    "references": [ { "path": "session.bearer", "reference": "vault:example-session-bearer" } ]
+   },
+   "expect": { "outcome": "CLASSIFIED" }
+  }
+ ]
+}

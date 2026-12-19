@@ -1,0 +1,22 @@
+{
+ "id": "accept-foundry-connect",
+ "revision": 1,
+ "intent": "The Foundry's connect scene, as a circuit its acceptance runs: an organization listed through the token the vault holds, one repository read at its commit, every file placed in one area, its ways in to the method found and its measures worked out from them.",
+ "given": [
+  { "name": "organization", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "credentialRef", "type": "string", "schema": { "type": "string", "pattern": "^vault:" } },
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "method", "type": "string", "schema": { "type": "string", "minLength": 1 } }
+ ],
+ "steps": [
+  { "name": "list", "provider": "list-source-repositories", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" } } } },
+  { "name": "read", "provider": "read-source-repository", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" } } } },
+  { "name": "accounting", "provider": "account-repository-files", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "files": { "op": "path", "path": "read.files" } } } },
+  { "name": "ways", "provider": "find-ways-in", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "method": { "op": "path", "path": "method" }, "sites": { "op": "path", "path": "read.sites" } } } },
+  { "name": "measures", "provider": "measure-modernization", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "accounting": { "op": "path", "path": "accounting" }, "ways": { "op": "path", "path": "ways.ways" } } } }
+ ],
+ "outcomes": [
+  { "id": "ACCEPTED", "when": { "op": "equals", "left": { "op": "path", "path": "measures.of" }, "right": { "op": "path", "path": "accounting.digest" } } },
+  { "id": "NOT_ACCEPTED", "classification": "failure", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "measures.of" }, "right": { "op": "path", "path": "accounting.digest" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ]
+}

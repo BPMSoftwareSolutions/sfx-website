@@ -1,0 +1,117 @@
+{
+ "$schema": "../../contracts/readiness-objective.draft.schema.json",
+ "scene": "reconstruct",
+ "acceptance": "accept-foundry-reconstruct",
+ "records": {
+  "sites": { "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/sites" },
+  "types": { "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/types" },
+  "repoCommit": { "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/commit" },
+  "kept": { "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/copied/0" },
+  "keptDigest": { "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/copied/0/digest" },
+  "subjectMethods": { "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/types/WorkbenchService/methods" },
+  "hostMethods": { "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/types/HostGateway/methods" },
+  "readingRules": { "file": "designs/sidefx-foundry/data/rules.json", "pointer": "" },
+  "approveModel": { "file": "designs/sidefx-foundry/data/model.json", "pointer": "/methods/approve" },
+  "modelHoles": { "file": "designs/sidefx-foundry/data/model.json", "pointer": "/methods/approve/holes" },
+  "classifiedPaths": { "file": "designs/sidefx-foundry/data/model.json", "pointer": "/methods/approve/classified" },
+  "boundaryDoc": { "file": "designs/sidefx-foundry/data/boundary.json", "pointer": "" },
+  "boundaryModules": { "file": "designs/sidefx-foundry/data/boundary.json", "pointer": "/revisions/1/modules" },
+  "mergeLines": { "file": "designs/sidefx-foundry/data/boundary.json", "pointer": "/revisions/2/merges/0/lines" },
+  "proposals": { "file": "designs/sidefx-foundry/data/boundary.json", "pointer": "/proposals" }
+ },
+ "fixture": {
+  "label": "approve() in WorkbenchService.java at sfx-springboot's commit, read by revision 1 of the rules, its boundary at revision 3",
+  "given": {
+   "organization": "BPMSoftwareSolutions",
+   "credentialRef": "vault:github-bpmsoftwaresolutions",
+   "repository": "sfx-springboot",
+   "commit": "8f0f340",
+   "method": "approve",
+   "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+   "profiles": ["java", "spring", "jackson"],
+   "revision": 1,
+   "boundaryRevision": 3,
+   "vault": [ { "path": "session.bearer", "reference": "vault:sfx-session-bearer" } ],
+   "effects": ["jdbc.update", "host.admitRun"]
+  },
+  "answers": {
+   "read": { "id": "sfx-springboot", "commit": { "$record": "repoCommit" }, "sites": { "$record": "sites" }, "types": { "$record": "types" } },
+   "ways": { "answers": {}, "expect": { "outcome": "FOUND" } },
+   "source": { "$record": "kept" },
+   "syntax": {
+    "answers": {
+     "parsed": {
+      "digest": { "$record": "keptDigest" },
+      "members": [
+       {
+        "name": "approve",
+        "line": 81,
+        "forms": [
+         { "line": 82, "node": "Local", "init": "effect", "name": "session", "call": { "object": "collaborator", "field": "identity", "method": "recheck", "args": {} } },
+         { "line": 83, "node": "Local", "init": "effect", "name": "stored", "call": { "object": "self", "type": "WorkbenchService", "method": "load", "args": { "0": { "text": "id" }, "1": { "text": "session.principalId()" } } } },
+         { "line": 84, "node": "Local", "init": "value", "name": "pending" },
+         { "line": 85, "node": "If", "then": "throw", "else": "none" },
+         { "line": 87, "node": "If", "then": "throw", "else": "none" },
+         { "line": 89, "node": "Expr", "expr": "effect", "call": { "object": "collaborator", "field": "declarations", "method": "requireCurrent", "args": { "0": { "text": "stored.declaration()" } } } },
+         { "line": 90, "node": "Expr", "expr": "effect", "call": { "object": "collaborator", "field": "identity", "method": "current", "args": {} } },
+         { "line": 92, "node": "Expr", "expr": "lambda-call", "fieldType": "TransactionTemplate", "method": "executeWithoutResult" },
+         { "line": 93, "node": "Local", "init": "effect", "name": "changed", "call": { "object": "collaborator", "field": "jdbc", "base": "sql", "ends": "update", "arg0": "string", "args": { "0": { "text": "Instant.now().toString()" }, "1": { "text": "id.toString()" }, "2": { "text": "session.principalId()" }, "3": { "text": "expectedVersion" }, "4": { "text": "digest" } } } },
+         { "line": 95, "node": "If", "then": "throw", "else": "none" },
+         { "line": 97, "node": "Local", "init": "none", "name": "finalStatus" },
+         { "line": 98, "node": "Local", "init": "none", "name": "disposition" },
+         { "line": 99, "node": "Local", "init": "value", "name": "runId" },
+         { "line": 100, "node": "Try" },
+         { "line": 101, "node": "Expr", "expr": "effect", "call": { "object": "collaborator", "field": "identity", "method": "current", "args": {} } },
+         { "line": 102, "node": "Local", "init": "effect", "name": "admitted", "call": { "object": "collaborator", "field": "host", "method": "call", "arg0": "string", "args": { "0": { "value": "admitRun", "text": "\"admitRun\"" }, "1": { "text": "session.bearer()" }, "2": { "text": "Map.of()" }, "3": { "text": "pending.request()" }, "4": { "text": "id.toString()" } } } },
+         { "line": 103, "node": "Expr", "expr": "effect", "call": { "object": "collaborator", "field": "contracts", "method": "require", "arg0": "string", "args": { "0": { "value": "external/sfx-api/admitted", "text": "\"external/sfx-api/admitted\"" }, "1": { "text": "admitted" } } } },
+         { "line": 104, "node": "Expr", "expr": "assign" },
+         { "line": 105, "node": "Expr", "expr": "assign" },
+         { "line": 106, "node": "Expr", "expr": "assign" },
+         { "line": 107, "node": "Catch", "types": "HostException" },
+         { "line": 108, "node": "Expr", "expr": "assign" },
+         { "line": 109, "node": "Expr", "expr": "assign" },
+         { "line": 110, "node": "Catch", "types": "RuntimeException" },
+         { "line": 111, "node": "Expr", "expr": "assign" },
+         { "line": 112, "node": "Expr", "expr": "assign" },
+         { "line": 114, "node": "Local", "init": "value", "name": "retainedRun" },
+         { "line": 115, "node": "Local", "init": "value", "name": "retainedStatus" },
+         { "line": 116, "node": "Local", "init": "value", "name": "retainedDisposition" },
+         { "line": 117, "node": "Expr", "expr": "lambda-call", "fieldType": "TransactionTemplate", "method": "executeWithoutResult" },
+         { "line": 118, "node": "Local", "init": "effect", "name": "changed", "call": { "object": "collaborator", "field": "jdbc", "base": "sql", "ends": "update", "arg0": "string", "args": { "0": { "text": "retainedStatus" }, "1": { "text": "retainedRun" }, "2": { "text": "retainedDisposition" }, "3": { "text": "Instant.now().toString()" }, "4": { "text": "id.toString()" }, "5": { "text": "session.principalId()" } } } },
+         { "line": 121, "node": "If", "then": "throw", "else": "none" },
+         { "line": 123, "node": "Expr", "expr": "effect", "call": { "object": "collaborator", "field": "identity", "method": "current", "args": {} } },
+         { "line": 124, "node": "Return", "arg": "effect", "call": { "object": "self", "type": "WorkbenchService", "method": "load", "args": { "0": { "text": "id" }, "1": { "text": "session.principalId()" } } } }
+        ]
+       }
+      ]
+     }
+    },
+    "expect": { "outcome": "PARSED" }
+   },
+   "reading": { "answers": { "rules": { "$record": "readingRules" } }, "expect": { "outcome": "READ" } },
+   "named": { "$record": "approveModel" },
+   "signatures": { "answers": {}, "expect": { "outcome": "SIGNED" } },
+   "classify": { "answers": {}, "expect": { "outcome": "CLASSIFIED" } },
+   "admit": { "status": "ADMITTED", "runId": "run-approve-reconstruct-1" },
+   "proposed": { "$record": "boundaryDoc" },
+   "modules": { "answers": {}, "expect": { "outcome": "WRITTEN" } },
+   "tied": { "answers": {}, "expect": { "outcome": "TIED" } }
+  },
+  "expect": { "outcome": "ACCEPTED" }
+ },
+ "ties": [
+  { "id": "ways", "level": "behavior", "need": "ways-in", "at": ["operation:ways"], "expected": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "sites" }, "as": "s", "where": { "op": "equals", "left": { "op": "path", "from": "s", "path": "member" }, "right": { "op": "path", "path": "method" } } } }, "observed": { "op": "length", "value": { "op": "path", "path": "ways.ways" } } },
+  { "id": "parsed", "level": "behavior", "need": "java-syntax", "at": ["operation:syntax"], "expected": { "op": "let", "bindings": { "m": { "op": "find", "from": { "op": "path", "path": "subjectMethods" }, "as": "x", "where": { "op": "equals", "left": { "op": "path", "from": "x", "path": "name" }, "right": { "op": "path", "path": "method" } } } }, "value": { "op": "path", "from": "m", "path": "line" } }, "observed": { "op": "path", "path": "syntax.line" } },
+  { "id": "credited", "level": "behavior", "need": "java-rules", "at": ["operation:reading"], "expected": { "op": "length", "value": { "op": "path", "path": "syntax.forms" } }, "observed": { "op": "path", "path": "reading.credited" } },
+  { "id": "holes", "level": "behavior", "need": "java-rules", "at": ["operation:reading"], "expected": { "op": "map", "from": { "op": "object-entries", "value": { "op": "path", "path": "modelHoles" } }, "as": "e", "value": { "op": "path", "from": "e", "path": "key" } }, "observed": { "op": "path", "path": "reading.holes" } },
+  { "id": "request-named", "level": "behavior", "need": "collaborator-signatures", "at": ["operation:signatures", "operation:admit"], "expected": { "op": "let", "bindings": { "c": { "op": "find", "from": { "op": "path", "path": "hostMethods" }, "as": "x", "where": { "op": "equals", "left": { "op": "path", "from": "x", "path": "name" }, "right": { "op": "literal", "value": "call" } } } }, "value": { "op": "map", "from": { "op": "object-entries", "value": { "op": "object-from-entries", "value": { "op": "map", "from": { "op": "path", "from": "c", "path": "params" }, "as": "p", "value": { "op": "object", "fields": { "key": { "op": "path", "from": "p", "path": "name" }, "value": { "op": "path", "from": "p", "path": "type" } } } } } }, "as": "e", "value": { "op": "path", "from": "e", "path": "key" } } }, "observed": { "op": "map", "from": { "op": "object-entries", "value": { "op": "path", "path": "calls.admit.request" } }, "as": "e", "value": { "op": "path", "from": "e", "path": "key" } } },
+  { "id": "classified", "level": "behavior", "need": "pii-classification", "at": ["operation:classify"], "expected": { "op": "map", "from": { "op": "path", "path": "classifiedPaths" }, "as": "c", "value": { "op": "path", "from": "c", "path": "path" } }, "observed": { "op": "path", "path": "classify.classified" } },
+  { "id": "bearer", "level": "behavior", "need": "pii-classification", "at": ["operation:admit"], "expected": { "op": "path", "path": "vault.0.reference" }, "observed": { "op": "path", "path": "calls.admit.request.bearer" } },
+  { "id": "modules", "level": "behavior", "need": "module-boundary", "at": ["operation:modules"], "expected": { "op": "map", "from": { "op": "path", "path": "boundaryModules" }, "as": "m", "value": { "op": "path", "from": "m", "path": "id" } }, "observed": { "op": "path", "path": "modules.composition" } },
+  { "id": "merged", "level": "behavior", "need": "module-boundary", "at": ["operation:modules"], "expected": { "op": "map", "from": { "op": "path", "path": "mergeLines" }, "as": "l", "value": { "op": "let", "bindings": { "x": { "op": "find", "from": { "op": "path", "path": "boundaryModules" }, "as": "m", "where": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "m", "path": "lines.0" }, "right": { "op": "path", "from": "l" } }, "then": { "op": "literal", "value": false }, "else": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "l" }, "right": { "op": "path", "from": "m", "path": "lines.1" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } } } }, "value": { "op": "path", "from": "x", "path": "id" } } }, "observed": { "op": "path", "path": "modules.merges.0.runs" } },
+  { "id": "decisions", "level": "behavior", "need": "proposal-ties", "at": ["operation:tied"], "expected": { "op": "map", "from": { "op": "path", "path": "proposals" }, "as": "p", "value": { "op": "object", "fields": { "id": { "op": "path", "from": "p", "path": "id" }, "decision": { "op": "path", "from": "p", "path": "decision" } } } }, "observed": { "op": "map", "from": { "op": "path", "path": "tied.decisions" }, "as": "d", "value": { "op": "object", "fields": { "id": { "op": "path", "from": "d", "path": "id" }, "decision": { "op": "path", "from": "d", "path": "decision" } } } } },
+  { "id": "reorders", "level": "behavior", "need": "proposal-ties", "at": ["operation:tied"], "expected": { "op": "let", "bindings": { "p": { "op": "find", "from": { "op": "path", "path": "proposals" }, "as": "x", "where": { "op": "equals", "left": { "op": "path", "from": "x", "path": "kind" }, "right": { "op": "literal", "value": "split" } } } }, "value": { "op": "object", "fields": { "effect": { "op": "path", "from": "p", "path": "reorders.effect" }, "before": { "op": "path", "from": "p", "path": "reorders.before" } } } }, "observed": { "op": "let", "bindings": { "d": { "op": "find", "from": { "op": "path", "path": "tied.decisions" }, "as": "x", "where": { "op": "equals", "left": { "op": "path", "from": "x", "path": "kind" }, "right": { "op": "literal", "value": "split" } } } }, "value": { "op": "path", "from": "d", "path": "reorders" } } },
+  { "id": "model-holes", "level": "end-to-end", "need": "model-reading", "integration": "model", "at": ["operation:named"], "expected": { "op": "path", "path": "reading.holes" }, "observed": { "op": "map", "from": { "op": "object-entries", "value": { "op": "path", "path": "named.holes" } }, "as": "e", "value": { "op": "path", "from": "e", "path": "key" } } },
+  { "id": "java-kernel", "level": "end-to-end", "need": "java-kernel-profiles", "integration": "kernel:java", "at": ["operation:admit"], "expected": { "op": "path", "path": "hosts.java-provider-call.designated" }, "observed": { "op": "path", "path": "hosts.java-provider-call.resolved" } }
+ ]
+}

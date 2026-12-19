@@ -1,0 +1,66 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "ready-compose",
+  "short": "Isolated composition",
+  "title": "Readiness, step three: the proposed catalogue composed apart from the active one, and validated as declarations",
+  "about": "The store at generation 93 and the whole change set are composed into one catalogue apart from the active one, so nothing live is touched, and the composition has its own digest. Declaration validation reads every step for a name nothing gives and a provider nothing declares. It finds the drafted defect in make-working-copy, a read of voEntry that no input gives, and the repair is made as an SEJ edit, before and after on the strip.",
+  "covers": [
+    "readiness",
+    "isolation",
+    "declarations",
+    "finding"
+  ],
+  "start": {
+    "after": "ready-graph"
+  },
+  "chapters": [
+    {
+      "id": "compose",
+      "title": "Compose",
+      "beats": [
+        {
+          "id": "compose",
+          "say": "Compose in isolation. The store at 93 and the change set are put together apart from the active catalogue, and declaration validation finds one thing.",
+          "do": [
+            {
+              "click": "ready:compose"
+            }
+          ]
+        },
+        {
+          "id": "finding",
+          "say": "Make-working-copy's clone step reads voEntry, and no input, step or binding gives it. Same input, same result, every time. It's a defect in the declaration, not chance.",
+          "do": [
+            {
+              "click": "tile:finding-make-working-copy-clone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "title": "Repair",
+      "beats": [
+        {
+          "id": "repair",
+          "say": "Repair it. The clone step now reads the credential reference it's given, and the strip shows its SEJ before and after.",
+          "do": [
+            {
+              "click": "ready:repair"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "say": "The composition has a new digest, and validation finds nothing now.",
+          "do": [
+            {
+              "hover": "tile:c-digest"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

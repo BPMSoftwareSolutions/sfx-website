@@ -1,0 +1,65 @@
+{
+ "$schema": "../../contracts/readiness-objective.draft.schema.json",
+ "scene": "build",
+ "acceptance": "accept-foundry-build",
+ "records": {
+  "pinnedCommit": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/commit" },
+  "trackedFiles": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/files" },
+  "trackedDigests": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept" },
+  "checkoutFolder": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/worktree/folder" },
+  "resolvedLock": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/dependencies/lock" },
+  "toolchain": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/toolchain" },
+  "workspaceFile": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/environment/0" },
+  "cleanRun": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/0" },
+  "configuredRun": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/1" },
+  "testRun": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/3" },
+  "pinnedArtifact": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/1/emitted/2/digest" }
+ },
+ "fixture": {
+  "label": "tiny-svg-editor built as it comes (TS5083, exit 2), its tests passing, the workspace tsconfig attached, and built again to the pinned dist/index.js",
+  "given": {
+   "organization": "BPMSoftwareSolutions",
+   "credentialRef": "vault:github-bpmsoftwaresolutions",
+   "repository": "tiny-svg-editor",
+   "build": "build",
+   "test": "test",
+   "entry": "dist/index.js"
+  },
+  "answers": {
+   "read": { "id": "tiny-svg-editor", "commit": { "$record": "pinnedCommit" }, "files": { "$record": "trackedFiles" }, "kept": { "$record": "trackedDigests" } },
+   "copy": {
+    "answers": {
+     "clone": { "folder": { "$record": "checkoutFolder" }, "head": { "$record": "pinnedCommit" } },
+     "lock": { "answers": { "install": { "lock": { "$record": "resolvedLock" }, "toolchain": { "$record": "toolchain" } } }, "expect": { "outcome": "LOCKED" } }
+    },
+    "expect": { "outcome": "MADE" }
+   },
+   "clean": { "answers": { "process": { "$record": "cleanRun" } }, "expect": { "outcome": "FAILED" } },
+   "tests": { "answers": { "process": { "$record": "testRun" } }, "expect": { "outcome": "HELD" } },
+   "offer": { "$record": "workspaceFile" },
+   "attach": { "answers": {}, "expect": { "outcome": "ATTACHED" } },
+   "rebuild": { "answers": { "process": { "$record": "configuredRun" } }, "expect": { "outcome": "HELD" } },
+   "retest": { "answers": { "process": { "$record": "testRun" } }, "expect": { "outcome": "HELD" } },
+   "before": { "answers": {}, "expect": { "outcome": "KEPT" } },
+   "identity": { "answers": {}, "expect": { "outcome": "KEPT" } }
+  },
+  "expect": { "outcome": "ACCEPTED" }
+ },
+ "ties": [
+  { "id": "made", "level": "behavior", "need": "working-copy", "at": ["operation:copy"], "expected": { "op": "path", "path": "pinnedCommit" }, "observed": { "op": "path", "path": "copy.commit" } },
+  { "id": "locked", "level": "behavior", "need": "dependency-lock", "at": ["operation:copy"], "expected": { "op": "path", "path": "resolvedLock.digest" }, "observed": { "op": "path", "path": "copy.lock.digest" } },
+  { "id": "exit", "level": "behavior", "need": "task-run", "at": ["operation:clean"], "expected": { "op": "path", "path": "cleanRun.exit" }, "observed": { "op": "path", "path": "clean.exit" } },
+  { "id": "problem", "level": "behavior", "need": "task-run", "at": ["operation:clean"], "expected": { "op": "map", "from": { "op": "path", "path": "cleanRun.diagnostics" }, "as": "d", "value": { "op": "object", "fields": { "code": { "op": "path", "from": "d", "path": "code" }, "file": { "op": "path", "from": "d", "path": "file" }, "line": { "op": "path", "from": "d", "path": "line" } } } }, "observed": { "op": "path", "path": "clean.problems" } },
+  { "id": "unrunnable", "level": "behavior", "need": "task-run", "at": ["operation:clean"], "expected": { "op": "literal", "value": null }, "observed": { "op": "path", "path": "clean.artifact" } },
+  { "id": "tests", "level": "behavior", "need": "task-run", "at": ["operation:tests"], "expected": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "testRun.tests" }, "as": "t", "where": { "op": "path", "from": "t", "path": "passed" } } }, "observed": { "op": "path", "path": "tests.passed" } },
+  { "id": "attached", "level": "behavior", "need": "environment-file", "at": ["operation:attach"], "expected": { "op": "path", "path": "workspaceFile.digest" }, "observed": { "op": "path", "path": "attach.digest" } },
+  { "id": "outside", "level": "behavior", "need": "environment-file", "at": ["operation:attach"], "expected": { "op": "literal", "value": false }, "observed": { "op": "path", "path": "attach.tracked" } },
+  { "id": "artifact", "level": "behavior", "need": "task-run", "at": ["operation:rebuild"], "expected": { "op": "path", "path": "pinnedArtifact" }, "observed": { "op": "path", "path": "rebuild.artifact.digest" } },
+  { "id": "retest", "level": "behavior", "need": "task-run", "at": ["operation:retest"], "expected": { "op": "path", "path": "tests.passed" }, "observed": { "op": "path", "path": "retest.passed" } },
+  { "id": "kept-artifact", "level": "behavior", "need": "run-identity", "at": ["operation:identity"], "expected": { "op": "path", "path": "rebuild.artifact.digest" }, "observed": { "op": "path", "path": "identity.artifact.digest" } },
+  { "id": "history", "level": "behavior", "need": "run-identity", "at": ["operation:identity"], "expected": { "op": "array", "items": [ { "op": "path", "path": "cleanRun.id" } ] }, "observed": { "op": "path", "path": "identity.history" } },
+  { "id": "source-unchanged", "level": "behavior", "need": "environment-file", "at": ["operation:identity"], "expected": { "op": "path", "path": "before.revision" }, "observed": { "op": "path", "path": "identity.revision" } },
+  { "id": "checked-out", "level": "end-to-end", "need": "working-copy", "integration": "git", "at": ["operation:copy"], "expected": { "op": "path", "path": "pinnedCommit" }, "observed": { "op": "path", "path": "copy.head" } },
+  { "id": "built", "level": "end-to-end", "need": "task-run", "integration": "kernel:node", "at": ["operation:rebuild"], "expected": { "op": "path", "path": "configuredRun.exit" }, "observed": { "op": "path", "path": "rebuild.exit" } }
+ ]
+}

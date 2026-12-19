@@ -1,0 +1,101 @@
+{
+ "$schema": "../contracts/readiness.draft.schema.json",
+ "about": "Prepublication verification of a consumer's design, as data: the capability the process is (its SEJ in data/sej, drawn as the view's spine), the consumer whose scenes are the objective (read where its design keeps them), the generation the composition starts from (data/ready-store.json, the store read at that generation, and data/ready-runs.json, the publisher's runs and that generation's activation evidence), where each of the consumer's needs lands, what the change set proposes, the kernel profiles it adds, the drafted defects and the verification gap the stages find (each the drafted form only; the repair restores what data/sej or the objective's file keeps), the real integrations the activation exercises with what each did, and the four classes of what varied between attempts. Each scene's acceptance is a file of its own (data/readiness/<scene>.json). Read by js/readiness.js; no figure here is drawn without being computed there.",
+ "capability": "verify-feature-readiness",
+ "objective": {
+  "design": "designs/sidefx-foundry",
+  "scenes": "data/scenes",
+  "order": ["connect", "open", "build", "run", "resume", "transform", "boundary", "defect", "unverified", "reconstruct", "replace"],
+  "needs": "data/needs.json"
+ },
+ "basis": 93,
+ "layers": {
+  "API capability catalogue": "catalogue",
+  "kernels": "kernel",
+  "sfx-api": "host",
+  "sfx-platform": "consumer"
+ },
+ "needs": {
+  "github-source": ["list-source-repositories", "read-source-repository", "read-source-file"],
+  "working-copy": ["make-working-copy"],
+  "dependency-lock": ["lock-dependencies"],
+  "task-run": ["run-project-task"],
+  "environment-file": ["attach-environment-file"],
+  "run-identity": ["keep-run-identity"],
+  "typescript-reading": ["read-code-into-circuit", "parse-frontend-syntax"],
+  "page-providers": ["page-find", "page-read-attribute", "page-write-attribute"],
+  "circuit-parity": ["compare-circuit-parity"],
+  "bound-capability": ["invoke-bound-capability"],
+  "file-accounting": ["account-repository-files"],
+  "java-syntax": ["parse-java-syntax"],
+  "java-rules": ["read-java-into-sej"],
+  "model-reading": ["name-source-reading"],
+  "collaborator-signatures": ["read-collaborator-signatures"],
+  "ways-in": ["find-ways-in"],
+  "java-kernel-profiles": ["java-provider-call"],
+  "pii-classification": ["classify-personal-data"],
+  "module-boundary": ["write-module-boundary"],
+  "proposal-ties": ["tie-module-proposals"],
+  "cases-from-tests": ["derive-cases-from-tests"],
+  "run-original": ["run-original-program"],
+  "parity": ["compare-original-and-circuit"],
+  "rule-ratchet": ["learn-reading-rule"],
+  "measures": ["measure-modernization"],
+  "replacement": ["commit-replacement"],
+  "foundry-place": [],
+  "consumer-launch": []
+ },
+ "changeSet": {
+  "drafts": ["read-source-repository", "read-source-repository-fixture", "read-source-file", "read-source-file-fixture"],
+  "proposed": [
+   "make-working-copy", "run-project-task", "attach-environment-file", "keep-run-identity",
+   "compare-circuit-parity", "invoke-bound-capability",
+   "account-repository-files", "find-ways-in", "measure-modernization",
+   "parse-java-syntax", "read-java-into-sej", "read-collaborator-signatures", "classify-personal-data",
+   "write-module-boundary", "tie-module-proposals", "derive-cases-from-tests", "compare-original-and-circuit", "learn-reading-rule", "commit-replacement"
+  ]
+ },
+ "kernels": {
+  "page-find": "node",
+  "page-read-attribute": "node",
+  "page-write-attribute": "node",
+  "java-provider-call": "java",
+  "run-original-program": "java"
+ },
+ "defects": [
+  {
+   "id": "unbound-entry",
+   "class": "declaration",
+   "level": "declaration",
+   "source": "make-working-copy",
+   "step": "clone",
+   "drafted": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "commit" }, "credentialRef": { "op": "path", "path": "voEntry.reference" } } }
+  },
+  {
+   "id": "digest-order",
+   "class": "declaration",
+   "level": "behavior",
+   "source": "account-repository-files",
+   "step": "accounting",
+   "drafted": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "commit" }, "placed": { "op": "length", "value": { "op": "path", "path": "placed" } }, "areas": { "op": "path", "path": "areas" }, "digest": { "op": "sha256", "value": { "op": "json-stringify", "value": { "op": "path", "path": "areas" } } } } }
+  }
+ ],
+ "gaps": [
+  { "id": "artifact-from-itself", "objective": "build", "tie": "artifact", "drafted": "observed" }
+ ],
+ "integrations": {
+  "github": { "kernel": "node", "attempts": [{ "status": 502 }, { "status": 200 }] },
+  "git": { "kernel": "node", "attempts": [{ "status": 200 }] },
+  "kernel:node": { "kernel": "node", "attempts": [{ "status": 200 }] },
+  "kernel:java": { "kernel": "java", "attempts": [{ "status": 200 }] },
+  "model": { "kernel": "node", "attempts": [{ "status": 200 }] },
+  "store": { "kernel": "node", "attempts": [{ "status": 200 }] }
+ },
+ "publication": { "faults": [{ "on": "publish", "receipt": "lost" }] },
+ "classes": [
+  { "id": "declaration", "evidence": ["defects"] },
+  { "id": "environment", "evidence": ["integrations", "unanswered"] },
+  { "id": "gap", "evidence": ["gaps"] },
+  { "id": "process", "evidence": ["generations"] }
+ ]
+}

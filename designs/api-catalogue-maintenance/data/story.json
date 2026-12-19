@@ -70,7 +70,13 @@
     "publish-rollback",
     "publish-cost",
     "publish-release",
-    "publish-reach"
+    "publish-reach",
+    "ready-objective",
+    "ready-graph",
+    "ready-compose",
+    "ready-scenarios",
+    "ready-report",
+    "ready-publish"
   ],
   "screens": [
     {
@@ -585,6 +591,54 @@
       "after": "judged",
       "title": "A publication, against what it can reach",
       "note": "One capability published in twenty-six and a half seconds from admission, a second before it: it misses twenty, as the evidence says Publish must through the publisher."
+    },
+    {
+      "scene": "ready-objective",
+      "after": "translate",
+      "title": "The objective",
+      "note": "Eleven scenes of the Foundry, each translated into an acceptance circuit in SEJ, the strip showing every source written."
+    },
+    {
+      "scene": "ready-objective",
+      "after": "placed",
+      "title": "A tie, both ends",
+      "note": "Connect's acceptance with its numbered ties: the expected end read from the Foundry's record by pointer, the observed end the step it checks."
+    },
+    {
+      "scene": "ready-graph",
+      "after": "node",
+      "title": "The dependency graph",
+      "note": "Every node each scene reaches, looked up in the store at generation 93: active, staged, proposed, kernel, provider, sfx-platform, missing."
+    },
+    {
+      "scene": "ready-compose",
+      "after": "compose",
+      "title": "A declaration defect",
+      "note": "The composition apart from the active catalogue, and the step that reads a name nothing gives, before it's repaired."
+    },
+    {
+      "scene": "ready-scenarios",
+      "after": "shared",
+      "title": "Expected beside observed",
+      "note": "Connect's run stopped at measures, the tie between accounting's digest and the one measures reads lit on the circuit."
+    },
+    {
+      "scene": "ready-scenarios",
+      "after": "fill",
+      "title": "A gap filled",
+      "note": "Build's artifact tie read from its records instead of the step it checks, drafted and now side by side."
+    },
+    {
+      "scene": "ready-report",
+      "after": "empty",
+      "title": "The readiness report",
+      "note": "Every scene on the change set beside the same scene on generation 93 alone, and 93's own fixtures, five of them passed with no outcome."
+    },
+    {
+      "scene": "ready-publish",
+      "after": "exercise",
+      "title": "Published and exercised",
+      "note": "Generation 94 published once by its key, activated, and its real integrations exercised: every scene ready."
     }
   ],
   "parts": [
@@ -1004,6 +1058,20 @@
         ["publish-two-people", "teammate"]
       ],
       "tone": "blue"
+    },
+    {
+      "glyph": "verified",
+      "word": "Readiness",
+      "does": "Check a consumer's design before publishing: its scenes as acceptance, the whole dependency graph, the change set composed apart, every scene run with its ties, a report by level, then one generation.",
+      "beats": [
+        ["ready-objective", "translate"],
+        ["ready-graph", "add"],
+        ["ready-compose", "repair"],
+        ["ready-scenarios", "fill"],
+        ["ready-report", "fixtures"],
+        ["ready-publish", "exercise"]
+      ],
+      "tone": "green"
     }
   ],
   "real": [

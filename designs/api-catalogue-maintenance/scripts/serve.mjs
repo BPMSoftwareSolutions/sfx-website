@@ -9,6 +9,7 @@
  * maintenance workbench, whose server it starts beside itself and answers /designs/circuit-maintenance/ from, so the declarations area
  * frames the workbench on this page's own address. Code and JSON are drawn in colour by the coding agent's renderer of the app's editor
  * (designs/coding-agent/js/syntax.js), with the app's lexer it imports and the shared palette, each answered where the repository keeps it, and so is the app's markdown renderer (src/lib/markdown.js) circuit maintenance's lens imports.
+ * The readiness view reads each tie off a run as frontend kernel does (designs/frontend-kernel/js/ties.js), answered where that design keeps it.
  * Nothing is written for a page. Ctrl+C stops both.
  *
  *   node designs/api-catalogue-maintenance/scripts/serve.mjs [--port <port>]    default 4193
@@ -29,10 +30,12 @@ export { DESIGN };
 const BASE = '/designs/api-catalogue-maintenance/';
 /** The circuit engine, served read-only where its design keeps it. */
 const ENGINE = '/designs/circuit-maintenance/';
-const ENGINE_SERVED = ['js/', 'styles/circuit.css'];
+const ENGINE_SERVED = ['js/', 'styles/circuit.css', 'data/glyphs.json'];
 const ART = '/designs/infographic-layer/data/artwork/';
 // Code in colour, as the app's one editor renderer draws it: the coding agent's renderer of it, the app's lexer it imports, and the shared palette.
 const COLOUR = { '/designs/coding-agent/js/syntax.js': 'designs/coding-agent/js/syntax.js', '/src/lib/source-syntax.js': 'src/lib/source-syntax.js', '/css/workbench-learning.css': 'public/css/workbench-learning.css', '/src/lib/markdown.js': 'src/lib/markdown.js', '/src/lib/html.js': 'src/lib/html.js' };
+// A tie read off a run, as frontend kernel reads it (the readiness view's board).
+const TIES = { '/designs/frontend-kernel/js/ties.js': 'designs/frontend-kernel/js/ties.js' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 const SERVED = ['index.html', 'prototype.html', 'js/', 'styles/', 'data/', 'contracts/'];
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
@@ -73,6 +76,20 @@ function forward(req, res, base) {
 /** @param {http.ServerResponse} res @param {number} status @param {string} type @param {string | Buffer} body */
 const send = (res, status, type, body) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
 
+/**
+ * The file a module's address is answered with from disk, or null when nothing here answers it: the pages' modules and their JSON, the
+ * circuit engine's, and the shared ones answered where the repository keeps them. The design's check walks the pages' imports with it.
+ * @param {string} p an address's path
+ */
+export function moduleFileOf(p) {
+  if (Object.hasOwn(COLOUR, p)) return path.join(ROOT, COLOUR[/** @type {keyof COLOUR} */ (p)]);
+  if (Object.hasOwn(TIES, p)) return path.join(ROOT, TIES[/** @type {keyof TIES} */ (p)]);
+  const [base, dir, served] = p.startsWith(ENGINE) ? [ENGINE, path.join(ROOT, ENGINE), ENGINE_SERVED] : p.startsWith(BASE) ? [BASE, DESIGN, SERVED] : [null, '', []];
+  if (!base) return null;
+  const rel = p.slice(base.length), file = path.resolve(dir, rel);
+  return served.some((s) => (s.endsWith('/') ? rel.startsWith(s) : rel === s)) && file.startsWith(path.resolve(dir) + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile() ? file : null;
+}
+
 /** @param {http.IncomingMessage} req @param {http.ServerResponse} res */
 function answer(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'GET only');
@@ -87,6 +104,7 @@ function answer(req, res) {
     return res.end(fs.readFileSync(file));
   }
   if (Object.hasOwn(COLOUR, p)) return send(res, 200, TYPES[/** @type {keyof TYPES} */ (path.extname(p))], fs.readFileSync(path.join(ROOT, COLOUR[/** @type {keyof COLOUR} */ (p)])));
+  if (Object.hasOwn(TIES, p)) return send(res, 200, TYPES['.js'], fs.readFileSync(path.join(ROOT, TIES[/** @type {keyof TIES} */ (p)])));
   if (p.startsWith(ENGINE) && workbench) return forward(req, res, new URL(workbench.url).origin);
   if (p.startsWith(ENGINE)) {
     const rel = p.slice(ENGINE.length), dir = path.join(ROOT, ENGINE), file = path.resolve(dir, rel);

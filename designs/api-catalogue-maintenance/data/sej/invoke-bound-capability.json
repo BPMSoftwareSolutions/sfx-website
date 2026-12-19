@@ -1,0 +1,49 @@
+{
+ "id": "invoke-bound-capability",
+ "revision": 1,
+ "intent": "Call a capability bound to a step on another kernel over HTTP, its own expression run there, and keep the call with its request, its answer and the receipt the kernel gives; a call the kernel never answers is kept as unanswered.",
+ "given": [
+  { "name": "capability", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "kernel", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "via", "type": "string", "schema": { "enum": ["http"] } },
+  { "name": "request", "type": "object", "schema": { "type": "object" } }
+ ],
+ "providers": [
+  {
+   "id": "kernel-http-call",
+   "request": { "type": "object", "required": ["kernel", "capability", "via", "request"], "properties": { "kernel": { "type": "string", "minLength": 1 }, "capability": { "type": "string", "minLength": 1 }, "via": { "enum": ["http"] }, "request": { "type": "object" } } },
+   "answer": { "type": "object", "required": ["answered"], "properties": { "answered": { "type": "boolean" }, "answer": {}, "receipt": { "type": "object", "required": ["kernel", "runs", "status"], "properties": { "kernel": { "type": "string" }, "runs": { "type": "object", "required": ["module", "export"], "properties": { "module": { "type": "string" }, "export": { "type": "string" } } }, "status": { "type": "integer" } } } } }
+  }
+ ],
+ "steps": [
+  { "name": "call", "provider": "kernel-http-call", "expression": { "op": "object", "fields": { "kernel": { "op": "path", "path": "kernel" }, "capability": { "op": "path", "path": "capability" }, "via": { "op": "path", "path": "via" }, "request": { "op": "path", "path": "request" } } } },
+  { "name": "kept", "expression": { "op": "object", "fields": {
+   "capability": { "op": "path", "path": "capability" },
+   "kernel": { "op": "path", "path": "kernel" },
+   "request": { "op": "path", "path": "request" },
+   "answered": { "op": "path", "path": "call.answered" },
+   "answer": { "op": "path", "path": "call.answer" },
+   "receipt": { "op": "path", "path": "call.receipt" }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "ANSWERED", "classification": "success", "when": { "op": "if", "when": { "op": "path", "path": "call.answered" }, "then": { "op": "equals", "left": { "op": "path", "path": "call.receipt.runs.export" }, "right": { "op": "path", "path": "capability" } }, "else": { "op": "literal", "value": false } } },
+  { "id": "WRONG_RECEIPT", "classification": "failure", "when": { "op": "if", "when": { "op": "path", "path": "call.answered" }, "then": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "call.receipt.runs.export" }, "right": { "op": "path", "path": "capability" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } }, "else": { "op": "literal", "value": false } } },
+  { "id": "UNANSWERED", "classification": "failure", "when": { "op": "if", "when": { "op": "path", "path": "call.answered" }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ],
+ "answer": { "type": "object", "required": ["capability", "kernel", "request", "answered"], "properties": { "capability": { "type": "string" }, "kernel": { "type": "string" }, "request": { "type": "object" }, "answered": { "type": "boolean" }, "answer": {}, "receipt": { "type": ["object", "null"] } } },
+ "examples": [
+  {
+   "label": "a step bound to a capability on Node, answered with its receipt",
+   "given": { "capability": "join-words", "kernel": "node", "via": "http", "request": { "left": "a", "right": "b" } },
+   "answers": { "call": { "answered": true, "answer": "a b", "receipt": { "kernel": "node", "runs": { "module": "runtimes/node", "export": "join-words" }, "status": 200 } } },
+   "expect": { "outcome": "ANSWERED" }
+  },
+  {
+   "label": "a call the kernel never answers",
+   "given": { "capability": "join-words", "kernel": "node", "via": "http", "request": { "left": "a", "right": "b" } },
+   "answers": { "call": { "answered": false } },
+   "expect": { "outcome": "UNANSWERED" }
+  }
+ ]
+}

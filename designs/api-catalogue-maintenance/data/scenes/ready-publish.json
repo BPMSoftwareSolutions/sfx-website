@@ -1,0 +1,77 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "ready-publish",
+  "short": "Publication",
+  "title": "Readiness, step six: the change set published as one generation, activated, and its real integrations exercised",
+  "about": "Only now is anything published: the whole change set as one generation, not one capability at a time. The connection drops before the receipt returns, and asking again by the same key finds it already published, so nothing is written twice. Activation verifies fresh only what the change touches and reuses the rest from generation 93's run; the five fixtures that answered nothing run fresh and still prove nothing. Then the real integrations are exercised, GitHub failing once and answering on the retry, and every scene is ready.",
+  "covers": [
+    "readiness",
+    "publish",
+    "activate",
+    "lost",
+    "retry",
+    "evidence"
+  ],
+  "start": {
+    "after": "ready-report"
+  },
+  "chapters": [
+    {
+      "id": "publish",
+      "title": "Publish",
+      "beats": [
+        {
+          "id": "publish",
+          "say": "Publish the whole change set as one generation. The connection drops before the receipt comes back.",
+          "do": [
+            {
+              "click": "ready:publish"
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "say": "Ask again, by the same key. The publisher answers that it's already published, as generation 94, so nothing is written twice.",
+          "do": [
+            {
+              "click": "ready:again"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activate",
+      "title": "Activate and exercise",
+      "beats": [
+        {
+          "id": "activate",
+          "say": "Activate 94. What the change set touches runs fresh, and so does anything whose evidence is incomplete. Every other fixture is reused from generation 93's run.",
+          "do": [
+            {
+              "click": "ready:activate"
+            }
+          ]
+        },
+        {
+          "id": "findings",
+          "say": "The five that answered nothing run fresh too, and they still reach no outcome. They're findings, not passes.",
+          "do": [
+            {
+              "hover": "tile:p-findings"
+            }
+          ]
+        },
+        {
+          "id": "exercise",
+          "say": "Now exercise the real integrations. GitHub answers 502 first and 200 on the retry, the end to end ties are judged against the real providers, and every scene is ready.",
+          "do": [
+            {
+              "click": "ready:exercise"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

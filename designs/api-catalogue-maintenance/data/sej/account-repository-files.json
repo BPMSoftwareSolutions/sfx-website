@@ -1,0 +1,57 @@
+{
+ "id": "account-repository-files",
+ "revision": 2,
+ "intent": "Place every file of a repository read at a commit in exactly one area, by the first of the foundry's accounting rules its path matches, the last rule taking what no other does, and answer the count of each area with the digest of that accounting minted over its canonical JSON.",
+ "given": [
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "commit", "type": "string", "schema": { "type": "string", "minLength": 7 } },
+  { "name": "files", "type": "array", "schema": { "type": "array", "items": { "type": "string" } } }
+ ],
+ "steps": [
+  {
+   "name": "placed",
+   "expression": { "op": "map", "from": { "op": "path", "path": "files" }, "as": "f", "value":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": "src/(test|desktop-test)/.*" }, "then": { "op": "literal", "value": "tests" }, "else":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": "src/main/java/.*\\.java" }, "then": { "op": "literal", "value": "code" }, "else":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": "src/desktop/java/.*\\.java" }, "then": { "op": "literal", "value": "desktop" }, "else":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": ".*\\.sql" }, "then": { "op": "literal", "value": "database" }, "else":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": "src/main/resources/contracts/.*" }, "then": { "op": "literal", "value": "contracts" }, "else":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": "src/main/resources/(policy|authority)/.*|.*\\.(properties|ya?ml)" }, "then": { "op": "literal", "value": "configuration" }, "else":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": "src/main/resources/(templates|static)/.*|src/desktop/resources/.*" }, "then": { "op": "literal", "value": "screens" }, "else":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": "src/main/resources/content/.*" }, "then": { "op": "literal", "value": "content" }, "else":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": "docs/.*|.*\\.md" }, "then": { "op": "literal", "value": "documents" }, "else":
+    { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "f" }, "pattern": "scripts/.*" }, "then": { "op": "literal", "value": "scripts" }, "else":
+    { "op": "literal", "value": "build" } } } } } } } } } } }
+   }
+  },
+  {
+   "name": "areas",
+   "expression": { "op": "object-from-entries", "value": { "op": "map", "from": { "op": "literal", "value": ["tests", "code", "desktop", "database", "contracts", "configuration", "screens", "content", "documents", "scripts", "build"] }, "as": "a", "value": { "op": "object", "fields": {
+    "key": { "op": "path", "from": "a" },
+    "value": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "placed" }, "as": "p", "where": { "op": "equals", "left": { "op": "path", "from": "p" }, "right": { "op": "path", "from": "a" } } } }
+   } } } }
+  },
+  {
+   "name": "accounting",
+   "expression": { "op": "object", "fields": {
+    "repository": { "op": "path", "path": "repository" },
+    "commit": { "op": "path", "path": "commit" },
+    "placed": { "op": "length", "value": { "op": "path", "path": "placed" } },
+    "areas": { "op": "path", "path": "areas" },
+    "digest": { "op": "sha256", "value": { "op": "json-canonical", "value": { "op": "path", "path": "areas" } } }
+   } }
+  }
+ ],
+ "outcomes": [
+  { "id": "ACCOUNTED", "when": { "op": "equals", "left": { "op": "path", "path": "accounting.placed" }, "right": { "op": "length", "value": { "op": "path", "path": "files" } } } },
+  { "id": "UNPLACED", "when": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "path": "files" } }, "right": { "op": "path", "path": "accounting.placed" } } }
+ ],
+ "answer": { "type": "object", "required": ["repository", "commit", "placed", "areas", "digest"], "properties": { "repository": { "type": "string" }, "commit": { "type": "string" }, "placed": { "type": "integer" }, "areas": { "type": "object" }, "digest": { "type": "string" } } },
+ "examples": [
+  {
+   "label": "the pilot's seven files",
+   "given": { "repository": "tiny-svg-editor", "commit": "fe49bb40c12d551e304fd48560f25be55365f81c", "files": [".github/workflows/release.yml", "README.md", "package.json", "src/index.ts", "test/index.test.ts", "tsconfig.build.json", "vitest.config.ts"] },
+   "expect": { "outcome": "ACCOUNTED" }
+  }
+ ]
+}

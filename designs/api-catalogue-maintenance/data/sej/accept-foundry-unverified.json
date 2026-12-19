@@ -1,0 +1,1027 @@
+{
+ "id": "accept-foundry-unverified",
+ "revision": 1,
+ "intent": "The Foundry's unverified scene, as a circuit its acceptance runs: translate()'s compose step on Node, held on its first fixture, then a dropped connection the comparison must call unverified and never same, then the connection back and the fixture holding again.",
+ "given": [
+  {
+   "name": "binding",
+   "type": "object",
+   "schema": {
+    "type": "object",
+    "required": [
+     "capability",
+     "kernel",
+     "via"
+    ],
+    "properties": {
+     "capability": {
+      "type": "string"
+     },
+     "kernel": {
+      "type": "string"
+     },
+     "via": {
+      "enum": [
+       "http"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "held",
+   "type": "object",
+   "schema": {
+    "type": "object",
+    "required": [
+     "launch",
+     "target",
+     "x",
+     "y"
+    ],
+    "properties": {
+     "launch": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string"
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "name": "dropped",
+   "type": "object",
+   "schema": {
+    "type": "object",
+    "required": [
+     "launch",
+     "target",
+     "x",
+     "y"
+    ],
+    "properties": {
+     "launch": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string"
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "name": "back",
+   "type": "object",
+   "schema": {
+    "type": "object",
+    "required": [
+     "launch",
+     "target",
+     "x",
+     "y"
+    ],
+    "properties": {
+     "launch": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string"
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "find-held",
+   "provider": "page-find",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "selector": {
+      "op": "path",
+      "path": "held.target"
+     }
+    }
+   }
+  },
+  {
+   "name": "prior-held",
+   "provider": "page-read-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find-held"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find-held"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     }
+    }
+   }
+  },
+  {
+   "name": "compose-held",
+   "provider": "invoke-bound-capability",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find-held"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "capability": {
+      "op": "path",
+      "path": "binding.capability"
+     },
+     "kernel": {
+      "op": "path",
+      "path": "binding.kernel"
+     },
+     "via": {
+      "op": "path",
+      "path": "binding.via"
+     },
+     "request": {
+      "op": "object",
+      "fields": {
+       "prev": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "path": "prior-held"
+        },
+        "then": {
+         "op": "path",
+         "path": "prior-held"
+        },
+        "else": {
+         "op": "literal",
+         "value": ""
+        }
+       },
+       "x": {
+        "op": "path",
+        "path": "held.x"
+       },
+       "y": {
+        "op": "path",
+        "path": "held.y"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "writing-held",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find-held"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     },
+     "value": {
+      "op": "path",
+      "path": "compose-held.answer"
+     }
+    }
+   }
+  },
+  {
+   "name": "write-held",
+   "provider": "page-write-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "compose-held.answered"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "path",
+    "path": "writing-held"
+   }
+  },
+  {
+   "name": "ran-held",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "result": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find-held"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose-held.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": true
+       },
+       "else": {
+        "op": "literal",
+        "value": null
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "writes": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose-held.answered"
+      },
+      "then": {
+       "op": "array",
+       "items": [
+        {
+         "op": "path",
+         "path": "writing-held"
+        }
+       ]
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "unanswered": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find-held"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose-held.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": []
+       },
+       "else": {
+        "op": "literal",
+        "value": [
+         "compose"
+        ]
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "sent": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose-held"
+      },
+      "then": {
+       "op": "literal",
+       "value": 1
+      },
+      "else": {
+       "op": "literal",
+       "value": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "parity-held",
+   "provider": "compare-circuit-parity",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "launch": {
+      "op": "path",
+      "path": "held.launch"
+     },
+     "circuit": {
+      "op": "path",
+      "path": "ran-held"
+     }
+    }
+   }
+  },
+  {
+   "name": "find-dropped",
+   "provider": "page-find",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "selector": {
+      "op": "path",
+      "path": "dropped.target"
+     }
+    }
+   }
+  },
+  {
+   "name": "prior-dropped",
+   "provider": "page-read-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find-dropped"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find-dropped"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     }
+    }
+   }
+  },
+  {
+   "name": "compose-dropped",
+   "provider": "invoke-bound-capability",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find-dropped"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "capability": {
+      "op": "path",
+      "path": "binding.capability"
+     },
+     "kernel": {
+      "op": "path",
+      "path": "binding.kernel"
+     },
+     "via": {
+      "op": "path",
+      "path": "binding.via"
+     },
+     "request": {
+      "op": "object",
+      "fields": {
+       "prev": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "path": "prior-dropped"
+        },
+        "then": {
+         "op": "path",
+         "path": "prior-dropped"
+        },
+        "else": {
+         "op": "literal",
+         "value": ""
+        }
+       },
+       "x": {
+        "op": "path",
+        "path": "dropped.x"
+       },
+       "y": {
+        "op": "path",
+        "path": "dropped.y"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "writing-dropped",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find-dropped"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     },
+     "value": {
+      "op": "path",
+      "path": "compose-dropped.answer"
+     }
+    }
+   }
+  },
+  {
+   "name": "write-dropped",
+   "provider": "page-write-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "compose-dropped.answered"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "path",
+    "path": "writing-dropped"
+   }
+  },
+  {
+   "name": "ran-dropped",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "result": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find-dropped"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose-dropped.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": true
+       },
+       "else": {
+        "op": "literal",
+        "value": null
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "writes": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose-dropped.answered"
+      },
+      "then": {
+       "op": "array",
+       "items": [
+        {
+         "op": "path",
+         "path": "writing-dropped"
+        }
+       ]
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "unanswered": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find-dropped"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose-dropped.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": []
+       },
+       "else": {
+        "op": "literal",
+        "value": [
+         "compose"
+        ]
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "sent": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose-dropped"
+      },
+      "then": {
+       "op": "literal",
+       "value": 1
+      },
+      "else": {
+       "op": "literal",
+       "value": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "parity-dropped",
+   "provider": "compare-circuit-parity",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "launch": {
+      "op": "path",
+      "path": "dropped.launch"
+     },
+     "circuit": {
+      "op": "path",
+      "path": "ran-dropped"
+     }
+    }
+   }
+  },
+  {
+   "name": "find-back",
+   "provider": "page-find",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "selector": {
+      "op": "path",
+      "path": "back.target"
+     }
+    }
+   }
+  },
+  {
+   "name": "prior-back",
+   "provider": "page-read-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find-back"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find-back"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     }
+    }
+   }
+  },
+  {
+   "name": "compose-back",
+   "provider": "invoke-bound-capability",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find-back"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "capability": {
+      "op": "path",
+      "path": "binding.capability"
+     },
+     "kernel": {
+      "op": "path",
+      "path": "binding.kernel"
+     },
+     "via": {
+      "op": "path",
+      "path": "binding.via"
+     },
+     "request": {
+      "op": "object",
+      "fields": {
+       "prev": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "path": "prior-back"
+        },
+        "then": {
+         "op": "path",
+         "path": "prior-back"
+        },
+        "else": {
+         "op": "literal",
+         "value": ""
+        }
+       },
+       "x": {
+        "op": "path",
+        "path": "back.x"
+       },
+       "y": {
+        "op": "path",
+        "path": "back.y"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "writing-back",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find-back"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     },
+     "value": {
+      "op": "path",
+      "path": "compose-back.answer"
+     }
+    }
+   }
+  },
+  {
+   "name": "write-back",
+   "provider": "page-write-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "compose-back.answered"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "path",
+    "path": "writing-back"
+   }
+  },
+  {
+   "name": "ran-back",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "result": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find-back"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose-back.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": true
+       },
+       "else": {
+        "op": "literal",
+        "value": null
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "writes": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose-back.answered"
+      },
+      "then": {
+       "op": "array",
+       "items": [
+        {
+         "op": "path",
+         "path": "writing-back"
+        }
+       ]
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "unanswered": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find-back"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose-back.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": []
+       },
+       "else": {
+        "op": "literal",
+        "value": [
+         "compose"
+        ]
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "sent": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose-back"
+      },
+      "then": {
+       "op": "literal",
+       "value": 1
+      },
+      "else": {
+       "op": "literal",
+       "value": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "parity-back",
+   "provider": "compare-circuit-parity",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "launch": {
+      "op": "path",
+      "path": "back.launch"
+     },
+     "circuit": {
+      "op": "path",
+      "path": "ran-back"
+     }
+    }
+   }
+  }
+ ],
+ "outcomes": [
+  {
+   "id": "ACCEPTED",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "path": "parity-held.verdict"
+     },
+     "right": {
+      "op": "literal",
+      "value": "SAME"
+     }
+    },
+    "then": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "parity-dropped.verdict"
+      },
+      "right": {
+       "op": "literal",
+       "value": "UNVERIFIED"
+      }
+     },
+     "then": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "parity-back.verdict"
+      },
+      "right": {
+       "op": "literal",
+       "value": "SAME"
+      }
+     },
+     "else": {
+      "op": "literal",
+      "value": false
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   }
+  },
+  {
+   "id": "NOT_ACCEPTED",
+   "classification": "failure",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "parity-held.verdict"
+      },
+      "right": {
+       "op": "literal",
+       "value": "SAME"
+      }
+     },
+     "then": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "parity-dropped.verdict"
+       },
+       "right": {
+        "op": "literal",
+        "value": "UNVERIFIED"
+       }
+      },
+      "then": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "parity-back.verdict"
+       },
+       "right": {
+        "op": "literal",
+        "value": "SAME"
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "else": {
+      "op": "literal",
+      "value": false
+     }
+    },
+    "then": {
+     "op": "literal",
+     "value": false
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "ready-scenarios",
+  "short": "Scenarios",
+  "title": "Readiness, step four: every scene run on the composition, each tie expected beside observed",
+  "about": "Each acceptance runs through a kernel on the composition, on recorded answers, and every tie compares an expected end read from the Foundry's records with what the run observed. Connect stops where accounting's digest and the one measures reads differ, a second drafted defect, repaired as SEJ. Build passes, but one of its ties is a verification gap: its expected end reads the very step it checks. It is read from its records instead, and every scene passes in isolation.",
+  "covers": [
+    "readiness",
+    "scenarios",
+    "fixture",
+    "evidence",
+    "finding"
+  ],
+  "start": {
+    "after": "ready-compose"
+  },
+  "chapters": [
+    {
+      "id": "run",
+      "title": "Run",
+      "beats": [
+        {
+          "id": "run",
+          "say": "Run all eleven scenes on the composition. Each acceptance runs through a kernel on recorded answers. Eight pass, and three fail.",
+          "do": [
+            {
+              "click": "ready:run"
+            }
+          ]
+        },
+        {
+          "id": "shared",
+          "say": "Connect stops at measures, and so does replace. Press tie four. The digest accounting wrote and the one measures reads differ, because accounting was drafted with a serializer whose key order isn't fixed.",
+          "do": [
+            {
+              "click": "tie:4"
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "say": "Repair account-repository-files. Its digest is taken over canonical JSON now, and connect and replace both pass.",
+          "do": [
+            {
+              "click": "ready:repair"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "title": "A gap in the verification",
+      "beats": [
+        {
+          "id": "build",
+          "say": "Open build. Tie nine reads the same step it checks, so it could never fail. That's a gap in the verification, not a pass.",
+          "do": [
+            {
+              "click": "tile:scene-build"
+            },
+            {
+              "click": "tie:9"
+            }
+          ]
+        },
+        {
+          "id": "fill",
+          "say": "Read it from its records instead. The artifact the Foundry pinned is what the rebuild has to match now, and it holds.",
+          "do": [
+            {
+              "click": "ready:fill"
+            },
+            {
+              "hover": "filled:artifact-from-itself"
+            }
+          ]
+        },
+        {
+          "id": "all",
+          "say": "Every scene passes in isolation now, reconstruct included, its Java read on the Java kernel.",
+          "do": [
+            {
+              "click": "tile:scene-reconstruct"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

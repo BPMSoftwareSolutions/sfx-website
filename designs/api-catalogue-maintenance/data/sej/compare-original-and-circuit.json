@@ -1,0 +1,47 @@
+{
+ "id": "compare-original-and-circuit",
+ "revision": 1,
+ "intent": "Compare the original and a writing of its circuit case by case, on where each ends, the admissions it sends and the rows it writes, and name every member that differs in each case.",
+ "given": [
+  { "name": "writing", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "cases", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["id", "original"], "properties": { "id": { "type": "string" }, "original": { "type": "object", "required": ["ends", "admissions", "rows"] } } } } },
+  { "name": "circuit", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["id", "ends", "admissions", "rows"], "properties": { "id": { "type": "string" }, "ends": { "type": "string" }, "admissions": { "type": "integer" }, "rows": { "type": "array" } } } } }
+ ],
+ "steps": [
+  { "name": "differences", "expression": { "op": "map", "from": { "op": "path", "path": "cases" }, "as": "k", "value": { "op": "let", "bindings": {
+    "ran": { "op": "find", "from": { "op": "path", "path": "circuit" }, "as": "c", "where": { "op": "equals", "left": { "op": "path", "from": "c", "path": "id" }, "right": { "op": "path", "from": "k", "path": "id" } } }
+   }, "value": { "op": "object", "fields": {
+    "case": { "op": "path", "from": "k", "path": "id" },
+    "members": { "op": "filter", "from": { "op": "literal", "value": ["ends", "admissions", "rows"] }, "as": "m", "where": { "op": "equals", "left": { "op": "structural-equals", "left": { "op": "lookup", "value": { "op": "path", "from": "k", "path": "original" }, "path": { "op": "path", "from": "m" } }, "right": { "op": "lookup", "value": { "op": "path", "from": "ran" }, "path": { "op": "path", "from": "m" } } }, "right": { "op": "literal", "value": false } } }
+   } } } } },
+  { "name": "differ", "expression": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "differences" }, "as": "d", "where": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "from": "d", "path": "members" } }, "right": { "op": "literal", "value": 0 } } }, "as": "d", "value": { "op": "path", "from": "d", "path": "case" } } },
+  { "name": "compared", "expression": { "op": "object", "fields": {
+   "writing": { "op": "path", "path": "writing" },
+   "cases": { "op": "length", "value": { "op": "path", "path": "cases" } },
+   "held": { "op": "subtract", "left": { "op": "length", "value": { "op": "path", "path": "cases" } }, "right": { "op": "length", "value": { "op": "path", "path": "differ" } } },
+   "differ": { "op": "path", "path": "differ" },
+   "differences": { "op": "filter", "from": { "op": "path", "path": "differences" }, "as": "d", "where": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "from": "d", "path": "members" } }, "right": { "op": "literal", "value": 0 } } }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "HOLDS", "classification": "success", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "differ" } }, "right": { "op": "literal", "value": 0 } } },
+  { "id": "DIFFERS", "classification": "success", "when": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "path": "differ" } }, "right": { "op": "literal", "value": 0 } } }
+ ],
+ "answer": { "type": "object", "required": ["writing", "cases", "held", "differ", "differences"], "properties": { "writing": { "type": "string" }, "cases": { "type": "integer" }, "held": { "type": "integer" }, "differ": { "type": "array", "items": { "type": "string" } }, "differences": { "type": "array" } } },
+ "examples": [
+  {
+   "label": "a broken contract the circuit ends differently from the original",
+   "given": { "writing": "r1-b3",
+    "cases": [ { "id": "approved-once", "original": { "ends": "ADMITTED", "admissions": 1, "rows": ["SUBMITTING", "ADMITTED"] } }, { "id": "answer-breaks-contract", "original": { "ends": "UNCERTAIN", "admissions": 1, "rows": ["SUBMITTING", "UNCERTAIN"] } } ],
+    "circuit": [ { "id": "approved-once", "ends": "ADMITTED", "admissions": 1, "rows": ["SUBMITTING", "ADMITTED"] }, { "id": "answer-breaks-contract", "ends": "CONTRACT_BROKEN", "admissions": 1, "rows": ["SUBMITTING"] } ] },
+   "expect": { "outcome": "DIFFERS" }
+  },
+  {
+   "label": "every case ends, admits and writes as the original does",
+   "given": { "writing": "r2-b3",
+    "cases": [ { "id": "answer-breaks-contract", "original": { "ends": "UNCERTAIN", "admissions": 1, "rows": ["SUBMITTING", "UNCERTAIN"] } } ],
+    "circuit": [ { "id": "answer-breaks-contract", "ends": "UNCERTAIN", "admissions": 1, "rows": ["SUBMITTING", "UNCERTAIN"] } ] },
+   "expect": { "outcome": "HOLDS" }
+  }
+ ]
+}

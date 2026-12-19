@@ -1,0 +1,83 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "ready-objective",
+  "short": "Objective",
+  "title": "Readiness, step one: every scene of a consumer's design as acceptance it can run",
+  "about": "The Foundry's design has eleven scenes, and generation 93 of the catalogue passes all one hundred of its own fixtures. Readiness asks the other question: can those eleven scenes run? It opens on its own circuit, six steps from the objective to publication. The first step translates each scene into an acceptance circuit written in SEJ, with numbered ties whose expected end is read from the Foundry's records by pointer, never from the step it checks.",
+  "covers": [
+    "readiness",
+    "objective",
+    "evidence"
+  ],
+  "start": {
+    "ready": true
+  },
+  "chapters": [
+    {
+      "id": "objective",
+      "title": "The objective",
+      "beats": [
+        {
+          "id": "overview",
+          "say": "This is readiness. The Foundry's design is checked against the catalogue as it stands at generation 93, with the change set beside it. The circuit along the top is the process itself.",
+          "do": [
+            {
+              "hover": "tile:o-basis"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "say": "Press Objective. The design has eleven scenes, from connecting a repository to committing its replacement, and every scene names the needs it rests on.",
+          "do": [
+            {
+              "click": "operation:objective"
+            }
+          ]
+        },
+        {
+          "id": "translate",
+          "say": "Translate them. Each scene becomes an acceptance circuit, written in SEJ, that plays what the scene shows. The strip shows every source it wrote.",
+          "do": [
+            {
+              "click": "ready:translate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acceptance",
+      "title": "One scene's acceptance",
+      "beats": [
+        {
+          "id": "connect",
+          "say": "Open connect. Its acceptance lists the organization's repositories, reads one, accounts for every file, finds the ways into a method and measures the result.",
+          "do": [
+            {
+              "click": "tile:scene-connect"
+            }
+          ]
+        },
+        {
+          "id": "placed",
+          "say": "Press tie two. Its expected end is the file count the Foundry recorded, read from that record by pointer. Its observed end is what the accounting step places.",
+          "do": [
+            {
+              "click": "tie:2"
+            }
+          ]
+        },
+        {
+          "id": "listed",
+          "say": "Tie five is different. It can only be judged against GitHub itself, so it's an end to end tie, and it waits for the activation.",
+          "do": [
+            {
+              "click": "tie:5"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

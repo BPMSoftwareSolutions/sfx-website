@@ -1,0 +1,42 @@
+{
+ "id": "lock-dependencies",
+ "revision": 1,
+ "intent": "Resolve a working copy's dependencies before its first task with install scripts off, and keep the lock they resolved to by digest, with the tool versions it pins.",
+ "given": [
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "folder", "type": "string", "schema": { "type": "string", "minLength": 1 } }
+ ],
+ "providers": [
+  {
+   "id": "package-manager",
+   "request": { "type": "object", "additionalProperties": false, "required": ["folder", "scripts"], "properties": { "folder": { "type": "string", "minLength": 1 }, "scripts": { "const": false } } },
+   "answer": { "type": "object", "required": ["lock", "toolchain"], "properties": { "lock": { "type": "object", "required": ["path", "digest"], "properties": { "path": { "type": "string" }, "digest": { "type": "string" }, "entries": { "type": "integer" }, "tracked": { "type": "boolean" } } }, "toolchain": { "type": "array" } } }
+  }
+ ],
+ "steps": [
+  { "name": "install", "provider": "package-manager", "expression": { "op": "object", "fields": { "folder": { "op": "path", "path": "folder" }, "scripts": { "op": "literal", "value": false } } } },
+  { "name": "lock", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" },
+   "path": { "op": "path", "path": "install.lock.path" },
+   "digest": { "op": "path", "path": "install.lock.digest" },
+   "entries": { "op": "path", "path": "install.lock.entries" },
+   "tracked": { "op": "path", "path": "install.lock.tracked" },
+   "tools": { "op": "map", "from": { "op": "path", "path": "install.toolchain" }, "as": "t", "value": { "op": "object", "fields": { "id": { "op": "path", "from": "t", "path": "id" }, "version": { "op": "path", "from": "t", "path": "version" } } } }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "LOCKED", "when": { "op": "matches", "value": { "op": "path", "path": "lock.digest" }, "pattern": "sha256:[0-9a-f]{64}" } },
+  { "id": "UNLOCKED", "classification": "failure", "when": { "op": "equals", "left": { "op": "path", "path": "lock.digest" }, "right": { "op": "literal", "value": null } } }
+ ],
+ "answer": { "type": "object", "required": ["repository", "path", "digest", "tools"], "properties": { "repository": { "type": "string" }, "path": { "type": "string" }, "digest": { "type": "string" }, "entries": { "type": "integer" }, "tracked": { "type": "boolean" }, "tools": { "type": "array" } } },
+ "examples": [
+  {
+   "label": "the pilot's dependencies resolved from package.json's ranges, no lock of its own",
+   "given": { "repository": "tiny-svg-editor", "folder": "<workspace>/work/tiny-svg-editor" },
+   "answers": {
+    "install": { "lock": { "path": "package-lock.json", "tracked": false, "digest": "sha256:df6e3d63706dc2fb4fe24ab8d2f264e80c1d5f8de5744d3195ba46d42056d84e", "entries": 222 }, "toolchain": [ { "id": "typescript", "version": "5.9.3" }, { "id": "vitest", "version": "2.1.9" } ] }
+   },
+   "expect": { "outcome": "LOCKED" }
+  }
+ ]
+}

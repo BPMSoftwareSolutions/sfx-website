@@ -1,0 +1,78 @@
+{
+ "id": "read-java-into-sej",
+ "revision": 1,
+ "intent": "Read a Java member's forms into SEJ by the reading rules in force at a revision: each form credited to the first rule whose match it meets (a rule, or a plain read), each call named for its provider by the call rule it meets, and every form no rule writes listed by line as a hole the model reads.",
+ "given": [
+  { "name": "method", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "forms", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["line", "node"], "properties": { "line": { "type": "integer" }, "node": { "type": "string" } } } } },
+  { "name": "profiles", "type": "array", "schema": { "type": "array", "items": { "type": "string" }, "minItems": 1 } },
+  { "name": "revision", "type": "integer", "schema": { "type": "integer", "minimum": 1 } }
+ ],
+ "providers": [
+  {
+   "id": "java-reading-rules",
+   "request": { "type": "object", "required": ["language", "profiles", "revision"], "properties": { "language": { "type": "string" }, "profiles": { "type": "array" }, "revision": { "type": "integer" } } },
+   "answer": { "type": "object", "required": ["statements", "calls"], "properties": { "statements": { "type": "array" }, "calls": { "type": "array" } } }
+  }
+ ],
+ "steps": [
+  { "name": "rules", "provider": "java-reading-rules", "expression": { "op": "object", "fields": { "language": { "op": "literal", "value": "java" }, "profiles": { "op": "path", "path": "profiles" }, "revision": { "op": "path", "path": "revision" } } } },
+  { "name": "in-force", "expression": { "op": "object", "fields": {
+   "statements": { "op": "filter", "from": { "op": "path", "path": "rules.statements" }, "as": "r", "where": { "op": "if", "when": { "op": "includes", "in": { "op": "path", "path": "profiles" }, "value": { "op": "path", "from": "r", "path": "profile" } }, "then": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "r", "path": "since" }, "right": { "op": "path", "path": "revision" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } }, "else": { "op": "literal", "value": false } } },
+   "calls": { "op": "filter", "from": { "op": "path", "path": "rules.calls" }, "as": "r", "where": { "op": "if", "when": { "op": "includes", "in": { "op": "path", "path": "profiles" }, "value": { "op": "path", "from": "r", "path": "profile" } }, "then": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "r", "path": "since" }, "right": { "op": "path", "path": "revision" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } }, "else": { "op": "literal", "value": false } } }
+  } } },
+  { "name": "credits", "expression": { "op": "map", "from": { "op": "path", "path": "forms" }, "as": "f", "value": { "op": "let", "bindings": {
+    "rule": { "op": "find", "from": { "op": "path", "path": "in-force.statements" }, "as": "r", "where": { "op": "every", "from": { "op": "object-entries", "value": { "op": "path", "from": "r", "path": "match" } }, "as": "e", "where":
+     { "op": "let", "bindings": { "v": { "op": "lookup", "value": { "op": "path", "from": "f" }, "path": { "op": "path", "from": "e", "path": "key" } } }, "value":
+      { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "e", "path": "value" }, "pattern": "\\^.*" },
+       "then": { "op": "let", "bindings": { "s": { "op": "format", "template": "{v}\u0001{p}", "values": { "v": { "op": "path", "from": "v" }, "p": { "op": "path", "from": "e", "path": "value" } } } }, "value": { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "s" }, "pattern": "([^\\x01]*)\\x01\\^(?:\\1|\\((?:[^|)]*\\|)*\\1(?:\\|[^|)]*)*\\))\\$" }, "then": { "op": "literal", "value": true }, "else": { "op": "matches", "value": { "op": "path", "from": "s" }, "pattern": "([^\\x01]*)\\x01\\^\\(\\?!(?!(?:[^|)]*\\|)*\\1\\$[|)])[^)]*\\)" } } },
+       "else": { "op": "equals", "left": { "op": "path", "from": "v" }, "right": { "op": "path", "from": "e", "path": "value" } } } } } },
+    "call": { "op": "if", "when": { "op": "path", "from": "f", "path": "call" }, "then": { "op": "find", "from": { "op": "path", "path": "in-force.calls" }, "as": "r", "where": { "op": "every", "from": { "op": "object-entries", "value": { "op": "path", "from": "r", "path": "match" } }, "as": "e", "where":
+     { "op": "let", "bindings": { "v": { "op": "lookup", "value": { "op": "path", "from": "f", "path": "call" }, "path": { "op": "path", "from": "e", "path": "key" } } }, "value":
+      { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "e", "path": "value" }, "pattern": "\\^.*" },
+       "then": { "op": "let", "bindings": { "s": { "op": "format", "template": "{v}\u0001{p}", "values": { "v": { "op": "path", "from": "v" }, "p": { "op": "path", "from": "e", "path": "value" } } } }, "value": { "op": "if", "when": { "op": "matches", "value": { "op": "path", "from": "s" }, "pattern": "([^\\x01]*)\\x01\\^(?:\\1|\\((?:[^|)]*\\|)*\\1(?:\\|[^|)]*)*\\))\\$" }, "then": { "op": "literal", "value": true }, "else": { "op": "matches", "value": { "op": "path", "from": "s" }, "pattern": "([^\\x01]*)\\x01\\^\\(\\?!(?!(?:[^|)]*\\|)*\\1\\$[|)])[^)]*\\)" } } },
+       "else": { "op": "equals", "left": { "op": "path", "from": "v" }, "right": { "op": "path", "from": "e", "path": "value" } } } } } }, "else": { "op": "literal", "value": null } }
+   }, "value": { "op": "object", "fields": {
+    "line": { "op": "path", "from": "f", "path": "line" },
+    "node": { "op": "path", "from": "f", "path": "node" },
+    "rule": { "op": "path", "from": "rule", "path": "id" },
+    "by": { "op": "if", "when": { "op": "path", "from": "rule" }, "then": { "op": "if", "when": { "op": "path", "from": "rule", "path": "plain" }, "then": { "op": "literal", "value": "plain" }, "else": { "op": "literal", "value": "rule" } }, "else": { "op": "literal", "value": "model" } },
+    "provider": { "op": "if", "when": { "op": "path", "from": "call" }, "then": { "op": "if", "when": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "from": "call", "path": "provider" } }, "right": { "op": "literal", "value": "string" } }, "then": { "op": "path", "from": "call", "path": "provider" }, "else": { "op": "join", "separator": ".", "value": { "op": "map", "from": { "op": "path", "from": "call", "path": "provider.$join" }, "as": "part", "value": { "op": "lookup", "value": { "op": "path", "from": "f", "path": "call" }, "path": { "op": "path", "from": "part" } } } } }, "else": { "op": "literal", "value": null } },
+    "call": { "op": "path", "from": "f", "path": "call" }
+   } } } } },
+  { "name": "holes", "expression": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "credits" }, "as": "c", "where": { "op": "equals", "left": { "op": "path", "from": "c", "path": "by" }, "right": { "op": "literal", "value": "model" } } }, "as": "c", "value": { "op": "format", "template": "{l}", "values": { "l": { "op": "path", "from": "c", "path": "line" } } } } },
+  { "name": "reading", "expression": { "op": "object", "fields": {
+   "method": { "op": "path", "path": "method" },
+   "revision": { "op": "path", "path": "revision" },
+   "credited": { "op": "length", "value": { "op": "path", "path": "credits" } },
+   "byRule": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "credits" }, "as": "c", "where": { "op": "equals", "left": { "op": "path", "from": "c", "path": "by" }, "right": { "op": "literal", "value": "rule" } } } },
+   "plain": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "credits" }, "as": "c", "where": { "op": "equals", "left": { "op": "path", "from": "c", "path": "by" }, "right": { "op": "literal", "value": "plain" } } } },
+   "model": { "op": "length", "value": { "op": "path", "path": "holes" } },
+   "holes": { "op": "path", "path": "holes" },
+   "forms": { "op": "path", "path": "credits" }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "READ", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "credits" } }, "right": { "op": "length", "value": { "op": "path", "path": "forms" } } } },
+  { "id": "UNREAD", "classification": "failure", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "credits" } }, "right": { "op": "length", "value": { "op": "path", "path": "forms" } } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ],
+ "answer": { "type": "object", "required": ["method", "revision", "credited", "holes", "forms"], "properties": { "method": { "type": "string" }, "revision": { "type": "integer" }, "credited": { "type": "integer" }, "byRule": { "type": "integer" }, "plain": { "type": "integer" }, "model": { "type": "integer" }, "holes": { "type": "array", "items": { "type": "string" } }, "forms": { "type": "array" } } },
+ "examples": [
+  {
+   "label": "a guard by rule, a call named by its collaborator, and an unchecked catch no rule writes yet",
+   "given": { "method": "approve", "profiles": ["java"], "revision": 1, "forms": [ { "line": 4, "node": "If", "then": "throw", "else": "none" }, { "line": 5, "node": "Expr", "expr": "effect", "call": { "object": "collaborator", "field": "identity", "method": "current", "args": {} } }, { "line": 9, "node": "Catch", "types": "RuntimeException" } ] },
+   "answers": {
+    "rules": {
+     "statements": [
+      { "id": "guard-throw", "profile": "java", "since": 1, "match": { "node": "If", "then": "throw", "else": "none" } },
+      { "id": "check-call", "profile": "java", "since": 1, "match": { "node": "Expr", "expr": "effect" } },
+      { "id": "catch-declared", "profile": "java", "since": 1, "match": { "node": "Catch", "types": "^(?!RuntimeException$|Exception$|Throwable$)" } },
+      { "id": "catch-unchecked", "profile": "java", "since": 2, "match": { "node": "Catch", "types": "^(RuntimeException|Exception|Throwable)$" } }
+     ],
+     "calls": [ { "id": "collaborator-call", "profile": "java", "since": 1, "match": { "object": "collaborator" }, "provider": { "$join": ["field", "method"] } } ]
+    }
+   },
+   "expect": { "outcome": "READ" }
+  }
+ ]
+}

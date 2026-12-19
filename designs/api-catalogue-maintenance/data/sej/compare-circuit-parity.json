@@ -1,0 +1,63 @@
+{
+ "id": "compare-circuit-parity",
+ "revision": 1,
+ "intent": "Compare a transformed circuit's run with the original's launch on the same case: what it returns, each attribute it changes and the element after, its writes applied to the element the launch's page held; a call no answer reached makes it unverified, never same.",
+ "given": [
+  { "name": "launch", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "circuit", "type": "object", "schema": { "type": "object", "required": ["result", "writes", "unanswered"], "properties": { "result": { "type": ["boolean", "null"] }, "writes": { "type": "array", "items": { "type": "object", "required": ["name", "value"], "properties": { "name": { "type": "string" }, "value": { "type": "string" } } } }, "unanswered": { "type": "array", "items": { "type": "string" } } } } }
+ ],
+ "providers": [
+  {
+   "id": "read-launch",
+   "request": { "type": "object", "required": ["launch"], "properties": { "launch": { "type": "string", "minLength": 1 } } },
+   "answer": { "type": "object", "required": ["observed", "element"], "properties": { "observed": { "type": "object", "required": ["result", "changes", "attributes"], "properties": { "result": { "type": "boolean" }, "changes": { "type": "array", "items": { "type": "string" } }, "attributes": { "type": "array" } } }, "element": { "type": "array" } } }
+  }
+ ],
+ "steps": [
+  { "name": "original", "provider": "read-launch", "expression": { "op": "object", "fields": { "launch": { "op": "path", "path": "launch" } } } },
+  { "name": "after", "expression": { "op": "flat-map", "from": { "op": "array", "items": [
+   { "op": "map", "from": { "op": "path", "path": "original.element" }, "as": "a", "value": { "op": "array", "items": [
+    { "op": "path", "from": "a", "path": "0" },
+    { "op": "let", "bindings": { "w": { "op": "find", "from": { "op": "path", "path": "circuit.writes" }, "as": "w", "where": { "op": "equals", "left": { "op": "path", "from": "w", "path": "name" }, "right": { "op": "path", "from": "a", "path": "0" } } } }, "value": { "op": "if", "when": { "op": "path", "from": "w" }, "then": { "op": "path", "from": "w", "path": "value" }, "else": { "op": "path", "from": "a", "path": "1" } } }
+   ] } },
+   { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "circuit.writes" }, "as": "w", "where": { "op": "if", "when": { "op": "some", "from": { "op": "path", "path": "original.element" }, "as": "a", "where": { "op": "equals", "left": { "op": "path", "from": "a", "path": "0" }, "right": { "op": "path", "from": "w", "path": "name" } } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }, "as": "w", "value": { "op": "array", "items": [ { "op": "path", "from": "w", "path": "name" }, { "op": "path", "from": "w", "path": "value" } ] } }
+  ] }, "as": "part", "value": { "op": "path", "from": "part" } } },
+  { "name": "changes", "expression": { "op": "unique", "value": { "op": "map", "from": { "op": "path", "path": "circuit.writes" }, "as": "w", "value": { "op": "path", "from": "w", "path": "name" } } } },
+  { "name": "observed", "expression": { "op": "object", "fields": { "result": { "op": "path", "path": "circuit.result" }, "changes": { "op": "path", "path": "changes" }, "attributes": { "op": "path", "path": "after" } } } },
+  { "name": "differs", "expression": { "op": "if", "when": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "path": "circuit.unanswered" } }, "right": { "op": "literal", "value": 0 } }, "then": { "op": "literal", "value": [] }, "else": { "op": "filter", "from": { "op": "literal", "value": ["result", "changes", "attributes"] }, "as": "f", "where": { "op": "if", "when": { "op": "structural-equals", "left": { "op": "lookup", "value": { "op": "path", "path": "original.observed" }, "path": { "op": "path", "from": "f" } }, "right": { "op": "lookup", "value": { "op": "path", "path": "observed" }, "path": { "op": "path", "from": "f" } } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } } } },
+  { "name": "verdict", "expression": { "op": "object", "fields": {
+   "launch": { "op": "path", "path": "launch" },
+   "verdict": { "op": "if", "when": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "path": "circuit.unanswered" } }, "right": { "op": "literal", "value": 0 } }, "then": { "op": "literal", "value": "UNVERIFIED" }, "else": { "op": "if", "when": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "path": "differs" } }, "right": { "op": "literal", "value": 0 } }, "then": { "op": "literal", "value": "DIFFERS" }, "else": { "op": "literal", "value": "SAME" } } },
+   "original": { "op": "path", "path": "original.observed" },
+   "circuit": { "op": "path", "path": "observed" },
+   "differs": { "op": "path", "path": "differs" },
+   "unanswered": { "op": "path", "path": "circuit.unanswered" }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "SAME", "classification": "success", "when": { "op": "equals", "left": { "op": "path", "path": "verdict.verdict" }, "right": { "op": "literal", "value": "SAME" } } },
+  { "id": "DIFFERS", "classification": "failure", "when": { "op": "equals", "left": { "op": "path", "path": "verdict.verdict" }, "right": { "op": "literal", "value": "DIFFERS" } } },
+  { "id": "UNVERIFIED", "classification": "failure", "when": { "op": "equals", "left": { "op": "path", "path": "verdict.verdict" }, "right": { "op": "literal", "value": "UNVERIFIED" } } }
+ ],
+ "answer": { "type": "object", "required": ["launch", "verdict", "original", "circuit", "differs", "unanswered"], "properties": { "launch": { "type": "string" }, "verdict": { "enum": ["SAME", "DIFFERS", "UNVERIFIED"] }, "original": { "type": "object" }, "circuit": { "type": "object" }, "differs": { "type": "array", "items": { "type": "string" } }, "unanswered": { "type": "array", "items": { "type": "string" } } } },
+ "examples": [
+  {
+   "label": "a circuit that writes the same new transform the original's launch left",
+   "given": { "launch": "move-1-2", "circuit": { "result": true, "writes": [ { "name": "transform", "value": "translate(1, 2)" } ], "unanswered": [] } },
+   "answers": { "original": { "observed": { "result": true, "changes": ["transform"], "attributes": [["id", "r"], ["transform", "translate(1, 2)"]] }, "element": [["id", "r"]] } },
+   "expect": { "outcome": "SAME" }
+  },
+  {
+   "label": "a circuit that writes a different text for the same attribute",
+   "given": { "launch": "move-1-2", "circuit": { "result": true, "writes": [ { "name": "transform", "value": "translate(1,2)" } ], "unanswered": [] } },
+   "answers": { "original": { "observed": { "result": true, "changes": ["transform"], "attributes": [["id", "r"], ["transform", "translate(1, 2)"]] }, "element": [["id", "r"]] } },
+   "expect": { "outcome": "DIFFERS" }
+  },
+  {
+   "label": "a circuit whose call got no answer",
+   "given": { "launch": "move-1-2", "circuit": { "result": null, "writes": [], "unanswered": ["compose"] } },
+   "answers": { "original": { "observed": { "result": true, "changes": ["transform"], "attributes": [["id", "r"], ["transform", "translate(1, 2)"]] }, "element": [["id", "r"]] } },
+   "expect": { "outcome": "UNVERIFIED" }
+  }
+ ]
+}

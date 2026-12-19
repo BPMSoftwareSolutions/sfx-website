@@ -1,0 +1,26 @@
+{
+ "id": "find-ways-in",
+ "revision": 1,
+ "intent": "Find a repository's ways in to one method: every call site the reading found that calls it, each a way in that binds the capability the method becomes by reference.",
+ "given": [
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "method", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "sites", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["file", "line", "member"], "properties": { "file": { "type": "string" }, "line": { "type": "integer" }, "member": { "type": "string" } } } } }
+ ],
+ "steps": [
+  { "name": "ways", "expression": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "sites" }, "as": "s", "where": { "op": "equals", "left": { "op": "path", "from": "s", "path": "member" }, "right": { "op": "path", "path": "method" } } }, "as": "s", "value": { "op": "object", "fields": { "file": { "op": "path", "from": "s", "path": "file" }, "line": { "op": "path", "from": "s", "path": "line" }, "binds": { "op": "path", "path": "method" } } } } },
+  { "name": "found", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "capability": { "op": "path", "path": "method" }, "ways": { "op": "path", "path": "ways" } } } }
+ ],
+ "outcomes": [
+  { "id": "FOUND", "when": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "path": "ways" } }, "right": { "op": "literal", "value": 0 } } },
+  { "id": "NO_WAY_IN", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "ways" } }, "right": { "op": "literal", "value": 0 } } }
+ ],
+ "answer": { "type": "object", "required": ["repository", "capability", "ways"], "properties": { "repository": { "type": "string" }, "capability": { "type": "string" }, "ways": { "type": "array" } } },
+ "examples": [
+  {
+   "label": "a controller and a desktop action that both approve",
+   "given": { "repository": "sfx-springboot", "method": "approve", "sites": [ { "file": "src/main/java/com/sidefx/consumer/web/WorkbenchController.java", "line": 99, "member": "approve" }, { "file": "src/desktop/java/com/sidefx/consumer/desktop/DesktopWorkbench.java", "line": 252, "member": "stage" }, { "file": "src/desktop/java/com/sidefx/consumer/desktop/RecordActions.java", "line": 54, "member": "approve" } ] },
+   "expect": { "outcome": "FOUND" }
+  }
+ ]
+}

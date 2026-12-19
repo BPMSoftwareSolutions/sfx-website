@@ -1,0 +1,54 @@
+{
+ "id": "accept-foundry-replace",
+ "revision": 1,
+ "intent": "The Foundry's replace scene as a circuit: cases derived from a method's tests and branches, original and circuit compared on each, a rule learned from the difference, measures over the accounting, and the replacement committed on the person's word and retested.",
+ "given": [
+  { "name": "organization", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "credentialRef", "type": "string", "schema": { "type": "string", "pattern": "^vault:" } },
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "method", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "file", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "tests", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "before", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "after", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "rules", "type": "integer", "schema": { "type": "integer", "minimum": 1 } },
+  { "name": "boundary", "type": "integer", "schema": { "type": "integer", "minimum": 1 } },
+  { "name": "catch", "type": "object", "schema": { "type": "object", "required": ["source", "step"] } },
+  { "name": "pinsPath", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "authorized", "type": "boolean", "schema": { "type": "boolean" } }
+ ],
+ "steps": [
+  { "name": "read", "provider": "read-source-repository", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" } } } },
+  { "name": "reading", "provider": "read-source-file", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "path": { "op": "path", "path": "tests" } } } },
+  { "name": "cases", "provider": "derive-cases-from-tests", "expression": { "op": "object", "fields": { "method": { "op": "path", "path": "method" }, "found": { "op": "path", "path": "reading.found" } } } },
+  { "name": "original", "provider": "run-original-program", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "method": { "op": "path", "path": "method" }, "cases": { "op": "path", "path": "cases.cases" } } } },
+  { "name": "first", "provider": "java-provider-call", "expression": { "op": "object", "fields": { "writing": { "op": "path", "path": "before" }, "method": { "op": "path", "path": "method" }, "cases": { "op": "path", "path": "cases.cases" } } } },
+  { "name": "differs", "provider": "compare-original-and-circuit", "expression": { "op": "object", "fields": { "writing": { "op": "path", "path": "before" }, "cases": { "op": "path", "path": "original.cases" }, "circuit": { "op": "path", "path": "first.cases" } } } },
+  { "name": "propose", "provider": "name-source-reading", "expression": { "op": "object", "fields": { "writing": { "op": "path", "path": "before" }, "case": { "op": "path", "path": "differs.differ.0" }, "source": { "op": "path", "path": "catch.source" }, "step": { "op": "path", "path": "catch.step" } } } },
+  { "name": "learn", "provider": "learn-reading-rule", "expression": { "op": "object", "fields": { "at": { "op": "path", "path": "rules" }, "rule": { "op": "path", "path": "propose.rule" }, "compared": { "op": "path", "path": "differs" }, "catch": { "op": "path", "path": "catch" } } } },
+  { "name": "rewritten", "provider": "java-provider-call", "expression": { "op": "object", "fields": { "writing": { "op": "path", "path": "after" }, "rules": { "op": "path", "path": "learn.revision.n" }, "method": { "op": "path", "path": "method" }, "cases": { "op": "path", "path": "cases.cases" } } } },
+  { "name": "holds", "provider": "compare-original-and-circuit", "expression": { "op": "object", "fields": { "writing": { "op": "path", "path": "after" }, "cases": { "op": "path", "path": "original.cases" }, "circuit": { "op": "path", "path": "rewritten.cases" } } } },
+  { "name": "accounting", "provider": "account-repository-files", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "files": { "op": "path", "path": "read.files" } } } },
+  { "name": "ways", "provider": "find-ways-in", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "method": { "op": "path", "path": "method" }, "sites": { "op": "path", "path": "read.sites" } } } },
+  { "name": "measures", "provider": "measure-modernization", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "accounting": { "op": "path", "path": "accounting" }, "ways": { "op": "path", "path": "ways.ways" } } } },
+  { "name": "replacement", "provider": "commit-replacement", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" },
+   "base": { "op": "path", "path": "read.commit" },
+   "credentialRef": { "op": "path", "path": "credentialRef" },
+   "authorized": { "op": "path", "path": "authorized" },
+   "file": { "op": "path", "path": "file" },
+   "method": { "op": "path", "path": "method" },
+   "capability": { "op": "path", "path": "rewritten.composition.root" },
+   "pinsPath": { "op": "path", "path": "pinsPath" },
+   "pin": { "op": "object", "fields": { "revision": { "op": "path", "path": "learn.revision.n" }, "boundary": { "op": "path", "path": "boundary" }, "digest": { "op": "path", "path": "rewritten.composition.digest" } } },
+   "modules": { "op": "path", "path": "rewritten.composition.modules" },
+   "verified": { "op": "object", "fields": { "held": { "op": "path", "path": "holds.held" }, "cases": { "op": "path", "path": "holds.cases" } } },
+   "tests": { "op": "unique", "value": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "cases.cases" }, "as": "k", "where": { "op": "equals", "left": { "op": "path", "from": "k", "path": "by" }, "right": { "op": "literal", "value": "test" } } }, "as": "k", "value": { "op": "path", "from": "k", "path": "test" } } }
+  } } },
+  { "name": "retest", "provider": "run-original-program", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "replacement.commit" }, "tests": { "op": "path", "path": "replacement.tests" } } } }
+ ],
+ "outcomes": [
+  { "id": "ACCEPTED", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "holds.held" }, "right": { "op": "path", "path": "holds.cases" } }, "then": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "measures.of" }, "right": { "op": "path", "path": "accounting.digest" } }, "then": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "retest.passed" } }, "right": { "op": "length", "value": { "op": "path", "path": "replacement.tests" } } }, "else": { "op": "literal", "value": false } }, "else": { "op": "literal", "value": false } } },
+  { "id": "NOT_ACCEPTED", "classification": "failure", "when": { "op": "literal", "value": true } }
+ ]
+}

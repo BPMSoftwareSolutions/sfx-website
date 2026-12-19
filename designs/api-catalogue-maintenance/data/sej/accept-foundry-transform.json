@@ -1,0 +1,36 @@
+{
+ "id": "accept-foundry-transform",
+ "revision": 1,
+ "intent": "The Foundry's transform scene, as a circuit its acceptance runs: translate() parsed and read into SEJ by the TypeScript and page profiles, its circuit run on the original's first launch with its page providers on the frontend kernel, and compared with that launch.",
+ "given": [
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "commit", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "file", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "function", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "profiles", "type": "array", "schema": { "type": "array", "items": { "type": "string" } } },
+  { "name": "launch", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "target", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "x", "type": "number", "schema": { "type": "number" } },
+  { "name": "y", "type": "number", "schema": { "type": "number" } }
+ ],
+ "steps": [
+  { "name": "parsed", "provider": "parse-frontend-syntax", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "commit" }, "file": { "op": "path", "path": "file" }, "blank": { "op": "literal", "value": "types" } } } },
+  { "name": "read", "provider": "read-code-into-circuit", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "commit" }, "file": { "op": "path", "path": "file" }, "source": { "op": "path", "path": "parsed.source" }, "function": { "op": "path", "path": "function" }, "profiles": { "op": "path", "path": "profiles" } } } },
+  { "name": "find", "provider": "page-find", "expression": { "op": "object", "fields": { "selector": { "op": "path", "path": "target" } } } },
+  { "name": "prior", "provider": "page-read-attribute", "when": { "op": "if", "when": { "op": "path", "path": "find" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } }, "expression": { "op": "object", "fields": { "element": { "op": "path", "path": "find" }, "name": { "op": "literal", "value": "transform" } } } },
+  { "name": "prev", "expression": { "op": "if", "when": { "op": "path", "path": "prior" }, "then": { "op": "path", "path": "prior" }, "else": { "op": "literal", "value": "" } } },
+  { "name": "next", "expression": { "op": "if", "when": { "op": "trim", "value": { "op": "path", "path": "prev" } }, "then": { "op": "format", "template": "{prev} translate({x}, {y})", "values": { "prev": { "op": "path", "path": "prev" }, "x": { "op": "path", "path": "x" }, "y": { "op": "path", "path": "y" } } }, "else": { "op": "format", "template": "translate({x}, {y})", "values": { "x": { "op": "path", "path": "x" }, "y": { "op": "path", "path": "y" } } } } },
+  { "name": "writing", "expression": { "op": "object", "fields": { "element": { "op": "path", "path": "find" }, "name": { "op": "literal", "value": "transform" }, "value": { "op": "path", "path": "next" } } } },
+  { "name": "write", "provider": "page-write-attribute", "when": { "op": "if", "when": { "op": "path", "path": "find" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } }, "expression": { "op": "path", "path": "writing" } },
+  { "name": "ran", "expression": { "op": "object", "fields": {
+   "result": { "op": "if", "when": { "op": "path", "path": "find" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } },
+   "writes": { "op": "if", "when": { "op": "path", "path": "find" }, "then": { "op": "array", "items": [ { "op": "path", "path": "writing" } ] }, "else": { "op": "literal", "value": [] } },
+   "unanswered": { "op": "literal", "value": [] }
+  } } },
+  { "name": "parity", "provider": "compare-circuit-parity", "expression": { "op": "object", "fields": { "launch": { "op": "path", "path": "launch" }, "circuit": { "op": "path", "path": "ran" } } } }
+ ],
+ "outcomes": [
+  { "id": "ACCEPTED", "when": { "op": "equals", "left": { "op": "path", "path": "parity.verdict" }, "right": { "op": "literal", "value": "SAME" } } },
+  { "id": "NOT_ACCEPTED", "classification": "failure", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "parity.verdict" }, "right": { "op": "literal", "value": "SAME" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "id": "accept-foundry-build",
+ "revision": 1,
+ "intent": "The Foundry's build scene, as a circuit its acceptance runs: a working copy on a recorded lock, its build failing and supplying nothing while its tests pass, the workspace configuration attached outside the tracked source, and the build holding again with its artifact kept in the run's identity.",
+ "given": [
+  { "name": "organization", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "credentialRef", "type": "string", "schema": { "type": "string", "pattern": "^vault:" } },
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "build", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "test", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "entry", "type": "string", "schema": { "type": "string", "minLength": 1 } }
+ ],
+ "providers": [
+  { "id": "workspace-environment", "request": { "type": "object", "required": ["repository", "named"], "properties": { "repository": { "type": "string" }, "named": { "type": "string", "minLength": 1 } } }, "answer": { "type": "object", "required": ["id", "path", "text"] } }
+ ],
+ "steps": [
+  { "name": "read", "provider": "read-source-repository", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" } } } },
+  { "name": "copy", "provider": "make-working-copy", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "install": { "op": "literal", "value": true }, "kept": { "op": "literal", "value": null } } } },
+  { "name": "clean", "provider": "run-project-task", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "folder": { "op": "path", "path": "copy.folder" }, "task": { "op": "path", "path": "build" }, "lock": { "op": "path", "path": "copy.lock" }, "environment": { "op": "literal", "value": [] }, "entry": { "op": "path", "path": "entry" } } } },
+  { "name": "tests", "provider": "run-project-task", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "folder": { "op": "path", "path": "copy.folder" }, "task": { "op": "path", "path": "test" }, "lock": { "op": "path", "path": "copy.lock" }, "environment": { "op": "literal", "value": [] }, "entry": { "op": "path", "path": "entry" } } } },
+  { "name": "offer", "provider": "workspace-environment", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "named": { "op": "path", "path": "clean.problems.0.file" } } } },
+  { "name": "attach", "provider": "attach-environment-file", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "tracked": { "op": "path", "path": "read.files" }, "file": { "op": "path", "path": "offer" } } } },
+  { "name": "rebuild", "provider": "run-project-task", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "folder": { "op": "path", "path": "copy.folder" }, "task": { "op": "path", "path": "build" }, "lock": { "op": "path", "path": "copy.lock" }, "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "entry": { "op": "path", "path": "entry" } } } },
+  { "name": "retest", "provider": "run-project-task", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "folder": { "op": "path", "path": "copy.folder" }, "task": { "op": "path", "path": "test" }, "lock": { "op": "path", "path": "copy.lock" }, "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "entry": { "op": "path", "path": "entry" } } } },
+  { "name": "before", "provider": "keep-run-identity", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "copy.commit" }, "tracked": { "op": "path", "path": "read.kept" }, "saved": { "op": "literal", "value": [] },
+   "environment": { "op": "literal", "value": [] }, "lock": { "op": "path", "path": "copy.lock" }, "artifact": { "op": "path", "path": "clean.artifact" }, "runs": { "op": "literal", "value": [] }
+  } } },
+  { "name": "identity", "provider": "keep-run-identity", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "copy.commit" }, "tracked": { "op": "path", "path": "read.kept" }, "saved": { "op": "literal", "value": [] },
+   "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "lock": { "op": "path", "path": "copy.lock" }, "artifact": { "op": "path", "path": "rebuild.artifact" },
+   "runs": { "op": "array", "items": [ { "op": "object", "fields": { "run": { "op": "path", "path": "clean.run" }, "inputs": { "op": "path", "path": "before.inputs" } } } ] }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "ACCEPTED", "when": { "op": "every", "from": { "op": "array", "items": [ { "op": "equals", "left": { "op": "path", "path": "clean.artifact" }, "right": { "op": "literal", "value": null } }, { "op": "equals", "left": { "op": "path", "path": "identity.artifact.digest" }, "right": { "op": "path", "path": "rebuild.artifact.digest" } } ] }, "as": "b", "where": { "op": "path", "from": "b" } } },
+  { "id": "NOT_ACCEPTED", "classification": "failure", "when": { "op": "if", "when": { "op": "every", "from": { "op": "array", "items": [ { "op": "equals", "left": { "op": "path", "path": "clean.artifact" }, "right": { "op": "literal", "value": null } }, { "op": "equals", "left": { "op": "path", "path": "identity.artifact.digest" }, "right": { "op": "path", "path": "rebuild.artifact.digest" } } ] }, "as": "b", "where": { "op": "path", "from": "b" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ]
+}

@@ -64,6 +64,7 @@ const { findingsAll, stageMet } = await import(pathToFileURL(path.join(DESIGN, '
 const { estimateOf } = await import(pathToFileURL(path.join(DESIGN, 'js/bill.js')).href);
 const PB = await import(pathToFileURL(path.join(DESIGN, 'js/publishing.js')).href);
 const { costOf, publishingLensOf } = await import(pathToFileURL(path.join(DESIGN, 'js/publishing-draw.js')).href);
+const RD = await import(pathToFileURL(path.join(DESIGN, 'js/readiness.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -95,7 +96,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = ['data', 'data/circuits', 'data/scenes', 'data/consumers', 'data/sources/estate', 'data/sources/identity'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = ['data', 'data/circuits', 'data/scenes', 'data/consumers', 'data/sources/estate', 'data/sources/identity', 'data/readiness'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
@@ -517,6 +518,27 @@ const holds = (n, v, where) => { const c = contractOf(n); return c(v) ? [] : (c.
  * kernel's limit; its request carries only what it changes; and each scene ends where it says.
  * @param {string} id @param {any} scene @param {any[]} beats @param {Record<string, any>} after @param {any} S
  */
+/**
+ * A readiness scene ends complete at the stage it leaves open: the objective with every scene translated, the graph with nothing missing,
+ * the composition with nothing found, the scenarios and the report with every scene passing, the publication with every scene ready; and
+ * every receipt it leaves holds the receipt contract.
+ * @param {string} id @param {any} S
+ */
+function readinessHolds(id, S) {
+  const Y = S.Y, objectives = RD.objectivesOf(D), R = RD.reportOf(D, { ...Y, ran: true });
+  /** @type {Record<string, () => string[]>} */
+  const ends = {
+    objective: () => objectives.filter((/** @type {any} */ o) => !Y.world[o.acceptance]).map((/** @type {any} */ o) => `${o.scene} is not translated`),
+    graph: () => RD.graphOf(D, Y).missing.map((/** @type {string} */ m) => `${m} is still missing`),
+    composition: () => RD.compositionOf(D, Y).findings.map((/** @type {any} */ x) => `${x.source}.${x.step}: ${x.rule}`),
+    scenarios: () => R.rows.filter((/** @type {any} */ r) => r.now.state === 'fails' || r.now.state === 'unverified').map((/** @type {any} */ r) => `${r.o.scene} ${r.now.state}`),
+    report: () => [...(Y.reported ? [] : ['the report is not made']), ...ends.scenarios()],
+    publication: () => (Y.exercised && R.ready === objectives.length ? [] : [`${R.ready} of ${objectives.length} ready`]),
+  };
+  const bad = [...(Y.open ? ends[Y.open]() : ['it ends on no stage']), ...Y.receipts.filter(Boolean).flatMap((/** @type {any} */ r, /** @type {number} */ i) => holds('receipt', r, `receipt ${i + 1}`))];
+  report(`scene ${id}: it ends complete at ${Y.open ?? 'no stage'}, and every receipt it leaves holds its contract`, bad);
+}
+
 function publishingHolds(id, scene, beats, after, S) {
   const bad = [], L = D.publishing.limits;
   // Replayed again, each screen's request, open plan and new receipts held to their contracts.
@@ -691,6 +713,62 @@ function publishingHolds(id, scene, beats, after, S) {
     ...D.publishing.authority.outcomes.filter((/** @type {string} */ o) => !outcomes.has(o)).map((/** @type {string} */ o) => `${o} is no fixture's expected outcome`),
     ...D.publishing.revisions.filter((/** @type {any} */ r) => !D.active.generations.find((/** @type {any} */ g) => g.generation === r.generation)?.changed?.detail?.some((/** @type {any} */ d) => d.id === r.capability)).map((/** @type {any} */ r) => `${r.capability} at ${r.generation} is no change the store recorded`),
   ]);
+}
+
+{
+  // Readiness (data/readiness.json): every capability the change set and the consumer's needs name is a source here, in the store at the basis,
+  // a staged draft or a kernel profile, and every scene's acceptance is a source; as drafted, declaration validation finds exactly the
+  // declaration defects, and once they are repaired each behavior defect fails a scene that runs it and each gap is found on its tie;
+  // repaired and filled, nothing is found, every scene passes with its end-to-end ties waiting, and none runs on the basis alone, though the
+  // basis's own fixtures are marked passing; published (the receipt lost and asked again by the same key), activated and exercised, every
+  // scene is ready.
+  const bad = [], objectives = RD.objectivesOf(D), have = new Set(Object.keys(D.readySej)), basis = RD.basisIds(D);
+  const known = (/** @type {string} */ c) => have.has(c) || basis.has(c) || D.readiness.changeSet.drafts.includes(c) || D.readiness.kernels[c];
+  for (const c of [...D.readiness.changeSet.proposed, ...Object.values(D.readiness.needs).flat()]) if (!known(c)) bad.push(`${c} is no source, no capability at ${D.readiness.basis}, no draft and no kernel profile`);
+  for (const o of objectives) if (!have.has(o.acceptance)) bad.push(`${o.scene}: its acceptance ${o.acceptance} is no source`);
+  let Y = RD.addMissingOf(RD.translateOf(RD.readinessOf(D), D), D);
+  const found = RD.compositionOf(D, Y).findings.map((/** @type {any} */ x) => `${x.source}.${x.step}`).sort().join();
+  const declared = D.readiness.defects.filter((/** @type {any} */ d) => d.level === 'declaration').map((/** @type {any} */ d) => `${d.source}.${d.step}`).sort().join();
+  if (found !== declared) bad.push(`as drafted, validation finds ${found || 'nothing'}, not the declaration defects ${declared}`);
+  for (const d of D.readiness.defects.filter((/** @type {any} */ x) => x.level === 'declaration')) Y = RD.repairOf(Y, D, d.id);
+  Y = { ...Y, composed: true, ran: true };
+  for (const d of D.readiness.defects.filter((/** @type {any} */ x) => x.level === 'behavior')) if (!objectives.some((/** @type {any} */ o) => { const st = RD.standingOf(D, Y, o); return st.state === 'fails' && st.run.steps.some((/** @type {any} */ s) => s.scenario === d.source); })) bad.push(`${d.id} fails no scene that runs ${d.source}`);
+  for (const g of D.readiness.gaps) { const o = RD.objectiveOf(D, g.objective), t = RD.standingOf(D, Y, o).ties.find((/** @type {any} */ x) => x.id === g.tie); if (!t?.gap) bad.push(`${g.id}: ${g.objective}.${g.tie} is not found a gap`); }
+  for (const d of D.readiness.defects.filter((/** @type {any} */ x) => x.level === 'behavior')) Y = RD.repairOf(Y, D, d.id);
+  for (const g of D.readiness.gaps) Y = RD.fillOf(Y, D, g.id);
+  const C = RD.compositionOf(D, Y), R = RD.reportOf(D, Y);
+  if (C.findings.length) bad.push(`repaired, validation still finds ${C.findings.length}`);
+  for (const r of R.rows) if (r.now.state !== 'passes') bad.push(`repaired, ${r.o.scene} ${r.now.state}`);
+  if (R.e2e.held) bad.push(`${R.e2e.held} end-to-end ties hold before any activation`);
+  if (R.basisReady) bad.push(`${R.basisReady} scenes run on generation ${D.readiness.basis} alone`);
+  if (R.basisFixtures.n === 0 || R.basisFixtures.passed !== R.basisFixtures.n) bad.push(`generation ${D.readiness.basis}'s activation marks ${R.basisFixtures.passed} of ${R.basisFixtures.n} fixtures passing`);
+  Y = RD.publishOf({ ...Y, reported: true }, D);
+  const lost = Y.receipts.at(-1) === null;
+  Y = RD.publishOf(Y, D);
+  const again = Y.receipts.at(-1);
+  if (!lost || again?.status !== 'ALREADY_PUBLISHED' || again.generation !== RD.candidateOf(Y)) bad.push(`the lost publication asked again by its key answers ${again?.status} ${again?.generation}`);
+  Y = RD.exerciseOf(RD.activateOf(Y, D));
+  if (Y.P.pointer.generation !== RD.candidateOf(Y)) bad.push(`activation leaves the pointer on ${Y.P.pointer.generation}`);
+  const Rx = RD.reportOf(D, Y);
+  if (Rx.ready !== objectives.length || Rx.e2e.held !== Rx.e2e.n) bad.push(`exercised, ${Rx.ready} of ${objectives.length} ready and ${Rx.e2e.held} of ${Rx.e2e.n} end-to-end ties hold`);
+  report(`readiness: ${objectives.length} scenes of ${D.readiness.objective.design}; drafted, the ${D.readiness.defects.length} defects and ${D.readiness.gaps.length} gap are caught at their levels; repaired, all pass and none on ${D.readiness.basis} alone (its ${R.basisFixtures.n} fixtures marked passing, ${R.basisFixtures.empty.length} with no outcome); published once by its key, activated and exercised, all ready`, bad);
+}
+
+{
+  // Every module the pages import, and every JSON file a module imports, is one the server answers (scripts/serve.mjs moduleFileOf): a module
+  // it doesn't serve stops the page in the browser before it draws, and nothing else here runs in a browser to see it.
+  const { moduleFileOf } = await import(pathToFileURL(path.join(DESIGN, 'scripts/serve.mjs')).href);
+  const base = '/designs/api-catalogue-maintenance/', bad = [], seen = new Set(), queue = ['js/prototype.js', 'js/review.js'].map((m) => base + m);
+  while (queue.length) {
+    const p = /** @type {string} */ (queue.shift());
+    if (seen.has(p)) continue;
+    seen.add(p);
+    const file = moduleFileOf(p);
+    if (!file) { bad.push(`${p} is imported and not served`); continue; }
+    if (!p.endsWith('.js')) continue;
+    for (const m of fs.readFileSync(file, 'utf8').matchAll(/(?:^|\n)\s*(?:import|export)\b[^'"\n;]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)) { const q = m[1] ?? m[2]; if (q.startsWith('.')) queue.push(new URL(q, `http://127.0.0.1${p}`).pathname); }
+  }
+  report(`the pages' ${seen.size} modules are each one the server answers`, bad);
 }
 
 const panelTokens = (/** @type {string} */ sel) => sel.replace(/:not\([^)]*\)/g, '').split(/\s*[>+~ ]\s*/).filter(Boolean).map((c) => ({ classes: [...c.matchAll(/\.([\w-]+)/g)].map((m) => m[1]), attrs: [...c.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]) }));
@@ -923,6 +1001,7 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
       ]);
     }
     if (S.P) publishingHolds(id, scene, beats, after, S);
+    if (S.Y) readinessHolds(id, S);
     // A scene of the estimate says only amounts its screens show: each, cents and all, on the screen its beat leaves.
     const saidOff = !scene.covers.includes('estimate') ? [] : beats.flatMap((/** @type {any} */ b) => [...String(b.say).matchAll(/\$\d+(?:,\d{3})*(?:\.\d+)?/g)].map((m) => [b.id, m[0]]).filter(([bid, amt]) => !view(after[bid], D).includes(amt)).map(([bid, amt]) => `beat ${bid} says ${amt}, which its screen does not show`));
     if (scene.covers.includes('estimate')) report(`scene ${id}: every amount it says is on the screen its beat leaves`, saidOff);

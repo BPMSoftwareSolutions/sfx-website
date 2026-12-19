@@ -1,0 +1,34 @@
+{
+ "id": "attach-environment-file",
+ "revision": 1,
+ "intent": "Attach a file a project names but doesn't hold, supplied by the workspace outside the tracked source, keeping its digest minted over its text so every later run's identity carries it.",
+ "given": [
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "tracked", "type": "array", "schema": { "type": "array", "items": { "type": "string" } } },
+  { "name": "file", "type": "object", "schema": { "type": "object", "required": ["id", "path", "text"], "properties": { "id": { "type": "string" }, "path": { "type": "string" }, "named": { "type": "object" }, "text": { "type": "string" } } } }
+ ],
+ "steps": [
+  { "name": "digest", "expression": { "op": "format", "template": "sha256:{h}", "values": { "h": { "op": "sha256", "value": { "op": "format", "template": "{t}\n", "values": { "t": { "op": "path", "path": "file.text" } } } } } } },
+  { "name": "inside", "expression": { "op": "includes", "in": { "op": "path", "path": "tracked" }, "value": { "op": "path", "path": "file.path" } } },
+  { "name": "attached", "expression": { "op": "object", "fields": {
+   "id": { "op": "path", "path": "file.id" },
+   "path": { "op": "path", "path": "file.path" },
+   "named": { "op": "path", "path": "file.named" },
+   "digest": { "op": "path", "path": "digest" },
+   "tracked": { "op": "path", "path": "inside" }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "ATTACHED", "when": { "op": "if", "when": { "op": "path", "path": "inside" }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } },
+  { "id": "INSIDE_TRACKED_SOURCE", "classification": "failure", "when": { "op": "path", "path": "inside" } }
+ ],
+ "answer": { "type": "object", "required": ["id", "path", "digest", "tracked"], "properties": { "id": { "type": "string" }, "path": { "type": "string" }, "named": { "type": ["object", "null"] }, "digest": { "type": "string" }, "tracked": { "type": "boolean" } } },
+ "examples": [
+  {
+   "label": "the workspace's tsconfig.json, which the pilot's build configuration extends",
+   "given": { "repository": "tiny-svg-editor", "tracked": [".github/workflows/release.yml", "README.md", "package.json", "src/index.ts", "test/index.test.ts", "tsconfig.build.json", "vitest.config.ts"], "file": { "id": "workspace-tsconfig", "path": "<workspace>/tsconfig.json", "named": { "file": "tsconfig.build.json", "line": 2, "as": "../../tsconfig.json" }, "text": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"skipLibCheck\":true,\"noEmitOnError\":true}}" } },
+   "answers": {},
+   "expect": { "outcome": "ATTACHED" }
+  }
+ ]
+}

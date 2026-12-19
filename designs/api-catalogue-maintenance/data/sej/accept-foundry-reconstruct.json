@@ -1,0 +1,47 @@
+{
+ "id": "accept-foundry-reconstruct",
+ "revision": 1,
+ "intent": "The Foundry's reconstruct scene as its acceptance runs it: ways in found, the file parsed and read into SEJ by rule with the model reading the holes, the Host call named by its signature with secrets as vault references on the Java kernel, and modules written with each proposal tied.",
+ "given": [
+  { "name": "organization", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "credentialRef", "type": "string", "schema": { "type": "string", "pattern": "^vault:" } },
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "commit", "type": "string", "schema": { "type": "string", "minLength": 7 } },
+  { "name": "method", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "path", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "profiles", "type": "array", "schema": { "type": "array", "items": { "type": "string" } } },
+  { "name": "revision", "type": "integer", "schema": { "type": "integer", "minimum": 1 } },
+  { "name": "boundaryRevision", "type": "integer", "schema": { "type": "integer", "minimum": 1 } },
+  { "name": "vault", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["path", "reference"], "properties": { "path": { "type": "string" }, "reference": { "type": "string", "pattern": "^vault:" } } } } },
+  { "name": "effects", "type": "array", "schema": { "type": "array", "items": { "type": "string" } } }
+ ],
+ "steps": [
+  { "name": "read", "provider": "read-source-repository", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "commit" } } } },
+  { "name": "ways", "provider": "find-ways-in", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "method": { "op": "path", "path": "method" }, "sites": { "op": "path", "path": "read.sites" } } } },
+  { "name": "source", "provider": "read-source-file", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "commit" }, "path": { "op": "path", "path": "path" } } } },
+  { "name": "syntax", "provider": "parse-java-syntax", "expression": { "op": "object", "fields": { "path": { "op": "path", "path": "source.path" }, "digest": { "op": "path", "path": "source.digest" }, "method": { "op": "path", "path": "method" } } } },
+  { "name": "reading", "provider": "read-java-into-sej", "expression": { "op": "object", "fields": { "method": { "op": "path", "path": "method" }, "forms": { "op": "path", "path": "syntax.forms" }, "profiles": { "op": "path", "path": "profiles" }, "revision": { "op": "path", "path": "revision" } } } },
+  { "name": "named", "provider": "name-source-reading", "expression": { "op": "object", "fields": { "language": { "op": "literal", "value": "java" }, "method": { "op": "path", "path": "method" }, "revision": { "op": "path", "path": "reading.revision" }, "holes": { "op": "path", "path": "reading.holes" } } } },
+  { "name": "signatures", "provider": "read-collaborator-signatures", "expression": { "op": "object", "fields": {
+   "subject": { "op": "let", "bindings": { "t": { "op": "find", "from": { "op": "object-entries", "value": { "op": "path", "path": "read.types" } }, "as": "e", "where": { "op": "equals", "left": { "op": "path", "from": "e", "path": "value.file" }, "right": { "op": "path", "path": "path" } } } }, "value": { "op": "path", "from": "t", "path": "key" } },
+   "types": { "op": "path", "path": "read.types" },
+   "forms": { "op": "path", "path": "reading.forms" }
+  } } },
+  { "name": "classify", "provider": "classify-personal-data", "expression": { "op": "object", "fields": {
+   "values": { "op": "flat-map", "from": { "op": "filter", "from": { "op": "path", "path": "reading.forms" }, "as": "f", "where": { "op": "path", "from": "f", "path": "call" } }, "as": "f", "value": { "op": "map", "from": { "op": "object-values", "value": { "op": "path", "from": "f", "path": "call.args" } }, "as": "a", "value": { "op": "object", "fields": { "line": { "op": "path", "from": "f", "path": "line" }, "reads": { "op": "path", "from": "a", "path": "text" } } } } },
+   "classified": { "op": "path", "path": "named.classified" },
+   "references": { "op": "path", "path": "vault" }
+  } } },
+  { "name": "admit", "provider": "java-provider-call", "expression": { "op": "let", "bindings": {
+   "sig": { "op": "find", "from": { "op": "path", "path": "signatures.admitted" }, "as": "s", "where": { "op": "equals", "left": { "op": "path", "from": "s", "path": "provider" }, "right": { "op": "literal", "value": "host.admitRun" } } },
+   "secret": { "op": "find", "from": { "op": "path", "path": "classify.secrets" }, "as": "x", "where": { "op": "equals", "left": { "op": "path", "from": "x", "path": "line" }, "right": { "op": "path", "from": "sig", "path": "line" } } }
+  }, "value": { "op": "merge", "values": [ { "op": "path", "from": "sig", "path": "request" }, { "op": "object", "fields": { "bearer": { "op": "path", "from": "secret", "path": "reference" } } } ] } } },
+  { "name": "proposed", "provider": "name-source-reading", "expression": { "op": "object", "fields": { "language": { "op": "literal", "value": "java" }, "method": { "op": "path", "path": "method" }, "revision": { "op": "path", "path": "reading.revision" }, "ask": { "op": "literal", "value": "boundary" } } } },
+  { "name": "modules", "provider": "write-module-boundary", "expression": { "op": "object", "fields": { "method": { "op": "path", "path": "method" }, "forms": { "op": "path", "path": "reading.forms" }, "boundary": { "op": "path", "path": "proposed" }, "revision": { "op": "path", "path": "boundaryRevision" } } } },
+  { "name": "tied", "provider": "tie-module-proposals", "expression": { "op": "object", "fields": { "proposals": { "op": "path", "path": "proposed.proposals" }, "forms": { "op": "path", "path": "reading.forms" }, "fails": { "op": "path", "path": "named.fails" }, "effects": { "op": "path", "path": "effects" } } } }
+ ],
+ "outcomes": [
+  { "id": "ACCEPTED", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "tied.decisions" } }, "right": { "op": "length", "value": { "op": "path", "path": "proposed.proposals" } } } },
+  { "id": "NOT_ACCEPTED", "classification": "failure", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "tied.decisions" } }, "right": { "op": "length", "value": { "op": "path", "path": "proposed.proposals" } } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ]
+}

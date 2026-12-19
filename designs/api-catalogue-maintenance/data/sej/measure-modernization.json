@@ -1,0 +1,38 @@
+{
+ "id": "measure-modernization",
+ "revision": 1,
+ "intent": "Work out the modernization measures of a repository from its accounting and its ways in, first checking the accounting is the one the reading made: its digest minted again over the canonical JSON of its areas.",
+ "given": [
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "accounting", "type": "object", "schema": { "type": "object", "required": ["placed", "areas", "digest"], "properties": { "placed": { "type": "integer" }, "areas": { "type": "object" }, "digest": { "type": "string" } } } },
+  { "name": "ways", "type": "array", "schema": { "type": "array" } }
+ ],
+ "steps": [
+  { "name": "of", "expression": { "op": "sha256", "value": { "op": "json-canonical", "value": { "op": "path", "path": "accounting.areas" } } } },
+  { "name": "measures", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" },
+   "of": { "op": "path", "path": "of" },
+   "source": { "op": "path", "path": "accounting.placed" },
+   "code": { "op": "path", "path": "accounting.areas.code" },
+   "tests": { "op": "path", "path": "accounting.areas.tests" },
+   "ways": { "op": "length", "value": { "op": "path", "path": "ways" } }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "MEASURED", "when": { "op": "equals", "left": { "op": "path", "path": "of" }, "right": { "op": "path", "path": "accounting.digest" } } },
+  { "id": "STALE_ACCOUNTING", "classification": "failure", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "of" }, "right": { "op": "path", "path": "accounting.digest" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ],
+ "answer": { "type": "object", "required": ["repository", "of", "source", "ways"], "properties": { "repository": { "type": "string" }, "of": { "type": "string" }, "source": { "type": "integer" }, "code": { "type": "integer" }, "tests": { "type": "integer" }, "ways": { "type": "integer" } } },
+ "examples": [
+  {
+   "label": "the accounting the reading made of the pilot's seven files, its digest minted again",
+   "given": { "repository": "tiny-svg-editor", "accounting": { "placed": 7, "areas": { "tests": 0, "code": 0, "desktop": 0, "database": 0, "contracts": 0, "configuration": 1, "screens": 0, "content": 0, "documents": 1, "scripts": 0, "build": 5 }, "digest": "626d45a51d6e71d85ec8d91384702aa0c7f9929ae97e37dc01a22dfa5d0d72ee" }, "ways": [] },
+   "expect": { "outcome": "MEASURED" }
+  },
+  {
+   "label": "an accounting whose digest was minted over other areas",
+   "given": { "repository": "tiny-svg-editor", "accounting": { "placed": 7, "areas": { "code": 1, "tests": 1 }, "digest": "626d45a51d6e71d85ec8d91384702aa0c7f9929ae97e37dc01a22dfa5d0d72ee" }, "ways": [] },
+   "expect": { "outcome": "STALE_ACCOUNTING" }
+  }
+ ]
+}

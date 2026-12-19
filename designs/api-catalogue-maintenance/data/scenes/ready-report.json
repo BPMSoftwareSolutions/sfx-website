@@ -1,0 +1,78 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "ready-report",
+  "short": "Readiness report",
+  "title": "Readiness, step five: which scenes pass, fail or stay unverified, by level, and what varied between attempts",
+  "about": "The report sets each scene on the change set beside the same scene on generation 93 alone. Every scene passes on the change set, and not one runs on 93 alone, although 93's own activation marked all one hundred of its fixtures passing, five of them with no outcome at all. It counts by level, declaration, behavior and end to end, and it sorts what varied between attempts into four classes: declaration defects, the environment, gaps in the verification, and the engineering process.",
+  "covers": [
+    "readiness",
+    "report",
+    "evidence",
+    "refusal"
+  ],
+  "start": {
+    "after": "ready-scenarios"
+  },
+  "chapters": [
+    {
+      "id": "report",
+      "title": "The report",
+      "beats": [
+        {
+          "id": "report",
+          "say": "Open the report. Every scene passes on the change set, and on generation 93 alone, not one does.",
+          "do": [
+            {
+              "click": "ready:report"
+            }
+          ]
+        },
+        {
+          "id": "fixtures",
+          "say": "Yet 93's own activation marked all hundred of its fixtures passing. A capability's fixtures can all pass while no scene a consumer needs can run.",
+          "do": [
+            {
+              "hover": "tile:r-basis"
+            }
+          ]
+        },
+        {
+          "id": "empty",
+          "say": "And five of those hundred answered nothing at all. A pass that observed nothing proves nothing, so the report doesn't count them.",
+          "do": [
+            {
+              "hover": "tile:r-empty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "levels",
+      "title": "Levels and classes",
+      "beats": [
+        {
+          "id": "levels",
+          "say": "By level, declaration validation finds nothing and every behavior tie holds. The end to end ties wait for the real integrations.",
+          "do": [
+            {
+              "hover": "tile:level-end-to-end"
+            }
+          ]
+        },
+        {
+          "id": "classes",
+          "say": "What varied between attempts falls into four classes. Defects in a declaration give the same result every time, so they're caught here. The rest is the environment, the verification, or the process.",
+          "do": [
+            {
+              "hover": "tile:class-environment"
+            },
+            {
+              "hover": "tile:class-process"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

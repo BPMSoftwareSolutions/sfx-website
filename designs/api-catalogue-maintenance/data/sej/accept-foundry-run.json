@@ -1,0 +1,38 @@
+{
+ "id": "accept-foundry-run",
+ "revision": 1,
+ "intent": "The Foundry's run scene, as a circuit its acceptance runs: the configured build on the working copy held and kept in its run identity, and that identity's artifact, by digest, what each launch in a fresh consumer page is handed with the arguments as typed.",
+ "given": [
+  { "name": "organization", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "credentialRef", "type": "string", "schema": { "type": "string", "pattern": "^vault:" } },
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "build", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "entry", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "operation", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "target", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "x", "type": "number", "schema": { "type": "number" } },
+  { "name": "y", "type": "number", "schema": { "type": "number" } },
+  { "name": "offset", "type": "number", "schema": { "type": "number" } }
+ ],
+ "providers": [
+  { "id": "workspace-environment", "request": { "type": "object", "required": ["repository"], "properties": { "repository": { "type": "string" } } }, "answer": { "type": "object", "required": ["id", "path", "text"] } },
+  { "id": "consumer-page", "request": { "type": "object", "required": ["artifact", "operation", "args"], "properties": { "artifact": { "type": "object", "required": ["path", "digest"], "properties": { "digest": { "type": "string", "pattern": "^sha256:" } } }, "operation": { "type": "string" }, "args": { "type": "object" } } }, "answer": { "type": "object", "required": ["result", "changes", "attributes"] } }
+ ],
+ "steps": [
+  { "name": "read", "provider": "read-source-repository", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" } } } },
+  { "name": "copy", "provider": "make-working-copy", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "install": { "op": "literal", "value": true }, "kept": { "op": "literal", "value": null } } } },
+  { "name": "offer", "provider": "workspace-environment", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" } } } },
+  { "name": "attach", "provider": "attach-environment-file", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "tracked": { "op": "path", "path": "read.files" }, "file": { "op": "path", "path": "offer" } } } },
+  { "name": "built", "provider": "run-project-task", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "folder": { "op": "path", "path": "copy.folder" }, "task": { "op": "path", "path": "build" }, "lock": { "op": "path", "path": "copy.lock" }, "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "entry": { "op": "path", "path": "entry" } } } },
+  { "name": "identity", "provider": "keep-run-identity", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "copy.commit" }, "tracked": { "op": "path", "path": "read.kept" }, "saved": { "op": "literal", "value": [] },
+   "environment": { "op": "array", "items": [ { "op": "path", "path": "attach" } ] }, "lock": { "op": "path", "path": "copy.lock" }, "artifact": { "op": "path", "path": "built.artifact" }, "runs": { "op": "literal", "value": [] }
+  } } },
+  { "name": "launch", "provider": "consumer-page", "expression": { "op": "object", "fields": { "artifact": { "op": "path", "path": "identity.artifact" }, "operation": { "op": "path", "path": "operation" }, "args": { "op": "object", "fields": { "target": { "op": "path", "path": "target" }, "x": { "op": "path", "path": "x" }, "y": { "op": "path", "path": "y" } } } } } },
+  { "name": "again", "provider": "consumer-page", "expression": { "op": "object", "fields": { "artifact": { "op": "path", "path": "identity.artifact" }, "operation": { "op": "path", "path": "operation" }, "args": { "op": "object", "fields": { "target": { "op": "path", "path": "target" }, "x": { "op": "path", "path": "x" }, "y": { "op": "path", "path": "offset" } } } } } }
+ ],
+ "outcomes": [
+  { "id": "ACCEPTED", "when": { "op": "every", "from": { "op": "array", "items": [ { "op": "equals", "left": { "op": "path", "path": "identity.artifact.digest" }, "right": { "op": "path", "path": "built.artifact.digest" } }, { "op": "path", "path": "launch.result" }, { "op": "path", "path": "again.result" } ] }, "as": "b", "where": { "op": "path", "from": "b" } } },
+  { "id": "NOT_ACCEPTED", "classification": "failure", "when": { "op": "if", "when": { "op": "every", "from": { "op": "array", "items": [ { "op": "equals", "left": { "op": "path", "path": "identity.artifact.digest" }, "right": { "op": "path", "path": "built.artifact.digest" } }, { "op": "path", "path": "launch.result" }, { "op": "path", "path": "again.result" } ] }, "as": "b", "where": { "op": "path", "from": "b" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ]
+}

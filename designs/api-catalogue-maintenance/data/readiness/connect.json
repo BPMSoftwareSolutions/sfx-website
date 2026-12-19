@@ -1,0 +1,80 @@
+{
+ "$schema": "../../contracts/readiness-objective.draft.schema.json",
+ "scene": "connect",
+ "acceptance": "accept-foundry-connect",
+ "records": {
+  "repositories": {
+   "file": "designs/sidefx-foundry/data/org.json",
+   "pointer": "/repositories"
+  },
+  "commit": {
+   "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json",
+   "pointer": "/commit"
+  },
+  "files": {
+   "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json",
+   "pointer": "/files"
+  },
+  "sites": {
+   "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json",
+   "pointer": "/sites"
+  }
+ },
+ "fixture": {
+  "label": "the organization as GitHub listed it, and sfx-springboot as it was read at its commit",
+  "given": {
+   "organization": "BPMSoftwareSolutions",
+   "credentialRef": "vault:github-bpmsoftwaresolutions",
+   "repository": "sfx-springboot",
+   "method": "approve"
+  },
+  "answers": {
+   "list": {
+    "organization": "BPMSoftwareSolutions",
+    "repositories": {
+     "$record": "repositories"
+    }
+   },
+   "read": {
+    "id": "sfx-springboot",
+    "commit": {
+     "$record": "commit"
+    },
+    "files": {
+     "$record": "files"
+    },
+    "sites": {
+     "$record": "sites"
+    }
+   },
+   "accounting": {
+    "answers": {},
+    "expect": {
+     "outcome": "ACCOUNTED"
+    }
+   },
+   "ways": {
+    "answers": {},
+    "expect": {
+     "outcome": "FOUND"
+    }
+   },
+   "measures": {
+    "answers": {},
+    "expect": {
+     "outcome": "MEASURED"
+    }
+   }
+  },
+  "expect": {
+   "outcome": "ACCEPTED"
+  }
+ },
+ "ties": [
+  { "id": "granted", "level": "behavior", "need": "github-source", "at": ["operation:list"], "expected": { "op": "path", "path": "credentialRef" }, "observed": { "op": "path", "path": "calls.list.request.credentialRef" } },
+  { "id": "placed", "level": "behavior", "need": "file-accounting", "at": ["operation:accounting"], "expected": { "op": "length", "value": { "op": "path", "path": "files" } }, "observed": { "op": "path", "path": "accounting.placed" } },
+  { "id": "ways", "level": "behavior", "need": "ways-in", "at": ["operation:ways"], "expected": { "op": "length", "value": { "op": "filter", "from": { "op": "path", "path": "sites" }, "as": "s", "where": { "op": "equals", "left": { "op": "path", "from": "s", "path": "member" }, "right": { "op": "path", "path": "method" } } } }, "observed": { "op": "length", "value": { "op": "path", "path": "ways.ways" } } },
+  { "id": "shared", "level": "behavior", "need": "measures", "at": ["operation:measures"], "expected": { "op": "path", "path": "accounting.digest" }, "observed": { "op": "path", "path": "measures.of" } },
+  { "id": "listed", "level": "end-to-end", "need": "github-source", "integration": "github", "at": ["operation:list"], "expected": { "op": "length", "value": { "op": "path", "path": "repositories" } }, "observed": { "op": "length", "value": { "op": "path", "path": "list.repositories" } } }
+ ]
+}

@@ -1,0 +1,771 @@
+{
+ "$schema": "../../contracts/readiness-objective.draft.schema.json",
+ "scene": "replace",
+ "acceptance": "accept-foundry-replace",
+ "records": {
+  "caseRecords": {
+   "file": "designs/sidefx-foundry/data/cases.json",
+   "pointer": "/cases"
+  },
+  "learned": {
+   "file": "designs/sidefx-foundry/data/rules.json",
+   "pointer": "/revisions/1"
+  },
+  "rule": {
+   "file": "designs/sidefx-foundry/data/rules.json",
+   "pointer": "/statements/9"
+  },
+  "pins": {
+   "file": "designs/sidefx-foundry/data/rules.json",
+   "pointer": "/replace/pins"
+  },
+  "commit": {
+   "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json",
+   "pointer": "/commit"
+  },
+  "files": {
+   "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json",
+   "pointer": "/files"
+  },
+  "sites": {
+   "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json",
+   "pointer": "/sites"
+  },
+  "tested": {
+   "file": "designs/sidefx-foundry/data/repos/sfx-springboot.json",
+   "pointer": "/copied/1"
+  }
+ },
+ "fixture": {
+  "label": "approve() of sfx-springboot verified on its cases against the original, the catch rule learned, and replaced on the person's word",
+  "given": {
+   "organization": "BPMSoftwareSolutions",
+   "credentialRef": "vault:github-bpmsoftwaresolutions",
+   "repository": "sfx-springboot",
+   "method": "approve",
+   "file": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+   "tests": "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
+   "before": "r1-b3",
+   "after": "r2-b3",
+   "rules": 1,
+   "boundary": 3,
+   "catch": {
+    "source": "submit-approved-request",
+    "step": "final-status"
+   },
+   "pinsPath": "src/main/resources/capabilities/pins.json",
+   "authorized": true
+  },
+  "answers": {
+   "read": {
+    "id": "sfx-springboot",
+    "commit": {
+     "$record": "commit"
+    },
+    "files": {
+     "$record": "files"
+    },
+    "sites": {
+     "$record": "sites"
+    }
+   },
+   "reading": {
+    "file": {
+     "$record": "tested"
+    },
+    "found": {
+     "$record": "caseRecords"
+    }
+   },
+   "cases": {
+    "answers": {},
+    "expect": {
+     "outcome": "DERIVED"
+    }
+   },
+   "original": {
+    "repository": "sfx-springboot",
+    "cases": {
+     "$record": "caseRecords"
+    }
+   },
+   "first": {
+    "writing": "r1-b3",
+    "cases": [
+     {
+      "id": "approved-once",
+      "ends": "ADMITTED",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "ADMITTED"
+      ]
+     },
+     {
+      "id": "stale-digest",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "approved-twice",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "declaration-changed",
+      "ends": "DECLARATION_CHANGED",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "host-uncertain",
+      "ends": "UNCERTAIN",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "UNCERTAIN"
+      ]
+     },
+     {
+      "id": "interrupted-claim",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "race-second",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "session-ended-in-admission",
+      "ends": "SIGNED_OUT",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "ADMITTED"
+      ]
+     },
+     {
+      "id": "host-refused",
+      "ends": "REFUSED",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "REFUSED"
+      ]
+     },
+     {
+      "id": "staged-elsewhere",
+      "ends": "STAGED_ELSEWHERE",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "unavailable",
+      "ends": "UNAVAILABLE",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "claim-lost",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "outcome-not-retained",
+      "ends": "OUTCOME_NOT_RETAINED",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING"
+      ]
+     },
+     {
+      "id": "answer-breaks-contract",
+      "ends": "CONTRACT_BROKEN",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING"
+      ]
+     },
+     {
+      "id": "signed-out-before-admission",
+      "ends": "SIGNED_OUT",
+      "admissions": 0,
+      "rows": [
+       "SUBMITTING"
+      ]
+     },
+     {
+      "id": "host-unanswered",
+      "ends": "UNCERTAIN",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "UNCERTAIN"
+      ]
+     },
+     {
+      "id": "signed-out-at-start",
+      "ends": "SIGNED_OUT",
+      "admissions": 0,
+      "rows": []
+     }
+    ]
+   },
+   "differs": {
+    "answers": {},
+    "expect": {
+     "outcome": "DIFFERS"
+    }
+   },
+   "propose": {
+    "rule": {
+     "$record": "rule"
+    }
+   },
+   "learn": {
+    "answers": {},
+    "expect": {
+     "outcome": "LEARNED"
+    }
+   },
+   "rewritten": {
+    "writing": "r2-b3",
+    "composition": {
+     "root": "approve",
+     "digest": "sha256:2ac23e55737623585a122bc869aa382ac75ffb766b47dbaabbd9f34a4e333a7b",
+     "modules": {
+      "confirm-signed-in": "sha256:1df063d04c77ac5d9017aea8362bb27416cb5342c2b1f43f55a028c41ff5197c",
+      "recheck-approver": "sha256:67ac2b54e1d98bb93f3d6d8105642cf3884c9073ea450cc9567a5dfc2e2d20c9",
+      "load-reviewed-request": "sha256:92fc2ee148d7c17faec22890f42148ca278217e52e20b2a07a874208c4578f5e",
+      "require-current-declaration": "sha256:2452040ae96d6871c3c56c4a05cd0d4565aa0e324fc558d655bc0c33383adc11",
+      "claim-submission": "sha256:1918e1314729aa360b7c662f3a52949ade22017d244c237a7a0f43f618a01bb2",
+      "submit-approved-request": "sha256:7a7df65be289de36a9167af99db803785bca9033114da53d543de0436120fe65",
+      "retain-admission-outcome": "sha256:b72d933fb0d9d7a351dee3ad3fcdc8b885a7e365f73c5f4a6f9ee48ef6d6730b"
+     }
+    },
+    "cases": [
+     {
+      "id": "approved-once",
+      "ends": "ADMITTED",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "ADMITTED"
+      ]
+     },
+     {
+      "id": "stale-digest",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "approved-twice",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "declaration-changed",
+      "ends": "DECLARATION_CHANGED",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "host-uncertain",
+      "ends": "UNCERTAIN",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "UNCERTAIN"
+      ]
+     },
+     {
+      "id": "interrupted-claim",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "race-second",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "session-ended-in-admission",
+      "ends": "SIGNED_OUT",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "ADMITTED"
+      ]
+     },
+     {
+      "id": "host-refused",
+      "ends": "REFUSED",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "REFUSED"
+      ]
+     },
+     {
+      "id": "staged-elsewhere",
+      "ends": "STAGED_ELSEWHERE",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "unavailable",
+      "ends": "UNAVAILABLE",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "claim-lost",
+      "ends": "CONFLICT",
+      "admissions": 0,
+      "rows": []
+     },
+     {
+      "id": "outcome-not-retained",
+      "ends": "OUTCOME_NOT_RETAINED",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING"
+      ]
+     },
+     {
+      "id": "answer-breaks-contract",
+      "ends": "UNCERTAIN",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "UNCERTAIN"
+      ]
+     },
+     {
+      "id": "signed-out-before-admission",
+      "ends": "SIGNED_OUT",
+      "admissions": 0,
+      "rows": [
+       "SUBMITTING",
+       "UNCERTAIN"
+      ]
+     },
+     {
+      "id": "host-unanswered",
+      "ends": "UNCERTAIN",
+      "admissions": 1,
+      "rows": [
+       "SUBMITTING",
+       "UNCERTAIN"
+      ]
+     },
+     {
+      "id": "signed-out-at-start",
+      "ends": "SIGNED_OUT",
+      "admissions": 0,
+      "rows": []
+     }
+    ]
+   },
+   "holds": {
+    "answers": {},
+    "expect": {
+     "outcome": "HOLDS"
+    }
+   },
+   "accounting": {
+    "answers": {},
+    "expect": {
+     "outcome": "ACCOUNTED"
+    }
+   },
+   "ways": {
+    "answers": {},
+    "expect": {
+     "outcome": "FOUND"
+    }
+   },
+   "measures": {
+    "answers": {},
+    "expect": {
+     "outcome": "MEASURED"
+    }
+   },
+   "replacement": {
+    "answers": {
+     "push": {
+      "sha": "c41d9e2",
+      "files": [
+       "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+       "src/main/resources/capabilities/pins.json"
+      ]
+     }
+    },
+    "expect": {
+     "outcome": "REPLACED"
+    }
+   },
+   "retest": {
+    "commit": "c41d9e2",
+    "passed": [
+     "readsNeverAdmitAndApprovalForwardsExactReviewedRequestOnce",
+     "changedDeclarationRequiresFreshReviewBeforeAnySubmission",
+     "uncertainAndInterruptedAdmissionsCannotBeResubmitted",
+     "simultaneousApprovalCannotCrossTheCommittedSubmissionClaim",
+     "sessionEndingDuringAdmissionRetainsRemoteEffectButRejectsTheReturnedView"
+    ]
+   }
+  },
+  "expect": {
+   "outcome": "ACCEPTED"
+  }
+ },
+ "ties": [
+  {
+   "id": "derived",
+   "level": "behavior",
+   "need": "cases-from-tests",
+   "at": [
+    "operation:cases"
+   ],
+   "expected": {
+    "op": "length",
+    "value": {
+     "op": "path",
+     "path": "caseRecords"
+    }
+   },
+   "observed": {
+    "op": "length",
+    "value": {
+     "op": "path",
+     "path": "cases.cases"
+    }
+   }
+  },
+  {
+   "id": "tests",
+   "level": "behavior",
+   "need": "cases-from-tests",
+   "at": [
+    "operation:cases"
+   ],
+   "expected": {
+    "op": "length",
+    "value": {
+     "op": "unique",
+     "value": {
+      "op": "map",
+      "from": {
+       "op": "filter",
+       "from": {
+        "op": "path",
+        "path": "caseRecords"
+       },
+       "as": "k",
+       "where": {
+        "op": "equals",
+        "left": {
+         "op": "type",
+         "value": {
+          "op": "path",
+          "from": "k",
+          "path": "from.test"
+         }
+        },
+        "right": {
+         "op": "literal",
+         "value": "string"
+        }
+       }
+      },
+      "as": "k",
+      "value": {
+       "op": "path",
+       "from": "k",
+       "path": "from.test"
+      }
+     }
+    }
+   },
+   "observed": {
+    "op": "path",
+    "path": "cases.tests"
+   }
+  },
+  {
+   "id": "differs",
+   "level": "behavior",
+   "need": "parity",
+   "at": [
+    "operation:differs"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "learned.case"
+   },
+   "observed": {
+    "op": "path",
+    "path": "differs.differ.0"
+   }
+  },
+  {
+   "id": "held",
+   "level": "behavior",
+   "need": "parity",
+   "at": [
+    "operation:holds"
+   ],
+   "expected": {
+    "op": "length",
+    "value": {
+     "op": "path",
+     "path": "caseRecords"
+    }
+   },
+   "observed": {
+    "op": "path",
+    "path": "holds.held"
+   }
+  },
+  {
+   "id": "revision",
+   "level": "behavior",
+   "need": "rule-ratchet",
+   "at": [
+    "operation:learn"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "learned.n"
+   },
+   "observed": {
+    "op": "path",
+    "path": "learn.revision.n"
+   }
+  },
+  {
+   "id": "learned",
+   "level": "behavior",
+   "need": "rule-ratchet",
+   "at": [
+    "operation:learn"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "learned.learned"
+   },
+   "observed": {
+    "op": "path",
+    "path": "learn.revision.learned"
+   }
+  },
+  {
+   "id": "proved",
+   "level": "behavior",
+   "need": "rule-ratchet",
+   "at": [
+    "operation:learn"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "learned.case"
+   },
+   "observed": {
+    "op": "path",
+    "path": "learn.revision.case"
+   }
+  },
+  {
+   "id": "shared",
+   "level": "behavior",
+   "need": "measures",
+   "at": [
+    "operation:measures"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "accounting.digest"
+   },
+   "observed": {
+    "op": "path",
+    "path": "measures.of"
+   }
+  },
+  {
+   "id": "pinned",
+   "level": "behavior",
+   "need": "replacement",
+   "at": [
+    "operation:replacement"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "rewritten.composition.digest"
+   },
+   "observed": {
+    "op": "path",
+    "path": "replacement.pin.digest"
+   }
+  },
+  {
+   "id": "pins",
+   "level": "behavior",
+   "need": "replacement",
+   "at": [
+    "operation:replacement"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "pins"
+   },
+   "observed": {
+    "op": "path",
+    "path": "replacement.files.1.path"
+   }
+  },
+  {
+   "id": "vault",
+   "level": "behavior",
+   "need": "replacement",
+   "at": [
+    "operation:replacement"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "credentialRef"
+   },
+   "observed": {
+    "op": "path",
+    "path": "replacement.sent.credentialRef"
+   }
+  },
+  {
+   "id": "original",
+   "level": "end-to-end",
+   "need": "run-original",
+   "integration": "kernel:java",
+   "at": [
+    "operation:original"
+   ],
+   "expected": {
+    "op": "length",
+    "value": {
+     "op": "path",
+     "path": "caseRecords"
+    }
+   },
+   "observed": {
+    "op": "length",
+    "value": {
+     "op": "path",
+     "path": "original.cases"
+    }
+   }
+  },
+  {
+   "id": "kernel",
+   "level": "end-to-end",
+   "need": "java-kernel-profiles",
+   "integration": "kernel:java",
+   "at": [
+    "operation:rewritten"
+   ],
+   "expected": {
+    "op": "length",
+    "value": {
+     "op": "path",
+     "path": "caseRecords"
+    }
+   },
+   "observed": {
+    "op": "length",
+    "value": {
+     "op": "path",
+     "path": "rewritten.cases"
+    }
+   }
+  },
+  {
+   "id": "committed",
+   "level": "end-to-end",
+   "need": "replacement",
+   "integration": "github",
+   "at": [
+    "operation:replacement"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "pins"
+   },
+   "observed": {
+    "op": "path",
+    "path": "replacement.committed.1"
+   }
+  },
+  {
+   "id": "retested",
+   "level": "end-to-end",
+   "need": "replacement",
+   "integration": "kernel:java",
+   "at": [
+    "operation:retest"
+   ],
+   "expected": {
+    "op": "length",
+    "value": {
+     "op": "unique",
+     "value": {
+      "op": "map",
+      "from": {
+       "op": "filter",
+       "from": {
+        "op": "path",
+        "path": "caseRecords"
+       },
+       "as": "k",
+       "where": {
+        "op": "equals",
+        "left": {
+         "op": "type",
+         "value": {
+          "op": "path",
+          "from": "k",
+          "path": "from.test"
+         }
+        },
+        "right": {
+         "op": "literal",
+         "value": "string"
+        }
+       }
+      },
+      "as": "k",
+      "value": {
+       "op": "path",
+       "from": "k",
+       "path": "from.test"
+      }
+     }
+    }
+   },
+   "observed": {
+    "op": "length",
+    "value": {
+     "op": "path",
+     "path": "retest.passed"
+    }
+   }
+  }
+ ]
+}

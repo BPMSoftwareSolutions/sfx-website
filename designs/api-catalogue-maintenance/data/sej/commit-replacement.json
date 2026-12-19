@@ -1,0 +1,73 @@
+{
+ "id": "commit-replacement",
+ "revision": 1,
+ "intent": "On the person's word, and only once every case holds, commit a method's replacement to its repository through GitHub: its body running the composed capability and the pins of that capability beside the code, the commit carrying the vault's credential reference and never a secret.",
+ "given": [
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "base", "type": "string", "schema": { "type": "string", "minLength": 7 } },
+  { "name": "credentialRef", "type": "string", "schema": { "type": "string", "pattern": "^vault:" } },
+  { "name": "authorized", "type": "boolean", "schema": { "type": "boolean" } },
+  { "name": "file", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "method", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "capability", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "pinsPath", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "pin", "type": "object", "schema": { "type": "object", "required": ["revision", "boundary", "digest"], "properties": { "revision": { "type": "integer" }, "boundary": { "type": "integer" }, "digest": { "type": "string", "pattern": "^sha256:" } } } },
+  { "name": "modules", "type": "object", "schema": { "type": "object" } },
+  { "name": "verified", "type": "object", "schema": { "type": "object", "required": ["held", "cases"], "properties": { "held": { "type": "integer" }, "cases": { "type": "integer" } } } },
+  { "name": "tests", "type": "array", "schema": { "type": "array", "items": { "type": "string" } } }
+ ],
+ "providers": [
+  {
+   "id": "github.create-commit",
+   "request": { "type": "object", "additionalProperties": false, "required": ["repository", "credentialRef", "base", "message", "files"], "properties": { "repository": { "type": "string" }, "credentialRef": { "type": "string", "pattern": "^vault:" }, "base": { "type": "string" }, "message": { "type": "string" }, "files": { "type": "array", "items": { "type": "object", "required": ["path"], "properties": { "path": { "type": "string" } } } } } },
+   "answer": { "type": "object", "required": ["sha", "files"], "properties": { "sha": { "type": "string" }, "files": { "type": "array", "items": { "type": "string" } } } }
+  }
+ ],
+ "steps": [
+  { "name": "ready", "expression": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "verified.held" }, "right": { "op": "path", "path": "verified.cases" } }, "then": { "op": "path", "path": "authorized" }, "else": { "op": "literal", "value": false } } },
+  { "name": "pins", "expression": { "op": "object-from-entries", "value": { "op": "array", "items": [
+   { "op": "object", "fields": { "key": { "op": "path", "path": "capability" }, "value": { "op": "path", "path": "pin" } } },
+   { "op": "object", "fields": { "key": { "op": "literal", "value": "modules" }, "value": { "op": "path", "path": "modules" } } }
+  ] } } },
+  { "name": "sent", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" },
+   "credentialRef": { "op": "path", "path": "credentialRef" },
+   "base": { "op": "path", "path": "base" },
+   "message": { "op": "format", "template": "Replace {method} with the capability {capability}, pinned {digest}", "values": { "method": { "op": "path", "path": "method" }, "capability": { "op": "path", "path": "capability" }, "digest": { "op": "path", "path": "pin.digest" } } },
+   "files": { "op": "array", "items": [
+    { "op": "object", "fields": { "path": { "op": "path", "path": "file" }, "member": { "op": "path", "path": "method" }, "runs": { "op": "path", "path": "capability" } } },
+    { "op": "object", "fields": { "path": { "op": "path", "path": "pinsPath" }, "content": { "op": "json-canonical", "value": { "op": "path", "path": "pins" } } } }
+   ] }
+  } } },
+  { "name": "push", "provider": "github.create-commit", "when": { "op": "path", "path": "ready" }, "expression": { "op": "path", "path": "sent" } },
+  { "name": "replaced", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" },
+   "commit": { "op": "path", "path": "push.sha" },
+   "committed": { "op": "path", "path": "push.files" },
+   "pin": { "op": "path", "path": "pin" },
+   "pins": { "op": "path", "path": "pins" },
+   "files": { "op": "path", "path": "sent.files" },
+   "sent": { "op": "object", "fields": { "repository": { "op": "path", "path": "sent.repository" }, "credentialRef": { "op": "path", "path": "sent.credentialRef" }, "base": { "op": "path", "path": "sent.base" } } },
+   "tests": { "op": "path", "path": "tests" }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "REPLACED", "classification": "success", "when": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "path": "push.sha" } }, "right": { "op": "literal", "value": "string" } } },
+  { "id": "NOT_AUTHORIZED", "classification": "failure", "when": { "op": "equals", "left": { "op": "path", "path": "ready" }, "right": { "op": "literal", "value": false } } }
+ ],
+ "answer": { "type": "object", "required": ["repository", "commit", "pin", "pins", "files", "sent", "tests"], "properties": { "repository": { "type": "string" }, "commit": { "type": ["string", "null"] }, "committed": { "type": ["array", "null"] }, "pin": { "type": "object" }, "pins": { "type": "object" }, "files": { "type": "array" }, "sent": { "type": "object" }, "tests": { "type": "array" } } },
+ "examples": [
+  {
+   "label": "a method replaced on the person's word once every case holds",
+   "given": { "repository": "sfx-springboot", "base": "8f0f340", "credentialRef": "vault:github-bpmsoftwaresolutions", "authorized": true, "file": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java", "method": "approve", "capability": "approve", "pinsPath": "src/main/resources/capabilities/pins.json", "pin": { "revision": 2, "boundary": 3, "digest": "sha256:2ac23e55737623585a122bc869aa382ac75ffb766b47dbaabbd9f34a4e333a7b" }, "modules": { "claim-submission": "sha256:1918e1314729aa360b7c662f3a52949ade22017d244c237a7a0f43f618a01bb2" }, "verified": { "held": 17, "cases": 17 }, "tests": ["simultaneousApprovalCannotCrossTheCommittedSubmissionClaim"] },
+   "answers": { "push": { "sha": "c41d9e2", "files": ["src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java", "src/main/resources/capabilities/pins.json"] } },
+   "expect": { "outcome": "REPLACED" }
+  },
+  {
+   "label": "a replacement asked for while a case still differs",
+   "given": { "repository": "sfx-springboot", "base": "8f0f340", "credentialRef": "vault:github-bpmsoftwaresolutions", "authorized": true, "file": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java", "method": "approve", "capability": "approve", "pinsPath": "src/main/resources/capabilities/pins.json", "pin": { "revision": 1, "boundary": 3, "digest": "sha256:2ac23e55737623585a122bc869aa382ac75ffb766b47dbaabbd9f34a4e333a7b" }, "modules": {}, "verified": { "held": 15, "cases": 17 }, "tests": [] },
+   "answers": {},
+   "expect": { "outcome": "NOT_AUTHORIZED" }
+  }
+ ]
+}

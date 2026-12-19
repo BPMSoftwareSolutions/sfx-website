@@ -30,6 +30,8 @@ import { drawVault, isVault, vaultLensOf, vaultStep } from './vault.js';
 import { repairDockOf, repairsPanelOf, repairStep } from './dock.js';
 import { crumbOf, drawPublishing, publishingLensOf, publishingPopupOf, publishingStep } from './publishing-draw.js';
 import { publishingOf } from './publishing.js';
+import { drawReadiness, readinessCrumbOf, readinessLensOf, readinessPopupOf, readinessStep } from './readiness-draw.js';
+import { readinessOf } from './readiness.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
@@ -43,6 +45,8 @@ export function initial(D, start = {}) {
   // A publishing scene starts on the catalogue as its store keeps it, at the generation it names.
   S.P = start.basis ? publishingOf(D, start) : null;
   if (start.basis) S.view = 'publish';
+  // A readiness scene starts on the readiness process, nothing translated yet.
+  if (start.ready) { S.view = 'ready'; S.Y = readinessOf(D); }
   if (start.sql) return sqlStep(S, { sql: start.sql }, D);
   return S;
 }
@@ -67,6 +71,9 @@ export function step(S, c, D) {
   // The repair agent's dock, on every view (js/dock.js); a finding's own repair (Google Cloud's) names it by its id.
   if (c.repair && typeof c.repair === 'object') return repairStep(S, T, D, c.repair);
   const Tw = D.surface.toasts, refresh = D.catalogue.host.store.refreshSeconds;
+  // Readiness before publication (js/readiness-draw.js).
+  const rd = readinessStep(T, c, D);
+  if (rd) return rd;
   // Publishing, as the catalogue's store keeps it (js/publishing-draw.js).
   const pb = publishingStep(T, c, D);
   if (pb) return pb;
@@ -167,6 +174,7 @@ function popOf(S, D, t) {
   if (S.view === 'area' || S.view === 'sql') return areaPopupOf(S, D, t);
   if (S.view === 'consumer') return consumerPopupOf(S, D, t);
   if (S.view === 'publish') return publishingPopupOf(S, D, t);
+  if (S.view === 'ready') return readinessPopupOf(S, D, t);
   if (S.view === 'circuit') return enginePopupOf({ view: 'circuit', E: { ...S.E, roles: [] }, cap: S.cap, last: S.run?.cap === S.cap ? { [S.cap]: S.run.result } : {}, history: { estate: null } }, D.engine, t);
   return catalogPopupOf(S, D, t);
 }
@@ -206,6 +214,11 @@ export function view(S, D, strip = '') {
     crumbs.push(btn('crumb:publish', { see: null }, `${icon(GL.publish)}<span>${esc(Wp.crumb)}</span>`, `crumb${!S.P.open ? ' here' : ''}`));
     if (S.P.open) crumbs.push(`<span class="crumb here">${esc(crumbOf(S, D))}</span>`);
   }
+  if (S.view === 'ready') {
+    const Wr = D.surface.readiness, word = readinessCrumbOf(S, D);
+    crumbs.push(btn('crumb:ready', { ready: 'up' }, `${icon(Wr.glyph)}<span>${esc(Wr.crumb)}</span>`, `crumb${!word ? ' here' : ''}`));
+    if (word) crumbs.push(`<span class="crumb here">${esc(word)}</span>`);
+  }
   if (S.view === 'circuit') {
     crumbs.push(btn('crumb:circuit', { open: S.cap }, `${icon(commandOf(S.E, S.cap) ? K.kinds.command.glyph : D.engine.kinds.kinds.capability.glyph)}<span>${esc(S.cap)}</span>`, `crumb${!S.sel ? ' here' : ''}`));
     if (S.sel) crumbs.push(`<span class="crumb here">${esc(`${D.engine.kinds.kinds[kind ?? '']?.label ?? kind}${key ? ` · ${key}` : ''}`)}</span>`);
@@ -219,15 +232,15 @@ export function view(S, D, strip = '') {
   const gcp = S.view === 'area' && isGcp(D, S.area), vault = S.view === 'area' && isVault(D, S.area), plain = (/** @type {string} */ a) => D.kinds.areas[a].kind !== 'sql' && !isGcp(D, a) && !isVault(D, a);
   const safe = D.kinds.areas.order.find((/** @type {string} */ a) => isVault(D, a));
   const cloud = D.kinds.areas.order.find((/** @type {string} */ a) => D.kinds.areas[a].kind === 'gcp');
-  const segs = [['catalogue', { go: 'catalogue' }, GL.catalogue, false, S.view === 'catalogue'], ['circuit', cap ? { open: cap } : { go: 'circuit' }, GL.circuit, !cap, S.view === 'circuit'], ['consumer', { consumer: S.consumer }, consumerOf(S, D)?.glyph ?? GL.consumer, !S.consumer, S.view === 'consumer'], ['area', { area: S.area && plain(S.area) ? S.area : D.kinds.areas.order.find(plain) }, D.surface.catalogue.rows.engineering.glyph, false, S.view === 'area' && !gcp && !vault], ['vault', { area: safe }, D.kinds.areas[safe].glyph, false, vault], ['gcp', { area: cloud }, D.kinds.areas[cloud].glyph, false, gcp], ['sql', { sql: true }, GL.sql, false, S.view === 'sql'], ['publish', { pub: 'view' }, GL.publish, false, S.view === 'publish']];
-  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off, here]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(id === 'publish' ? D.surface.publishing.seg : V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${here ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(S.view === 'publish' ? D.surface.publishing.hint : V.hints[gcp ? 'gcp' : vault ? 'vault' : S.view])}</p><div class="cam"${S.view === 'sql' ? ' hidden' : ''}>${[['zoom-out', GL.zoomOut], ['zoom-in', GL.zoomIn], ['fit', GL.fit], ['expand', GL.expand]].map(([k, g]) => btn(`cam:${k}`, { cam: k }, `${icon(g)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
+  const segs = [['catalogue', { go: 'catalogue' }, GL.catalogue, false, S.view === 'catalogue'], ['circuit', cap ? { open: cap } : { go: 'circuit' }, GL.circuit, !cap, S.view === 'circuit'], ['consumer', { consumer: S.consumer }, consumerOf(S, D)?.glyph ?? GL.consumer, !S.consumer, S.view === 'consumer'], ['area', { area: S.area && plain(S.area) ? S.area : D.kinds.areas.order.find(plain) }, D.surface.catalogue.rows.engineering.glyph, false, S.view === 'area' && !gcp && !vault], ['vault', { area: safe }, D.kinds.areas[safe].glyph, false, vault], ['gcp', { area: cloud }, D.kinds.areas[cloud].glyph, false, gcp], ['sql', { sql: true }, GL.sql, false, S.view === 'sql'], ['publish', { pub: 'view' }, GL.publish, false, S.view === 'publish'], ['ready', { ready: 'view' }, D.surface.readiness.glyph, false, S.view === 'ready']];
+  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off, here]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(id === 'publish' ? D.surface.publishing.seg : id === 'ready' ? D.surface.readiness.seg : V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${here ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(S.view === 'publish' ? D.surface.publishing.hint : S.view === 'ready' ? D.surface.readiness.hint : V.hints[gcp ? 'gcp' : vault ? 'vault' : S.view])}</p><div class="cam"${S.view === 'sql' ? ' hidden' : ''}>${[['zoom-out', GL.zoomOut], ['zoom-in', GL.zoomIn], ['fit', GL.fit], ['expand', GL.expand]].map(([k, g]) => btn(`cam:${k}`, { cam: k }, `${icon(g)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
   if (S.view === 'sql') return `${S.Q.ui.full ? '' : `${top}${viewbar}`}<main class="stage v-sql${S.Q.ui.full ? ' is-full' : ''}${S.R?.open ? ' has-dock' : ''}"><div class="canvas" data-canvas="sql">${drawSql(S, D)}</div>${repairDockOf(S, D)}</main>${S.toast ? `<div class="toast" role="status">${icon(GL.checkCircle)}<span>${esc(S.toast)}</span></div>` : ''}`;
   const cloudy = S.view === 'area' && areaOf(D, S.area).kind === 'gcp', costed = S.view === 'area' && areaOf(D, S.area).kind === 'estimate';
-  const canvas = S.view === 'publish' ? drawPublishing(S, D) : S.view === 'consumer' ? drawConsumer(S, D) : S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : S.view === 'area' && isVault(D, S.area) ? drawVault(S, D) : costed ? drawEstimate(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
+  const canvas = S.view === 'ready' ? drawReadiness(S, D) : S.view === 'publish' ? drawPublishing(S, D) : S.view === 'consumer' ? drawConsumer(S, D) : S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : S.view === 'area' && isVault(D, S.area) ? drawVault(S, D) : costed ? drawEstimate(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
   const said = strip ? `<section class="lens panel sej-strip" aria-label="${esc(D.surface.strip.title)}" data-t="strip"><header class="lens-head tone-violet"><div class="lens-title"><h2>${esc(D.surface.strip.title)}</h2></div></header>${strip}</section>` : '';
-  const below = said + (S.panel === 'repairs' ? repairsPanelOf(S, D) : S.view === 'publish' ? publishingLensOf(S, D) : S.view === 'consumer' ? consumerLensOf(S, D) : S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : isVault(D, S.area) ? vaultLensOf(S, D) : costed ? estimateLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D));
+  const below = said + (S.panel === 'repairs' ? repairsPanelOf(S, D) : S.view === 'ready' ? readinessLensOf(S, D) : S.view === 'publish' ? publishingLensOf(S, D) : S.view === 'consumer' ? consumerLensOf(S, D) : S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : isVault(D, S.area) ? vaultLensOf(S, D) : costed ? estimateLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D));
   const toast = S.toast ? `<div class="toast" role="status">${icon(GL.checkCircle)}<span>${esc(S.toast)}</span></div>` : '';
-  return `${top}${viewbar}<main class="stage v-${S.view} has-below${S.R?.open ? ' has-dock' : ''}"><div class="canvas" data-canvas="${esc(S.view === 'publish' ? 'publish' : S.view === 'consumer' ? `consumer:${S.consumer}` : S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue')}">${canvas}</div><div class="below">${below}</div>${repairDockOf(S, D)}</main>${toast}`;
+  return `${top}${viewbar}<main class="stage v-${S.view} has-below${S.R?.open ? ' has-dock' : ''}"><div class="canvas" data-canvas="${esc(S.view === 'ready' ? 'ready' : S.view === 'publish' ? 'publish' : S.view === 'consumer' ? `consumer:${S.consumer}` : S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue')}">${canvas}</div><div class="below">${below}</div>${repairDockOf(S, D)}</main>${toast}`;
 }
 
 export { activeOf };

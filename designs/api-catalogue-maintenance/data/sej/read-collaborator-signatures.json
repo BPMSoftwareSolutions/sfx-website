@@ -1,0 +1,56 @@
+{
+ "id": "read-collaborator-signatures",
+ "revision": 1,
+ "intent": "Name each collaborator call of a member's reading as its collaborator declares what it takes: the field's type from the class's constructor, the method's parameters from the repository's types, each argument under its parameter's name; an undeclared collaborator is a library call.",
+ "given": [
+  { "name": "subject", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "types", "type": "object", "schema": { "type": "object" } },
+  { "name": "forms", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["line"], "properties": { "line": { "type": "integer" }, "provider": { "type": ["string", "null"] }, "call": { "type": ["object", "null"] } } } } }
+ ],
+ "steps": [
+  { "name": "fields", "expression": { "op": "let", "bindings": {
+   "cls": { "op": "lookup", "value": { "op": "path", "path": "types" }, "path": { "op": "path", "path": "subject" } },
+   "ctor": { "op": "find", "from": { "op": "path", "from": "cls", "path": "methods" }, "as": "m", "where": { "op": "equals", "left": { "op": "path", "from": "m", "path": "name" }, "right": { "op": "path", "path": "subject" } } }
+  }, "value": { "op": "path", "from": "ctor", "path": "params" } } },
+  { "name": "signatures", "expression": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "forms" }, "as": "f", "where": { "op": "equals", "left": { "op": "path", "from": "f", "path": "call.object" }, "right": { "op": "literal", "value": "collaborator" } } }, "as": "f", "value": { "op": "let", "bindings": {
+    "field": { "op": "find", "from": { "op": "path", "path": "fields" }, "as": "p", "where": { "op": "equals", "left": { "op": "path", "from": "p", "path": "name" }, "right": { "op": "path", "from": "f", "path": "call.field" } } },
+    "decl": { "op": "if", "when": { "op": "path", "from": "field" }, "then": { "op": "lookup", "value": { "op": "path", "path": "types" }, "path": { "op": "path", "from": "field", "path": "type" } }, "else": { "op": "literal", "value": null } },
+    "m": { "op": "if", "when": { "op": "path", "from": "decl" }, "then": { "op": "find", "from": { "op": "path", "from": "decl", "path": "methods" }, "as": "x", "where": { "op": "equals", "left": { "op": "path", "from": "x", "path": "name" }, "right": { "op": "path", "from": "f", "path": "call.method" } } }, "else": { "op": "literal", "value": null } }
+   }, "value": { "op": "object", "fields": {
+    "line": { "op": "path", "from": "f", "path": "line" },
+    "provider": { "op": "path", "from": "f", "path": "provider" },
+    "field": { "op": "path", "from": "f", "path": "call.field" },
+    "collaborator": { "op": "path", "from": "field", "path": "type" },
+    "method": { "op": "path", "from": "f", "path": "call.method" },
+    "declared": { "op": "if", "when": { "op": "path", "from": "m" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } },
+    "params": { "op": "if", "when": { "op": "path", "from": "m" }, "then": { "op": "map", "from": { "op": "path", "from": "m", "path": "params" }, "as": "p", "value": { "op": "path", "from": "p", "path": "name" } }, "else": { "op": "literal", "value": [] } },
+    "request": { "op": "if", "when": { "op": "path", "from": "m" }, "then": { "op": "object-from-entries", "value": { "op": "map", "from": { "op": "path", "from": "m", "path": "params" }, "as": "p", "value": { "op": "let", "bindings": { "a": { "op": "lookup", "value": { "op": "path", "from": "f", "path": "call.args" }, "path": { "op": "format", "template": "{i}", "values": { "i": { "op": "path", "from": "pIndex" } } } } }, "value": { "op": "object", "fields": { "key": { "op": "path", "from": "p", "path": "name" }, "value": { "op": "if", "when": { "op": "path", "from": "a", "path": "value" }, "then": { "op": "path", "from": "a", "path": "value" }, "else": { "op": "path", "from": "a", "path": "text" } } } } } } }, "else": { "op": "literal", "value": {} } }
+   } } } } },
+  { "name": "admitted", "expression": { "op": "filter", "from": { "op": "path", "path": "signatures" }, "as": "s", "where": { "op": "path", "from": "s", "path": "declared" } } },
+  { "name": "signed", "expression": { "op": "object", "fields": {
+   "subject": { "op": "path", "path": "subject" },
+   "admitted": { "op": "path", "path": "admitted" },
+   "library": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "signatures" }, "as": "s", "where": { "op": "if", "when": { "op": "path", "from": "s", "path": "declared" }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }, "as": "s", "value": { "op": "path", "from": "s", "path": "provider" } }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "SIGNED", "when": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "path": "admitted" } }, "right": { "op": "literal", "value": 0 } } },
+  { "id": "NONE_SIGNED", "classification": "failure", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "admitted" } }, "right": { "op": "literal", "value": 0 } } }
+ ],
+ "answer": { "type": "object", "required": ["subject", "admitted", "library"], "properties": { "subject": { "type": "string" }, "admitted": { "type": "array" }, "library": { "type": "array" } } },
+ "examples": [
+  {
+   "label": "a gateway call named by its declaration, a library call kept as one",
+   "given": {
+    "subject": "Service",
+    "types": { "Service": { "methods": [ { "name": "Service", "line": 3, "params": [ { "type": "Gateway", "name": "host" }, { "type": "JdbcClient", "name": "jdbc" } ] } ] }, "Gateway": { "methods": [ { "name": "call", "line": 9, "params": [ { "type": "String", "name": "operation" }, { "type": "String", "name": "bearer" } ] } ] } },
+    "forms": [
+     { "line": 7, "provider": "host.admitRun", "call": { "object": "collaborator", "field": "host", "method": "call", "args": { "0": { "value": "admitRun", "text": "\"admitRun\"" }, "1": { "text": "session.bearer()" } } } },
+     { "line": 8, "provider": "jdbc.update", "call": { "object": "collaborator", "field": "jdbc", "method": "update", "args": {} } },
+     { "line": 9, "provider": null, "call": null }
+    ]
+   },
+   "expect": { "outcome": "SIGNED" }
+  }
+ ]
+}

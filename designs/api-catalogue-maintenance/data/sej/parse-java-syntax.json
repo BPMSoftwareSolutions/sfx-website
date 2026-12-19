@@ -1,0 +1,43 @@
+{
+ "id": "parse-java-syntax",
+ "revision": 1,
+ "intent": "Read a Java file, kept by digest, into its syntax tree through the Java parser, and answer one member's forms with the line each stands on, the file's digest checked against the one the reading kept.",
+ "given": [
+  { "name": "path", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "digest", "type": "string", "schema": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } },
+  { "name": "method", "type": "string", "schema": { "type": "string", "minLength": 1 } }
+ ],
+ "providers": [
+  {
+   "id": "java-parser",
+   "request": { "type": "object", "required": ["path", "digest"], "properties": { "path": { "type": "string" }, "digest": { "type": "string" } } },
+   "answer": { "type": "object", "required": ["digest", "members"], "properties": { "digest": { "type": "string" }, "members": { "type": "array", "items": { "type": "object", "required": ["name", "line", "forms"], "properties": { "name": { "type": "string" }, "line": { "type": "integer" }, "forms": { "type": "array", "items": { "type": "object", "required": ["line", "node"] } } } } } } }
+  }
+ ],
+ "steps": [
+  { "name": "parsed", "provider": "java-parser", "expression": { "op": "object", "fields": { "path": { "op": "path", "path": "path" }, "digest": { "op": "path", "path": "digest" } } } },
+  { "name": "member", "expression": { "op": "find", "from": { "op": "path", "path": "parsed.members" }, "as": "m", "where": { "op": "equals", "left": { "op": "path", "from": "m", "path": "name" }, "right": { "op": "path", "path": "method" } } } },
+  { "name": "tree", "expression": { "op": "object", "fields": {
+   "path": { "op": "path", "path": "path" },
+   "digest": { "op": "path", "path": "parsed.digest" },
+   "method": { "op": "path", "path": "method" },
+   "line": { "op": "path", "path": "member.line" },
+   "forms": { "op": "path", "path": "member.forms" }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "PARSED", "when": { "op": "if", "when": { "op": "path", "path": "member" }, "then": { "op": "equals", "left": { "op": "path", "path": "parsed.digest" }, "right": { "op": "path", "path": "digest" } }, "else": { "op": "literal", "value": false } } },
+  { "id": "UNREAD", "classification": "failure", "when": { "op": "if", "when": { "op": "path", "path": "member" }, "then": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "parsed.digest" }, "right": { "op": "path", "path": "digest" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } }, "else": { "op": "literal", "value": true } } }
+ ],
+ "answer": { "type": "object", "required": ["path", "digest", "method", "line", "forms"], "properties": { "path": { "type": "string" }, "digest": { "type": "string" }, "method": { "type": "string" }, "line": { "type": "integer" }, "forms": { "type": "array" } } },
+ "examples": [
+  {
+   "label": "a guard and a call, read from a two-line method",
+   "given": { "path": "src/main/java/Example.java", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "method": "approve" },
+   "answers": {
+    "parsed": { "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "members": [ { "name": "approve", "line": 3, "forms": [ { "line": 4, "node": "If", "then": "throw", "else": "none" }, { "line": 5, "node": "Expr", "expr": "effect", "call": { "object": "collaborator", "field": "identity", "method": "current", "args": {} } } ] } ] }
+   },
+   "expect": { "outcome": "PARSED" }
+  }
+ ]
+}

@@ -7,6 +7,8 @@
  * as the store retains it.
  *
  *   node scripts/proof/cli-session.mjs | node designs/api-catalogue-maintenance/scripts/runs-read.mjs [--since <ISO time>] [--probe <file>]
+ *   node scripts/proof/cli-session.mjs | node designs/api-catalogue-maintenance/scripts/runs-read.mjs --since 2026-12-17T19:39:50Z --keep 10 --out data/ready-runs.json
+ *        the runs since data/active.json was read, as the readiness scenes start from (data/runs.json stays as it is)
  *
  * The session comes on stdin from the owner's `sfx-api login` (scripts/proof/cli-session.mjs) and is never printed or kept. --probe writes the
  * list and the first outputs as the API answered them to a file, for reading their shape. The origin is data/catalogue.json's host.
@@ -21,7 +23,7 @@ const SINCE = opt('--since', '2026-12-15T00:00:00Z');
 const PROBE = opt('--probe', null);
 const catalogue = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/catalogue.json'), 'utf8'));
 const ORIGIN = catalogue.host.origin;
-const OUT = path.join(DESIGN, 'data/runs.json');
+const OUT = path.join(DESIGN, opt('--out', 'data/runs.json'));
 const SELF = 'designs/api-catalogue-maintenance/scripts/runs-read.mjs';
 const PUBLISHER = catalogue.circuits.publish;
 
@@ -70,7 +72,7 @@ const runs = [];
 /** @type {any[]} */
 const evidence = [];
 // How many activations' observations are kept: the last ones read, newest last, so a generation and the one it follows each have theirs.
-const KEEP = 2;
+const KEEP = Number(opt('--keep', '2'));
 for (const x of since) {
   const base = { run: x.runId, admitted: x.admittedAt, completed: x.completedAt ?? null, state: x.state ?? null, capture: x.captureStatus ?? null };
   if (!x.completedAt) { runs.push({ ...base, receipt: null }); continue; }
@@ -102,4 +104,4 @@ const out = {
   evidence,
 };
 fs.writeFileSync(OUT, `${JSON.stringify(out, null, 1)}\n`);
-console.log(`data/runs.json: ${runs.length} publisher runs since ${SINCE} (${runs.filter((r) => !r.receipt).length} with no receipt), the observations of ${evidence.map((e) => `${e.run.slice(0, 8)} (${e.observations.length})`).join(' and ') || 'no activation'}`);
+console.log(`${path.relative(DESIGN, OUT).replace(/\\/g, '/')}: ${runs.length} publisher runs since ${SINCE} (${runs.filter((r) => !r.receipt).length} with no receipt), the observations of ${evidence.map((e) => `${e.run.slice(0, 8)} (${e.observations.length})`).join(' and ') || 'no activation'}`);

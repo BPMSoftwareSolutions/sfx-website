@@ -1,0 +1,52 @@
+{
+ "id": "write-module-boundary",
+ "revision": 1,
+ "intent": "Write a member's module boundary at one of its revisions: each module given the forms its lines hold, each merge run by the module that holds each of its sites, and the member as the composition that runs its modules in order, every form placed exactly once.",
+ "given": [
+  { "name": "method", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "forms", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["line"], "properties": { "line": { "type": "integer" } } } } },
+  { "name": "boundary", "type": "object", "schema": { "type": "object", "required": ["revisions"], "properties": { "revisions": { "type": "array", "items": { "type": "object", "required": ["n"], "properties": { "n": { "type": "integer" }, "modules": { "type": "array" }, "merges": { "type": "array" } } } } } } },
+  { "name": "revision", "type": "integer", "schema": { "type": "integer", "minimum": 1 } }
+ ],
+ "steps": [
+  { "name": "kept", "expression": { "op": "filter", "from": { "op": "path", "path": "boundary.revisions" }, "as": "r", "where": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "r", "path": "n" }, "right": { "op": "path", "path": "revision" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } } },
+  { "name": "modules", "expression": { "op": "flat-map", "from": { "op": "path", "path": "kept" }, "as": "r", "value": { "op": "if", "when": { "op": "path", "from": "r", "path": "modules" }, "then": { "op": "path", "from": "r", "path": "modules" }, "else": { "op": "literal", "value": [] } } } },
+  { "name": "merges", "expression": { "op": "flat-map", "from": { "op": "path", "path": "kept" }, "as": "r", "value": { "op": "if", "when": { "op": "path", "from": "r", "path": "merges" }, "then": { "op": "path", "from": "r", "path": "merges" }, "else": { "op": "literal", "value": [] } } } },
+  { "name": "written", "expression": { "op": "map", "from": { "op": "path", "path": "modules" }, "as": "m", "value": { "op": "object", "fields": {
+   "id": { "op": "path", "from": "m", "path": "id" },
+   "responsibility": { "op": "path", "from": "m", "path": "responsibility" },
+   "lines": { "op": "path", "from": "m", "path": "lines" },
+   "forms": { "op": "map", "from": { "op": "filter", "from": { "op": "path", "path": "forms" }, "as": "f", "where": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "m", "path": "lines.0" }, "right": { "op": "path", "from": "f", "path": "line" } }, "then": { "op": "literal", "value": false }, "else": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "f", "path": "line" }, "right": { "op": "path", "from": "m", "path": "lines.1" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } } }, "as": "f", "value": { "op": "path", "from": "f", "path": "line" } }
+  } } } },
+  { "name": "merged", "expression": { "op": "map", "from": { "op": "path", "path": "merges" }, "as": "g", "value": { "op": "object", "fields": {
+   "id": { "op": "path", "from": "g", "path": "id" },
+   "sites": { "op": "path", "from": "g", "path": "lines" },
+   "runs": { "op": "map", "from": { "op": "path", "from": "g", "path": "lines" }, "as": "l", "value": { "op": "let", "bindings": { "w": { "op": "find", "from": { "op": "path", "path": "written" }, "as": "x", "where": { "op": "includes", "in": { "op": "path", "from": "x", "path": "forms" }, "value": { "op": "path", "from": "l" } } } }, "value": { "op": "path", "from": "w", "path": "id" } } }
+  } } } },
+  { "name": "placed", "expression": { "op": "flat-map", "from": { "op": "path", "path": "written" }, "as": "w", "value": { "op": "path", "from": "w", "path": "forms" } } },
+  { "name": "wrote", "expression": { "op": "object", "fields": {
+   "method": { "op": "path", "path": "method" },
+   "revision": { "op": "path", "path": "revision" },
+   "composition": { "op": "map", "from": { "op": "path", "path": "written" }, "as": "w", "value": { "op": "path", "from": "w", "path": "id" } },
+   "modules": { "op": "path", "path": "written" },
+   "merges": { "op": "path", "path": "merged" }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "WRITTEN", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "unique", "value": { "op": "path", "path": "placed" } } }, "right": { "op": "length", "value": { "op": "path", "path": "placed" } } }, "then": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "placed" } }, "right": { "op": "length", "value": { "op": "path", "path": "forms" } } }, "else": { "op": "literal", "value": false } } },
+  { "id": "UNPLACED", "classification": "failure", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "unique", "value": { "op": "path", "path": "placed" } } }, "right": { "op": "length", "value": { "op": "path", "path": "placed" } } }, "then": { "op": "if", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "placed" } }, "right": { "op": "length", "value": { "op": "path", "path": "forms" } } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } }, "else": { "op": "literal", "value": true } } }
+ ],
+ "answer": { "type": "object", "required": ["method", "revision", "composition", "modules", "merges"], "properties": { "method": { "type": "string" }, "revision": { "type": "integer" }, "composition": { "type": "array", "items": { "type": "string" } }, "modules": { "type": "array" }, "merges": { "type": "array" } } },
+ "examples": [
+  {
+   "label": "two modules and a check merged across both",
+   "given": {
+    "method": "approve",
+    "forms": [ { "line": 2 }, { "line": 3 }, { "line": 5 }, { "line": 6 } ],
+    "boundary": { "revisions": [ { "n": 1 }, { "n": 2, "modules": [ { "id": "first", "responsibility": "identity", "lines": [2, 3] }, { "id": "second", "responsibility": "submission", "lines": [5, 6] } ] }, { "n": 3, "merges": [ { "id": "check", "lines": [3, 6] } ] } ] },
+    "revision": 3
+   },
+   "expect": { "outcome": "WRITTEN" }
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "learn-reading-rule",
+ "revision": 1,
+ "intent": "Learn a reading rule from a difference between the original and a writing: the rule proposed for the catch behind it is kept at the next revision of the rules, with the case that proved it, and every writing is to be written again by it.",
+ "given": [
+  { "name": "at", "type": "integer", "schema": { "type": "integer", "minimum": 1 } },
+  { "name": "rule", "type": "object", "schema": { "type": "object", "required": ["id", "profile", "match"], "properties": { "id": { "type": "string" }, "profile": { "type": "string" }, "match": { "type": "object" } } } },
+  { "name": "compared", "type": "object", "schema": { "type": "object", "required": ["writing", "differ"], "properties": { "writing": { "type": "string" }, "differ": { "type": "array", "items": { "type": "string" } } } } },
+  { "name": "catch", "type": "object", "schema": { "type": "object", "required": ["source", "step"], "properties": { "source": { "type": "string" }, "step": { "type": "string" } } } }
+ ],
+ "steps": [
+  { "name": "proving", "expression": { "op": "path", "path": "compared.differ.0" } },
+  { "name": "revision", "expression": { "op": "object", "fields": {
+   "n": { "op": "add", "left": { "op": "path", "path": "at" }, "right": { "op": "literal", "value": 1 } },
+   "learned": { "op": "path", "path": "rule.id" },
+   "case": { "op": "path", "path": "proving" }
+  } } },
+  { "name": "learned", "expression": { "op": "object", "fields": {
+   "rule": { "op": "merge", "values": [ { "op": "path", "path": "rule" }, { "op": "object", "fields": { "since": { "op": "path", "path": "revision.n" } } } ] },
+   "revision": { "op": "path", "path": "revision" },
+   "catch": { "op": "path", "path": "catch" },
+   "from": { "op": "path", "path": "compared.writing" },
+   "rewrite": { "op": "literal", "value": true }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "LEARNED", "classification": "success", "when": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "path": "proving" } }, "right": { "op": "literal", "value": "string" } } },
+  { "id": "NOTHING_TO_LEARN", "classification": "failure", "when": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "path": "proving" } }, "right": { "op": "literal", "value": "null" } } }
+ ],
+ "answer": { "type": "object", "required": ["rule", "revision", "catch", "from", "rewrite"], "properties": { "rule": { "type": "object" }, "revision": { "type": "object", "required": ["n", "learned", "case"] }, "catch": { "type": "object" }, "from": { "type": "string" }, "rewrite": { "type": "boolean" } } },
+ "examples": [
+  {
+   "label": "a catch of RuntimeException learned from the case that differed",
+   "given": { "at": 1,
+    "rule": { "id": "catch-unchecked", "profile": "java", "match": { "node": "Catch", "types": "^(RuntimeException|Exception|Throwable)$" }, "writes": "catch-every" },
+    "compared": { "writing": "r1-b3", "differ": ["answer-breaks-contract", "signed-out-before-admission"] },
+    "catch": { "source": "submit-approved-request", "step": "final-status" } },
+   "expect": { "outcome": "LEARNED" }
+  }
+ ]
+}

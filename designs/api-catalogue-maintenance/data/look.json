@@ -167,6 +167,7 @@
     { "id": "agent", "selector": ".stage > .ag-dock", "edge": "left", "variable": "--dock-w", "min": 240, "max": 900, "size": 340 },
     { "id": "lens-catalogue", "selector": ".stage.v-catalogue > .below", "edge": "top", "variable": "--ac-lens-catalogue", "min": 96, "max": 760, "size": 340 },
     { "id": "lens-publish", "selector": ".stage.v-publish > .below", "edge": "top", "variable": "--ac-lens-publish", "min": 96, "max": 760, "size": 340 },
+    { "id": "lens-ready", "selector": ".stage.v-ready > .below", "edge": "top", "variable": "--ac-lens-ready", "min": 96, "max": 900, "size": 420 },
     { "id": "lens-circuit", "selector": ".stage.v-circuit > .below", "edge": "top", "variable": "--ac-lens-circuit", "min": 96, "max": 760, "size": 340 },
     { "id": "lens-consumer", "selector": ".stage.v-consumer > .below", "edge": "top", "variable": "--ac-lens-consumer", "min": 96, "max": 760, "size": 380 },
     { "id": "lens-engineering", "selector": ".stage.v-area > .canvas:not([data-canvas=\"area:gcp\"]):not([data-canvas=\"area:estimate\"]) + .below", "edge": "top", "variable": "--ac-lens-engineering", "min": 96, "max": 760, "size": 400 },
@@ -203,5 +204,6 @@
     "reachH": 28,
     "reachDot": 7,
     "reachSpan": 1.15
-  }
+  },
+  "readiness": { "pad": 16, "colHead": 30, "nodeW": 220, "nodeH": 30, "nodeGap": 8, "colGap": 64, "mark": 9 }
 }

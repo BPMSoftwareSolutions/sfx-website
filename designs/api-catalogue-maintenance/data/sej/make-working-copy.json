@@ -1,0 +1,412 @@
+{
+ "id": "make-working-copy",
+ "revision": 1,
+ "intent": "Make a repository's resolved commit into a working tree once, checked out through the credential the vault holds by reference, its dependencies locked when a task will need them, and reuse a working copy already made at that commit.",
+ "given": [
+  {
+   "name": "repository",
+   "type": "string",
+   "schema": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  {
+   "name": "commit",
+   "type": "string",
+   "schema": {
+    "type": "string",
+    "minLength": 7
+   }
+  },
+  {
+   "name": "credentialRef",
+   "type": "string",
+   "schema": {
+    "type": "string",
+    "pattern": "^vault:"
+   }
+  },
+  {
+   "name": "install",
+   "type": "boolean",
+   "schema": {
+    "type": "boolean"
+   }
+  },
+  {
+   "name": "kept",
+   "type": "object",
+   "schema": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "required": [
+     "repository",
+     "commit",
+     "folder"
+    ],
+    "properties": {
+     "repository": {
+      "type": "string"
+     },
+     "commit": {
+      "type": "string"
+     },
+     "folder": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ],
+ "providers": [
+  {
+   "id": "git-checkout",
+   "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "repository",
+     "commit",
+     "credentialRef"
+    ],
+    "properties": {
+     "repository": {
+      "type": "string",
+      "minLength": 1
+     },
+     "commit": {
+      "type": "string",
+      "minLength": 7
+     },
+     "credentialRef": {
+      "type": "string",
+      "pattern": "^vault:"
+     }
+    }
+   },
+   "answer": {
+    "type": "object",
+    "required": [
+     "folder",
+     "head"
+    ],
+    "properties": {
+     "folder": {
+      "type": "string"
+     },
+     "head": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "clone",
+   "provider": "git-checkout",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "kept"
+    },
+    "then": {
+     "op": "literal",
+     "value": false
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "repository": {
+      "op": "path",
+      "path": "repository"
+     },
+     "commit": {
+      "op": "path",
+      "path": "commit"
+     },
+     "credentialRef": {
+      "op": "path",
+      "path": "credentialRef"
+     }
+    }
+   }
+  },
+  {
+   "name": "lock",
+   "provider": "lock-dependencies",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "kept"
+    },
+    "then": {
+     "op": "literal",
+     "value": false
+    },
+    "else": {
+     "op": "path",
+     "path": "install"
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "repository": {
+      "op": "path",
+      "path": "repository"
+     },
+     "folder": {
+      "op": "path",
+      "path": "clone.folder"
+     }
+    }
+   }
+  },
+  {
+   "name": "copy",
+   "expression": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "kept"
+    },
+    "then": {
+     "op": "merge",
+     "values": [
+      {
+       "op": "path",
+       "path": "kept"
+      },
+      {
+       "op": "object",
+       "fields": {
+        "reused": {
+         "op": "literal",
+         "value": true
+        }
+       }
+      }
+     ]
+    },
+    "else": {
+     "op": "object",
+     "fields": {
+      "repository": {
+       "op": "path",
+       "path": "repository"
+      },
+      "commit": {
+       "op": "path",
+       "path": "commit"
+      },
+      "folder": {
+       "op": "path",
+       "path": "clone.folder"
+      },
+      "head": {
+       "op": "path",
+       "path": "clone.head"
+      },
+      "lock": {
+       "op": "path",
+       "path": "lock"
+      },
+      "reused": {
+       "op": "literal",
+       "value": false
+      }
+     }
+    }
+   }
+  }
+ ],
+ "outcomes": [
+  {
+   "id": "MADE",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "clone.head"
+    },
+    "right": {
+     "op": "path",
+     "path": "commit"
+    }
+   }
+  },
+  {
+   "id": "REUSED",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "kept"
+    },
+    "then": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "path": "kept.commit"
+     },
+     "right": {
+      "op": "path",
+      "path": "commit"
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   }
+  },
+  {
+   "id": "MOVED",
+   "classification": "failure",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "kept"
+    },
+    "then": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "kept.commit"
+      },
+      "right": {
+       "op": "path",
+       "path": "commit"
+      }
+     },
+     "then": {
+      "op": "literal",
+      "value": false
+     },
+     "else": {
+      "op": "literal",
+      "value": true
+     }
+    },
+    "else": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "clone.head"
+      },
+      "right": {
+       "op": "path",
+       "path": "commit"
+      }
+     },
+     "then": {
+      "op": "literal",
+      "value": false
+     },
+     "else": {
+      "op": "literal",
+      "value": true
+     }
+    }
+   }
+  }
+ ],
+ "answer": {
+  "type": "object",
+  "required": [
+   "repository",
+   "commit",
+   "folder",
+   "reused"
+  ],
+  "properties": {
+   "repository": {
+    "type": "string"
+   },
+   "commit": {
+    "type": "string"
+   },
+   "folder": {
+    "type": "string"
+   },
+   "head": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "lock": {
+    "type": [
+     "object",
+     "null"
+    ]
+   },
+   "reused": {
+    "type": "boolean"
+   }
+  }
+ },
+ "examples": [
+  {
+   "label": "the pilot checked out at its pinned commit, its dependencies locked",
+   "given": {
+    "repository": "tiny-svg-editor",
+    "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+    "credentialRef": "vault:github-bpmsoftwaresolutions",
+    "install": true,
+    "kept": null
+   },
+   "answers": {
+    "clone": {
+     "folder": "<workspace>/work/tiny-svg-editor",
+     "head": "fe49bb40c12d551e304fd48560f25be55365f81c"
+    },
+    "lock": {
+     "repository": "tiny-svg-editor",
+     "path": "package-lock.json",
+     "digest": "sha256:df6e3d63706dc2fb4fe24ab8d2f264e80c1d5f8de5744d3195ba46d42056d84e",
+     "entries": 222,
+     "tracked": false,
+     "tools": []
+    }
+   },
+   "expect": {
+    "outcome": "MADE"
+   }
+  },
+  {
+   "label": "the working copy made before, found where it was left",
+   "given": {
+    "repository": "tiny-svg-editor",
+    "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+    "credentialRef": "vault:github-bpmsoftwaresolutions",
+    "install": false,
+    "kept": {
+     "repository": "tiny-svg-editor",
+     "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+     "folder": "<workspace>/work/tiny-svg-editor"
+    }
+   },
+   "answers": {},
+   "expect": {
+    "outcome": "REUSED"
+   }
+  }
+ ]
+}

@@ -28,6 +28,7 @@ node scripts/proof/cli-session.mjs | node designs/api-catalogue-maintenance/scri
 node designs/api-catalogue-maintenance/scripts/active-read.mjs [--check]          read the active catalogue's pointer, generations and index again from its store, as your gcloud sign-in (read only)
 node designs/api-catalogue-maintenance/scripts/staged-read.mjs <forms.json> [--check]   write the staged drafts from a copy of the Foundry's change forms
 node designs/api-catalogue-maintenance/scripts/walk.mjs <scene> [--ties]          walk a publishing scene with no browser: each beat's state, its runs' receipts and costs, and its plan's ties
+node designs/api-catalogue-maintenance/scripts/readiness-prove.mjs [--scene <s>] [--drafted] [--publish] [--hold]   run every scene's acceptance on the isolated composition, each tie expected beside observed
 node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,gcp,host,sql,estimate,beats-<scene>,play-<scene>] [--theme dark|light|both]
 ```
 
@@ -45,6 +46,7 @@ The pages:
   - `?open=<command>` opens on a capability's circuit, and `?sel=<part>` opens with a part selected.
   - `?view=sql` opens on SQL (`&db=identity` on the identity database). From anywhere, it's the **SQL** button in the top bar.
   - `?view=gcp` opens on Google Cloud. From anywhere, it's **Google Cloud** in the top bar.
+  - `?view=ready` opens on Readiness. From anywhere, it's **Readiness** in the view bar.
 - **A scene** (`prototype.html?scene=catalogue`, `?scene=retire`, `?scene=sql`, `?scene=ssms`, `?scene=engineering`, `?scene=scale`, `?scene=agent-conversations` and the others the review lists) has the player at the bottom:
   - Space plays or pauses, ← and → step, R restarts and C turns captions off.
   - **Your turn** cues each part and waits for your click.
@@ -369,6 +371,70 @@ The publisher stays in the image. Its exception must cover what `data/publishing
 - Two empty answers were recorded as passed: `read-estate-sql-inventory` and `read-active-host-catalog`. The plan verifies them fresh, and never as a pass.
 - 46 capabilities are proven by no success: 34 only by refusals, 12 by nothing.
 - Generation 83's own publication (`01969a2a`) was already a single-capability change, and it still took 269 s. Its activation ran all 96 fixtures in 535 s. `publish-cost` shows the same change in the shapes above.
+
+## Readiness before publication
+
+**2026-12-18.** sfx-platform's agent published the Foundry's capabilities one generation at a time, 90 to 93, and generation 93's activation passed all 100 of its fixtures, while none of the Foundry's eleven scenes could run. Its account named six steps that verification should take before anything is published. The owner asked for a design scene of each: “Create design scenes for all six scenes we need to establish”.
+
+The **Readiness** tab (`?view=ready`) opens on the process itself: `verify-feature-readiness`, a capability whose SEJ (`data/sej`) draws the circuit along the top. Each of its six steps opens its stage in the lens beneath, and each step is a capability the catalogue would serve: `read-consumer-objective`, `resolve-dependency-graph`, `compose-isolated-catalogue`, `run-objective-scenarios`, a report computed from their answers, and `publish-host-capabilities`. The objective is the Foundry's design (`designs/sidefx-foundry`), and the basis is generation 93 as the store keeps it.
+
+| Scene | What it shows | It ends |
+|---|---|---|
+| `ready-objective` | The eleven scenes translated into acceptance circuits in SEJ, the strip showing each source written. Connect's circuit carries numbered ties: the expected end read from the Foundry's record by pointer, the observed end the step it checks, an end-to-end tie waiting for GitHub | every scene translated |
+| `ready-graph` | Every node each acceptance reaches, looked up in the store at 93 first: active, staged, in the change set, a kernel profile, a provider outside the catalogue, sfx-platform's. `make-working-copy` calls `lock-dependencies`, which nothing declares, so it is written as SEJ there | nothing missing |
+| `ready-compose` | The store at 93 and the change set composed apart from the active catalogue, with a digest of its own. Declaration validation finds `make-working-copy.clone` reading `voEntry`, which nothing gives, and it is repaired as an SEJ edit | nothing found |
+| `ready-scenarios` | All eleven run through a kernel on recorded answers. Connect and replace stop at `measures`: the accounting's digest was drafted over a serializer whose key order isn't fixed. Build's artifact tie read the step it checks, a verification gap, and is read from its record instead | every scene passing |
+| `ready-report` | Each scene on the change set beside the same scene on 93 alone: eleven pass, and none on 93 alone. The basis's own fixtures, 100 marked passing, five of them with no outcome. The levels, and the four classes of what varied | the report made |
+| `ready-publish` | The whole change set published as one generation. The receipt is lost, and asking again by the same key answers `ALREADY_PUBLISHED`, generation 94. Activation runs fresh only what the change touches or what has incomplete evidence, and reuses the rest from run `2451dc91`. Then the integrations are exercised, GitHub answering 502 and then 200 | every scene ready |
+
+The scenes chain, each starting where the one before ends. The check holds each one at the stage it ends on (`readinessHolds`), and it holds the data once (`scripts/check.mjs`, "readiness:"). As drafted, the defects and the gap are each caught at their own level. Repaired, every scene passes and none runs on 93 alone. Published, activated and exercised, every scene is ready. `scripts/readiness-prove.mjs` prints every scene's run with each tie's expected and observed ends; `--hold` first holds every source and its examples, and `--drafted` and `--publish` play the other states.
+
+### Three levels, four classes
+
+- **Declaration:** before publication. The composition's contracts, expressions, bindings and providers. A name no input, step or binding gives, or a provider nothing declares, is a finding (`js/readiness.js` `structuralOf`).
+- **Behavior:** before publication. Each acceptance runs on the composition, through a kernel, on recorded provider answers. A capability the change set holds as SEJ runs as itself and is never mocked. A tie's expected end reads only records, or a declaration other than the one its observed end reads. Anything else is a gap (`gapOf`).
+- **End to end:** only after activation. A tie that names a real integration (GitHub, git, the Node and Java kernels, the model, the store) is judged on the run the activation exercises, and waits until then.
+
+What varied between attempts falls into four classes, each read from its evidence (`data/readiness.json` `classes`):
+
+- **Declaration defects:** same input, same result, caught before publication.
+- **The environment:** a 502, and five of the publisher's 21 runs with no receipt. Each is retried by the same key, and its receipt is read again.
+- **Verification gaps:** an expected end read from the step it checks.
+- **The engineering process:** ten generations, 84 to 93, one change each. Here the graph is resolved first, and the change set goes as one generation.
+
+### What the store showed on 2026-12-18
+
+- Generation 93's activation (`2451dc91`) marks all 100 fixtures passed. Five answered nothing at all: `read-estate-sql-inventory`, `read-active-host-catalog`, `list-source-repositories-fixture`, `list-public-source-repositories-fixture` and `read-public-source-repository-fixture`. The report counts none of them as a pass, and activation runs them fresh.
+- None of the Foundry's scenes runs on 93 alone. Seven stop at reading the repository, and four stop at the first page provider.
+
+### Contracts, words and data
+
+- **Contracts:** `readiness` (what is verified, against what, the defects and gaps as drafted, the integrations and the four classes) and `readiness-objective` (one scene's acceptance: its records by pointer, its fixture and its ties). Every SEJ source holds circuit maintenance's `sej-source`, and its own examples run through a kernel.
+- **Words:** `data/surface.json` `readiness`. **Sizes:** `data/look.json` `readiness`, and the lens's splitter is `lens-ready`.
+- **Read from the store** (read only, 2026-12-18): `scripts/active-read.mjs --back 10 --out data/ready-store.json` and `scripts/runs-read.mjs --out data/ready-runs.json`.
+- **The Foundry's records:** each read where `designs/sidefx-foundry` keeps it, by pointer, and never copied.
+- **Simulated:** nothing is admitted. The publisher is `js/publishing.js` on the store at 93, with the rates fitted to generation 79's measured activation.
+
+### What the backend must add
+
+- **The process's four capabilities**, each a catalogue capability admitted through `POST /runs`:
+  - `read-consumer-objective`: a design's scenes and needs, by pointer.
+  - `resolve-dependency-graph`: every capability, provider, kernel profile and contract the acceptances reach, resolved against the store at a generation, with what is missing.
+  - `compose-isolated-catalogue`: the store at a generation and a change set composed apart from the active catalogue, under a digest of its own, with declaration validation.
+  - `run-objective-scenarios`: every acceptance run on that composition through the kernels, the providers answering from records, each tie read off the run.
+- **`publish-host-capabilities` takes a change set:** one generation for any number of declarations, its key, and verification that follows dependencies. This is the exception above, together with the catalogue contract's change-set publication.
+- **The change set's declarations:** the 19 capabilities `data/readiness.json` `changeSet.proposed` names, with `lock-dependencies`, which the graph finds. Each is an SEJ source here whose examples hold.
+- **The kernel profiles:** `page-find`, `page-read-attribute` and `page-write-attribute` on Node, and `java-provider-call` and `run-original-program` on Java.
+- **Three things the SEJ engine lacks**, each found while writing the acceptances:
+  - a pattern read from data: `matches` takes only a literal, so `read-java-into-sej` folds the Foundry's rule patterns into two fixed ones;
+  - the request a `runs` step hands a nested capability, so it can be tied (`calls.<step>.request` exists for a provider call only);
+  - an index into an array in `lookup`.
+
+### Cost
+
+- **Bytes:** `data/ready-store.json` is 421 KB. It holds the pointer, generations 83 to 93 and the index at 93, with no document. `data/ready-runs.json` is 52 KB, `data/readiness.json` 5 KB, the eleven scene files 73 KB, and the 32 SEJ sources 193 KB. The Foundry records' values, read by pointer, add 284 KB to the page's bundle. None of it grows with the catalogue beyond its index.
+- **In the page:** Run evaluates each of the eleven acceptances twice, once on the change set and once on 93 alone, and keeps the result by the world it ran on. Nothing reruns until a repair or a fill changes that world.
+- **In the build:** each stage is one run, Publish is one, Activate is one, and the exercise is the activation's own run. Activation runs fresh only what the change touches. A composition and a run grow with the change set and the scenes, never with the catalogue.
 
 ## Icons are the guides
 

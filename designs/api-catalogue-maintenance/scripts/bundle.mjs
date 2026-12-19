@@ -68,10 +68,36 @@ export function bundle() {
   // Every feature spec the design keeps (data/features), read from its Gherkin: what a provider's own spec takes, for the findings.
   D.features = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/features')).filter((f) => f.endsWith('.feature')).map((f) => { const s = featureOfGherkin(fs.readFileSync(path.join(DESIGN, 'data/features', f), 'utf8')).spec; return [s.id, s]; }));
   engineering(D, at, circuits);
+  readiness(D);
   D.art = artOf(D);
   // Each runtime kernel's language mark, for the circuit engine: every circuit stands its kernels over its providers, each with its mark.
   D.engine.art = Object.fromEntries(D.engine.kernels.kernels.map((/** @type {any} */ k) => [k.art, D.art[k.art]]).filter(([, a]) => a));
   return D;
+}
+
+/**
+ * Prepublication verification (data/readiness.json): the consumer's scenes read where its design keeps them, in the order it names, each with
+ * its acceptance (data/readiness/<scene>.json), the value of every record its expectations read (a pointer into a file the consumer's design
+ * keeps, read there, never copied) and what took it (the file's capability, date and means); the consumer's needs; every SEJ source (data/sej); and the store and the publisher's runs read at the basis
+ * (data/ready-store.json, data/ready-runs.json). @param {any} D
+ */
+function readiness(D) {
+  const R = readJson('data/readiness.json'), O = R.objective, files = folder('data/readiness');
+  const at = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(path.join(ROOT, O.design, p), 'utf8'));
+  /** @type {Record<string, any>} */ const held = {};
+  const file = (/** @type {string} */ f) => (held[f] ??= JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  const pointer = (/** @type {any} */ v, /** @type {string} */ p) => p.split('/').slice(1).map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~')).reduce((x, k) => x?.[k], v);
+  R.objectives = O.order.filter((/** @type {string} */ id) => files[id]).map((/** @type {string} */ id) => {
+    const o = files[id], s = at(`${O.scenes}/${id}.json`);
+    return { ...o, title: s.title, chapters: s.chapters.map((/** @type {any} */ ch) => ({ id: ch.id, title: ch.title, beats: ch.beats.map((/** @type {any} */ b) => b.id) })), values: Object.fromEntries(Object.entries(o.records).map(([k, r]) => [k, pointer(file(/** @type {any} */ (r).file), /** @type {any} */ (r).pointer) ?? null])),
+      // What took each record, as its file says: the capability, when, and by what.
+      taken: Object.fromEntries(Object.entries(o.records).map(([k, r]) => { const f = file(/** @type {any} */ (r).file), x = f.repository && typeof f.repository === 'object' ? f.repository : f; return [k, { capability: x.capability ?? null, taken: x.taken ?? null, by: x.by ?? null }]; })) };
+  });
+  R.consumerNeeds = at(O.needs).needs;
+  D.readiness = R;
+  D.readySej = folder('data/sej');
+  D.readyStore = readJson('data/ready-store.json');
+  D.readyRuns = readJson('data/ready-runs.json');
 }
 
 /**

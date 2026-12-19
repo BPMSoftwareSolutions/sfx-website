@@ -1,0 +1,54 @@
+{
+ "$schema": "../../contracts/readiness-objective.draft.schema.json",
+ "scene": "boundary",
+ "acceptance": "accept-foundry-boundary",
+ "records": {
+  "nodeBinding": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/bindings/1" },
+  "nodeRuns": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/bindings/1/runs" },
+  "found": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/9" },
+  "held": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/34" },
+  "nodeAnswer": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/35" },
+  "wrote": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/36" },
+  "notFound": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/3/answers/9" },
+  "movedArgs": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/args" },
+  "moved": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/observed" },
+  "missed": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/3/observed" },
+  "element": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/consumer/page/element/attributes" }
+ },
+ "fixture": {
+  "label": "translate()'s compose step on Node: its first fixture, 48 and 22 on #r, and a target the page doesn't hold, 10 and 10 on #missing",
+  "given": {
+   "binding": { "capability": "compose-transform", "kernel": "node", "via": "http" },
+   "first": { "launch": "move-48-22", "target": "#r", "x": 48, "y": 22 },
+   "missing": { "launch": "missing-10-10", "target": "#missing", "x": 10, "y": 10 }
+  },
+  "answers": {
+   "find": { "$record": "found" },
+   "prior": { "$record": "held" },
+   "compose": {
+    "answers": { "call": { "answered": true, "answer": { "$record": "nodeAnswer" }, "receipt": { "kernel": "node", "runs": { "$record": "nodeRuns" }, "status": 200 } } },
+    "expect": { "outcome": "ANSWERED" }
+   },
+   "write": { "$record": "wrote" },
+   "parity": {
+    "answers": { "original": { "observed": { "$record": "moved" }, "element": { "$record": "element" } } },
+    "expect": { "outcome": "SAME" }
+   },
+   "find-missing": { "$record": "notFound" },
+   "parity-missing": {
+    "answers": { "original": { "observed": { "$record": "missed" }, "element": { "$record": "element" } } },
+    "expect": { "outcome": "SAME" }
+   }
+  },
+  "expect": { "outcome": "ACCEPTED" }
+ },
+ "ties": [
+  { "id": "bound", "level": "behavior", "need": "bound-capability", "at": ["operation:compose"], "expected": { "op": "object", "fields": { "capability": { "op": "path", "path": "nodeBinding.provider" }, "kernel": { "op": "path", "path": "nodeBinding.kernel" } } }, "observed": { "op": "object", "fields": { "capability": { "op": "path", "path": "compose.capability" }, "kernel": { "op": "path", "path": "compose.kernel" } } } },
+  { "id": "request", "level": "behavior", "need": "bound-capability", "at": ["operation:compose"], "expected": { "op": "object", "fields": { "prev": { "op": "literal", "value": "" }, "x": { "op": "path", "path": "movedArgs.x" }, "y": { "op": "path", "path": "movedArgs.y" } } }, "observed": { "op": "path", "path": "compose.request" } },
+  { "id": "answer-written", "level": "behavior", "need": "bound-capability", "at": ["operation:write"], "expected": { "op": "path", "path": "compose.answer" }, "observed": { "op": "path", "path": "calls.write.request.value" } },
+  { "id": "agree", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity"], "expected": { "op": "object", "fields": { "result": { "op": "path", "path": "moved.result" }, "changes": { "op": "path", "path": "moved.changes" }, "attributes": { "op": "path", "path": "moved.attributes" } } }, "observed": { "op": "path", "path": "parity.circuit" } },
+  { "id": "no-call", "level": "behavior", "need": "bound-capability", "at": ["operation:ran-missing"], "expected": { "op": "literal", "value": 0 }, "observed": { "op": "path", "path": "ran-missing.sent" } },
+  { "id": "missing-agrees", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-missing"], "expected": { "op": "object", "fields": { "result": { "op": "path", "path": "missed.result" }, "changes": { "op": "path", "path": "missed.changes" }, "attributes": { "op": "path", "path": "missed.attributes" } } }, "observed": { "op": "path", "path": "parity-missing.circuit" } },
+  { "id": "receipt", "level": "end-to-end", "need": "bound-capability", "integration": "kernel:node", "at": ["operation:compose"], "expected": { "op": "path", "path": "nodeAnswer" }, "observed": { "op": "path", "path": "compose.answer" } }
+ ]
+}

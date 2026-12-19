@@ -1,0 +1,34 @@
+{
+ "id": "accept-foundry-open",
+ "revision": 1,
+ "intent": "The Foundry's open scene, as a circuit its acceptance runs: a repository read from the provider's snapshot with nothing installed, its source file read, the working copy made once at the commit main resolved to, a change saved, and the run identity counting exactly that change.",
+ "given": [
+  { "name": "organization", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "credentialRef", "type": "string", "schema": { "type": "string", "pattern": "^vault:" } },
+  { "name": "repository", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "path", "type": "string", "schema": { "type": "string", "minLength": 1 } }
+ ],
+ "providers": [
+  { "id": "workspace-files", "request": { "type": "object", "required": ["folder", "path"], "properties": { "folder": { "type": "string", "minLength": 1 }, "path": { "type": "string", "minLength": 1 } } }, "answer": { "type": "object", "required": ["path", "digest"] } }
+ ],
+ "steps": [
+  { "name": "read", "provider": "read-source-repository", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" } } } },
+  { "name": "file", "provider": "read-source-file", "expression": { "op": "object", "fields": { "organization": { "op": "path", "path": "organization" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "path": { "op": "path", "path": "path" } } } },
+  { "name": "copy", "provider": "make-working-copy", "expression": { "op": "object", "fields": { "repository": { "op": "path", "path": "repository" }, "commit": { "op": "path", "path": "read.commit" }, "credentialRef": { "op": "path", "path": "credentialRef" }, "install": { "op": "literal", "value": false }, "kept": { "op": "literal", "value": null } } } },
+  { "name": "save", "provider": "workspace-files", "expression": { "op": "object", "fields": { "folder": { "op": "path", "path": "copy.folder" }, "path": { "op": "path", "path": "path" } } } },
+  { "name": "identity", "provider": "keep-run-identity", "expression": { "op": "object", "fields": {
+   "repository": { "op": "path", "path": "repository" },
+   "commit": { "op": "path", "path": "copy.commit" },
+   "tracked": { "op": "path", "path": "read.kept" },
+   "saved": { "op": "array", "items": [ { "op": "path", "path": "save" } ] },
+   "environment": { "op": "literal", "value": [] },
+   "lock": { "op": "path", "path": "copy.lock" },
+   "artifact": { "op": "literal", "value": null },
+   "runs": { "op": "literal", "value": [] }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "ACCEPTED", "when": { "op": "equals", "left": { "op": "path", "path": "identity.commit" }, "right": { "op": "path", "path": "read.commit" } } },
+  { "id": "NOT_ACCEPTED", "classification": "failure", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "identity.commit" }, "right": { "op": "path", "path": "read.commit" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } } }
+ ]
+}

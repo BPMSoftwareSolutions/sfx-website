@@ -1,0 +1,52 @@
+{
+ "$schema": "../../contracts/readiness-objective.draft.schema.json",
+ "scene": "transform",
+ "acceptance": "accept-foundry-transform",
+ "records": {
+  "source": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept/3/digest" },
+  "readWith": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/profiles" },
+  "rulesAt": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/revision" },
+  "found": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/0/answers/9" },
+  "held": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/0/answers/34" },
+  "wrote": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/0/answers/36" },
+  "movedArgs": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/args" },
+  "moved": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/observed" },
+  "element": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/consumer/page/element/attributes" }
+ },
+ "fixture": {
+  "label": "translate() in tiny-svg-editor's src/index.ts at its commit, run on the original's first launch, 48 and 22 on #r",
+  "given": {
+   "repository": "tiny-svg-editor",
+   "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+   "file": "src/index.ts",
+   "function": "translate",
+   "profiles": ["typescript", "dom"],
+   "launch": "move-48-22",
+   "target": "#r",
+   "x": 48,
+   "y": 22
+  },
+  "answers": {
+   "parsed": { "file": "src/index.ts", "source": { "$record": "source" }, "language": "TypeScript", "blanked": "types" },
+   "read": { "function": "translate", "profiles": { "$record": "readWith" }, "revision": { "$record": "rulesAt" }, "holes": [] },
+   "find": { "$record": "found" },
+   "prior": { "$record": "held" },
+   "write": { "$record": "wrote" },
+   "parity": {
+    "answers": { "original": { "observed": { "$record": "moved" }, "element": { "$record": "element" } } },
+    "expect": { "outcome": "SAME" }
+   }
+  },
+  "expect": { "outcome": "ACCEPTED" }
+ },
+ "ties": [
+  { "id": "parsed", "level": "behavior", "need": "typescript-reading", "at": ["operation:read"], "expected": { "op": "path", "path": "source" }, "observed": { "op": "path", "path": "calls.read.request.source" } },
+  { "id": "profiles", "level": "behavior", "need": "typescript-reading", "at": ["operation:read"], "expected": { "op": "path", "path": "readWith" }, "observed": { "op": "path", "path": "calls.read.request.profiles" } },
+  { "id": "reads", "level": "behavior", "need": "typescript-reading", "at": ["operation:next"], "expected": { "op": "object", "fields": { "prev": { "op": "literal", "value": "" }, "x": { "op": "path", "path": "movedArgs.x" }, "y": { "op": "path", "path": "movedArgs.y" } } }, "observed": { "op": "object", "fields": { "prev": { "op": "path", "path": "prev" }, "x": { "op": "path", "path": "x" }, "y": { "op": "path", "path": "y" } } } },
+  { "id": "composed", "level": "behavior", "need": "typescript-reading", "at": ["operation:next"], "expected": { "op": "let", "bindings": { "t": { "op": "find", "from": { "op": "path", "path": "moved.attributes" }, "as": "a", "where": { "op": "equals", "left": { "op": "path", "from": "a", "path": "0" }, "right": { "op": "literal", "value": "transform" } } } }, "value": { "op": "path", "from": "t", "path": "1" } }, "observed": { "op": "path", "path": "next" } },
+  { "id": "written", "level": "behavior", "need": "page-providers", "at": ["operation:write"], "expected": { "op": "object", "fields": { "element": { "op": "path", "path": "found" }, "name": { "op": "literal", "value": "transform" }, "value": { "op": "let", "bindings": { "t": { "op": "find", "from": { "op": "path", "path": "moved.attributes" }, "as": "a", "where": { "op": "equals", "left": { "op": "path", "from": "a", "path": "0" }, "right": { "op": "literal", "value": "transform" } } } }, "value": { "op": "path", "from": "t", "path": "1" } } } }, "observed": { "op": "path", "path": "calls.write.request" } },
+  { "id": "same", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity"], "expected": { "op": "object", "fields": { "result": { "op": "path", "path": "moved.result" }, "changes": { "op": "path", "path": "moved.changes" }, "attributes": { "op": "path", "path": "moved.attributes" } } }, "observed": { "op": "path", "path": "parity.circuit" } },
+  { "id": "page", "level": "end-to-end", "need": "page-providers", "integration": "kernel:node", "at": ["operation:find"], "expected": { "op": "path", "path": "found" }, "observed": { "op": "path", "path": "find" } },
+  { "id": "no-hole", "level": "end-to-end", "need": "typescript-reading", "integration": "kernel:node", "at": ["operation:read"], "expected": { "op": "literal", "value": [] }, "observed": { "op": "path", "path": "read.holes" } }
+ ]
+}

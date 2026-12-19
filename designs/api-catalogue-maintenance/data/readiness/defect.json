@@ -1,0 +1,59 @@
+{
+ "$schema": "../../contracts/readiness-objective.draft.schema.json",
+ "scene": "defect",
+ "acceptance": "accept-foundry-defect",
+ "records": {
+  "nodeRuns": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/bindings/1/runs" },
+  "plantedFound": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/4/answers/9" },
+  "plantedHeld": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/4/answers/34" },
+  "plantedAnswer": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/4/answers/35" },
+  "plantedWrote": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/4/answers/36" },
+  "found": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/9" },
+  "prior0": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/34" },
+  "nodeAnswer": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/35" },
+  "wrote": { "file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/36" },
+  "moved": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/observed" },
+  "element": { "file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/consumer/page/element/attributes" }
+ },
+ "fixture": {
+  "label": "translate()'s compose step on Node, 48 and 22 on #r: first Node's planted wrong answer, the space after the comma gone, then its real answer",
+  "given": {
+   "binding": { "capability": "compose-transform", "kernel": "node", "via": "http" },
+   "planted": { "launch": "move-48-22", "target": "#r", "x": 48, "y": 22 },
+   "first": { "launch": "move-48-22", "target": "#r", "x": 48, "y": 22 }
+  },
+  "answers": {
+   "find-planted": { "$record": "plantedFound" },
+   "prior-planted": { "$record": "plantedHeld" },
+   "compose-planted": {
+    "answers": { "call": { "answered": true, "answer": { "$record": "plantedAnswer" }, "receipt": { "kernel": "node", "runs": { "$record": "nodeRuns" }, "status": 200 } } },
+    "expect": { "outcome": "ANSWERED" }
+   },
+   "write-planted": { "$record": "plantedWrote" },
+   "parity-planted": {
+    "answers": { "original": { "observed": { "$record": "moved" }, "element": { "$record": "element" } } },
+    "expect": { "outcome": "DIFFERS" }
+   },
+   "find": { "$record": "found" },
+   "prior": { "$record": "prior0" },
+   "compose": {
+    "answers": { "call": { "answered": true, "answer": { "$record": "nodeAnswer" }, "receipt": { "kernel": "node", "runs": { "$record": "nodeRuns" }, "status": 200 } } },
+    "expect": { "outcome": "ANSWERED" }
+   },
+   "write": { "$record": "wrote" },
+   "parity": {
+    "answers": { "original": { "observed": { "$record": "moved" }, "element": { "$record": "element" } } },
+    "expect": { "outcome": "SAME" }
+   }
+  },
+  "expect": { "outcome": "ACCEPTED" }
+ },
+ "ties": [
+  { "id": "sent-as-answered", "level": "behavior", "need": "bound-capability", "at": ["operation:write-planted"], "expected": { "op": "path", "path": "compose-planted.answer" }, "observed": { "op": "path", "path": "calls.write-planted.request.value" } },
+  { "id": "both-true", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-planted"], "expected": { "op": "object", "fields": { "result": { "op": "path", "path": "moved.result" }, "changes": { "op": "path", "path": "moved.changes" } } }, "observed": { "op": "object", "fields": { "result": { "op": "path", "path": "parity-planted.circuit.result" }, "changes": { "op": "path", "path": "parity-planted.circuit.changes" } } } },
+  { "id": "named", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-planted"], "expected": { "op": "literal", "value": ["attributes"] }, "observed": { "op": "path", "path": "parity-planted.differs" } },
+  { "id": "differs", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity-planted"], "expected": { "op": "literal", "value": "DIFFERS" }, "observed": { "op": "path", "path": "parity-planted.verdict" } },
+  { "id": "holds-again", "level": "behavior", "need": "circuit-parity", "at": ["operation:parity"], "expected": { "op": "object", "fields": { "result": { "op": "path", "path": "moved.result" }, "changes": { "op": "path", "path": "moved.changes" }, "attributes": { "op": "path", "path": "moved.attributes" } } }, "observed": { "op": "path", "path": "parity.circuit" } },
+  { "id": "real-answer", "level": "end-to-end", "need": "circuit-parity", "integration": "kernel:node", "at": ["operation:compose"], "expected": { "op": "path", "path": "nodeAnswer" }, "observed": { "op": "path", "path": "compose.answer" } }
+ ]
+}

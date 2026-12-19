@@ -1,0 +1,698 @@
+{
+ "id": "accept-foundry-defect",
+ "revision": 1,
+ "intent": "The Foundry's defect scene, as a circuit its acceptance runs: translate()'s compose step on Node, run on a planted wrong answer that the comparison must name as differing, then on Node's real answer that holds.",
+ "given": [
+  {
+   "name": "binding",
+   "type": "object",
+   "schema": {
+    "type": "object",
+    "required": [
+     "capability",
+     "kernel",
+     "via"
+    ],
+    "properties": {
+     "capability": {
+      "type": "string"
+     },
+     "kernel": {
+      "type": "string"
+     },
+     "via": {
+      "enum": [
+       "http"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "planted",
+   "type": "object",
+   "schema": {
+    "type": "object",
+    "required": [
+     "launch",
+     "target",
+     "x",
+     "y"
+    ],
+    "properties": {
+     "launch": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string"
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "name": "first",
+   "type": "object",
+   "schema": {
+    "type": "object",
+    "required": [
+     "launch",
+     "target",
+     "x",
+     "y"
+    ],
+    "properties": {
+     "launch": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string"
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "find-planted",
+   "provider": "page-find",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "selector": {
+      "op": "path",
+      "path": "planted.target"
+     }
+    }
+   }
+  },
+  {
+   "name": "prior-planted",
+   "provider": "page-read-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find-planted"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find-planted"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     }
+    }
+   }
+  },
+  {
+   "name": "compose-planted",
+   "provider": "invoke-bound-capability",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find-planted"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "capability": {
+      "op": "path",
+      "path": "binding.capability"
+     },
+     "kernel": {
+      "op": "path",
+      "path": "binding.kernel"
+     },
+     "via": {
+      "op": "path",
+      "path": "binding.via"
+     },
+     "request": {
+      "op": "object",
+      "fields": {
+       "prev": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "path": "prior-planted"
+        },
+        "then": {
+         "op": "path",
+         "path": "prior-planted"
+        },
+        "else": {
+         "op": "literal",
+         "value": ""
+        }
+       },
+       "x": {
+        "op": "path",
+        "path": "planted.x"
+       },
+       "y": {
+        "op": "path",
+        "path": "planted.y"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "writing-planted",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find-planted"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     },
+     "value": {
+      "op": "path",
+      "path": "compose-planted.answer"
+     }
+    }
+   }
+  },
+  {
+   "name": "write-planted",
+   "provider": "page-write-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "compose-planted.answered"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "path",
+    "path": "writing-planted"
+   }
+  },
+  {
+   "name": "ran-planted",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "result": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find-planted"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose-planted.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": true
+       },
+       "else": {
+        "op": "literal",
+        "value": null
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "writes": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose-planted.answered"
+      },
+      "then": {
+       "op": "array",
+       "items": [
+        {
+         "op": "path",
+         "path": "writing-planted"
+        }
+       ]
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "unanswered": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find-planted"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose-planted.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": []
+       },
+       "else": {
+        "op": "literal",
+        "value": [
+         "compose"
+        ]
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "sent": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose-planted"
+      },
+      "then": {
+       "op": "literal",
+       "value": 1
+      },
+      "else": {
+       "op": "literal",
+       "value": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "parity-planted",
+   "provider": "compare-circuit-parity",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "launch": {
+      "op": "path",
+      "path": "planted.launch"
+     },
+     "circuit": {
+      "op": "path",
+      "path": "ran-planted"
+     }
+    }
+   }
+  },
+  {
+   "name": "find",
+   "provider": "page-find",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "selector": {
+      "op": "path",
+      "path": "first.target"
+     }
+    }
+   }
+  },
+  {
+   "name": "prior",
+   "provider": "page-read-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     }
+    }
+   }
+  },
+  {
+   "name": "compose",
+   "provider": "invoke-bound-capability",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "find"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "capability": {
+      "op": "path",
+      "path": "binding.capability"
+     },
+     "kernel": {
+      "op": "path",
+      "path": "binding.kernel"
+     },
+     "via": {
+      "op": "path",
+      "path": "binding.via"
+     },
+     "request": {
+      "op": "object",
+      "fields": {
+       "prev": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "path": "prior"
+        },
+        "then": {
+         "op": "path",
+         "path": "prior"
+        },
+        "else": {
+         "op": "literal",
+         "value": ""
+        }
+       },
+       "x": {
+        "op": "path",
+        "path": "first.x"
+       },
+       "y": {
+        "op": "path",
+        "path": "first.y"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "writing",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "element": {
+      "op": "path",
+      "path": "find"
+     },
+     "name": {
+      "op": "literal",
+      "value": "transform"
+     },
+     "value": {
+      "op": "path",
+      "path": "compose.answer"
+     }
+    }
+   }
+  },
+  {
+   "name": "write",
+   "provider": "page-write-attribute",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "path": "compose.answered"
+    },
+    "then": {
+     "op": "literal",
+     "value": true
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "expression": {
+    "op": "path",
+    "path": "writing"
+   }
+  },
+  {
+   "name": "ran",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "result": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": true
+       },
+       "else": {
+        "op": "literal",
+        "value": null
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "writes": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose.answered"
+      },
+      "then": {
+       "op": "array",
+       "items": [
+        {
+         "op": "path",
+         "path": "writing"
+        }
+       ]
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "unanswered": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "find"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "compose.answered"
+       },
+       "then": {
+        "op": "literal",
+        "value": []
+       },
+       "else": {
+        "op": "literal",
+        "value": [
+         "compose"
+        ]
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": []
+      }
+     },
+     "sent": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "compose"
+      },
+      "then": {
+       "op": "literal",
+       "value": 1
+      },
+      "else": {
+       "op": "literal",
+       "value": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "parity",
+   "provider": "compare-circuit-parity",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "launch": {
+      "op": "path",
+      "path": "first.launch"
+     },
+     "circuit": {
+      "op": "path",
+      "path": "ran"
+     }
+    }
+   }
+  }
+ ],
+ "outcomes": [
+  {
+   "id": "ACCEPTED",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "path": "parity-planted.verdict"
+     },
+     "right": {
+      "op": "literal",
+      "value": "DIFFERS"
+     }
+    },
+    "then": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "path": "parity.verdict"
+     },
+     "right": {
+      "op": "literal",
+      "value": "SAME"
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   }
+  },
+  {
+   "id": "NOT_ACCEPTED",
+   "classification": "failure",
+   "when": {
+    "op": "if",
+    "when": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "parity-planted.verdict"
+      },
+      "right": {
+       "op": "literal",
+       "value": "DIFFERS"
+      }
+     },
+     "then": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "parity.verdict"
+      },
+      "right": {
+       "op": "literal",
+       "value": "SAME"
+      }
+     },
+     "else": {
+      "op": "literal",
+      "value": false
+     }
+    },
+    "then": {
+     "op": "literal",
+     "value": false
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "accept-foundry-boundary",
+ "revision": 1,
+ "intent": "The Foundry's boundary scene, as a circuit its acceptance runs: translate()'s compose step bound to compose-transform on the Node kernel, run on its first fixture and on a target the page doesn't hold, each compared with the original's launch.",
+ "given": [
+  { "name": "binding", "type": "object", "schema": { "type": "object", "required": ["capability", "kernel", "via"], "properties": { "capability": { "type": "string" }, "kernel": { "type": "string" }, "via": { "enum": ["http"] } } } },
+  { "name": "first", "type": "object", "schema": { "type": "object", "required": ["launch", "target", "x", "y"], "properties": { "launch": { "type": "string" }, "target": { "type": "string" }, "x": { "type": "number" }, "y": { "type": "number" } } } },
+  { "name": "missing", "type": "object", "schema": { "type": "object", "required": ["launch", "target", "x", "y"], "properties": { "launch": { "type": "string" }, "target": { "type": "string" }, "x": { "type": "number" }, "y": { "type": "number" } } } }
+ ],
+ "steps": [
+  { "name": "find", "provider": "page-find", "expression": { "op": "object", "fields": { "selector": { "op": "path", "path": "first.target" } } } },
+  { "name": "prior", "provider": "page-read-attribute", "when": { "op": "if", "when": { "op": "path", "path": "find" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } }, "expression": { "op": "object", "fields": { "element": { "op": "path", "path": "find" }, "name": { "op": "literal", "value": "transform" } } } },
+  { "name": "compose", "provider": "invoke-bound-capability", "when": { "op": "if", "when": { "op": "path", "path": "find" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } }, "expression": { "op": "object", "fields": { "capability": { "op": "path", "path": "binding.capability" }, "kernel": { "op": "path", "path": "binding.kernel" }, "via": { "op": "path", "path": "binding.via" }, "request": { "op": "object", "fields": { "prev": { "op": "if", "when": { "op": "path", "path": "prior" }, "then": { "op": "path", "path": "prior" }, "else": { "op": "literal", "value": "" } }, "x": { "op": "path", "path": "first.x" }, "y": { "op": "path", "path": "first.y" } } } } } },
+  { "name": "writing", "expression": { "op": "object", "fields": { "element": { "op": "path", "path": "find" }, "name": { "op": "literal", "value": "transform" }, "value": { "op": "path", "path": "compose.answer" } } } },
+  { "name": "write", "provider": "page-write-attribute", "when": { "op": "if", "when": { "op": "path", "path": "compose.answered" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } }, "expression": { "op": "path", "path": "writing" } },
+  { "name": "ran", "expression": { "op": "object", "fields": {
+   "result": { "op": "if", "when": { "op": "path", "path": "find" }, "then": { "op": "if", "when": { "op": "path", "path": "compose.answered" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": null } }, "else": { "op": "literal", "value": false } },
+   "writes": { "op": "if", "when": { "op": "path", "path": "compose.answered" }, "then": { "op": "array", "items": [ { "op": "path", "path": "writing" } ] }, "else": { "op": "literal", "value": [] } },
+   "unanswered": { "op": "if", "when": { "op": "path", "path": "find" }, "then": { "op": "if", "when": { "op": "path", "path": "compose.answered" }, "then": { "op": "literal", "value": [] }, "else": { "op": "literal", "value": ["compose"] } }, "else": { "op": "literal", "value": [] } },
+   "sent": { "op": "if", "when": { "op": "path", "path": "compose" }, "then": { "op": "literal", "value": 1 }, "else": { "op": "literal", "value": 0 } }
+  } } },
+  { "name": "parity", "provider": "compare-circuit-parity", "expression": { "op": "object", "fields": { "launch": { "op": "path", "path": "first.launch" }, "circuit": { "op": "path", "path": "ran" } } } },
+  { "name": "find-missing", "provider": "page-find", "expression": { "op": "object", "fields": { "selector": { "op": "path", "path": "missing.target" } } } },
+  { "name": "prior-missing", "provider": "page-read-attribute", "when": { "op": "if", "when": { "op": "path", "path": "find-missing" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } }, "expression": { "op": "object", "fields": { "element": { "op": "path", "path": "find-missing" }, "name": { "op": "literal", "value": "transform" } } } },
+  { "name": "compose-missing", "provider": "invoke-bound-capability", "when": { "op": "if", "when": { "op": "path", "path": "find-missing" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } }, "expression": { "op": "object", "fields": { "capability": { "op": "path", "path": "binding.capability" }, "kernel": { "op": "path", "path": "binding.kernel" }, "via": { "op": "path", "path": "binding.via" }, "request": { "op": "object", "fields": { "prev": { "op": "if", "when": { "op": "path", "path": "prior-missing" }, "then": { "op": "path", "path": "prior-missing" }, "else": { "op": "literal", "value": "" } }, "x": { "op": "path", "path": "missing.x" }, "y": { "op": "path", "path": "missing.y" } } } } } },
+  { "name": "writing-missing", "expression": { "op": "object", "fields": { "element": { "op": "path", "path": "find-missing" }, "name": { "op": "literal", "value": "transform" }, "value": { "op": "path", "path": "compose-missing.answer" } } } },
+  { "name": "write-missing", "provider": "page-write-attribute", "when": { "op": "if", "when": { "op": "path", "path": "compose-missing.answered" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": false } }, "expression": { "op": "path", "path": "writing-missing" } },
+  { "name": "ran-missing", "expression": { "op": "object", "fields": {
+   "result": { "op": "if", "when": { "op": "path", "path": "find-missing" }, "then": { "op": "if", "when": { "op": "path", "path": "compose-missing.answered" }, "then": { "op": "literal", "value": true }, "else": { "op": "literal", "value": null } }, "else": { "op": "literal", "value": false } },
+   "writes": { "op": "if", "when": { "op": "path", "path": "compose-missing.answered" }, "then": { "op": "array", "items": [ { "op": "path", "path": "writing-missing" } ] }, "else": { "op": "literal", "value": [] } },
+   "unanswered": { "op": "if", "when": { "op": "path", "path": "find-missing" }, "then": { "op": "if", "when": { "op": "path", "path": "compose-missing.answered" }, "then": { "op": "literal", "value": [] }, "else": { "op": "literal", "value": ["compose"] } }, "else": { "op": "literal", "value": [] } },
+   "sent": { "op": "if", "when": { "op": "path", "path": "compose-missing" }, "then": { "op": "literal", "value": 1 }, "else": { "op": "literal", "value": 0 } }
+  } } },
+  { "name": "parity-missing", "provider": "compare-circuit-parity", "expression": { "op": "object", "fields": { "launch": { "op": "path", "path": "missing.launch" }, "circuit": { "op": "path", "path": "ran-missing" } } } }
+ ],
+ "outcomes": [
+  { "id": "ACCEPTED", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "parity.verdict" }, "right": { "op": "literal", "value": "SAME" } }, "then": { "op": "equals", "left": { "op": "path", "path": "parity-missing.verdict" }, "right": { "op": "literal", "value": "SAME" } }, "else": { "op": "literal", "value": false } } },
+  { "id": "NOT_ACCEPTED", "classification": "failure", "when": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "parity.verdict" }, "right": { "op": "literal", "value": "SAME" } }, "then": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "path": "parity-missing.verdict" }, "right": { "op": "literal", "value": "SAME" } }, "then": { "op": "literal", "value": false }, "else": { "op": "literal", "value": true } }, "else": { "op": "literal", "value": true } } }
+ ]
+}

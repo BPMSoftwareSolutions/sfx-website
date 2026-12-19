@@ -1,0 +1,45 @@
+{
+ "id": "derive-cases-from-tests",
+ "revision": 1,
+ "intent": "Derive the cases a method is verified on: a case for every assertion its own tests make about it, and a case for every branch the reading found that no test reaches, each kept with where it came from.",
+ "given": [
+  { "name": "method", "type": "string", "schema": { "type": "string", "minLength": 1 } },
+  { "name": "found", "type": "array", "schema": { "type": "array", "items": { "type": "object", "required": ["id", "from"], "properties": { "id": { "type": "string" }, "from": { "type": "object", "required": ["lines"], "properties": { "test": { "type": "string" }, "lines": { "type": "array", "items": { "type": "integer" } } } }, "given": { "type": "object" }, "answers": { "type": "object" } } } } }
+ ],
+ "steps": [
+  { "name": "assertions", "expression": { "op": "filter", "from": { "op": "path", "path": "found" }, "as": "f", "where": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "from": "f", "path": "from.test" } }, "right": { "op": "literal", "value": "string" } } } },
+  { "name": "branches", "expression": { "op": "filter", "from": { "op": "path", "path": "found" }, "as": "f", "where": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "from": "f", "path": "from.test" } }, "right": { "op": "literal", "value": "null" } } } },
+  { "name": "cases", "expression": { "op": "flat-map", "from": { "op": "array", "items": [ { "op": "path", "path": "assertions" }, { "op": "path", "path": "branches" } ] }, "as": "l", "value": { "op": "map", "from": { "op": "path", "from": "l" }, "as": "k", "value": { "op": "object", "fields": {
+   "id": { "op": "path", "from": "k", "path": "id" },
+   "method": { "op": "path", "path": "method" },
+   "by": { "op": "if", "when": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "from": "k", "path": "from.test" } }, "right": { "op": "literal", "value": "string" } }, "then": { "op": "literal", "value": "test" }, "else": { "op": "literal", "value": "branch" } },
+   "test": { "op": "path", "from": "k", "path": "from.test" },
+   "lines": { "op": "path", "from": "k", "path": "from.lines" },
+   "given": { "op": "path", "from": "k", "path": "given" },
+   "answers": { "op": "path", "from": "k", "path": "answers" }
+  } } } } },
+  { "name": "derived", "expression": { "op": "object", "fields": {
+   "method": { "op": "path", "path": "method" },
+   "cases": { "op": "path", "path": "cases" },
+   "tests": { "op": "length", "value": { "op": "unique", "value": { "op": "map", "from": { "op": "path", "path": "assertions" }, "as": "a", "value": { "op": "path", "from": "a", "path": "from.test" } } } },
+   "fromTests": { "op": "length", "value": { "op": "path", "path": "assertions" } },
+   "generated": { "op": "length", "value": { "op": "path", "path": "branches" } }
+  } } }
+ ],
+ "outcomes": [
+  { "id": "DERIVED", "classification": "success", "when": { "op": "greater-than", "left": { "op": "length", "value": { "op": "path", "path": "cases" } }, "right": { "op": "literal", "value": 0 } } },
+  { "id": "NO_CASES", "classification": "failure", "when": { "op": "equals", "left": { "op": "length", "value": { "op": "path", "path": "cases" } }, "right": { "op": "literal", "value": 0 } } }
+ ],
+ "answer": { "type": "object", "required": ["method", "cases", "tests", "fromTests", "generated"], "properties": { "method": { "type": "string" }, "cases": { "type": "array" }, "tests": { "type": "integer" }, "fromTests": { "type": "integer" }, "generated": { "type": "integer" } } },
+ "examples": [
+  {
+   "label": "two assertions of one test and a branch no test reaches",
+   "given": { "method": "approve", "found": [
+    { "id": "approved-once", "from": { "test": "readsNeverAdmitAndApprovalForwardsExactReviewedRequestOnce", "lines": [122, 125] } },
+    { "id": "approved-twice", "from": { "test": "readsNeverAdmitAndApprovalForwardsExactReviewedRequestOnce", "lines": [126, 128] }, "answers": { "83": { "status": "ADMITTED" } } },
+    { "id": "claim-lost", "from": { "lines": [93, 95] }, "answers": { "93": 0 } }
+   ] },
+   "expect": { "outcome": "DERIVED" }
+  }
+ ]
+}
