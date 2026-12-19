@@ -796,6 +796,7 @@ The **Readiness** tab (`?view=ready`) verifies a consumer's whole design on a ch
   3. The <!--fact:proposed-->19<!--/fact--> declarations `readiness.json` `changeSet.proposed` names, `lock-dependencies`, which the graph finds missing, the drafts `changeSet.drafts` carries and the kernel profiles `kernels` names, published as one generation once every scene passes on their composition.
 - **What the composition may touch.** It is kept under a digest of its own. It never moves the active pointer and never writes to the active generation.
 - **What counts as a pass.** A scene passes when every tie has both ends and they agree. A tie whose expected end reads the step it checks is a verification gap. An answer with no ends, or a fixture that answered nothing, is never a pass. A tie that names a real integration waits for the run the activation exercises.
+- **Every stage shows what it saves,** as soon as it is done: `readiness.json` `gains` names its measure, and `js/readiness.js` `gainOf` works it out beside what the publisher's own recorded runs took. In the page, the way before is read from the receipts the page already reads (decision 18), and this way from the stage's own work and runs. Nothing is typed, the band opens the records behind it, and a stage that is held shows no saving until it runs.
 - **What is held says so.** Until a capability is served its step is drawn *Not available yet*, names the capability and says what the person gets then. A capability the design counts as served that the active generation lacks is drawn the same way. sfx-platform's status for that, `unpublished`, stands.
 - **The shared engine gains three forms,** in sfx-platform's own `live-circuit/circuit/sej/`: `matches` with a pattern read from data, `calls.<step>.request` for a step that `runs`, and an array index in `lookup`.
 
@@ -1054,6 +1055,7 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
 **Readiness** (`?view=ready`, decision 20)
 
 - **The process** along the top, as its own circuit, each step a button to its stage, lit by what has run.
+- **What each stage saves:** under its head once it is done, the way before and this way as two bars, pressed for the records behind them; on the overview, what the last generations took and the time saved so far.
 - **Objective:** each scene of the consumer's design, its needs and its acceptance circuit, the SEJ written for it, and its ties numbered on both ends.
 - **Dependency graph:** every node the scenes reach in its layer's column (active, staged, proposed, a kernel profile, outside the catalogue, missing), and the missing one added as SEJ.
 - **Isolated composition:** the basis and the change set under their own digest, each finding with its repair, before and after.
@@ -1085,14 +1087,14 @@ The [coverage map](integration/coverage/api-catalogue-maintenance.json) covers t
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/api-catalogue-maintenance.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:41716bc89090bfc28e90ee88efa7cc715a75655d5f4e208fb081eae24111b62a`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:685cb9bde42fed74079a714c74cad01d5e41c16e395896d0e33c8bb122776b46`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
-| `api-catalogue-maintenance` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/scenes.test.mjs` | 41 | 173 | 658 | 102 | 1 | 376 |
+| `api-catalogue-maintenance` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/scenes.test.mjs` | 41 | 173 | 664 | 102 | 1 | 382 |
 | `frontend-kernel` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/read-by-rule.test.mjs` | 4 | 19 | 56 | 0 | 0 | 106 |
 | `capability-foundation` | The Lifecycle view, mounted in the API catalogue (`/circuit/api-catalogue?view=lifecycle`) | `live-circuit/circuit/api-catalogue/lifecycle.test.mjs` | 19 | 39 | 330 | 0 | 1 | 116 |
-| **All** | | | 64 | 231 | 1044 | 102 | 2 | 598 |
+| **All** | | | 64 | 231 | 1050 | 102 | 2 | 604 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 
@@ -1124,12 +1126,12 @@ The [coverage map](integration/coverage/api-catalogue-maintenance.json) covers t
 | `api-catalogue-maintenance/publish-several`: Several at once: the Foundry's six, two of them sent first and four kept staged | `stage` · `pick` · `send` · `rest` | 12 | 0 | 0 |
 | `api-catalogue-maintenance/publish-two-people`: Two people on one active generation: the second sees what moved, then rebases or is refused with what conflicts | `both` · `moved` · `conflict` | 16 | 0 | 0 |
 | `api-catalogue-maintenance/publish-verify`: What activation verifies, and why: the change, callers, shared state, a moved route, unknowns, authority, empty answers (starts where `publish-one` ends) | `stage` · `plan` · `settle` | 20 | 0 | 0 |
-| `api-catalogue-maintenance/ready-compose`: Readiness, step three: the proposed catalogue composed apart from the active one, and validated as declarations (starts where `ready-graph` ends) | `compose` · `repair` | 4 | 0 | 0 |
-| `api-catalogue-maintenance/ready-graph`: Readiness, step two: the whole dependency graph, resolved against the store before anything is proposed (starts where `ready-objective` ends) | `resolve` · `missing` | 4 | 0 | 0 |
-| `api-catalogue-maintenance/ready-objective`: Readiness, step one: every scene of a consumer's design as acceptance it can run | `objective` · `acceptance` | 6 | 0 | 0 |
-| `api-catalogue-maintenance/ready-publish`: Readiness, step six: the change set published as one generation, activated, and its real integrations exercised (starts where `ready-report` ends) | `publish` · `activate` | 5 | 0 | 0 |
-| `api-catalogue-maintenance/ready-report`: Readiness, step five: which scenes pass, fail or stay unverified, by level, and what varied between attempts (starts where `ready-scenarios` ends) | `report` · `levels` | 5 | 0 | 0 |
-| `api-catalogue-maintenance/ready-scenarios`: Readiness, step four: every scene run on the composition, each tie expected beside observed (starts where `ready-compose` ends) | `run` · `gap` | 6 | 0 | 0 |
+| `api-catalogue-maintenance/ready-compose`: Readiness, step three: the proposed catalogue composed apart from the active one, and validated as declarations (starts where `ready-graph` ends) | `compose` · `repair` | 5 | 0 | 0 |
+| `api-catalogue-maintenance/ready-graph`: Readiness, step two: the whole dependency graph, resolved against the store before anything is proposed (starts where `ready-objective` ends) | `resolve` · `missing` | 5 | 0 | 0 |
+| `api-catalogue-maintenance/ready-objective`: Readiness, step one: every scene of a consumer's design as acceptance it can run | `objective` · `acceptance` | 7 | 0 | 0 |
+| `api-catalogue-maintenance/ready-publish`: Readiness, step six: the change set published as one generation, activated, and its real integrations exercised (starts where `ready-report` ends) | `publish` · `activate` | 6 | 0 | 0 |
+| `api-catalogue-maintenance/ready-report`: Readiness, step five: which scenes pass, fail or stay unverified, by level, and what varied between attempts (starts where `ready-scenarios` ends) | `report` · `levels` | 6 | 0 | 0 |
+| `api-catalogue-maintenance/ready-scenarios`: Readiness, step four: every scene run on the composition, each tie expected beside observed (starts where `ready-compose` ends) | `run` · `gap` | 7 | 0 | 0 |
 | `api-catalogue-maintenance/real-prices`: Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow | `assumed` · `reader` · `estimator` · `publish` · `real` · `databases` | 20 | 2 | 0 |
 | `api-catalogue-maintenance/retire`: Retire a capability, and a route the image keeps refused before it is published | `retire` · `refused` | 9 | 1 | 0 |
 | `api-catalogue-maintenance/scale`: The platform measured, made stateless, made elastic, and measured again | `today` · `measure` · `stage-4` · `stage-5` · `again` | 31 | 0 | 0 |

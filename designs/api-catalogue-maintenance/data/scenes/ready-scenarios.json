@@ -84,6 +84,15 @@
               "click": "tile:scene-reconstruct"
             }
           ]
+        },
+        {
+          "id": "saves",
+          "say": "The two faults caught here would've taken two more generations to mend. That's about seventeen minutes of waiting, and nothing has been published yet.",
+          "do": [
+            {
+              "click": "gain:scenarios"
+            }
+          ]
         }
       ]
     }

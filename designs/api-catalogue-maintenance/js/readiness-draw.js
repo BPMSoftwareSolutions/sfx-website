@@ -18,7 +18,7 @@ import { tile } from './lens.js';
 import { fill } from './sql.js';
 import { stripsOf } from './sej-view.js';
 import { revealHtmlOf } from './declare-draw.js';
-import { sizeWord } from './publishing-draw.js';
+import { sizeWord, timeWord } from './publishing-draw.js';
 import * as M from './readiness.js';
 
 /** @param {any} v */
@@ -45,8 +45,7 @@ const stateW = (D, s) => D.surface.readiness.states[s];
 /** The spine's lights: each stage done lit (failed when it found what fails), the open one current, the input once read, the end once ready. @param {any} S @param {any} D @param {any} c */
 function spineLights(S, D, c) {
   const Y = S.Y, src = M.spineOf(D), R = Y.ran ? M.reportOf(D, Y) : null;
-  /** @type {Record<string, boolean>} */
-  const done = { objective: Y.translated, graph: Y.resolved, composition: Y.composed, scenarios: Y.ran, report: Y.reported, publication: Y.exercised };
+  const done = M.doneOf(Y);
   /** @type {Record<string, boolean>} */
   const failed = { composition: Y.composed && M.compositionOf(D, Y).findings.length > 0, scenarios: !!R && R.fails > 0 };
   /** @type {Map<string, string>} */ const lights = new Map();
@@ -162,6 +161,22 @@ const beside = (circuit, side) => (side ? `<div class="rd-verify"><div class="rd
 /** The source a graph node or a finding opens: a change-set declaration, or an acceptance. @param {any} S @param {any} D @param {string | null} id */
 const sourceOf = (S, D, id) => (id ? S.Y.world[id] ?? null : null);
 
+/** What a stage saves, in its unit's words. @param {any} D @param {any} g @param {string} word @param {number} v */
+const gainWord = (D, g, word, v) => fill(word, { n: g.unit === 'time' ? g.n : v, t: g.unit === 'time' ? timeWord(D, v) : v });
+/**
+ * What the open stage saves, under its head: the saving, then the way before and this way, each a bar of its own length against the longer.
+ * Pressed, it shows the records both are read from. @param {any} S @param {any} D
+ */
+function gainBand(S, D) {
+  const g = M.gainOf(D, S.Y, S.Y.open);
+  if (!g) return '';
+  const G = D.surface.readiness.gain, Gs = G.stages[/** @type {string} */ (g.stage)], R = M.recordedOf(D), most = Math.max(g.before, g.here);
+  const bar = (/** @type {'before' | 'here'} */ k) => `<span class="rd-gain-row"><small>${esc(G[k])}</small><svg class="rd-gain-bar is-${k}" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="rd-gain-track" width="100" height="10"/><rect class="rd-gain-fill" width="${((g[k] / most) * 100).toFixed(2)}" height="10"/></svg><b>${esc(gainWord(D, g, Gs[k], g[k]))}</b></span>`;
+  const how = fill(Gs.how, { runs: R.runs.length, generation: timeWord(D, R.generationMs), generations: R.generations.length, lost: R.lost.length });
+  const band = btn(`gain:${g.stage}`, { ready: 'gain' }, `${icon(G.glyph, 'tone-ok')}<span class="rd-gain-saved"><small>${esc(G.word)}</small><strong>${esc(gainWord(D, g, Gs.saved, g.saved))}</strong></span><span class="rd-gain-bars">${bar('before')}${bar('here')}</span><span class="pop" role="tooltip"><b>${esc(G.word)}</b><span>${esc(how)}</span></span>`, `rd-gain${S.Y.gain ? ' on' : ''}`);
+  return `${band}${S.Y.gain ? `<div class="rd-ends" data-t="gain-from:${g.stage}"><p class="pb-ends">${icon(G.glyph)}${esc(how)}</p>${json(D, G.from, g.from, `gain-records:${g.stage}`)}</div>` : ''}`;
+}
+
 /** The lens on the open stage. @param {any} S @param {any} D */
 export function readinessLensOf(S, D) {
   const W = D.surface.readiness, T = W.tiles, H = W.heads, Y = S.Y, Lw = W.stages;
@@ -263,11 +278,15 @@ export function readinessLensOf(S, D) {
     tiles.push(tile('o-objective', { ...T.objective, glyph: T.objective.glyph, value: fill(T.objective.value, { n: objectives.length }), sub: D.readiness.objective.design, go: { ready: { open: 'objective' } } }));
     tiles.push(tile('o-basis', { ...T.basis, glyph: T.basis.glyph, value: fill(T.basis.value, { n: D.readiness.basis }), sub: short(D.readyStore.pointer.digest), pop: D.readyStore.pointer.digest }));
     tiles.push(tile('o-changes', { ...T.changes, glyph: T.changes.glyph, value: fill(T.changes.value, { n: M.draftsOf(D, Y).length }), sub: D.readiness.changeSet.drafts.join(' · ') }));
+    // What the way before cost, and what this one has saved so far.
+    const Rc = M.recordedOf(D), saved = M.savedOf(D, Y), G = W.gain;
+    tiles.push(tile('o-recorded', { ...G.recorded, value: timeWord(D, Rc.ms), sub: fill(G.recorded.sub, { runs: Rc.runs.length, generations: Rc.generations.length, lost: Rc.lost.length }), tone: 'warn', pop: Rc.runs.map((/** @type {any} */ r) => `${r.generation} · ${r.operation} · ${timeWord(D, r.ms)} · ${short(r.run)}`).join('\n') }));
+    if (saved > 0) tiles.push(tile('o-saved', { word: G.word, glyph: G.glyph, value: timeWord(D, saved), sub: G.sofar, tone: 'ok' }));
     if (R) tiles.push(tile('o-report', { ...T.report, glyph: T.report.glyph, value: fill(T.report.value, { ready: R.ready, passes: R.passes, n: R.rows.length }), go: { ready: { open: 'report' } }, tone: R.fails ? 'danger' : 'ok' }));
     if (!Y.translated) acts.push(act(D, 'translate', 'translate', { n: objectives.length }, { primary: true }));
   }
   if (Y.open) acts.push(act(D, 'close', 'up'));
-  return `${strip}<section class="lens rd-lens" aria-label="${esc(W.title)}">${head}<div class="tiles">${tiles.join('')}</div>${extra}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</section>`;
+  return `${strip}<section class="lens rd-lens" aria-label="${esc(W.title)}">${head}${gainBand(S, D)}<div class="tiles">${tiles.join('')}</div>${extra}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</section>`;
 }
 
 /** What a class of variation holds here, from the data it names. @param {any} D @param {string} id */
@@ -300,7 +319,7 @@ export function readinessStep(T, c, D) {
   const Tw = D.surface.readiness.toasts;
   if (c.ready === 'view') return { ...T, view: 'ready', Y: T.Y ?? M.readinessOf(D), sel: null, editor: null, panel: null };
   if (T.view !== 'ready') return null;
-  const Y = T.Y, go = (/** @type {any} */ y, /** @type {any} */ more = {}) => ({ ...T, Y: { ...y, ...more }, ...(more.toast ? { toast: more.toast } : {}) });
+  const Y = T.Y, go = (/** @type {any} */ y, /** @type {any} */ more = {}) => ({ ...T, Y: { ...y, gain: false, ...more }, ...(more.toast ? { toast: more.toast } : {}) });
   const clean = (/** @type {any} */ y) => { const { toast: _t, ...rest } = y; return rest; };
   if (c.sel !== undefined) {
     const stage = stageOfPart(D, c.sel);
@@ -308,7 +327,7 @@ export function readinessStep(T, c, D) {
     if (stage && !(Y.scene || Y.node)) return go(Y, { open: stage, part: null, scene: null, node: null, tie: null });
     return go(Y, { part: c.sel === Y.part ? null : c.sel });
   }
-  if (c.up) return go(Y, Y.tie != null ? { tie: null } : Y.part ? { part: null } : Y.scene || Y.node ? { scene: null, node: null } : { open: null });
+  if (c.up) return go(Y, Y.gain ? {} : Y.tie != null ? { tie: null } : Y.part ? { part: null } : Y.scene || Y.node ? { scene: null, node: null } : { open: null });
   const r = c.ready;
   if (!r) return null;
   if (typeof r === 'object') {
@@ -319,6 +338,8 @@ export function readinessStep(T, c, D) {
     if (r.fill) { const g = D.readiness.gaps.find((/** @type {any} */ x) => x.id === r.fill); return { ...go(M.fillOf(Y, D, r.fill), { tie: null, last: null }), toast: fill(Tw.filled, { tie: g?.tie ?? '' }) }; }
     return null;
   }
+  // What the stage saves is read on its own, at the head of the stage: what was open inside it closes.
+  if (r === 'gain') return go(Y, Y.gain ? {} : { gain: true, scene: null, node: null, part: null, tie: null, last: null });
   if (r === 'up') return go(Y, { open: null, scene: null, node: null, tie: null, part: null });
   if (r === 'translate') return { ...go(M.translateOf(Y, D), { open: 'objective' }), toast: fill(Tw.translated, { n: M.objectivesOf(D).length }) };
   if (r === 'resolve') { const G = M.graphOf(D, Y); return { ...go(Y, { resolved: !G.missing.length, open: 'graph', scene: null, node: null, part: null, tie: null, last: null }), toast: fill(Tw.resolved, { n: G.nodes.length, missing: G.missing.length }) }; }

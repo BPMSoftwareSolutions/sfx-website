@@ -76,6 +76,15 @@
               "click": "tie:5"
             }
           ]
+        },
+        {
+          "id": "saves",
+          "say": "Press what that saves. A hundred and one checks are written now, each expected value read from a record, and you didn't write one of them.",
+          "do": [
+            {
+              "click": "gain:objective"
+            }
+          ]
         }
       ]
     }

@@ -71,6 +71,15 @@
               "hover": "tile:class-process"
             }
           ]
+        },
+        {
+          "id": "saves",
+          "say": "It read a hundred fixtures and twenty-one publisher runs for you, so you only read one report.",
+          "do": [
+            {
+              "click": "gain:report"
+            }
+          ]
         }
       ]
     }

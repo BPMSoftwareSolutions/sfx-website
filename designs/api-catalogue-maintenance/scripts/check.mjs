@@ -535,8 +535,11 @@ function readinessHolds(id, S) {
     report: () => [...(Y.reported ? [] : ['the report is not made']), ...ends.scenarios()],
     publication: () => (Y.exercised && R.ready === objectives.length ? [] : [`${R.ready} of ${objectives.length} ready`]),
   };
-  const bad = [...(Y.open ? ends[Y.open]() : ['it ends on no stage']), ...Y.receipts.filter(Boolean).flatMap((/** @type {any} */ r, /** @type {number} */ i) => holds('receipt', r, `receipt ${i + 1}`))];
-  report(`scene ${id}: it ends complete at ${Y.open ?? 'no stage'}, and every receipt it leaves holds its contract`, bad);
+  // It ends on what its stage saves, shown with the records behind it, and no stage saves nothing.
+  const gain = RD.gainOf(D, Y, Y.open), saves = gain && gain.saved > 0 && gain.before > gain.here ? [] : [`${Y.open} saves nothing`];
+  if (!Y.gain) saves.push('it does not end on what its stage saves');
+  const bad = [...saves, ...(Y.open ? ends[Y.open]() : ['it ends on no stage']), ...Y.receipts.filter(Boolean).flatMap((/** @type {any} */ r, /** @type {number} */ i) => holds('receipt', r, `receipt ${i + 1}`))];
+  report(`scene ${id}: it ends complete at ${Y.open ?? 'no stage'}, on what that stage saves, and every receipt it leaves holds its contract`, bad);
 }
 
 function publishingHolds(id, scene, beats, after, S) {

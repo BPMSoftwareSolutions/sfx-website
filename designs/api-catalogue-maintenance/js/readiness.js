@@ -17,6 +17,9 @@
  *   publication  the change set as one request and one generation through the publishing model (js/publishing.js), its activation planned by
  *                dependency and reusing the basis's evidence, then the end-to-end ties exercised on the real integrations.
  *
+ *   the gain     what each stage saves once it is done, beside the way the last generations were made: worked out from the publisher's recorded
+ *                runs (data/ready-runs.json) and what the stage itself found (data/readiness.json `gains`), never typed. No stage saves nothing.
+ *
  * Pure: the view (js/readiness-draw.js) draws from it, scripts/check.mjs holds it, scripts/readiness-prove.mjs prints it.
  */
 import { applySejEdits, circuitDocOfSej, fixtureRunOf, readsOf } from '../../circuit-maintenance/js/from-sej.js';
@@ -53,7 +56,7 @@ export function readinessOf(D) {
   /** @type {Record<string, any>} */
   const world = {};
   for (const id of D.readiness.changeSet.proposed) if (D.readySej[id]) world[id] = D.readySej[id];
-  return { open: null, scene: null, tie: null, world: applySejEdits(world, draftedEdits(D)), translated: false, resolved: false, added: [], composed: false, ran: false, repaired: [], filled: [], reported: false, P: null, receipts: [], exercised: false, last: null };
+  return { open: null, scene: null, tie: null, world: applySejEdits(world, draftedEdits(D)), translated: false, resolved: false, added: [], composed: false, ran: false, repaired: [], filled: [], reported: false, P: null, receipts: [], exercised: false, gain: false, last: null };
 }
 
 // ------------------------------------------------------------------ objective
@@ -333,6 +336,59 @@ export const exerciseOf = (Y) => ({ ...Y, exercised: true });
 
 /** Every integration an end-to-end tie names, with the objectives that reach it and the attempts it took. @param {any} D */
 export const integrationsOf = (D) => Object.entries(D.readiness.integrations).map(([id, x]) => ({ id, ...x, ties: objectivesOf(D).flatMap((/** @type {any} */ o) => o.ties.filter((/** @type {any} */ t) => t.integration === id).map((/** @type {any} */ t) => ({ scene: o.scene, tie: t.id }))) }));
+
+/** What each stage leaves done. @param {any} Y @returns {Record<string, boolean>} */
+export const doneOf = (Y) => ({ objective: Y.translated, graph: Y.resolved, composition: Y.composed, scenarios: Y.ran, report: Y.reported, publication: Y.exercised });
+
+// ------------------------------------------------------------------ what it saves
+
+/** How long a recorded run took, from its admission to its receipt. @param {any} r */
+const tookOf = (r) => Date.parse(r.completed) - Date.parse(r.admitted);
+/** @param {number[]} v */
+const sumOf = (v) => v.reduce((a, b) => a + b, 0);
+
+/**
+ * The way the generations before this were made, as the publisher's runs record it: each run that finished with how long it took, the ones that
+ * left no receipt, the generations they made, and what one generation costs (each operation's average, in all). @param {any} D
+ */
+export function recordedOf(D) {
+  const runs = D.readyRuns.runs.filter((/** @type {any} */ r) => r.receipt && r.completed).map((/** @type {any} */ r) => ({ run: r.run, operation: r.receipt.operation, generation: r.receipt.generation, ms: tookOf(r) }));
+  /** @type {Record<string, number[]>} */ const by = {};
+  for (const r of runs) (by[r.operation] ??= []).push(r.ms);
+  const averages = Object.fromEntries(Object.entries(by).map(([op, v]) => [op, Math.round(sumOf(v) / v.length)]));
+  return { runs, ms: sumOf(runs.map((/** @type {any} */ r) => r.ms)), averages, generationMs: sumOf(Object.values(averages)), lost: unansweredOf(D).map((/** @type {any} */ r) => r.run), generations: generationsOf(D).map((/** @type {any} */ g) => g.generation) };
+}
+
+/**
+ * How each measure (data/readiness.json `gains`) is worked out: what the way before takes, what this way takes, and the records both are read
+ * from. A measure in time is in milliseconds, one in things is a count.
+ * @type {Record<string, (D: any, Y: any, stage: string) => { before: number, here: number, n: number, from: any }>}
+ */
+const measures = {
+  /** The ties written as acceptance, each otherwise written by hand. */
+  written: (D, Y) => { const on = objectivesOf(D).filter((/** @type {any} */ o) => Y.world[o.acceptance]).map((/** @type {any} */ o) => ({ scene: o.scene, acceptance: o.acceptance, ties: o.ties.length })), n = sumOf(on.map((/** @type {any} */ x) => x.ties)); return { before: n, here: 1, n, from: on }; },
+  /** Everything the scenes call that the basis does not serve, found in one pass, where each generation before brought one. */
+  resolved: (D, Y) => { const on = graphOf(D, Y).nodes.filter((x) => D.readiness.gains.graph.statuses.includes(x.status)).map((x) => ({ id: x.id, status: x.status, need: x.need })); return { before: on.length, here: 1, n: on.length, from: { generations: recordedOf(D).generations, found: on } }; },
+  /** What the stage caught before anything was published: each would take another generation to mend. */
+  caught: (D, Y, stage) => {
+    const G = D.readiness.gains[stage], on = [...D.readiness.defects.filter((/** @type {any} */ d) => G.levels.includes(d.level)).map((/** @type {any} */ d) => ({ id: d.id, at: `${d.source}.${d.step}` })), ...(G.gaps ? D.readiness.gaps.map((/** @type {any} */ g) => ({ id: g.id, at: `${g.objective}.${g.tie}` })) : [])], R = recordedOf(D);
+    return { before: on.length * R.generationMs, here: 0, n: on.length, from: { caught: on, averages: R.averages, runs: R.runs } };
+  },
+  /** The evidence the report read: the basis's own fixtures and every publisher run. */
+  read: (D, Y) => { const B = reportOf(D, Y).basisFixtures, n = B.n + D.readyRuns.runs.length; return { before: n, here: 1, n, from: { evidence: B.run, fixtures: B.n, withNoOutcome: B.empty, runs: D.readyRuns.runs.map((/** @type {any} */ r) => r.run) } }; },
+  /** Every declaration of the change set as one generation, the runs it took as the publishing model made them, where each would be one of its own. */
+  published: (D, Y) => { const n = draftsOf(D, Y).length, R = recordedOf(D), here = Y.P.runs.filter((/** @type {any} */ r) => r.ms != null).map((/** @type {any} */ r) => ({ run: r.run, operation: r.receipt?.operation ?? r.lost?.op, status: r.receipt?.status ?? null, ms: r.ms })); return { before: n * R.generationMs, here: sumOf(here.map((/** @type {any} */ r) => r.ms)), n, from: { here, averages: R.averages, runs: R.runs } }; },
+};
+
+/** What a stage saved, once it is done: the way before beside this one, in its measure's unit (the time between them, or every thing the person no longer does), with the records both are read from. @param {any} D @param {any} Y @param {string | null} stage */
+export function gainOf(D, Y, stage) {
+  const G = stage ? D.readiness.gains[stage] : null;
+  if (!G || !doneOf(Y)[/** @type {string} */ (stage)]) return null;
+  const v = measures[G.measure](D, Y, /** @type {string} */ (stage));
+  return { stage, unit: G.unit, ...v, saved: G.unit === 'time' ? v.before - v.here : v.n };
+}
+/** The time saved by every stage done so far. @param {any} D @param {any} Y */
+export const savedOf = (D, Y) => sumOf(stagesOf(D).map((s) => gainOf(D, Y, s)).filter((g) => g?.unit === 'time').map((g) => /** @type {any} */ (g).saved));
 
 /** The generations from the first the runs record up to the basis, each with what it changed: how the basis was reached. @param {any} D */
 export const generationsOf = (D) => D.readyStore.generations.filter((/** @type {any} */ g) => g.changed).map((/** @type {any} */ g) => ({ generation: g.generation, changed: (g.changed.detail ?? []).map((/** @type {any} */ x) => x.id) }));

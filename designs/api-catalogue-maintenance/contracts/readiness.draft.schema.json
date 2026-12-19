@@ -5,9 +5,21 @@
  "description": "What the readiness view (js/readiness.js, js/readiness-draw.js) verifies, against what, before anything is published: the capability the process is (verify-feature-readiness, its SEJ in data/sej, drawn as the view's spine); the consumer design whose scenes are the objective, read where that design keeps them; the generation the composition starts from (data/ready-store.json and data/ready-runs.json, read from the store by scripts/active-read.mjs and scripts/runs-read.mjs); the layer each of the consumer's needs lands on; the change set; the kernel profiles it adds; the drafted defects and verification gaps the stages find, each as its drafted form only, the repair restoring what data/sej or the scene's file keeps; the real integrations the activation exercises; and the four classes of what varied between attempts. Each scene's acceptance is a file of its own (contracts/readiness-objective.draft.schema.json).",
  "type": "object",
  "additionalProperties": false,
- "required": ["$schema", "about", "capability", "objective", "basis", "layers", "changeSet", "kernels", "defects", "gaps", "integrations", "publication", "classes"],
+ "required": ["$schema", "about", "capability", "objective", "basis", "layers", "changeSet", "kernels", "defects", "gaps", "integrations", "publication", "gains", "classes"],
  "$defs": {
   "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+  "gain": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["measure", "unit"],
+   "properties": {
+    "measure": { "enum": ["written", "resolved", "caught", "read", "published"] },
+    "unit": { "enum": ["time", "count"], "description": "time: milliseconds. count: things the person doesn't do." },
+    "statuses": { "type": "array", "uniqueItems": true, "items": { "enum": ["staged", "proposed", "kernel", "missing"] }, "description": "resolved: the standings that are not served at the basis." },
+    "levels": { "type": "array", "uniqueItems": true, "items": { "enum": ["declaration", "behavior"] }, "description": "caught: the level the stage catches defects at." },
+    "gaps": { "type": "boolean", "description": "caught: whether the stage also catches the verification gaps." }
+   }
+  },
   "expression": { "type": "object", "required": ["op"], "properties": { "op": { "type": "string" } }, "description": "An SEJ expression (circuit maintenance's sej-source contract holds its forms)." }
  },
  "properties": {
@@ -87,6 +99,15 @@
    "required": ["faults"],
    "properties": {
     "faults": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["on", "receipt"], "properties": { "on": { "enum": ["publish", "activate"] }, "receipt": { "enum": ["lost"] } } }, "description": "What the simulated publisher meets: the run's receipt never comes back, and it is asked again by the same key." }
+   }
+  },
+  "gains": {
+   "type": "object",
+   "description": "What each stage saves, by the stage's step: the measure js/readiness.js works it out by, from the publisher's recorded runs and what the stage found, and its unit. Every stage has one, and scripts/check.mjs holds that each scene ends with its stage saving something. No figure is kept here.",
+   "additionalProperties": false,
+   "required": ["objective", "graph", "composition", "scenarios", "report", "publication"],
+   "properties": {
+    "objective": { "$ref": "#/$defs/gain" }, "graph": { "$ref": "#/$defs/gain" }, "composition": { "$ref": "#/$defs/gain" }, "scenarios": { "$ref": "#/$defs/gain" }, "report": { "$ref": "#/$defs/gain" }, "publication": { "$ref": "#/$defs/gain" }
    }
   },
   "classes": {

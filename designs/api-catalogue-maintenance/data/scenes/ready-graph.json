@@ -58,6 +58,15 @@
               "click": "ready:add"
             }
           ]
+        },
+        {
+          "id": "saves",
+          "say": "Press what that saves. Twenty-seven things the scenes need aren't active, and you know every one of them now. The ten generations before this brought one thing each.",
+          "do": [
+            {
+              "click": "gain:graph"
+            }
+          ]
         }
       ]
     }

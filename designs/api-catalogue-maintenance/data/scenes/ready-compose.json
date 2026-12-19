@@ -59,6 +59,15 @@
               "hover": "tile:c-digest"
             }
           ]
+        },
+        {
+          "id": "saves",
+          "say": "That one repair is worth nearly nine minutes. It's what another generation takes to publish and activate, going by the recorded runs.",
+          "do": [
+            {
+              "click": "gain:composition"
+            }
+          ]
         }
       ]
     }

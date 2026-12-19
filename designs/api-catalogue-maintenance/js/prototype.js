@@ -65,7 +65,7 @@ function render(o = {}) {
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   const belowWas = app.querySelector('.below');
-  const scrollKey = `${S.view}|${S.cap}|${S.sel}|${S.panel}|${S.editor?.id ?? ''}|${S.P?.open ?? ''}`;
+  const scrollKey = `${S.view}|${S.cap}|${S.sel}|${S.panel}|${S.editor?.id ?? ''}|${S.P?.open ?? ''}|${S.Y?.gain ?? ''}`;
   const scroll = belowWas && belowWas.getAttribute('data-key') === scrollKey ? belowWas.scrollTop : null;
   // An editor opened scrolls into view; one that is always part of its lens (data-inline: the estimate's choices and settings) does not.
   const editorWas = !!app.querySelector('.editor:not([data-inline])');

@@ -70,6 +70,15 @@
               "click": "ready:exercise"
             }
           ]
+        },
+        {
+          "id": "saves",
+          "say": "And this is what the whole process is for. One at a time, these twenty-four declarations would take about three and a half hours. As one generation they take under five minutes here, with the lost receipt counted.",
+          "do": [
+            {
+              "click": "gain:publication"
+            }
+          ]
         }
       ]
     }

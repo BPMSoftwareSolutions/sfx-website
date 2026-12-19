@@ -62,6 +62,14 @@
   "store": { "kernel": "node", "attempts": [{ "status": 200 }] }
  },
  "publication": { "faults": [{ "on": "publish", "receipt": "lost" }] },
+ "gains": {
+  "objective": { "measure": "written", "unit": "count" },
+  "graph": { "measure": "resolved", "unit": "count", "statuses": ["staged", "proposed", "kernel", "missing"] },
+  "composition": { "measure": "caught", "unit": "time", "levels": ["declaration"] },
+  "scenarios": { "measure": "caught", "unit": "time", "levels": ["behavior"], "gaps": true },
+  "report": { "measure": "read", "unit": "count" },
+  "publication": { "measure": "published", "unit": "time" }
+ },
  "classes": [
   { "id": "declaration", "evidence": ["defects"] },
   { "id": "environment", "evidence": ["integrations", "unanswered"] },

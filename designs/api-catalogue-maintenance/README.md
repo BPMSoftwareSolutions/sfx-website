@@ -402,6 +402,21 @@ What varied between attempts falls into four classes, each read from its evidenc
 - **Verification gaps:** an expected end read from the step it checks.
 - **The engineering process:** ten generations, 84 to 93, one change each. Here the graph is resolved first, and the change set goes as one generation.
 
+### What each stage saves
+
+The owner, 2026-12-19: “The design should never yield zero productivity gain.” Every stage shows its saving under its head as soon as it is done: the way before and this way, each as a bar. Pressing it shows the records both are read from, and each scene ends there. Nothing is typed. `data/readiness.json` `gains` names each stage's measure, and `js/readiness.js` `gainOf` works it out. The way before is the publisher's own recorded runs (`data/ready-runs.json`): 16 runs finished and 5 left no receipt over ten generations, 8 min 43 s on average to publish and activate one.
+
+| Stage | Before | Here | Saves |
+|---|---|---|---|
+| Objective | 101 checks written by hand | 1 press | 101 checks you don't write |
+| Dependency graph | 27 needs found one generation at a time | 1 pass | 27 needs known at once |
+| Isolated composition | 1 more generation to mend what it caught | nothing published | 8 min 43 s |
+| Scenarios | 2 more generations to mend what they caught | nothing published | 17 min 25 s |
+| Report | 121 fixtures and runs to read | 1 report | 121 records you don't read |
+| Publication | 24 generations, 3 h 29 min | 1 generation, 4 min 40 s | 3 h 24 min |
+
+Publication's *Here* is simulated at the publisher's measured rates, with the lost receipt counted. The overview adds up the time saved by the stages done so far. The check fails a scene whose stage saves nothing.
+
 ### What the store showed on 2026-12-18
 
 - Generation 93's activation (`2451dc91`) marks all 100 fixtures passed. Five answered nothing at all: `read-estate-sql-inventory`, `read-active-host-catalog`, `list-source-repositories-fixture`, `list-public-source-repositories-fixture` and `read-public-source-repository-fixture`. The report counts none of them as a pass, and activation runs them fresh.
