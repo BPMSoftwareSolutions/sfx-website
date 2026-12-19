@@ -4,7 +4,7 @@
  * folder named (throwaway images, never the design's). Prints each file with what the page shows then: the view, the client held in the
  * frame (its state and the revision it reads), the line said and the turns the dock shows. A walk, not a check: the owner's eye judges it. Exit 1 when a page threw.
  *
- *   node designs/formal-verification/scripts/look.mjs <out-dir> [--only review,beats-files-screen,play-correct-and-restore,…] [--theme dark|light|both]
+ *   node designs/formal-verification/scripts/look.mjs <out-dir> [--only review,beats-obligations,play-counterexample,…] [--theme dark|light|both]
  *     [--beats 4,9]     only these beats of a beats-<scene> look (counted from 1)
  *     [--width 1440] [--height 900]
  *     [--probe '<expression>']   printed after each shot, evaluated in the page (a layout measured, a value read)

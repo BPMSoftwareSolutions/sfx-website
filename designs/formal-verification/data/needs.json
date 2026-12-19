@@ -4,7 +4,7 @@
  "needs": [
   {
    "id": "verification-place",
-   "title": "Formal verification, a place of the one shell, with its two views: Verify, one capability's circuit with every obligation tied on its ends and the method that discharges it beneath, and Ledger, every capability by altitude, each obligation at its own disposition",
+   "title": "Verification, a view of Explorer: a capability opened there has two views, Verify, one capability's circuit with every obligation tied on its ends and the method that discharges it beneath, and Ledger, every capability by altitude, each obligation at its own disposition",
    "for": "sfx-platform",
    "by": [],
    "beats": ["obligations#derive/open", "coverage#ledger/open"]

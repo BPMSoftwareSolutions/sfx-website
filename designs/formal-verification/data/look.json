@@ -67,7 +67,7 @@
   },
   "part": {
    "w": 440,
-   "h": 190,
+   "h": 230,
    "gap": 14,
    "font": 16,
    "rows": "under"
@@ -108,7 +108,7 @@
    "variable": "--fv-method",
    "min": 200,
    "max": 1100,
-   "size": 360
+   "size": 480
   },
   {
    "id": "player",

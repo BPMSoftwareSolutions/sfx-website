@@ -341,7 +341,8 @@ function board(D, items, arrows, title) {
   arrows.forEach((a, i) => {
     const p = at.get(a.from), q = at.get(a.to);
     if (!p || !q) return;
-    const down = q.col === p.col && q.row > p.row, sx = down ? p.x + p.w / 2 : p.x + p.w, sy = down ? p.y + p.h : p.y + p.h / 2 + ((i % 3) - 1) * 8;
+    // A chip in a row beneath is reached from above: out of the bottom, across, and into its top; any other, from the side.
+    const down = q.y >= p.y + p.h, sx = down ? p.x + p.w / 2 : p.x + p.w, sy = down ? p.y + p.h : p.y + p.h / 2 + ((i % 3) - 1) * 8;
     const tx = down ? q.x + q.w / 2 : q.col < p.col ? q.x + q.w : q.x - 2, ty = down ? q.y - 2 : q.y + Math.min(q.h / 2, 60) + ((i % 3) - 1) * 8, mx = (sx + tx) / 2;
     const d = down ? `M${sx},${sy} V${(sy + ty) / 2} H${tx} V${ty}` : `M${sx},${sy} H${mx} V${ty} H${tx}`;
     out.push(`<path class="inv end-${a.tone ?? 'success'}" d="${d}" marker-end="url(#fv-arrow)"/><circle class="pin end-${a.tone ?? 'success'}" cx="${sx}" cy="${sy}" r="3.5"/>`);
@@ -583,9 +584,11 @@ function boardOf(D, s, ob, m, r) {
   if (e === 'reconcile') {
     // The run, each tie between what it says and what a record says, and the records the store keeps: a chip for each, an arrow for each tie.
     const t = fill(B.records, r), F = D.evidence.fulfillment, kept = (/** @type {string} */ id) => r.ties.some((/** @type {any} */ x) => x.record === id && x.kept);
-    const chips = [{ id: B.run, t: '', col: 0, row: 0, h: 2, title: B.run, sub: r.run.outcome, glyph: GL.capability, tone: 'green', circuit: { world, id: world.root, run: r.run } },
-      ...items.map((x, i) => ({ id: `tie-${x.key}`, t: `item:${x.key}`, on: s.item === x.key, col: 1, row: i, title: x.label, sub: x.tone === 'green' ? B.same : x.tone === 'red' ? B.differs : B.unseen, glyph: GL.tie, tone: x.tone === 'amber' ? 'gold' : x.tone, value: x.expected })),
-      ...F.records.map((/** @type {any} */ rec, /** @type {number} */ i) => ({ id: rec.id, t: '', col: 2, row: i, title: rec.id, sub: kept(rec.id) ? rec.kind : B.unseen, glyph: GL.record, tone: kept(rec.id) ? 'green' : 'gold', value: kept(rec.id) ? rec.body : undefined }))];
+    // The run across the top, its ties beneath it, and each record beneath the first tie that reads it.
+    const under = (/** @type {string} */ rec) => Math.max(0, items.findIndex((x) => x.record.record === rec));
+    const chips = [{ id: B.run, t: '', col: 0, row: 0, w: 2, title: B.run, sub: r.run.outcome, glyph: GL.capability, tone: 'green', circuit: { world, id: world.root, run: r.run } },
+      ...items.map((x, i) => ({ id: `tie-${x.key}`, t: `item:${x.key}`, on: s.item === x.key, col: i, row: 1, title: x.label, sub: x.tone === 'green' ? B.same : x.tone === 'red' ? B.differs : B.unseen, glyph: GL.tie, tone: x.tone === 'amber' ? 'gold' : x.tone, value: x.expected })),
+      ...F.records.map((/** @type {any} */ rec) => ({ id: rec.id, t: '', col: under(rec.id), row: 2, title: rec.id, sub: kept(rec.id) ? rec.kind : B.unseen, glyph: GL.record, tone: kept(rec.id) ? 'green' : 'gold', value: kept(rec.id) ? rec.body : undefined }))];
     const arrows = items.flatMap((x) => [{ from: B.run, to: `tie-${x.key}`, tone: 'success' }, { from: `tie-${x.key}`, to: x.record.record, tone: x.tone === 'red' ? 'failure' : 'success' }]);
     return draw(board(D, chips, arrows, t), t);
   }

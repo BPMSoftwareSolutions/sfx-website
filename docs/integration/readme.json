@@ -43,6 +43,10 @@
     "captures-foundry": {
       "map": "foundry",
       "value": "/totals/captures"
+    },
+    "captures-formal-verification": {
+      "map": "formal-verification",
+      "value": "/totals/captures"
     }
   }
 }

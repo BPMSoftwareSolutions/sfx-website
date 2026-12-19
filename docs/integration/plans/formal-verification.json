@@ -1,0 +1,234 @@
+{
+ "$schema": "../contracts/plan.draft.schema.json",
+ "id": "formal-verification",
+ "title": "Formal verification",
+ "doc": "formal-verification-integration.md",
+ "dependsOn": [
+  "sej-engine",
+  "coding-agent",
+  "foundry"
+ ],
+ "about": "Formal verification, two views of Explorer in the one shell: Verify, a capability's circuit with every obligation it carries tied on the parts it concerns, each discharged by a method run through the kernels and standing at what that method may claim, a counterexample made a fixture and kept; and Ledger, every capability by altitude, never one score. The design's scenes are its acceptance, replayed against the view's own step and captured in both clients and themes.",
+ "kernels": {
+  "design": "circuit-maintenance",
+  "file": "data/kernels.json"
+ },
+ "surfaces": [
+  {
+   "id": "explorer-verification",
+   "title": "Verification, a view of Explorer",
+   "address": "/circuit/verification",
+   "circuits": true,
+   "page": "live-circuit/circuit/verification.html",
+   "stylesheet": "live-circuit/circuit/verification/verification.css",
+   "reach": "Explorer in the rail, a capability opened, then Verify in the view bar; Ledger beside it. Each scene opens on the view and the capability its start names.",
+   "panels": [
+    {
+     "design": "formal-verification",
+     "file": "data/look.json",
+     "pointer": "/panels",
+     "except": [
+      "player"
+     ]
+    }
+   ]
+  }
+ ],
+ "designs": [
+  {
+   "id": "formal-verification",
+   "scenes": "all",
+   "surface": "explorer-verification",
+   "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+   "contracts": [
+    "subject",
+    "obligations",
+    "dispositions",
+    "providers",
+    "receipts",
+    "evidence",
+    "edits",
+    "rules",
+    "acts",
+    "scene",
+    "surface",
+    "look",
+    "uses",
+    "needs",
+    "fit"
+   ],
+   "styles": [
+    "styles/formal-verification.css"
+   ]
+  }
+ ],
+ "needs": {
+  "design": "formal-verification",
+  "file": "data/needs.json",
+  "pointer": "/needs",
+  "scenes": "/beats",
+  "heading": "8. Where each need lands",
+  "by": {
+   "pointer": "/by",
+   "column": "Met by"
+  }
+ },
+ "captures": [
+  {
+   "screens": "all",
+   "clients": [
+    "web",
+    "desktop"
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "screens": "last",
+   "clients": [
+    "web"
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "width": 390,
+   "height": 844
+  }
+ ],
+ "facts": {
+  "scenes": {
+   "design": "formal-verification",
+   "folder": "data/scenes",
+   "count": "",
+   "form": "word"
+  },
+  "scene-ids": {
+   "design": "formal-verification",
+   "folder": "data/scenes",
+   "list": "",
+   "form": "codes"
+  },
+  "views": {
+   "design": "formal-verification",
+   "file": "data/surface.json",
+   "count": "/views",
+   "form": "word"
+  },
+  "facets": {
+   "design": "formal-verification",
+   "file": "data/surface.json",
+   "count": "/facets",
+   "form": "word"
+  },
+  "altitudes": {
+   "design": "formal-verification",
+   "file": "data/surface.json",
+   "count": "/altitudes",
+   "form": "word"
+  },
+  "altitude-ids": {
+   "design": "formal-verification",
+   "file": "data/surface.json",
+   "list": "/altitudes",
+   "form": "codes"
+  },
+  "loop-steps": {
+   "design": "formal-verification",
+   "file": "data/surface.json",
+   "count": "/loop/steps",
+   "form": "word"
+  },
+  "capabilities": {
+   "design": "formal-verification",
+   "file": "data/subject.json",
+   "count": "/capabilities",
+   "form": "word"
+  },
+  "capability-ids": {
+   "design": "formal-verification",
+   "file": "data/subject.json",
+   "list": "/capabilities",
+   "form": "codes"
+  },
+  "derive-rules": {
+   "design": "formal-verification",
+   "file": "data/obligations.json",
+   "count": "/derive",
+   "form": "word"
+  },
+  "derive-ids": {
+   "design": "formal-verification",
+   "file": "data/obligations.json",
+   "list": "/derive",
+   "form": "codes"
+  },
+  "declared": {
+   "design": "formal-verification",
+   "file": "data/obligations.json",
+   "count": "/declared",
+   "form": "digits"
+  },
+  "dispositions": {
+   "design": "formal-verification",
+   "file": "data/dispositions.json",
+   "count": "/dispositions",
+   "form": "word"
+  },
+  "disposition-ids": {
+   "design": "formal-verification",
+   "file": "data/dispositions.json",
+   "list": "/dispositions",
+   "form": "codes"
+  },
+  "acts": {
+   "design": "formal-verification",
+   "file": "data/acts.json",
+   "count": "/acts",
+   "form": "digits"
+  },
+  "receipts": {
+   "design": "formal-verification",
+   "file": "data/receipts.json",
+   "count": "/receipts",
+   "form": "word"
+  },
+  "uses": {
+   "design": "formal-verification",
+   "file": "data/uses.json",
+   "count": "/uses",
+   "form": "word"
+  },
+  "needs": {
+   "design": "formal-verification",
+   "file": "data/needs.json",
+   "count": "/needs",
+   "form": "digits"
+  },
+  "taken": {
+   "design": "formal-verification",
+   "file": "data/take.json",
+   "value": "/taken",
+   "form": "text"
+  },
+  "beats": {
+   "map": "formal-verification",
+   "value": "/totals/beats",
+   "form": "digits"
+  },
+  "captures": {
+   "map": "formal-verification",
+   "value": "/totals/captures",
+   "form": "digits"
+  },
+  "panels": {
+   "map": "formal-verification",
+   "value": "/totals/panels",
+   "form": "word"
+  }
+ }
+}

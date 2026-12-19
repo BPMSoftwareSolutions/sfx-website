@@ -49,7 +49,7 @@ body { overflow: hidden; }
 
 /* The facets: compact tiles in one row, the icon, its name and its value on one line each; what it says in full is its popup's. */
 .fv-facets { display: flex; flex-wrap: wrap; gap: 6px; }
-.fv-facets .tile { flex: 1 1 0; min-width: 140px; }
+.fv-facets .tile { flex: 1 1 140px; min-width: 140px; max-width: 260px; }
 .fv-compact .tile { min-height: 0; padding: 6px 8px; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 7px; border-radius: 10px; }
 .fv-compact .tile > .ic { grid-row: 1 / span 2; width: 22px; height: 22px; padding: 3px; border-radius: 7px; }
 .fv-compact .tile-l { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -169,10 +169,15 @@ body.fv-expanded .fv-over .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fv-diff .sej-out { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* The ledger: every capability by altitude, each obligation a guide at its own disposition, and its tally beside it. */
-.fv-ledger { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+.fv-ledger { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
 .fv-ledger th, .fv-ledger td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.fv-ledger td .fv-g { margin: 0 4px 4px 0; }
-.fv-ledger thead th, .fv-ledger tr:first-child th { white-space: nowrap; }
+.fv-ledger td .fv-g { display: flex; margin: 0 0 4px; }
+.fv-ledger .chip { font-size: 12px; padding-top: 2px; padding-bottom: 2px; }
+.fv-ledger .fv-g, .fv-ledger .chip { min-width: 0; max-width: 100%; }
+.fv-ledger .chip-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.fv-ledger td { min-width: 0; }
+.fv-ledger th:first-child { width: 190px; }
+
 .fv-capb { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); font: 600 13px var(--sans, system-ui); cursor: pointer; text-align: left; }
 .fv-capb:hover { border-color: var(--blue); }
 .fv-capb .ic { width: 16px; height: 16px; flex: none; }
