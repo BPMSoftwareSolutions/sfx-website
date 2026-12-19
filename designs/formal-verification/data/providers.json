@@ -1,0 +1,113 @@
+{
+  "$schema": "../contracts/providers.draft.schema.json",
+  "about": "The providers the capabilities under verification call, as the catalogue would declare them: each one's request and answer contract at each revision, and its model, the simulated behaviour the design runs it with. A model is SEJ over the store's state and the request (state, request) and answers { answer, state }: what the provider answers and what the store holds after. It is the design's own simulation, never a call. A revision with no answer of its own keeps the one the capability's subject declares.",
+  "store": {
+    "about": "The store the scenes run against: store 417's trail runners, five on hand and four already reserved, so one unit is left.",
+    "state": { "onHand": 5, "reserved": 4, "holds": [] }
+  },
+  "providers": [
+    {
+      "id": "read-store-inventory",
+      "title": "Read store inventory",
+      "revisions": [
+        { "n": 1, "about": "As the pickup's subject declares it: only found is required, so a record can arrive without its counts." },
+        {
+          "n": 2,
+          "about": "Tightened: a record that is found carries what is on hand and what is reserved.",
+          "answer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["found"],
+            "properties": {
+              "found": { "type": "boolean" },
+              "onHand": { "type": "integer", "minimum": 0 },
+              "reserved": { "type": "integer", "minimum": 0 }
+            },
+            "if": { "properties": { "found": { "const": true } } },
+            "then": { "required": ["onHand", "reserved"] }
+          }
+        }
+      ],
+      "model": {
+        "op": "object",
+        "fields": {
+          "answer": { "op": "object", "fields": { "found": { "op": "literal", "value": true }, "onHand": { "op": "path", "from": "state", "path": "onHand" }, "reserved": { "op": "path", "from": "state", "path": "reserved" } } },
+          "state": { "op": "path", "from": "state", "path": "" }
+        }
+      }
+    },
+    {
+      "id": "reserve-store-inventory",
+      "title": "Reserve store inventory",
+      "revisions": [
+        {
+          "n": 1,
+          "about": "Holds units for an order. A request may carry a condition (reserve only while the units are unreserved) and an idempotency key (a repeated key answers the reservation already made).",
+          "request": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["store", "sku", "units", "order"],
+            "properties": {
+              "store": { "type": "string" },
+              "sku": { "type": "string" },
+              "units": { "type": "integer", "minimum": 1 },
+              "order": { "type": "string" },
+              "condition": { "enum": ["unreserved"] },
+              "idempotencyKey": { "type": "string" }
+            }
+          },
+          "answer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["held"],
+            "properties": {
+              "held": { "type": "boolean" },
+              "reservation": { "type": "string" },
+              "replayed": { "type": "boolean" }
+            }
+          }
+        }
+      ],
+      "model": {
+        "op": "let",
+        "bindings": {
+          "unreserved": { "op": "subtract", "left": { "op": "path", "from": "state", "path": "onHand" }, "right": { "op": "path", "from": "state", "path": "reserved" } },
+          "earlier": { "op": "find", "from": { "op": "path", "from": "state", "path": "holds" }, "as": "h", "where": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "from": "request", "path": "idempotencyKey" }, "right": { "op": "literal", "value": null } }, "then": { "op": "literal", "value": false }, "else": { "op": "equals", "left": { "op": "path", "from": "h", "path": "key" }, "right": { "op": "path", "from": "request", "path": "idempotencyKey" } } } }
+        },
+        "value": {
+          "op": "if",
+          "when": { "op": "path", "from": "earlier", "path": "" },
+          "then": { "op": "object", "fields": { "answer": { "op": "object", "fields": { "held": { "op": "literal", "value": true }, "reservation": { "op": "path", "from": "earlier", "path": "reservation" }, "replayed": { "op": "literal", "value": true } } }, "state": { "op": "path", "from": "state", "path": "" } } },
+          "else": {
+            "op": "if",
+            "when": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "from": "request", "path": "condition" }, "right": { "op": "literal", "value": "unreserved" } }, "then": { "op": "greater-than", "left": { "op": "path", "from": "request", "path": "units" }, "right": { "op": "path", "from": "unreserved", "path": "" } }, "else": { "op": "literal", "value": false } },
+            "then": { "op": "object", "fields": { "answer": { "op": "object", "fields": { "held": { "op": "literal", "value": false } } }, "state": { "op": "path", "from": "state", "path": "" } } },
+            "else": {
+              "op": "let",
+              "bindings": { "reservation": { "op": "format", "template": "R-{order}-{n}", "values": { "order": { "op": "path", "from": "request", "path": "order" }, "n": { "op": "add", "left": { "op": "length", "value": { "op": "path", "from": "state", "path": "holds" } }, "right": { "op": "literal", "value": 1 } } } } },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "answer": { "op": "object", "fields": { "held": { "op": "literal", "value": true }, "reservation": { "op": "path", "from": "reservation", "path": "" } } },
+                  "state": {
+                    "op": "merge",
+                    "values": [
+                      { "op": "path", "from": "state", "path": "" },
+                      {
+                        "op": "object",
+                        "fields": {
+                          "reserved": { "op": "add", "left": { "op": "path", "from": "state", "path": "reserved" }, "right": { "op": "path", "from": "request", "path": "units" } },
+                          "holds": { "op": "flat-map", "from": { "op": "array", "items": [{ "op": "path", "from": "state", "path": "holds" }, { "op": "array", "items": [{ "op": "object", "fields": { "order": { "op": "path", "from": "request", "path": "order" }, "key": { "op": "path", "from": "request", "path": "idempotencyKey" }, "units": { "op": "path", "from": "request", "path": "units" }, "reservation": { "op": "path", "from": "reservation", "path": "" } } }] }] }, "as": "xs", "value": { "op": "path", "from": "xs", "path": "" } }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "../contracts/acts.draft.schema.json",
+  "about": "What a person or the agent does to a capability under verification once a method has found something: each act stands beside the result that calls for it (when), and moves the capability to a state of its own (data/subject.json), declares an obligation the evidence first calls for, pins a kernel, or brings evidence in. An act changes data and nothing else: the results it touches go STALE by digest, and the methods are run again on what the capability is now.",
+  "acts": [
+    {
+      "id": "tighten-answer",
+      "cap": "assess-pickup-availability",
+      "glyph": "contract",
+      "label": "Tighten the stock answer's contract",
+      "about": "The assumption belongs to the provider: a found record always carries its counts. Revision 2 of read-store-inventory's answer contract says so, and the decision is total over everything it admits.",
+      "when": { "st": ["r2"], "found": ["ASSUMPTION_REQUIRED"] },
+      "does": { "st": "r2t" }
+    },
+    {
+      "id": "exact-fit",
+      "cap": "assess-pickup-availability",
+      "glyph": "remedy",
+      "label": "Land revision 2: an exact fit counts",
+      "about": "The coding agent's revision 2 of the decision: stock covers a request when what is unreserved is at least what is requested, an exact fit included.",
+      "when": { "st": ["r1"], "loop": "downstream" },
+      "does": { "st": "r2" }
+    },
+    {
+      "id": "exchange-copy",
+      "cap": "governed-formal-verification",
+      "glyph": "comparison",
+      "label": "Try a copy with coverage and cycles exchanged",
+      "about": "The experiment the intent describes: in a copy, the destinations for route coverage and for cycles are exchanged. Every face still matches; only the routes can tell.",
+      "when": { "st": ["g"], "ob": ["routes"], "found": ["PROVED"] },
+      "does": { "st": "gx" }
+    },
+    {
+      "id": "discard-copy",
+      "cap": "governed-formal-verification",
+      "glyph": "trash",
+      "label": "Discard the copy",
+      "about": "The copy is thrown away, and the declaration as taken from the estate stands again, with every result it had.",
+      "when": { "st": ["gx"], "found": ["COUNTEREXAMPLE"] },
+      "does": { "st": "g" }
+    },
+    {
+      "id": "read-kernels",
+      "cap": "assess-pickup-availability",
+      "glyph": "cube",
+      "label": "Read what each kernel observes",
+      "about": "Declares that every kernel decides the same: one fixture run in Node, Python, Java and C#, each at the revision it has pinned.",
+      "when": { "st": ["r2t"], "undeclared": ["kernels"] },
+      "does": { "declare": ["kernels"] }
+    },
+    {
+      "id": "repin-java",
+      "cap": "assess-pickup-availability",
+      "glyph": "pin",
+      "label": "Pin Java to the revision in force",
+      "about": "The Java kernel still resolves revision 1. Its pin moves to the revision the capability stands at, as every other kernel's has.",
+      "when": { "ob": ["kernels"], "found": ["COUNTEREXAMPLE"], "pinned": true },
+      "does": { "pins": null }
+    },
+    {
+      "id": "learn-rule",
+      "cap": "approve",
+      "glyph": "learning",
+      "label": "Learn the rule the differences teach",
+      "about": "The two cases that differ trace to one catch the model read narrowly. The rule is learned, approve() is written again by rule, and every case runs again.",
+      "when": { "st": ["w1"], "found": ["COUNTEREXAMPLE"] },
+      "does": { "st": "w2" }
+    },
+    {
+      "id": "hold-conditional",
+      "cap": "hold-pickup-order",
+      "glyph": "lock",
+      "label": "Hold only what is unreserved",
+      "about": "An SEJ edit to the hold: the reservation is made only on condition the units are still unreserved when it lands, so a check and a hold can no longer be split by another register.",
+      "when": { "st": ["h1"], "ob": ["safety", "uniqueness", "atomicity"], "found": ["COUNTEREXAMPLE"] },
+      "does": { "st": "h2" }
+    },
+    {
+      "id": "declare-idempotency",
+      "cap": "hold-pickup-order",
+      "glyph": "replay",
+      "label": "Declare what a retried hold does",
+      "about": "Declares the provider's promise the hold relies on: a register that never sees its answer and sends the hold again gets the order held once.",
+      "when": { "st": ["h2"], "undeclared": ["idempotency"] },
+      "does": { "declare": ["idempotency"] }
+    },
+    {
+      "id": "hold-idempotent",
+      "cap": "hold-pickup-order",
+      "glyph": "key",
+      "label": "Send the hold with the order as its key",
+      "about": "An SEJ edit to the hold: the order is passed as its idempotency key, so the provider answers a hold it already made with that hold.",
+      "when": { "st": ["h2"], "ob": ["idempotency"], "found": ["COUNTEREXAMPLE"] },
+      "does": { "st": "h3" }
+    },
+    {
+      "id": "read-delivery",
+      "cap": "governed-formal-verification",
+      "glyph": "digest",
+      "label": "Read what the estate executed",
+      "about": "Declares the runtime obligations: every statement the estate recorded executing is the one declared, and every reading reaches its verifier when invoked.",
+      "when": { "st": ["g"], "undeclared": ["trace", "invocations"] },
+      "does": { "declare": ["trace", "invocations"] }
+    },
+    {
+      "id": "invoke-readings",
+      "cap": "governed-formal-verification",
+      "glyph": "replay",
+      "label": "Invoke the seven readings not seen yet",
+      "about": "Each reading the estate hasn't been seen running is invoked once in simulation, its evidence read the way the real one's was.",
+      "when": { "ob": ["invocations"], "found": ["NOT_OBSERVABLE"] },
+      "does": { "invoked": ["contract-satisfiability", "expression-semantics", "expression-totality", "route-variant-coverage", "reachability-cycles", "contract-face-compatibility", "witnesses"] }
+    },
+    {
+      "id": "read-records",
+      "cap": "hold-pickup-order",
+      "glyph": "reconcile",
+      "label": "Tie the hold out against the store's records",
+      "about": "Declares the business obligation: what a hold's run says happened is what the store's own records say.",
+      "when": { "st": ["h3"], "undeclared": ["reconcile"] },
+      "does": { "declare": ["reconcile"] }
+    },
+    {
+      "id": "scan-arrives",
+      "cap": "hold-pickup-order",
+      "glyph": "receipt",
+      "label": "The shelf scan arrives",
+      "about": "The store's shelf scan for the order is recorded, beside the receipt and the stock movement already kept.",
+      "when": { "ob": ["reconcile"], "found": ["NOT_OBSERVABLE"] },
+      "does": { "records": ["receipt", "movement", "scan"] }
+    },
+    {
+      "id": "land-shelf",
+      "cap": "assess-pickup-availability",
+      "glyph": "revision",
+      "label": "Land revision 3: keep one on the shelf",
+      "about": "The coding agent's revision 3: a store keeps one unit on the shelf, so a request is available only when a unit is left after it.",
+      "when": { "st": ["r2t"], "ledger": true },
+      "does": { "st": "r3" }
+    }
+  ]
+}

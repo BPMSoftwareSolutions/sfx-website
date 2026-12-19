@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/formal-verification/take.draft.json",
+  "title": "What is taken from the estate",
+  "description": "The files scripts/take.mjs reads once from the estate repository, each by its id, kind and path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "repository",
+    "taken",
+    "files"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "taken": {
+      "type": "string",
+      "format": "date"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "file"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "kind": {
+            "enum": [
+              "declaration",
+              "evidence"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "marker": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      }
+    }
+  }
+}

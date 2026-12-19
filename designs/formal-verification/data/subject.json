@@ -1,0 +1,139 @@
+{
+  "$schema": "../contracts/subject.draft.schema.json",
+  "about": "The capabilities the scenes verify, each read from where it is kept, never copied: the pickup's availability as the coding agent's conversations declare it (its three revisions), the pickup hold this design declares as SEJ over it (with the two repairs its verification calls for), the estate's own governed formal verification as its declaration was taken from the estate's repository, and the foundry's approve() as the foundry writes it from the Java source. Each state is what the capability is at one point of the scenes: a revision, a provider's answer contract tightened, a repair's edits applied, or a copy of a declaration with two destinations exchanged.",
+  "capabilities": [
+    {
+      "id": "assess-pickup-availability",
+      "reads": {
+        "kind": "subject",
+        "from": "coding-agent/data/subjects/assess-pickup-availability.json"
+      },
+      "title": "Pickup availability",
+      "glyph": "check-ask",
+      "kernel": "node",
+      "decide": "decide",
+      "success": "ok",
+      "least": {
+        "requested": 1
+      },
+      "states": [
+        {
+          "id": "r1",
+          "revision": 1,
+          "contracts": {
+            "read-store-inventory": 1
+          },
+          "label": "Revision 1 · as first declared"
+        },
+        {
+          "id": "r2",
+          "revision": 2,
+          "contracts": {
+            "read-store-inventory": 1
+          },
+          "label": "Revision 2 · exact fit"
+        },
+        {
+          "id": "r2t",
+          "revision": 2,
+          "contracts": {
+            "read-store-inventory": 2
+          },
+          "label": "Revision 2 · stock answer tightened"
+        },
+        {
+          "id": "r3",
+          "revision": 3,
+          "contracts": {
+            "read-store-inventory": 2
+          },
+          "label": "Revision 3 · keep one on the shelf"
+        }
+      ]
+    },
+    {
+      "id": "hold-pickup-order",
+      "reads": {
+        "kind": "sej",
+        "from": "formal-verification/data/sej/hold-pickup-order.json"
+      },
+      "title": "Pickup hold",
+      "glyph": "lock",
+      "kernel": "node",
+      "example": "register",
+      "binds": {
+        "assess-pickup-availability": "r2t"
+      },
+      "states": [
+        {
+          "id": "h1",
+          "label": "As declared"
+        },
+        {
+          "id": "h2",
+          "edits": [
+            "formal-verification/data/edits/hold-conditional.json"
+          ],
+          "label": "Hold only what is unreserved"
+        },
+        {
+          "id": "h3",
+          "edits": [
+            "formal-verification/data/edits/hold-conditional.json",
+            "formal-verification/data/edits/hold-idempotent.json"
+          ],
+          "label": "Hold once per order"
+        }
+      ]
+    },
+    {
+      "id": "governed-formal-verification",
+      "reads": {
+        "kind": "declaration",
+        "from": "formal-verification/data/taken/governed-formal-verification.json",
+        "rules": "formal-verification/data/rules.json",
+        "delivery": "formal-verification/data/taken/governed-tool-delivery.json",
+        "invocation": "formal-verification/data/taken/governed-verification-invocation.json"
+      },
+      "title": "Governed formal verification",
+      "glyph": "shield",
+      "kernel": "node",
+      "states": [
+        {
+          "id": "g",
+          "label": "As taken from the estate"
+        },
+        {
+          "id": "gx",
+          "exchange": [
+            "coverage",
+            "cycles"
+          ],
+          "label": "A copy with two destinations exchanged"
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "reads": {
+        "kind": "writing",
+        "from": "sidefx-foundry"
+      },
+      "title": "approve() from sfx-springboot",
+      "glyph": "braces",
+      "kernel": "java",
+      "states": [
+        {
+          "id": "w1",
+          "writing": "first",
+          "label": "Rules at revision 1"
+        },
+        {
+          "id": "w2",
+          "writing": "whole",
+          "label": "Rules at revision 2"
+        }
+      ]
+    }
+  ]
+}

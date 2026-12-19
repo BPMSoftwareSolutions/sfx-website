@@ -1,0 +1,336 @@
+{
+ "$schema": "../../contracts/taken.draft.schema.json",
+ "id": "governed-tool-delivery",
+ "from": {
+  "repository": "sfx-embody",
+  "commit": "5fe691d",
+  "file": "docs/research/scenario-inspection-48h/governed-tool-delivery.json",
+  "digest": "sha256:0f8f90d269f37ede54821ad7ecbbc51f40ba7082908efaf4374ecf99e6a880b7"
+ },
+ "taken": "2026-12-19",
+ "evidence": [
+  {
+   "result_set": "capture",
+   "estate_model_pk": "34",
+   "captured_utc": "2026-09-28T16:52:36.168Z"
+  },
+  {
+   "result_set": "capabilities",
+   "row_count": 2,
+   "rows": [
+    {
+     "capability_id": "governed-formal-verification",
+     "capability_pk": 100952,
+     "capability_version_pk": 1571342,
+     "semantic_object_definition_pk": 213660,
+     "definition_digest": "7390c226b7615ad686046cc6925bb44ef49877c312f54e36afb846a7c392784d",
+     "scenario_count": 11,
+     "root_count": 1
+    },
+    {
+     "capability_id": "governed-repair",
+     "capability_pk": 100948,
+     "capability_version_pk": 1461328,
+     "semantic_object_definition_pk": 212984,
+     "definition_digest": "13214a1e954d4cccb3add8b3135d410088c0d81d4b0b33c843fcb5ce6c3f7505",
+     "scenario_count": 1,
+     "root_count": 1
+    }
+   ]
+  },
+  {
+   "result_set": "invoked_bindings",
+   "row_count": 12,
+   "rows": [
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "governed-formal-verification",
+     "execution_operation_pk": 9366,
+     "ordinal": 0,
+     "operation_id": "governed-formal-verification.0",
+     "port_id": "governed-formal-verification-route-port",
+     "port_version_pk": 4635,
+     "semantic_object_definition_pk": 213611,
+     "provider_id": "sda-declared-read-graph-provider.v1",
+     "result_column": "value",
+     "statement_chars": 943,
+     "statement_utf16_digest": "a3e27c8d01ff084b304ea7d875a616b5e4723f61ec7b5cbbc85519403cc4e813",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "select-behaviour-readings",
+     "execution_operation_pk": 9415,
+     "ordinal": 0,
+     "operation_id": "select-behaviour-readings.0",
+     "port_id": "select-behaviour-readings-port",
+     "port_version_pk": 4637,
+     "semantic_object_definition_pk": 213622,
+     "provider_id": "sda-declared-read-graph-provider.v1",
+     "result_column": "value",
+     "statement_chars": 736,
+     "statement_utf16_digest": "8f9d4af994b5fbc632fc9a852b9d4a09259129e5182a24b5374bcc2b60a929dc",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "select-declaration-readings",
+     "execution_operation_pk": 9414,
+     "ordinal": 0,
+     "operation_id": "select-declaration-readings.0",
+     "port_id": "select-declaration-readings-port",
+     "port_version_pk": 4636,
+     "semantic_object_definition_pk": 213616,
+     "provider_id": "sda-declared-read-graph-provider.v1",
+     "result_column": "value",
+     "statement_chars": 749,
+     "statement_utf16_digest": "b2faeedb8783e911c4ab1a56a09036fd040f1c295876cf5c2920ca12251dc3c2",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "verify-compatibility",
+     "execution_operation_pk": 9409,
+     "ordinal": 0,
+     "operation_id": "verify-compatibility.0",
+     "port_id": "verify-compatibility-port",
+     "port_version_pk": 4660,
+     "semantic_object_definition_pk": 213658,
+     "result_column": "value",
+     "statement_chars": 5887,
+     "statement_utf16_digest": "03d109a6181ae7cd728bf568d36d026d75300205ea95047f81578ab3a94bdf8d",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "verify-coverage",
+     "execution_operation_pk": 9407,
+     "ordinal": 0,
+     "operation_id": "verify-coverage.0",
+     "port_id": "verify-coverage-port",
+     "port_version_pk": 4658,
+     "semantic_object_definition_pk": 213656,
+     "result_column": "value",
+     "statement_chars": 4258,
+     "statement_utf16_digest": "384d29be525f3e3d94b9214a71332503aa8395c96ad3ae1bcda4f6f79daec9a0",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "verify-cycles",
+     "execution_operation_pk": 9408,
+     "ordinal": 0,
+     "operation_id": "verify-cycles.0",
+     "port_id": "verify-cycles-port",
+     "port_version_pk": 4659,
+     "semantic_object_definition_pk": 213657,
+     "result_column": "value",
+     "statement_chars": 3836,
+     "statement_utf16_digest": "c59dd0b1c976b059941b6e79f4d8f6ee9a671df73ff4e368becd7cfcf007bbe9",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "verify-predicates",
+     "execution_operation_pk": 9404,
+     "ordinal": 0,
+     "operation_id": "verify-predicates.0",
+     "port_id": "verify-predicates-port",
+     "port_version_pk": 4655,
+     "semantic_object_definition_pk": 213653,
+     "result_column": "value",
+     "statement_chars": 2433,
+     "statement_utf16_digest": "9df04ac421470fade96cdcb2536c865710af1184aa8076012cbfd51ce6ad10e8",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "verify-satisfiability",
+     "execution_operation_pk": 9403,
+     "ordinal": 0,
+     "operation_id": "verify-satisfiability.0",
+     "port_id": "verify-satisfiability-port",
+     "port_version_pk": 4654,
+     "semantic_object_definition_pk": 213652,
+     "result_column": "value",
+     "statement_chars": 6665,
+     "statement_utf16_digest": "1a8829ec4c2002b0c29d14ac4b68dd0862c51e47d17d83be39489ced1c03cd70",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "verify-semantics",
+     "execution_operation_pk": 9405,
+     "ordinal": 0,
+     "operation_id": "verify-semantics.0",
+     "port_id": "verify-semantics-port",
+     "port_version_pk": 4656,
+     "semantic_object_definition_pk": 213654,
+     "result_column": "value",
+     "statement_chars": 8456,
+     "statement_utf16_digest": "dd760973e379b674ec53cc8402111308dd69800a61ba1652b4dbdbcb5b37f58e",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "verify-totality",
+     "execution_operation_pk": 9406,
+     "ordinal": 0,
+     "operation_id": "verify-totality.0",
+     "port_id": "verify-totality-port",
+     "port_version_pk": 4657,
+     "semantic_object_definition_pk": 213655,
+     "result_column": "value",
+     "statement_chars": 3761,
+     "statement_utf16_digest": "5b99decabbab72a73663e3df88f50f0b292084e8eaa60ab17fd2a1c74eaafe6d",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-formal-verification",
+     "scenario_id": "verify-witnesses",
+     "execution_operation_pk": 9374,
+     "ordinal": 0,
+     "operation_id": "verify-witnesses.0",
+     "port_id": "verify-witnesses-port",
+     "port_version_pk": 4661,
+     "semantic_object_definition_pk": 213659,
+     "result_column": "value",
+     "statement_chars": 3958,
+     "statement_utf16_digest": "64c4e90968df5a849f754c9873755a5d0adc05333f4c8cf481d297ecb4952999",
+     "references_repair_dispatcher": 0
+    },
+    {
+     "capability_id": "governed-repair",
+     "scenario_id": "governed-repair",
+     "execution_operation_pk": 9334,
+     "ordinal": 0,
+     "operation_id": "governed-repair.0",
+     "port_id": "governed-repair-port",
+     "port_version_pk": 4548,
+     "semantic_object_definition_pk": 212977,
+     "provider_id": "sda-declared-read-graph-provider.v1",
+     "result_column": "outcome",
+     "statement_chars": 893,
+     "statement_utf16_digest": "fef8292a507695dd72e62d2a6613eb1878a13c0f7d8f30c1425919752e3bd470",
+     "references_repair_dispatcher": 1
+    }
+   ]
+  },
+  {
+   "result_set": "selected_contracts",
+   "row_count": 11,
+   "rows": [
+    {
+     "declared_id": "governed-formal-verification-contract-face-compatibility.v1",
+     "semantic_object_definition_pk": 213252
+    },
+    {
+     "declared_id": "governed-formal-verification-contract-satisfiability.v1",
+     "semantic_object_definition_pk": 213246
+    },
+    {
+     "declared_id": "governed-formal-verification-expression-semantics.v1",
+     "semantic_object_definition_pk": 213248
+    },
+    {
+     "declared_id": "governed-formal-verification-expression-totality.v1",
+     "semantic_object_definition_pk": 213249
+    },
+    {
+     "declared_id": "governed-formal-verification-greeting.v1",
+     "semantic_object_definition_pk": 213237
+    },
+    {
+     "declared_id": "governed-formal-verification-reachability-cycles.v1",
+     "semantic_object_definition_pk": 213251
+    },
+    {
+     "declared_id": "governed-formal-verification-request.v1",
+     "semantic_object_definition_pk": 213244
+    },
+    {
+     "declared_id": "governed-formal-verification-route-variant-coverage.v1",
+     "semantic_object_definition_pk": 213250
+    },
+    {
+     "declared_id": "governed-formal-verification-route.v1",
+     "semantic_object_definition_pk": 213610
+    },
+    {
+     "declared_id": "governed-formal-verification-scenario-predicates.v1",
+     "semantic_object_definition_pk": 213247
+    },
+    {
+     "declared_id": "governed-formal-verification-witnesses.v1",
+     "semantic_object_definition_pk": 213253
+    }
+   ]
+  },
+  {
+   "result_set": "referenced_contract_faces",
+   "row_count": 10,
+   "rows": [
+    {
+     "contract_id": "governed-formal-verification-contract-face-compatibility.v1",
+     "contract_version_pk": 112932,
+     "semantic_object_definition_pk": 213252
+    },
+    {
+     "contract_id": "governed-formal-verification-contract-satisfiability.v1",
+     "contract_version_pk": 112926,
+     "semantic_object_definition_pk": 213246
+    },
+    {
+     "contract_id": "governed-formal-verification-expression-semantics.v1",
+     "contract_version_pk": 112928,
+     "semantic_object_definition_pk": 213248
+    },
+    {
+     "contract_id": "governed-formal-verification-expression-totality.v1",
+     "contract_version_pk": 112929,
+     "semantic_object_definition_pk": 213249
+    },
+    {
+     "contract_id": "governed-formal-verification-reachability-cycles.v1",
+     "contract_version_pk": 112931,
+     "semantic_object_definition_pk": 213251
+    },
+    {
+     "contract_id": "governed-formal-verification-request.v1",
+     "contract_version_pk": 112924,
+     "semantic_object_definition_pk": 213244
+    },
+    {
+     "contract_id": "governed-formal-verification-route-variant-coverage.v1",
+     "contract_version_pk": 112930,
+     "semantic_object_definition_pk": 213250
+    },
+    {
+     "contract_id": "governed-formal-verification-route.v1",
+     "contract_version_pk": 112941,
+     "semantic_object_definition_pk": 213610
+    },
+    {
+     "contract_id": "governed-formal-verification-scenario-predicates.v1",
+     "contract_version_pk": 112927,
+     "semantic_object_definition_pk": 213247
+    },
+    {
+     "contract_id": "governed-formal-verification-witnesses.v1",
+     "contract_version_pk": 112933,
+     "semantic_object_definition_pk": 213253
+    }
+   ]
+  },
+  {
+   "result_set": "reader_identity",
+   "name": "sidefx_reader",
+   "type_desc": "SQL_USER"
+  },
+  {
+   "result_set": "reader_permission",
+   "database_user": "sidefx_reader",
+   "can_execute_repair_dispatcher": 0
+  }
+ ]
+}

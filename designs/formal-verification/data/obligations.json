@@ -1,0 +1,1435 @@
+{
+ "$schema": "../contracts/obligations.draft.schema.json",
+ "about": "What a capability must be shown to do. The derived ones are implied by any circuit and are found by rule: each call a face (what the step passes holds what the provider takes), each value step that reads a provider's answer total over every answer that provider's contract admits, the outcomes exclusive and exhaustive over the value they select on, and the capability's examples. The declared ones are stated as SEJ properties over a run (input, answer, outcome, reached) or over a schedule (initial, state, runs, serial), each with the altitude it lives at, the parts of the circuit its tie ends on, what it covers (so a change to those parts makes its result STALE) and the methods that can discharge it. One an act declares is carried once the scene declares it: it is the evidence that first calls for it.",
+ "derive": [
+  {
+   "id": "face",
+   "kind": "face",
+   "altitude": "circuit",
+   "for": [
+    "subject",
+    "sej"
+   ],
+   "methods": [
+    "decision"
+   ]
+  },
+  {
+   "id": "total",
+   "kind": "total",
+   "altitude": "expression",
+   "for": [
+    "subject"
+   ],
+   "methods": [
+    "bounded"
+   ]
+  },
+  {
+   "id": "exclusive",
+   "kind": "exclusive",
+   "altitude": "scenario",
+   "for": [
+    "subject"
+   ],
+   "methods": [
+    "decision"
+   ]
+  },
+  {
+   "id": "examples",
+   "kind": "examples",
+   "altitude": "scenario",
+   "for": [
+    "subject",
+    "sej"
+   ],
+   "methods": [
+    "fixtures"
+   ]
+  }
+ ],
+ "domains": {
+  "total": {
+   "about": "Every answer read-store-inventory's contract admits, each count missing or present, with a request on either side of what is left.",
+   "absent": null,
+   "given": {
+    "store": "417",
+    "sku": "TRAIL-RUNNER-9"
+   },
+   "fields": {
+    "found": {
+     "values": [
+      true,
+      false
+     ],
+     "into": "answer"
+    },
+    "onHand": {
+     "values": [
+      null,
+      0,
+      5
+     ],
+     "into": "answer"
+    },
+    "reserved": {
+     "values": [
+      null,
+      0,
+      4
+     ],
+     "into": "answer"
+    },
+    "requested": {
+     "values": [
+      1,
+      2
+     ],
+     "into": "input"
+    }
+   },
+   "over": "every answer the provider contract admits"
+  }
+ },
+ "assumptions": {
+  "read-store-inventory": {
+   "assume": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "from": "answer",
+     "path": "found"
+    },
+    "then": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "type",
+       "value": {
+        "op": "path",
+        "from": "answer",
+        "path": "onHand"
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": "number"
+      }
+     },
+     "then": {
+      "op": "equals",
+      "left": {
+       "op": "type",
+       "value": {
+        "op": "path",
+        "from": "answer",
+        "path": "reserved"
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": "number"
+      }
+     },
+     "else": {
+      "op": "literal",
+      "value": false
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "contract": 2
+  }
+ },
+ "declared": [
+  {
+   "id": "covers",
+   "capability": "assess-pickup-availability",
+   "kind": "property",
+   "altitude": "business",
+   "requirement": "exact-fit",
+   "property": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "from": "answer",
+     "path": "found"
+    },
+    "then": {
+     "op": "if",
+     "when": {
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "path": "requested"
+      },
+      "right": {
+       "op": "subtract",
+       "left": {
+        "op": "path",
+        "from": "answer",
+        "path": "onHand"
+       },
+       "right": {
+        "op": "path",
+        "from": "answer",
+        "path": "reserved"
+       }
+      }
+     },
+     "then": {
+      "op": "literal",
+      "value": true
+     },
+     "else": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "from": "outcome",
+       "path": ""
+      },
+      "right": {
+       "op": "literal",
+       "value": "AVAILABLE"
+      }
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "domain": {
+    "about": "Every count of a found record from 0 to 6, nothing reserved beyond what is on hand, and requests of 1 to 4.",
+    "absent": null,
+    "given": {
+     "store": "417",
+     "sku": "TRAIL-RUNNER-9"
+    },
+    "fields": {
+     "found": {
+      "values": [
+       true
+      ],
+      "into": "answer"
+     },
+     "onHand": {
+      "from": 0,
+      "to": 6,
+      "into": "answer"
+     },
+     "reserved": {
+      "from": 0,
+      "to": 6,
+      "into": "answer"
+     },
+     "requested": {
+      "from": 1,
+      "to": 4,
+      "into": "input"
+     }
+    },
+    "where": {
+     "op": "equals",
+     "left": {
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "path": "reserved"
+      },
+      "right": {
+       "op": "path",
+       "path": "onHand"
+      }
+     },
+     "right": {
+      "op": "literal",
+      "value": false
+     }
+    },
+    "over": "onHand, reserved and requested as unbounded non-negative integers"
+   },
+   "axes": {
+    "x": {
+     "op": "path",
+     "path": "requested"
+    },
+    "y": {
+     "op": "subtract",
+     "left": {
+      "op": "path",
+      "from": "answer",
+      "path": "onHand"
+     },
+     "right": {
+      "op": "path",
+      "from": "answer",
+      "path": "reserved"
+     }
+    }
+   },
+   "reads": "read-inventory",
+   "ends": [
+    "operation:decide",
+    "variant:AVAILABLE"
+   ],
+   "covers": [
+    "operation:decide",
+    "outcomes"
+   ],
+   "methods": [
+    "bounded",
+    "proof"
+   ],
+   "expects": {
+    "op": "literal",
+    "value": "AVAILABLE"
+   }
+  },
+  {
+   "id": "no-oversell",
+   "capability": "assess-pickup-availability",
+   "kind": "property",
+   "altitude": "business",
+   "property": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "from": "outcome",
+      "path": ""
+     },
+     "right": {
+      "op": "literal",
+      "value": "AVAILABLE"
+     }
+    },
+    "then": {
+     "op": "equals",
+     "left": {
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "path": "requested"
+      },
+      "right": {
+       "op": "subtract",
+       "left": {
+        "op": "path",
+        "from": "answer",
+        "path": "onHand"
+       },
+       "right": {
+        "op": "path",
+        "from": "answer",
+        "path": "reserved"
+       }
+      }
+     },
+     "right": {
+      "op": "literal",
+      "value": false
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "domain": {
+    "about": "Every count of a found record from 0 to 6, nothing reserved beyond what is on hand, and requests of 1 to 4.",
+    "absent": null,
+    "given": {
+     "store": "417",
+     "sku": "TRAIL-RUNNER-9"
+    },
+    "fields": {
+     "found": {
+      "values": [
+       true
+      ],
+      "into": "answer"
+     },
+     "onHand": {
+      "from": 0,
+      "to": 6,
+      "into": "answer"
+     },
+     "reserved": {
+      "from": 0,
+      "to": 6,
+      "into": "answer"
+     },
+     "requested": {
+      "from": 1,
+      "to": 4,
+      "into": "input"
+     }
+    },
+    "where": {
+     "op": "equals",
+     "left": {
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "path": "reserved"
+      },
+      "right": {
+       "op": "path",
+       "path": "onHand"
+      }
+     },
+     "right": {
+      "op": "literal",
+      "value": false
+     }
+    },
+    "over": "onHand, reserved and requested as unbounded non-negative integers"
+   },
+   "axes": {
+    "x": {
+     "op": "path",
+     "path": "requested"
+    },
+    "y": {
+     "op": "subtract",
+     "left": {
+      "op": "path",
+      "from": "answer",
+      "path": "onHand"
+     },
+     "right": {
+      "op": "path",
+      "from": "answer",
+      "path": "reserved"
+     }
+    }
+   },
+   "reads": "read-inventory",
+   "ends": [
+    "operation:read-inventory",
+    "variant:AVAILABLE"
+   ],
+   "covers": [
+    "operation:decide",
+    "outcomes"
+   ],
+   "methods": [
+    "bounded",
+    "proof"
+   ],
+   "expects": {
+    "op": "literal",
+    "value": "SHORT"
+   }
+  },
+  {
+   "id": "shelf",
+   "capability": "assess-pickup-availability",
+   "kind": "property",
+   "altitude": "business",
+   "requirement": "shelf",
+   "property": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "from": "outcome",
+      "path": ""
+     },
+     "right": {
+      "op": "literal",
+      "value": "AVAILABLE"
+     }
+    },
+    "then": {
+     "op": "greater-than",
+     "left": {
+      "op": "subtract",
+      "left": {
+       "op": "subtract",
+       "left": {
+        "op": "path",
+        "from": "answer",
+        "path": "onHand"
+       },
+       "right": {
+        "op": "path",
+        "from": "answer",
+        "path": "reserved"
+       }
+      },
+      "right": {
+       "op": "path",
+       "path": "requested"
+      }
+     },
+     "right": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "domain": {
+    "about": "Every count of a found record from 0 to 6, nothing reserved beyond what is on hand, and requests of 1 to 4.",
+    "absent": null,
+    "given": {
+     "store": "417",
+     "sku": "TRAIL-RUNNER-9"
+    },
+    "fields": {
+     "found": {
+      "values": [
+       true
+      ],
+      "into": "answer"
+     },
+     "onHand": {
+      "from": 0,
+      "to": 6,
+      "into": "answer"
+     },
+     "reserved": {
+      "from": 0,
+      "to": 6,
+      "into": "answer"
+     },
+     "requested": {
+      "from": 1,
+      "to": 4,
+      "into": "input"
+     }
+    },
+    "where": {
+     "op": "equals",
+     "left": {
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "path": "reserved"
+      },
+      "right": {
+       "op": "path",
+       "path": "onHand"
+      }
+     },
+     "right": {
+      "op": "literal",
+      "value": false
+     }
+    },
+    "over": "onHand, reserved and requested as unbounded non-negative integers"
+   },
+   "axes": {
+    "x": {
+     "op": "path",
+     "path": "requested"
+    },
+    "y": {
+     "op": "subtract",
+     "left": {
+      "op": "path",
+      "from": "answer",
+      "path": "onHand"
+     },
+     "right": {
+      "op": "path",
+      "from": "answer",
+      "path": "reserved"
+     }
+    }
+   },
+   "reads": "read-inventory",
+   "ends": [
+    "operation:decide",
+    "variant:AVAILABLE"
+   ],
+   "covers": [
+    "operation:decide",
+    "outcomes"
+   ],
+   "methods": [
+    "bounded",
+    "proof"
+   ]
+  },
+  {
+   "id": "kernels",
+   "capability": "assess-pickup-availability",
+   "kind": "kernels",
+   "altitude": "kernel",
+   "declare": true,
+   "example": "exact-fit",
+   "reads": "read-inventory",
+   "value": {
+    "op": "object",
+    "fields": {
+     "unreserved": {
+      "op": "subtract",
+      "left": {
+       "op": "path",
+       "from": "answer",
+       "path": "onHand"
+      },
+      "right": {
+       "op": "path",
+       "from": "answer",
+       "path": "reserved"
+      }
+     }
+    }
+   },
+   "ends": [
+    "kernel",
+    "then"
+   ],
+   "covers": [
+    "source",
+    "pins"
+   ],
+   "methods": [
+    "kernels"
+   ]
+  },
+  {
+   "id": "safety",
+   "capability": "hold-pickup-order",
+   "kind": "interleave",
+   "altitude": "runtime",
+   "property": {
+    "op": "equals",
+    "left": {
+     "op": "greater-than",
+     "left": {
+      "op": "path",
+      "from": "state",
+      "path": "reserved"
+     },
+     "right": {
+      "op": "path",
+      "from": "state",
+      "path": "onHand"
+     }
+    },
+    "right": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "explore": [
+    {
+     "id": "two",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       }
+      },
+      {
+       "id": "register-2",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+       }
+      }
+     ]
+    },
+    {
+     "id": "three",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       }
+      },
+      {
+       "id": "register-2",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+       }
+      },
+      {
+       "id": "register-3",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88163"
+       }
+      }
+     ]
+    }
+   ],
+   "ends": [
+    "operation:assess",
+    "operation:hold"
+   ],
+   "covers": [
+    "source"
+   ],
+   "methods": [
+    "interleavings:two",
+    "interleavings:three"
+   ]
+  },
+  {
+   "id": "uniqueness",
+   "capability": "hold-pickup-order",
+   "kind": "interleave",
+   "altitude": "runtime",
+   "property": {
+    "op": "equals",
+    "left": {
+     "op": "greater-than",
+     "left": {
+      "op": "length",
+      "value": {
+       "op": "filter",
+       "from": {
+        "op": "path",
+        "from": "runs",
+        "path": ""
+       },
+       "as": "r",
+       "where": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "from": "r",
+         "path": "outcome"
+        },
+        "right": {
+         "op": "literal",
+         "value": "HELD"
+        }
+       }
+      }
+     },
+     "right": {
+      "op": "subtract",
+      "left": {
+       "op": "path",
+       "from": "initial",
+       "path": "onHand"
+      },
+      "right": {
+       "op": "path",
+       "from": "initial",
+       "path": "reserved"
+      }
+     }
+    },
+    "right": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "explore": [
+    {
+     "id": "two",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       }
+      },
+      {
+       "id": "register-2",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+       }
+      }
+     ]
+    },
+    {
+     "id": "three",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       }
+      },
+      {
+       "id": "register-2",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+       }
+      },
+      {
+       "id": "register-3",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88163"
+       }
+      }
+     ]
+    }
+   ],
+   "ends": [
+    "operation:hold",
+    "variant:HELD"
+   ],
+   "covers": [
+    "source"
+   ],
+   "methods": [
+    "interleavings:two",
+    "interleavings:three"
+   ]
+  },
+  {
+   "id": "atomicity",
+   "capability": "hold-pickup-order",
+   "kind": "interleave",
+   "altitude": "circuit",
+   "property": {
+    "op": "some",
+    "from": {
+     "op": "path",
+     "from": "serial",
+     "path": ""
+    },
+    "as": "s",
+    "where": {
+     "op": "structural-equals",
+     "left": {
+      "op": "path",
+      "from": "s",
+      "path": ""
+     },
+     "right": {
+      "op": "path",
+      "from": "state",
+      "path": ""
+     }
+    }
+   },
+   "explore": [
+    {
+     "id": "two",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       }
+      },
+      {
+       "id": "register-2",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+       }
+      }
+     ]
+    },
+    {
+     "id": "three",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       }
+      },
+      {
+       "id": "register-2",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+       }
+      },
+      {
+       "id": "register-3",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88163"
+       }
+      }
+     ]
+    }
+   ],
+   "ends": [
+    "operation:assess",
+    "operation:hold"
+   ],
+   "covers": [
+    "source"
+   ],
+   "methods": [
+    "interleavings:two",
+    "interleavings:three"
+   ]
+  },
+  {
+   "id": "liveness",
+   "capability": "hold-pickup-order",
+   "kind": "interleave",
+   "altitude": "scenario",
+   "property": {
+    "op": "every",
+    "from": {
+     "op": "path",
+     "from": "runs",
+     "path": ""
+    },
+    "as": "r",
+    "where": {
+     "op": "equals",
+     "left": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "from": "r",
+       "path": "outcome"
+      },
+      "right": {
+       "op": "literal",
+       "value": null
+      }
+     },
+     "right": {
+      "op": "literal",
+      "value": false
+     }
+    }
+   },
+   "explore": [
+    {
+     "id": "two",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       }
+      },
+      {
+       "id": "register-2",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+       }
+      }
+     ]
+    },
+    {
+     "id": "three",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       }
+      },
+      {
+       "id": "register-2",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+       }
+      },
+      {
+       "id": "register-3",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88163"
+       }
+      }
+     ]
+    }
+   ],
+   "ends": [
+    "given",
+    "then"
+   ],
+   "covers": [
+    "source"
+   ],
+   "methods": [
+    "interleavings:two",
+    "interleavings:three"
+   ]
+  },
+  {
+   "id": "idempotency",
+   "capability": "hold-pickup-order",
+   "kind": "interleave",
+   "altitude": "provider",
+   "declare": true,
+   "property": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "length",
+      "value": {
+       "op": "unique",
+       "value": {
+        "op": "map",
+        "from": {
+         "op": "path",
+         "from": "state",
+         "path": "holds"
+        },
+        "as": "h",
+        "value": {
+         "op": "path",
+         "from": "h",
+         "path": "order"
+        }
+       }
+      }
+     },
+     "right": {
+      "op": "length",
+      "value": {
+       "op": "path",
+       "from": "state",
+       "path": "holds"
+      }
+     }
+    },
+    "then": {
+     "op": "every",
+     "from": {
+      "op": "path",
+      "from": "state",
+      "path": "holds"
+     },
+     "as": "h",
+     "where": {
+      "op": "some",
+      "from": {
+       "op": "path",
+       "from": "runs",
+       "path": ""
+      },
+      "as": "r",
+      "where": {
+       "op": "if",
+       "when": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "from": "r",
+         "path": "given.order"
+        },
+        "right": {
+         "op": "path",
+         "from": "h",
+         "path": "order"
+        }
+       },
+       "then": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "from": "r",
+         "path": "outcome"
+        },
+        "right": {
+         "op": "literal",
+         "value": "HELD"
+        }
+       },
+       "else": {
+        "op": "literal",
+        "value": false
+       }
+      }
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "explore": [
+    {
+     "id": "retry",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       },
+       "retry": "hold"
+      }
+     ]
+    },
+    {
+     "id": "retry-two",
+     "instances": [
+      {
+       "id": "register-1",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+       },
+       "retry": "hold"
+      },
+      {
+       "id": "register-2",
+       "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+       }
+      }
+     ]
+    }
+   ],
+   "ends": [
+    "operation:hold",
+    "provider:reserve-store-inventory"
+   ],
+   "covers": [
+    "source"
+   ],
+   "methods": [
+    "interleavings:retry",
+    "interleavings:retry-two"
+   ]
+  },
+  {
+   "id": "reconcile",
+   "capability": "hold-pickup-order",
+   "kind": "reconcile",
+   "altitude": "business",
+   "declare": true,
+   "ends": [
+    "operation:hold",
+    "then"
+   ],
+   "covers": [
+    "source",
+    "records"
+   ],
+   "methods": [
+    "reconcile"
+   ]
+  },
+  {
+   "id": "faces",
+   "capability": "governed-formal-verification",
+   "kind": "faces",
+   "altitude": "circuit",
+   "ends": [
+    "operation:declaration",
+    "operation:behaviour"
+   ],
+   "covers": [
+    "source"
+   ],
+   "methods": [
+    "decision"
+   ]
+  },
+  {
+   "id": "routes",
+   "capability": "governed-formal-verification",
+   "kind": "routes",
+   "altitude": "scenario",
+   "property": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "reading"
+    },
+    "right": {
+     "op": "path",
+     "from": "reading",
+     "path": ""
+    }
+   },
+   "domain": {
+    "about": "Every reading the request contract admits.",
+    "absent": null,
+    "given": {
+     "capabilityId": "assess-pickup-availability"
+    },
+    "fields": {
+     "reading": {
+      "values": [
+       "contract-satisfiability",
+       "scenario-predicates",
+       "expression-semantics",
+       "expression-totality",
+       "route-variant-coverage",
+       "reachability-cycles",
+       "contract-face-compatibility",
+       "witnesses"
+      ],
+      "into": "input"
+     }
+    },
+    "complete": true,
+    "over": "the request contract's reading enum"
+   },
+   "axes": {
+    "x": {
+     "op": "path",
+     "path": "reading"
+    },
+    "y": {
+     "op": "path",
+     "from": "verifier",
+     "path": ""
+    }
+   },
+   "ends": [
+    "field:reading",
+    "then"
+   ],
+   "covers": [
+    "source"
+   ],
+   "methods": [
+    "bounded"
+   ]
+  },
+  {
+   "id": "reachable",
+   "capability": "governed-formal-verification",
+   "kind": "reachable",
+   "altitude": "circuit",
+   "enter": "route",
+   "property": {
+    "op": "if",
+    "when": {
+     "op": "path",
+     "from": "sent",
+     "path": ""
+    },
+    "then": {
+     "op": "equals",
+     "left": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "from": "outcome",
+       "path": ""
+      },
+      "right": {
+       "op": "literal",
+       "value": null
+      }
+     },
+     "right": {
+      "op": "literal",
+      "value": false
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "domain": {
+    "about": "Every group and reading the route contract admits.",
+    "absent": null,
+    "given": {
+     "capabilityId": "assess-pickup-availability"
+    },
+    "fields": {
+     "route": {
+      "values": [
+       "declaration",
+       "behaviour"
+      ],
+      "into": "input"
+     },
+     "reading": {
+      "values": [
+       "contract-satisfiability",
+       "scenario-predicates",
+       "expression-semantics",
+       "expression-totality",
+       "route-variant-coverage",
+       "reachability-cycles",
+       "contract-face-compatibility",
+       "witnesses"
+      ],
+      "into": "input"
+     }
+    },
+    "complete": true,
+    "over": "the route contract's groups and the request contract's readings"
+   },
+   "axes": {
+    "x": {
+     "op": "path",
+     "path": "reading"
+    },
+    "y": {
+     "op": "path",
+     "path": "route"
+    }
+   },
+   "ends": [
+    "operation:variant",
+    "operation:behaviour"
+   ],
+   "covers": [
+    "source"
+   ],
+   "methods": [
+    "bounded"
+   ]
+  },
+  {
+   "id": "cycles",
+   "capability": "governed-formal-verification",
+   "kind": "cycles",
+   "altitude": "circuit",
+   "ends": [
+    "operation:declaration",
+    "operation:behaviour"
+   ],
+   "covers": [
+    "source"
+   ],
+   "methods": [
+    "decision"
+   ]
+  },
+  {
+   "id": "trace",
+   "capability": "governed-formal-verification",
+   "kind": "trace",
+   "altitude": "runtime",
+   "declare": true,
+   "ends": [
+    "operation:variant",
+    "then"
+   ],
+   "covers": [
+    "declaration"
+   ],
+   "methods": [
+    "trace"
+   ]
+  },
+  {
+   "id": "invocations",
+   "capability": "governed-formal-verification",
+   "kind": "invocations",
+   "altitude": "runtime",
+   "declare": true,
+   "ends": [
+    "field:reading",
+    "then"
+   ],
+   "covers": [
+    "source",
+    "invoked"
+   ],
+   "methods": [
+    "invocations"
+   ]
+  },
+  {
+   "id": "equivalence",
+   "capability": "approve",
+   "kind": "parity",
+   "altitude": "expression",
+   "ends": [
+    "given",
+    "then"
+   ],
+   "covers": [
+    "writing"
+   ],
+   "methods": [
+    "parity"
+   ]
+  },
+  {
+   "id": "reached",
+   "capability": "approve",
+   "kind": "reached",
+   "altitude": "scenario",
+   "ends": [
+    "given",
+    "then"
+   ],
+   "covers": [
+    "writing"
+   ],
+   "methods": [
+    "parity"
+   ]
+  }
+ ]
+}

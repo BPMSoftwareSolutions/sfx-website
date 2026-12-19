@@ -1,0 +1,1094 @@
+{
+ "$schema": "../../contracts/taken.draft.schema.json",
+ "id": "governed-formal-verification",
+ "from": {
+  "repository": "sfx-embody",
+  "commit": "5fe691d",
+  "file": "sql/migrations/declare-governed-formal-verification-capability.commit.sql",
+  "digest": "sha256:76046d67893475e1464daf4c2ad04da154e063b7ba7f7cdee7f7d034c0763e6b"
+ },
+ "taken": "2026-12-19",
+ "document": {
+  "document": "sidefx-capability-authority.v1",
+  "capabilityId": "governed-formal-verification",
+  "meaning": {
+   "intent": "execute the eight fv_ formal-verification readings as declared capability scenarios",
+   "outcome": "the caller observes one reading JSON row per invocation, scoped to the requested capability, through the declared-read query runner"
+  },
+  "cli": {
+   "display": {
+    "select": "outcome.payload",
+    "as": "json"
+   }
+  },
+  "contracts": [
+   {
+    "id": "governed-formal-verification-request.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-request.v1.schema.json",
+     "title": "Governed formal verification request",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "contractId",
+      "payload"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-request.v1"
+      },
+      "payload": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "reading"
+       ],
+       "properties": {
+        "reading": {
+         "enum": [
+          "contract-satisfiability",
+          "scenario-predicates",
+          "expression-semantics",
+          "expression-totality",
+          "route-variant-coverage",
+          "reachability-cycles",
+          "contract-face-compatibility",
+          "witnesses"
+         ]
+        },
+        "capabilityId": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "governed-formal-verification-route.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-route.v1.schema.json",
+     "title": "Governed formal verification route",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "contractId",
+      "route"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-route.v1"
+      },
+      "route": {
+       "enum": [
+        "declaration",
+        "behaviour",
+        "satisfiability",
+        "predicates",
+        "semantics",
+        "totality",
+        "coverage",
+        "cycles",
+        "compatibility",
+        "witnesses"
+       ]
+      },
+      "reading": {
+       "type": "string"
+      },
+      "capabilityId": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     }
+    }
+   },
+   {
+    "id": "governed-formal-verification-contract-satisfiability.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-contract-satisfiability.v1.schema.json",
+     "title": "Governed formal verification contract satisfiability",
+     "type": "object",
+     "additionalProperties": true,
+     "required": [
+      "contractId",
+      "reading",
+      "capabilityId",
+      "rowCount",
+      "rows"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-contract-satisfiability.v1"
+      },
+      "reading": {
+       "const": "contract-satisfiability"
+      },
+      "capabilityId": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "rowCount": {
+       "type": "integer"
+      },
+      "summary": {
+       "type": "object"
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "contract_id",
+         "namespace_id",
+         "disposition"
+        ],
+        "properties": {
+         "contract_id": {
+          "type": "string"
+         },
+         "namespace_id": {
+          "type": "string"
+         },
+         "schema_digest": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "schema_resolved": {
+          "type": "integer"
+         },
+         "root_type": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "root_closed": {
+          "type": "integer"
+         },
+         "root_unconstrained": {
+          "type": "integer"
+         },
+         "required_missing": {
+          "type": "integer"
+         },
+         "const_type_conflict": {
+          "type": "integer"
+         },
+         "disposition": {
+          "type": "string"
+         },
+         "basis": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "governed-formal-verification-scenario-predicates.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-scenario-predicates.v1.schema.json",
+     "title": "Governed formal verification scenario predicates",
+     "type": "object",
+     "additionalProperties": true,
+     "required": [
+      "contractId",
+      "reading",
+      "capabilityId",
+      "rowCount",
+      "rows"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-scenario-predicates.v1"
+      },
+      "reading": {
+       "const": "scenario-predicates"
+      },
+      "capabilityId": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "rowCount": {
+       "type": "integer"
+      },
+      "summary": {
+       "type": "object"
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "capability_id",
+         "scenario_id",
+         "disposition"
+        ],
+        "properties": {
+         "capability_id": {
+          "type": "string"
+         },
+         "scenario_id": {
+          "type": "string"
+         },
+         "scenario_version_pk": {
+          "type": "integer"
+         },
+         "has_input_contract": {
+          "type": "integer"
+         },
+         "has_outcome_contract": {
+          "type": "integer"
+         },
+         "variants": {
+          "type": "integer"
+         },
+         "disposition": {
+          "type": "string"
+         },
+         "basis": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "governed-formal-verification-expression-semantics.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-expression-semantics.v1.schema.json",
+     "title": "Governed formal verification expression semantics",
+     "type": "object",
+     "additionalProperties": true,
+     "required": [
+      "contractId",
+      "reading",
+      "capabilityId",
+      "rowCount",
+      "rows"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-expression-semantics.v1"
+      },
+      "reading": {
+       "const": "expression-semantics"
+      },
+      "capabilityId": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "rowCount": {
+       "type": "integer"
+      },
+      "summary": {
+       "type": "object"
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "operator",
+         "disposition"
+        ],
+        "properties": {
+         "operator": {
+          "type": "string"
+         },
+         "ruling_file": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "semantic_effect": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "primary_decision": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "estate_uses": {
+          "type": "integer"
+         },
+         "transcribed": {
+          "type": "integer"
+         },
+         "disposition": {
+          "type": "string"
+         },
+         "basis": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "governed-formal-verification-expression-totality.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-expression-totality.v1.schema.json",
+     "title": "Governed formal verification expression totality",
+     "type": "object",
+     "additionalProperties": true,
+     "required": [
+      "contractId",
+      "reading",
+      "capabilityId",
+      "rowCount",
+      "rows"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-expression-totality.v1"
+      },
+      "reading": {
+       "const": "expression-totality"
+      },
+      "capabilityId": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "rowCount": {
+       "type": "integer"
+      },
+      "summary": {
+       "type": "object"
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "transformation_id",
+         "namespace_id",
+         "disposition"
+        ],
+        "properties": {
+         "transformation_id": {
+          "type": "string"
+         },
+         "namespace_id": {
+          "type": "string"
+         },
+         "if_nodes": {
+          "type": "integer"
+         },
+         "if_with_else": {
+          "type": "integer"
+         },
+         "if_missing_then": {
+          "type": "integer"
+         },
+         "disposition": {
+          "type": "string"
+         },
+         "basis": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "governed-formal-verification-route-variant-coverage.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-route-variant-coverage.v1.schema.json",
+     "title": "Governed formal verification route variant coverage",
+     "type": "object",
+     "additionalProperties": true,
+     "required": [
+      "contractId",
+      "reading",
+      "capabilityId",
+      "rowCount",
+      "rows"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-route-variant-coverage.v1"
+      },
+      "reading": {
+       "const": "route-variant-coverage"
+      },
+      "capabilityId": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "rowCount": {
+       "type": "integer"
+      },
+      "summary": {
+       "type": "object"
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "capability_id",
+         "from_scenario",
+         "disposition"
+        ],
+        "properties": {
+         "capability_id": {
+          "type": "string"
+         },
+         "from_scenario": {
+          "type": "string"
+         },
+         "declared_variants": {
+          "type": "integer"
+         },
+         "routed_variants": {
+          "type": "integer"
+         },
+         "declared_but_unrouted": {
+          "type": "integer"
+         },
+         "routed_but_undeclared": {
+          "type": "integer"
+         },
+         "disposition": {
+          "type": "string"
+         },
+         "basis": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "governed-formal-verification-reachability-cycles.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-reachability-cycles.v1.schema.json",
+     "title": "Governed formal verification reachability cycles",
+     "type": "object",
+     "additionalProperties": true,
+     "required": [
+      "contractId",
+      "reading",
+      "capabilityId",
+      "rowCount",
+      "rows"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-reachability-cycles.v1"
+      },
+      "reading": {
+       "const": "reachability-cycles"
+      },
+      "capabilityId": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "rowCount": {
+       "type": "integer"
+      },
+      "summary": {
+       "type": "object"
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "capability_id",
+         "capability_version_pk",
+         "disposition"
+        ],
+        "properties": {
+         "capability_id": {
+          "type": "string"
+         },
+         "capability_version_pk": {
+          "type": "integer"
+         },
+         "invoke_scenario_edges": {
+          "type": "integer"
+         },
+         "cycle_paths": {
+          "type": "integer"
+         },
+         "disposition": {
+          "type": "string"
+         },
+         "basis": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "governed-formal-verification-contract-face-compatibility.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-contract-face-compatibility.v1.schema.json",
+     "title": "Governed formal verification contract face compatibility",
+     "type": "object",
+     "additionalProperties": true,
+     "required": [
+      "contractId",
+      "reading",
+      "capabilityId",
+      "rowCount",
+      "rows"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-contract-face-compatibility.v1"
+      },
+      "reading": {
+       "const": "contract-face-compatibility"
+      },
+      "capabilityId": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "rowCount": {
+       "type": "integer"
+      },
+      "summary": {
+       "type": "object"
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "capability_id",
+         "edge_kind",
+         "from_scenario",
+         "to_scenario",
+         "disposition"
+        ],
+        "properties": {
+         "capability_id": {
+          "type": "string"
+         },
+         "edge_kind": {
+          "type": "string"
+         },
+         "from_scenario": {
+          "type": "string"
+         },
+         "to_scenario": {
+          "type": "string"
+         },
+         "from_contract": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "to_contract": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "identity_holds": {
+          "type": "integer"
+         },
+         "disposition": {
+          "type": "string"
+         },
+         "basis": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "governed-formal-verification-witnesses.v1",
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "$id": "https://schemas.sidefx.local/contracts/governed-formal-verification-witnesses.v1.schema.json",
+     "title": "Governed formal verification witnesses",
+     "type": "object",
+     "additionalProperties": true,
+     "required": [
+      "contractId",
+      "reading",
+      "capabilityId",
+      "rowCount",
+      "rows"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "governed-formal-verification-witnesses.v1"
+      },
+      "reading": {
+       "const": "witnesses"
+      },
+      "capabilityId": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "rowCount": {
+       "type": "integer"
+      },
+      "summary": {
+       "type": "object"
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "fixture_id",
+         "namespace_id",
+         "disposition"
+        ],
+        "properties": {
+         "fixture_id": {
+          "type": "string"
+         },
+         "namespace_id": {
+          "type": "string"
+         },
+         "with_outcome_assertions": {
+          "type": "integer"
+         },
+         "assertion_count": {
+          "type": "integer"
+         },
+         "expected_disposition": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "disposition": {
+          "type": "string"
+         },
+         "basis": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "scenarios": [
+   {
+    "scenarioId": "governed-formal-verification",
+    "name": "Route to the requested formal verification reading group",
+    "inputId": "governed-formal-verification-request",
+    "inputContract": "governed-formal-verification-request.v1",
+    "eventId": "governed-formal-verification-requested",
+    "eventAuthority": "governed-formal-verification.v1",
+    "outcomeId": "governed-formal-verification-route",
+    "outcomeContract": "governed-formal-verification-route.v1",
+    "terminal": false,
+    "root": true,
+    "given": "one scoped capability identity and one requested reading",
+    "when": "the declared route emits the reading's group as its declared outcome variant",
+    "then": "exactly one reading group executes and the reading outcome is returned",
+    "variants": [
+     "declaration",
+     "behaviour"
+    ],
+    "operations": [
+     {
+      "operationId": "governed-formal-verification.0",
+      "kind": "invoke-port",
+      "portId": "governed-formal-verification-route-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "governed-formal-verification-route-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @reading nvarchar(100)=COALESCE(NULLIF(JSON_VALUE(@input,'$.payload.reading'),N''),NULLIF(JSON_VALUE(@input,'$.reading'),N''));\nDECLARE @variant nvarchar(100)=CASE @reading\n  WHEN N'contract-satisfiability' THEN N'declaration'\n  WHEN N'scenario-predicates' THEN N'declaration'\n  WHEN N'expression-semantics' THEN N'behaviour'\n  WHEN N'expression-totality' THEN N'behaviour'\n  WHEN N'route-variant-coverage' THEN N'behaviour'\n  WHEN N'reachability-cycles' THEN N'behaviour'\n  WHEN N'contract-face-compatibility' THEN N'declaration'\n  WHEN N'witnesses' THEN N'declaration'\n  ELSE NULL END;\nDECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nSELECT (SELECT N'governed-formal-verification-route.v1' AS [contractId],@variant AS [route],@reading AS [reading],@capability_id AS [capabilityId] FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value",
+       "providerId": "sda-declared-read-graph-provider.v1"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "select-declaration-readings",
+    "name": "Select a declaration reading",
+    "inputId": "governed-formal-verification-declaration-request",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "select-declaration-readings-selected",
+    "eventAuthority": "select-declaration-readings.v1",
+    "outcomeId": "governed-formal-verification-declaration-route",
+    "outcomeContract": "governed-formal-verification-route.v1",
+    "terminal": false,
+    "root": false,
+    "given": "the root route selected the declaration group and one requested reading",
+    "when": "the group route emits the requested reading as its declared outcome variant",
+    "then": "the requested declaration reading executes and its outcome is returned",
+    "variants": [
+     "satisfiability",
+     "predicates",
+     "compatibility",
+     "witnesses"
+    ],
+    "operations": [
+     {
+      "operationId": "select-declaration-readings.0",
+      "kind": "invoke-port",
+      "portId": "select-declaration-readings-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "select-declaration-readings-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @reading nvarchar(100)=COALESCE(NULLIF(JSON_VALUE(@input,'$.reading'),N''),NULLIF(JSON_VALUE(@input,'$.payload.reading'),N''));\nDECLARE @variant nvarchar(100)=CASE @reading\n  WHEN N'contract-satisfiability' THEN N'satisfiability'\n  WHEN N'scenario-predicates' THEN N'predicates'\n  WHEN N'contract-face-compatibility' THEN N'compatibility'\n  WHEN N'witnesses' THEN N'witnesses'\n  ELSE NULL END;\nDECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nSELECT (SELECT N'governed-formal-verification-route.v1' AS [contractId],@variant AS [route],@reading AS [reading],@capability_id AS [capabilityId] FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value",
+       "providerId": "sda-declared-read-graph-provider.v1"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "select-behaviour-readings",
+    "name": "Select a behaviour reading",
+    "inputId": "governed-formal-verification-behaviour-request",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "select-behaviour-readings-selected",
+    "eventAuthority": "select-behaviour-readings.v1",
+    "outcomeId": "governed-formal-verification-behaviour-route",
+    "outcomeContract": "governed-formal-verification-route.v1",
+    "terminal": false,
+    "root": false,
+    "given": "the root route selected the behaviour group and one requested reading",
+    "when": "the group route emits the requested reading as its declared outcome variant",
+    "then": "the requested behaviour reading executes and its outcome is returned",
+    "variants": [
+     "semantics",
+     "totality",
+     "coverage",
+     "cycles"
+    ],
+    "operations": [
+     {
+      "operationId": "select-behaviour-readings.0",
+      "kind": "invoke-port",
+      "portId": "select-behaviour-readings-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "select-behaviour-readings-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @reading nvarchar(100)=COALESCE(NULLIF(JSON_VALUE(@input,'$.reading'),N''),NULLIF(JSON_VALUE(@input,'$.payload.reading'),N''));\nDECLARE @variant nvarchar(100)=CASE @reading\n  WHEN N'expression-semantics' THEN N'semantics'\n  WHEN N'expression-totality' THEN N'totality'\n  WHEN N'route-variant-coverage' THEN N'coverage'\n  WHEN N'reachability-cycles' THEN N'cycles'\n  ELSE NULL END;\nDECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nSELECT (SELECT N'governed-formal-verification-route.v1' AS [contractId],@variant AS [route],@reading AS [reading],@capability_id AS [capabilityId] FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value",
+       "providerId": "sda-declared-read-graph-provider.v1"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-satisfiability",
+    "name": "Governed formal verification contract satisfiability",
+    "inputId": "governed-formal-verification-route-satisfiability",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "verify-satisfiability-selected",
+    "eventAuthority": "verify-satisfiability.v1",
+    "outcomeId": "governed-formal-verification-contract-satisfiability",
+    "outcomeContract": "governed-formal-verification-contract-satisfiability.v1",
+    "terminal": true,
+    "given": "one scoped capability and the current estate model",
+    "when": "the contract-satisfiability reading executes over base tables",
+    "then": "every scoped contract is PROVED, COUNTEREXAMPLE or NOT_FORMALLY_OBSERVABLE",
+    "operations": [
+     {
+      "operationId": "verify-satisfiability.0",
+      "kind": "invoke-port",
+      "portId": "verify-satisfiability-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "verify-satisfiability-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nWITH sel AS (\n  SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk) AS sod_pk\n  FROM model.estate_definition ed\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ed.semantic_object_definition_pk\n  WHERE ed.estate_model_pk=@estate_model_pk AND d.object_kind='CONTRACT'\n  GROUP BY d.semantic_object_pk),\nenv AS (\n  SELECT so.semantic_object_pk, so.namespace_pk, so.declared_id,\n    CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) AS envelope\n  FROM sel\n  JOIN model.semantic_object so ON so.semantic_object_pk=sel.semantic_object_pk\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=sel.sod_pk\n  JOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk),\nshape AS (\n  SELECT env.semantic_object_pk, env.namespace_pk, env.declared_id,\n    JSON_VALUE(env.envelope,'$.semantics.schema_digest') AS schema_digest,\n    sc.content_bytes AS schema_bytes,\n    CONVERT(nvarchar(max),CONVERT(varchar(max),sc.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) AS schema_json\n  FROM env\n  LEFT JOIN source.content_object sc\n    ON sc.content_digest=CONVERT(binary(32),JSON_VALUE(env.envelope,'$.semantics.schema_digest'),2)),\nflags AS (\n  SELECT s.semantic_object_pk, s.namespace_pk, s.declared_id, s.schema_digest, s.schema_json,\n    CASE WHEN s.schema_bytes IS NOT NULL AND ISJSON(s.schema_json)=1 THEN 1 ELSE 0 END AS schema_resolved,\n    JSON_VALUE(s.schema_json,'$.type') AS root_type,\n    CASE WHEN JSON_VALUE(s.schema_json,'$.additionalProperties')='false' THEN 1 ELSE 0 END AS root_closed,\n    CASE WHEN JSON_QUERY(s.schema_json,'$.properties') IS NULL AND JSON_VALUE(s.schema_json,'$.type') IS NULL\n      AND JSON_QUERY(s.schema_json,'$.oneOf') IS NULL AND JSON_QUERY(s.schema_json,'$.anyOf') IS NULL\n      AND JSON_QUERY(s.schema_json,'$.allOf') IS NULL AND JSON_VALUE(s.schema_json,'$.\"$ref\"') IS NULL\n      AND JSON_QUERY(s.schema_json,'$.const') IS NULL AND JSON_QUERY(s.schema_json,'$.enum') IS NULL\n      THEN 1 ELSE 0 END AS root_unconstrained,\n    CASE WHEN JSON_QUERY(s.schema_json,'$.const') IS NOT NULL AND JSON_VALUE(s.schema_json,'$.type') IN ('string','number','integer','boolean','array','object') THEN\n      CASE JSON_VALUE(s.schema_json,'$.type')\n        WHEN 'string' THEN CASE WHEN LEFT(LTRIM(JSON_QUERY(s.schema_json,'$.const')),1)='\"' THEN 0 ELSE 1 END\n        WHEN 'number' THEN CASE WHEN TRY_CONVERT(decimal(38,10),JSON_VALUE(s.schema_json,'$.const')) IS NULL THEN 1 ELSE 0 END\n        WHEN 'integer' THEN CASE WHEN TRY_CONVERT(decimal(38,0),JSON_VALUE(s.schema_json,'$.const')) IS NULL THEN 1 ELSE 0 END\n        WHEN 'boolean' THEN CASE WHEN JSON_VALUE(s.schema_json,'$.const') IN ('true','false') THEN 0 ELSE 1 END\n        WHEN 'array' THEN CASE WHEN LEFT(LTRIM(JSON_QUERY(s.schema_json,'$.const')),1)='[' THEN 0 ELSE 1 END\n        WHEN 'object' THEN CASE WHEN LEFT(LTRIM(JSON_QUERY(s.schema_json,'$.const')),1)='{' THEN 0 ELSE 1 END\n        ELSE 0 END\n      ELSE 0 END AS const_type_conflict\n  FROM shape s),\nreq AS (\n  SELECT f.semantic_object_pk, COUNT(*) AS required_missing\n  FROM flags f\n  CROSS APPLY OPENJSON(JSON_QUERY(f.schema_json,'$.required')) r\n  WHERE f.schema_resolved=1\n    AND NOT EXISTS (SELECT 1 FROM OPENJSON(JSON_QUERY(f.schema_json,'$.properties')) p WHERE p.[key] COLLATE Latin1_General_100_BIN2=r.value COLLATE Latin1_General_100_BIN2)\n  GROUP BY f.semantic_object_pk),\nresult AS (\n  SELECT so.declared_id AS contract_id, n.namespace_id, LOWER(CONVERT(varchar(64),f.schema_digest,2)) AS schema_digest,\n    f.schema_resolved, f.root_type, f.root_closed, f.root_unconstrained,\n    ISNULL(r.required_missing,0) AS required_missing, f.const_type_conflict,\n    CASE\n      WHEN f.schema_resolved=0 THEN 'NOT_FORMALLY_OBSERVABLE'\n      WHEN f.root_unconstrained=1 THEN 'NOT_FORMALLY_OBSERVABLE'\n      WHEN ISNULL(r.required_missing,0)>0 AND f.root_closed=1 THEN 'COUNTEREXAMPLE'\n      WHEN f.const_type_conflict=1 THEN 'COUNTEREXAMPLE'\n      ELSE 'PROVED' END AS disposition,\n    CASE\n      WHEN f.schema_resolved=0 THEN N'schema document does not resolve in the content store'\n      WHEN f.root_unconstrained=1 THEN N'root is unconstrained: no type, properties, combinator, const or enum to satisfy'\n      WHEN ISNULL(r.required_missing,0)>0 AND f.root_closed=1 THEN CONVERT(nvarchar(20),r.required_missing)+N' required name(s) are not declared in properties while additionalProperties is false'\n      WHEN f.const_type_conflict=1 THEN N'root const contradicts the declared root type'\n      ELSE N'schema resolves in the encodable keyword fragment; no unsatisfiable root pattern detected' END AS basis\n  FROM flags f\n  JOIN model.semantic_object so ON so.semantic_object_pk=f.semantic_object_pk\n  JOIN model.identity_namespace n ON n.namespace_pk=f.namespace_pk\n  LEFT JOIN req r ON r.semantic_object_pk=f.semantic_object_pk\n  WHERE @capability_id IS NULL OR EXISTS (\n    SELECT 1 FROM model.estate_capability ec\n    JOIN model.capability c ON c.capability_pk=ec.capability_pk\n    JOIN model.capability_scenario cs ON cs.capability_version_pk=ec.capability_version_pk\n    LEFT JOIN model.scenario_input si ON si.scenario_version_pk=cs.scenario_version_pk\n    LEFT JOIN model.contract_version icv ON icv.contract_version_pk=si.input_contract_version_pk\n    LEFT JOIN model.scenario_outcome_contract soc ON soc.scenario_version_pk=cs.scenario_version_pk\n    LEFT JOIN model.contract_version ocv ON ocv.contract_version_pk=soc.contract_version_pk\n    JOIN model.contract ct ON ct.contract_pk IN (icv.contract_pk,ocv.contract_pk)\n    WHERE ec.estate_model_pk=@estate_model_pk AND c.capability_id=@capability_id COLLATE Latin1_General_100_BIN2\n      AND ct.semantic_object_pk=f.semantic_object_pk))\nSELECT (SELECT\n    N'governed-formal-verification-contract-satisfiability.v1' AS [contractId],\n    N'contract-satisfiability' AS [reading],\n    @capability_id AS [capabilityId],\n    (SELECT COUNT(*) FROM result) AS [rowCount],\n    JSON_QUERY((SELECT\n        ISNULL(SUM(CASE WHEN disposition=N'PROVED' THEN 1 ELSE 0 END),0) AS [PROVED],\n        ISNULL(SUM(CASE WHEN disposition=N'COUNTEREXAMPLE' THEN 1 ELSE 0 END),0) AS [COUNTEREXAMPLE],\n        ISNULL(SUM(CASE WHEN disposition=N'NOT_FORMALLY_OBSERVABLE' THEN 1 ELSE 0 END),0) AS [NOT_FORMALLY_OBSERVABLE]\n      FROM result FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS [summary],\n    JSON_QUERY((SELECT * FROM result FOR JSON PATH)) AS [rows]\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-predicates",
+    "name": "Governed formal verification scenario predicates",
+    "inputId": "governed-formal-verification-route-predicates",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "verify-predicates-selected",
+    "eventAuthority": "verify-predicates.v1",
+    "outcomeId": "governed-formal-verification-scenario-predicates",
+    "outcomeContract": "governed-formal-verification-scenario-predicates.v1",
+    "terminal": true,
+    "given": "one scoped capability and the current estate model",
+    "when": "the scenario-predicates reading executes over base tables",
+    "then": "each linked scenario version reports its P_I and P_O declarations",
+    "operations": [
+     {
+      "operationId": "verify-predicates.0",
+      "kind": "invoke-port",
+      "portId": "verify-predicates-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "verify-predicates-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nWITH sv AS (\n  SELECT DISTINCT ec.capability_pk, c.capability_id, cs.scenario_pk, cs.scenario_version_pk\n  FROM model.estate_capability ec\n  JOIN model.capability c ON c.capability_pk=ec.capability_pk\n  JOIN model.capability_scenario cs ON cs.capability_version_pk=ec.capability_version_pk\n  WHERE ec.estate_model_pk=@estate_model_pk\n    AND (@capability_id IS NULL OR c.capability_id=@capability_id COLLATE Latin1_General_100_BIN2)),\nresult AS (\n  SELECT sv.capability_id, s.scenario_id, sv.scenario_version_pk,\n    CASE WHEN si.input_contract_version_pk IS NOT NULL THEN 1 ELSE 0 END AS has_input_contract,\n    CASE WHEN soc.contract_version_pk IS NOT NULL THEN 1 ELSE 0 END AS has_outcome_contract,\n    (SELECT COUNT(*) FROM model.outcome_variant v WHERE v.scenario_version_pk=sv.scenario_version_pk) AS variants,\n    CASE WHEN si.input_contract_version_pk IS NOT NULL AND soc.contract_version_pk IS NOT NULL\n         THEN 'PROVED' ELSE 'NOT_FORMALLY_OBSERVABLE' END AS disposition,\n    CASE WHEN si.input_contract_version_pk IS NOT NULL AND soc.contract_version_pk IS NOT NULL\n         THEN N'P_I and P_O both declared'\n         ELSE N'input and/or outcome contract not declared; the predicate is absent' END AS basis\n  FROM sv\n  JOIN model.scenario s ON s.scenario_pk=sv.scenario_pk\n  LEFT JOIN model.scenario_input si ON si.scenario_version_pk=sv.scenario_version_pk\n  LEFT JOIN model.scenario_outcome_contract soc ON soc.scenario_version_pk=sv.scenario_version_pk)\nSELECT (SELECT\n    N'governed-formal-verification-scenario-predicates.v1' AS [contractId],\n    N'scenario-predicates' AS [reading],\n    @capability_id AS [capabilityId],\n    (SELECT COUNT(*) FROM result) AS [rowCount],\n    JSON_QUERY((SELECT\n        ISNULL(COUNT(*),0) AS [scenarios],\n        ISNULL(SUM(has_input_contract),0) AS [withInputContract],\n        ISNULL(SUM(has_outcome_contract),0) AS [withOutcomeContract],\n        ISNULL(SUM(CASE WHEN disposition=N'PROVED' THEN 1 ELSE 0 END),0) AS [PROVED],\n        ISNULL(SUM(CASE WHEN disposition=N'NOT_FORMALLY_OBSERVABLE' THEN 1 ELSE 0 END),0) AS [NOT_FORMALLY_OBSERVABLE]\n      FROM result FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS [summary],\n    JSON_QUERY((SELECT * FROM result FOR JSON PATH)) AS [rows]\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-semantics",
+    "name": "Governed formal verification expression semantics",
+    "inputId": "governed-formal-verification-route-semantics",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "verify-semantics-selected",
+    "eventAuthority": "verify-semantics.v1",
+    "outcomeId": "governed-formal-verification-expression-semantics",
+    "outcomeContract": "governed-formal-verification-expression-semantics.v1",
+    "terminal": true,
+    "given": "one scoped capability and the current estate model",
+    "when": "the expression-semantics reading executes over base tables",
+    "then": "every operator use is mapped to its SDA ruling file or reported unobservable",
+    "operations": [
+     {
+      "operationId": "verify-semantics.0",
+      "kind": "invoke-port",
+      "portId": "verify-semantics-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "verify-semantics-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nWITH transcript(operator, ruling_file, semantic_effect, primary_decision) AS (\n  SELECT * FROM (VALUES\n    (N'array', N'conformance/execution-graph/mechanics/array.v1', N'pure', N'construct from evaluated items'),\n    (N'base64-decode-utf8', N'conformance/execution-graph/mechanics/base64-decode-utf8.v1', N'pure', N'decode base64 text as UTF-8'),\n    (N'bind-path', N'conformance/execution-graph/mechanics/bind-path.v1', N'pure', N'prototype segments refused (PROTOTYPE_SEGMENT_REJECTED); empty path refused (PATH_NOT_DECLARED); non-object carrier refused (OPERAND_NOT_OBJECT); result is a clone'),\n    (N'canonicalize', N'conformance/execution-graph/mechanics/canonicalize.v1', N'pure', N'recursive sorted-key canonical form'),\n    (N'directed-graph-closure', N'conformance/execution-graph/mechanics/directed-graph-closure.v1', N'pure', N'lexical ordering by stable identity; reachability includes the zero-length path'),\n    (N'equals', N'conformance/execution-graph/mechanics/equals.v1', N'pure', N'primitive values only; a non-primitive operand is not admitted'),\n    (N'escape-html', N'conformance/execution-graph/mechanics/escape-html.v1', N'pure', N'HTML-escape a string'),\n    (N'every', N'conformance/execution-graph/mechanics/every.v1', N'pure', N'true when every item satisfies the predicate'),\n    (N'filter', N'conformance/execution-graph/mechanics/filter.v1', N'pure', N'keep items whose predicate is truthy'),\n    (N'find', N'conformance/execution-graph/mechanics/find.v1', N'pure', N'no match is absent (null)'),\n    (N'flat-map', N'conformance/execution-graph/mechanics/flat-map.v1', N'pure', N'map then flatten one level'),\n    (N'format', N'conformance/execution-graph/mechanics/format.v1', N'pure', N'primitive values by the declared coercion table; each placeholder substituted once'),\n    (N'greater-than', N'conformance/execution-graph/mechanics/greater-than.v1', N'pure', N'two numbers or two strings; anything else is not admitted'),\n    (N'if', N'conformance/execution-graph/mechanics/if.v1', N'pure', N'empty collections are false; the untaken branch is not evaluated'),\n    (N'includes', N'conformance/execution-graph/mechanics/includes.v1', N'pure', N'a string contains a substring; an array contains a primitive member'),\n    (N'intersects', N'conformance/execution-graph/mechanics/intersects.v1', N'pure', N'true when two arrays share an element'),\n    (N'join', N'conformance/execution-graph/mechanics/join.v1', N'pure', N'an absent member joins as the empty string'),\n    (N'json-stringify', N'conformance/execution-graph/mechanics/json-stringify.v1', N'pure', N'declared field order, no whitespace, JSON escaping'),\n    (N'length', N'conformance/execution-graph/mechanics/length.v1', N'pure', N'arrays and strings only; anything else is not admitted'),\n    (N'let', N'conformance/execution-graph/mechanics/let.v1', N'pure', N'sequential named bindings, then a body in the extended scope'),\n    (N'literal', N'conformance/execution-graph/mechanics/literal.v1', N'pure', N'the declared literal value'),\n    (N'lower-case', N'conformance/execution-graph/mechanics/lower-case.v1', N'pure', N'locale-independent lower-case'),\n    (N'map', N'conformance/execution-graph/mechanics/map.v1', N'pure', N'item-scoped evaluation'),\n    (N'merge', N'conformance/execution-graph/mechanics/merge.v1', N'pure', N'objects and absent values only'),\n    (N'object-values', N'conformance/execution-graph/mechanics/object-values.v1', N'pure', N'values in ascending lexical key order'),\n    (N'object', N'conformance/execution-graph/mechanics/object.v1', N'pure', N'construct from evaluated fields'),\n    (N'parse-json', N'conformance/execution-graph/mechanics/parse-json.v1', N'pure', N'unparsable text is not admitted'),\n    (N'path', N'conformance/execution-graph/mechanics/path.v1', N'pure', N'empty path returns the binding; a missing segment is absent'),\n    (N'sha256', N'conformance/execution-graph/mechanics/sha256.v1', N'pure', N'SHA-256 hex digest over the string form'),\n    (N'some', N'conformance/execution-graph/mechanics/some.v1', N'pure', N'true when any item satisfies the predicate'),\n    (N'trim', N'conformance/execution-graph/mechanics/trim.v1', N'pure', N'remove leading/trailing Unicode whitespace'),\n    (N'try-parse-json', N'conformance/execution-graph/mechanics/try-parse-json.v1', N'pure', N'classify parsed or not parsed; no runtime exception'),\n    (N'unique', N'conformance/execution-graph/mechanics/unique.v1', N'pure', N'primitive members only; preserve first occurrence'),\n    (N'read-argv', NULL, N'observation', N'effectful observation; declared by the estate read-argv mechanic on platform-effect-provider.v1; no pure-mechanics ruling file')\n  ) v(operator, ruling_file, semantic_effect, primary_decision)),\ntr AS (\n  SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk) AS sod_pk\n  FROM model.estate_definition ed\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ed.semantic_object_definition_pk\n  WHERE ed.estate_model_pk=@estate_model_pk AND d.object_kind='TRANSFORMATION'\n  GROUP BY d.semantic_object_pk),\ndoc AS (\n  SELECT so.namespace_pk,\n    CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) AS j\n  FROM tr\n  JOIN model.semantic_object so ON so.semantic_object_pk=tr.semantic_object_pk\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=tr.sod_pk\n  JOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk),\nw AS (\n  SELECT d.namespace_pk, x.[key], x.value, x.type\n  FROM doc d CROSS APPLY OPENJSON(JSON_QUERY(d.j,'$.semantics.expression')) x\n  UNION ALL\n  SELECT w.namespace_pk, y.[key], y.value, y.type\n  FROM w CROSS APPLY OPENJSON(w.value) y WHERE w.type IN (4,5)),\nops AS (\n  SELECT w.value AS operator, COUNT(*) AS estate_uses\n  FROM w\n  JOIN model.identity_namespace n ON n.namespace_pk=w.namespace_pk\n  WHERE w.[key]='op' AND w.type=1\n    AND (@capability_id IS NULL OR n.namespace_id=N'sidefx:capability:'+@capability_id COLLATE Latin1_General_100_BIN2)\n  GROUP BY w.value),\nallops AS (\n  SELECT t.operator, t.ruling_file, t.semantic_effect, t.primary_decision, ISNULL(o.estate_uses,0) AS estate_uses\n  FROM transcript t LEFT JOIN ops o ON o.operator COLLATE Latin1_General_100_BIN2=t.operator COLLATE Latin1_General_100_BIN2\n  UNION ALL\n  SELECT o.operator, NULL, NULL, NULL, o.estate_uses\n  FROM ops o WHERE NOT EXISTS (SELECT 1 FROM transcript t WHERE t.operator COLLATE Latin1_General_100_BIN2=o.operator COLLATE Latin1_General_100_BIN2)),\nresult AS (\n  SELECT operator, ruling_file, semantic_effect, primary_decision, estate_uses,\n    CASE WHEN ruling_file IS NOT NULL THEN 1 ELSE 0 END AS transcribed,\n    CASE WHEN ruling_file IS NULL AND operator=N'read-argv' THEN 'PROVIDER_ASSUMPTION_REQUIRED'\n         WHEN ruling_file IS NULL THEN 'NOT_FORMALLY_OBSERVABLE'\n         ELSE 'PROVED' END AS disposition,\n    CASE WHEN ruling_file IS NULL AND operator=N'read-argv' THEN N'effectful observation operator; no pure-mechanics ruling file exists'\n         WHEN ruling_file IS NULL THEN N'operator is used by estate transformations but no SDA ruling file transcribes it'\n         WHEN estate_uses=0 THEN N'SDA ruling file transcribed; no estate use'\n         ELSE N'SDA ruling file transcribed; every estate use is covered' END AS basis\n  FROM allops)\nSELECT (SELECT\n    N'governed-formal-verification-expression-semantics.v1' AS [contractId],\n    N'expression-semantics' AS [reading],\n    @capability_id AS [capabilityId],\n    (SELECT COUNT(*) FROM result) AS [rowCount],\n    JSON_QUERY((SELECT\n        ISNULL(COUNT(*),0) AS [vocabulary],\n        ISNULL(SUM(transcribed),0) AS [transcribedFromRulingFiles],\n        ISNULL(SUM(estate_uses),0) AS [estateUses],\n        ISNULL(SUM(CASE WHEN disposition=N'PROVED' AND estate_uses>0 THEN 1 ELSE 0 END),0) AS [usedAndProved],\n        ISNULL(SUM(CASE WHEN disposition=N'PROVIDER_ASSUMPTION_REQUIRED' THEN 1 ELSE 0 END),0) AS [providerAssumptionRequired],\n        ISNULL(SUM(CASE WHEN disposition=N'NOT_FORMALLY_OBSERVABLE' THEN 1 ELSE 0 END),0) AS [NOT_FORMALLY_OBSERVABLE]\n      FROM result FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS [summary],\n    JSON_QUERY((SELECT * FROM result FOR JSON PATH)) AS [rows]\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-totality",
+    "name": "Governed formal verification expression totality",
+    "inputId": "governed-formal-verification-route-totality",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "verify-totality-selected",
+    "eventAuthority": "verify-totality.v1",
+    "outcomeId": "governed-formal-verification-expression-totality",
+    "outcomeContract": "governed-formal-verification-expression-totality.v1",
+    "terminal": true,
+    "given": "one scoped capability and the current estate model",
+    "when": "the expression-totality reading executes over base tables",
+    "then": "every transformation reports its if nodes and any missing then branch",
+    "operations": [
+     {
+      "operationId": "verify-totality.0",
+      "kind": "invoke-port",
+      "portId": "verify-totality-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "verify-totality-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nWITH sel AS (\n  SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk) AS sod_pk\n  FROM model.estate_definition ed\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ed.semantic_object_definition_pk\n  WHERE ed.estate_model_pk=@estate_model_pk AND d.object_kind='TRANSFORMATION'\n  GROUP BY d.semantic_object_pk),\ndoc AS (\n  SELECT so.declared_id, n.namespace_id,\n    CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) AS j\n  FROM sel\n  JOIN model.semantic_object so ON so.semantic_object_pk=sel.semantic_object_pk\n  JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=sel.sod_pk\n  JOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk),\nw AS (\n  SELECT d.declared_id, d.namespace_id, x.[key], x.value, x.type,\n    CAST(JSON_QUERY(d.j,'$.semantics.expression') AS nvarchar(max)) AS parent\n  FROM doc d CROSS APPLY OPENJSON(JSON_QUERY(d.j,'$.semantics.expression')) x\n  UNION ALL\n  SELECT w.declared_id, w.namespace_id, y.[key], y.value, y.type, CAST(w.value AS nvarchar(max))\n  FROM w CROSS APPLY OPENJSON(w.value) y WHERE w.type IN (4,5)),\nifs AS (\n  SELECT declared_id, namespace_id, parent,\n    CASE WHEN EXISTS (SELECT 1 FROM OPENJSON(parent) e WHERE e.[key]='else') THEN 1 ELSE 0 END AS has_else,\n    CASE WHEN EXISTS (SELECT 1 FROM OPENJSON(parent) e WHERE e.[key]='then') THEN 1 ELSE 0 END AS has_then\n  FROM w WHERE [key]='op' AND type=1 AND value='if'),\nresult AS (\n  SELECT d.declared_id AS transformation_id, d.namespace_id,\n    ISNULL(SUM(CASE WHEN i.parent IS NOT NULL THEN 1 ELSE 0 END),0) AS if_nodes,\n    ISNULL(SUM(CASE WHEN i.parent IS NOT NULL THEN i.has_else ELSE 0 END),0) AS if_with_else,\n    ISNULL(SUM(CASE WHEN i.parent IS NOT NULL AND i.has_then=0 THEN 1 ELSE 0 END),0) AS if_missing_then,\n    CASE WHEN ISNULL(SUM(CASE WHEN i.parent IS NOT NULL AND i.has_then=0 THEN 1 ELSE 0 END),0)=0 THEN 'PROVED' ELSE 'COUNTEREXAMPLE' END AS disposition,\n    CASE WHEN ISNULL(SUM(CASE WHEN i.parent IS NOT NULL THEN 1 ELSE 0 END),0)=0 THEN N'no if node; totality holds vacuously'\n         WHEN ISNULL(SUM(CASE WHEN i.parent IS NOT NULL AND i.has_then=0 THEN 1 ELSE 0 END),0)=0\n           THEN CONVERT(nvarchar(20),ISNULL(SUM(CASE WHEN i.parent IS NOT NULL THEN 1 ELSE 0 END),0))+N' if nodes; every one has a then branch and is total under the truthiness ruling'\n         ELSE N'if node(s) without a then branch' END AS basis\n  FROM doc d LEFT JOIN ifs i ON i.declared_id=d.declared_id AND i.namespace_id=d.namespace_id\n  WHERE @capability_id IS NULL OR d.namespace_id=N'sidefx:capability:'+@capability_id COLLATE Latin1_General_100_BIN2\n  GROUP BY d.declared_id, d.namespace_id)\nSELECT (SELECT\n    N'governed-formal-verification-expression-totality.v1' AS [contractId],\n    N'expression-totality' AS [reading],\n    @capability_id AS [capabilityId],\n    (SELECT COUNT(*) FROM result) AS [rowCount],\n    JSON_QUERY((SELECT\n        ISNULL(COUNT(*),0) AS [transformations],\n        ISNULL(SUM(if_nodes),0) AS [ifNodes],\n        ISNULL(SUM(if_with_else),0) AS [ifWithElse],\n        ISNULL(SUM(if_missing_then),0) AS [ifMissingThen],\n        ISNULL(SUM(CASE WHEN disposition=N'PROVED' THEN 1 ELSE 0 END),0) AS [PROVED],\n        ISNULL(SUM(CASE WHEN disposition=N'COUNTEREXAMPLE' THEN 1 ELSE 0 END),0) AS [COUNTEREXAMPLE]\n      FROM result FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS [summary],\n    JSON_QUERY((SELECT * FROM result FOR JSON PATH)) AS [rows]\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-coverage",
+    "name": "Governed formal verification route variant coverage",
+    "inputId": "governed-formal-verification-route-coverage",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "verify-coverage-selected",
+    "eventAuthority": "verify-coverage.v1",
+    "outcomeId": "governed-formal-verification-route-variant-coverage",
+    "outcomeContract": "governed-formal-verification-route-variant-coverage.v1",
+    "terminal": true,
+    "given": "one scoped capability and the current estate model",
+    "when": "the route-variant-coverage reading executes over base tables",
+    "then": "every routed scenario reports declared and routed variant counts with any coverage gap",
+    "operations": [
+     {
+      "operationId": "verify-coverage.0",
+      "kind": "invoke-port",
+      "portId": "verify-coverage-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "verify-coverage-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nWITH cap AS (\n  SELECT ec.capability_version_pk, c.capability_id,\n    CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) AS j\n  FROM model.estate_capability ec\n  JOIN model.capability c ON c.capability_pk=ec.capability_pk\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ec.semantic_object_definition_pk\n  JOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk\n  WHERE ec.estate_model_pk=@estate_model_pk\n    AND (@capability_id IS NULL OR c.capability_id=@capability_id COLLATE Latin1_General_100_BIN2)),\nroutes AS (\n  SELECT cap.capability_version_pk, cap.capability_id,\n    JSON_VALUE(r.value,'$.fromScenario') AS from_scenario,\n    JSON_VALUE(r.value,'$.variant') AS variant\n  FROM cap CROSS APPLY OPENJSON(JSON_QUERY(cap.j,'$.semantics.routing')) r),\ndeclared AS (\n  SELECT cs.capability_version_pk, s.scenario_id, v.variant_id\n  FROM model.capability_scenario cs\n  JOIN model.scenario s ON s.scenario_pk=cs.scenario_pk\n  JOIN model.outcome_variant v ON v.scenario_version_pk=cs.scenario_version_pk\n  WHERE cs.capability_version_pk IN (SELECT capability_version_pk FROM routes)),\nbase AS (\n  SELECT x.capability_version_pk, x.capability_id, x.from_scenario,\n    (SELECT COUNT(*) FROM declared d WHERE d.capability_version_pk=x.capability_version_pk AND d.scenario_id=x.from_scenario COLLATE Latin1_General_100_BIN2) AS declared_variants,\n    (SELECT COUNT(DISTINCT r.variant) FROM routes r WHERE r.capability_version_pk=x.capability_version_pk AND r.from_scenario=x.from_scenario COLLATE Latin1_General_100_BIN2) AS routed_variants,\n    (SELECT COUNT(*) FROM declared d WHERE d.capability_version_pk=x.capability_version_pk AND d.scenario_id=x.from_scenario COLLATE Latin1_General_100_BIN2\n      AND NOT EXISTS (SELECT 1 FROM routes r WHERE r.capability_version_pk=d.capability_version_pk AND r.from_scenario=d.scenario_id COLLATE Latin1_General_100_BIN2 AND r.variant=d.variant_id COLLATE Latin1_General_100_BIN2)) AS declared_but_unrouted,\n    (SELECT COUNT(*) FROM routes r WHERE r.capability_version_pk=x.capability_version_pk AND r.from_scenario=x.from_scenario COLLATE Latin1_General_100_BIN2\n      AND NOT EXISTS (SELECT 1 FROM declared d WHERE d.capability_version_pk=r.capability_version_pk AND d.scenario_id=r.from_scenario COLLATE Latin1_General_100_BIN2 AND d.variant_id=r.variant COLLATE Latin1_General_100_BIN2)) AS routed_but_undeclared\n  FROM (SELECT DISTINCT capability_version_pk, capability_id, from_scenario FROM routes) x),\nresult AS (\n  SELECT capability_id, from_scenario, declared_variants, routed_variants,\n    declared_but_unrouted, routed_but_undeclared,\n    CASE WHEN declared_but_unrouted=0 AND routed_but_undeclared=0 THEN 'PROVED' ELSE 'COUNTEREXAMPLE' END AS disposition,\n    CASE WHEN declared_but_unrouted=0 AND routed_but_undeclared=0\n         THEN CONVERT(nvarchar(20),routed_variants)+N' routed variants equal the declared variants'\n         ELSE N'coverage gap: '+CONVERT(nvarchar(20),declared_but_unrouted)+N' declared but unrouted, '+CONVERT(nvarchar(20),routed_but_undeclared)+N' routed but undeclared' END AS basis\n  FROM base)\nSELECT (SELECT\n    N'governed-formal-verification-route-variant-coverage.v1' AS [contractId],\n    N'route-variant-coverage' AS [reading],\n    @capability_id AS [capabilityId],\n    (SELECT COUNT(*) FROM result) AS [rowCount],\n    JSON_QUERY((SELECT\n        ISNULL(COUNT(*),0) AS [routedScenarios],\n        ISNULL(SUM(declared_variants),0) AS [declaredVariants],\n        ISNULL(SUM(routed_variants),0) AS [routedVariants],\n        ISNULL(SUM(declared_but_unrouted),0) AS [declaredButUnrouted],\n        ISNULL(SUM(routed_but_undeclared),0) AS [routedButUndeclared],\n        ISNULL(SUM(CASE WHEN disposition=N'PROVED' THEN 1 ELSE 0 END),0) AS [PROVED],\n        ISNULL(SUM(CASE WHEN disposition=N'COUNTEREXAMPLE' THEN 1 ELSE 0 END),0) AS [COUNTEREXAMPLE]\n      FROM result FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS [summary],\n    JSON_QUERY((SELECT * FROM result FOR JSON PATH)) AS [rows]\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-cycles",
+    "name": "Governed formal verification reachability cycles",
+    "inputId": "governed-formal-verification-route-cycles",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "verify-cycles-selected",
+    "eventAuthority": "verify-cycles.v1",
+    "outcomeId": "governed-formal-verification-reachability-cycles",
+    "outcomeContract": "governed-formal-verification-reachability-cycles.v1",
+    "terminal": true,
+    "given": "one scoped capability and the current estate model",
+    "when": "the reachability-cycles reading executes over base tables",
+    "then": "every capability version reports its invoke-scenario edges and any cycle path",
+    "operations": [
+     {
+      "operationId": "verify-cycles.0",
+      "kind": "invoke-port",
+      "portId": "verify-cycles-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "verify-cycles-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nWITH edge AS (\n  SELECT DISTINCT ec.capability_version_pk, cs.scenario_version_pk AS from_sv, osi.target_scenario_version_pk AS to_sv\n  FROM model.estate_capability ec\n  JOIN model.capability c ON c.capability_pk=ec.capability_pk\n  JOIN model.capability_scenario cs ON cs.capability_version_pk=ec.capability_version_pk\n  JOIN model.scenario_event se ON se.scenario_version_pk=cs.scenario_version_pk\n  JOIN model.execution_operation eo ON eo.execution_authority_version_pk=se.execution_authority_version_pk\n  JOIN model.operation_scenario_invocation osi ON osi.execution_operation_pk=eo.execution_operation_pk\n  WHERE ec.estate_model_pk=@estate_model_pk\n    AND (@capability_id IS NULL OR c.capability_id=@capability_id COLLATE Latin1_General_100_BIN2)),\nwalk AS (\n  SELECT e.capability_version_pk, e.from_sv AS start_sv, e.to_sv AS at_sv,\n    CAST('/'+CAST(e.from_sv AS varchar(20))+'/' AS varchar(4000)) AS path, 1 AS depth,\n    CASE WHEN e.to_sv=e.from_sv THEN 1 ELSE 0 END AS cycle\n  FROM edge e\n  UNION ALL\n  SELECT w.capability_version_pk, w.start_sv, e2.to_sv,\n    CAST(w.path+CAST(w.at_sv AS varchar(20))+'/' AS varchar(4000)), w.depth+1,\n    CASE WHEN CHARINDEX('/'+CAST(e2.to_sv AS varchar(20))+'/', w.path+CAST(w.at_sv AS varchar(20))+'/')>0 THEN 1 ELSE 0 END\n  FROM walk w\n  JOIN edge e2 ON e2.capability_version_pk=w.capability_version_pk AND e2.from_sv=w.at_sv\n  WHERE w.cycle=0 AND w.depth<25),\ncycle_count AS (\n  SELECT capability_version_pk, COUNT(*) AS cycle_paths FROM walk WHERE cycle=1 GROUP BY capability_version_pk),\nedge_count AS (\n  SELECT capability_version_pk, COUNT(*) AS invoke_scenario_edges FROM edge GROUP BY capability_version_pk),\nresult AS (\n  SELECT c.capability_id, ec.capability_version_pk,\n    ISNULL(ecnt.invoke_scenario_edges,0) AS invoke_scenario_edges,\n    ISNULL(ccnt.cycle_paths,0) AS cycle_paths,\n    CASE WHEN ISNULL(ccnt.cycle_paths,0)>0 THEN 'COUNTEREXAMPLE' ELSE 'PROVED' END AS disposition,\n    CASE WHEN ISNULL(ccnt.cycle_paths,0)>0\n           THEN CONVERT(nvarchar(20),ccnt.cycle_paths)+N' invoke-scenario walk(s) revisit a scenario already on the path'\n         WHEN ISNULL(ecnt.invoke_scenario_edges,0)=0\n           THEN N'no invoke-scenario edge; acyclicity holds vacuously'\n         ELSE CONVERT(nvarchar(20),ecnt.invoke_scenario_edges)+N' invoke-scenario edge(s); every walk terminated without revisiting a scenario'\n    END AS basis\n  FROM model.estate_capability ec\n  JOIN model.capability c ON c.capability_pk=ec.capability_pk\n  LEFT JOIN edge_count ecnt ON ecnt.capability_version_pk=ec.capability_version_pk\n  LEFT JOIN cycle_count ccnt ON ccnt.capability_version_pk=ec.capability_version_pk\n  WHERE ec.estate_model_pk=@estate_model_pk\n    AND (@capability_id IS NULL OR c.capability_id=@capability_id COLLATE Latin1_General_100_BIN2))\nSELECT (SELECT\n    N'governed-formal-verification-reachability-cycles.v1' AS [contractId],\n    N'reachability-cycles' AS [reading],\n    @capability_id AS [capabilityId],\n    (SELECT COUNT(*) FROM result) AS [rowCount],\n    JSON_QUERY((SELECT\n        ISNULL(COUNT(*),0) AS [capabilityVersions],\n        ISNULL(SUM(invoke_scenario_edges),0) AS [invokeScenarioEdges],\n        ISNULL(SUM(cycle_paths),0) AS [cyclePaths],\n        ISNULL(SUM(CASE WHEN cycle_paths>0 THEN 1 ELSE 0 END),0) AS [capabilityVersionsWithCycle],\n        ISNULL(SUM(CASE WHEN disposition=N'PROVED' THEN 1 ELSE 0 END),0) AS [PROVED],\n        ISNULL(SUM(CASE WHEN disposition=N'COUNTEREXAMPLE' THEN 1 ELSE 0 END),0) AS [COUNTEREXAMPLE]\n      FROM result FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS [summary],\n    JSON_QUERY((SELECT * FROM result FOR JSON PATH)) AS [rows]\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-compatibility",
+    "name": "Governed formal verification contract face compatibility",
+    "inputId": "governed-formal-verification-route-compatibility",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "verify-compatibility-selected",
+    "eventAuthority": "verify-compatibility.v1",
+    "outcomeId": "governed-formal-verification-contract-face-compatibility",
+    "outcomeContract": "governed-formal-verification-contract-face-compatibility.v1",
+    "terminal": true,
+    "given": "one scoped capability and the current estate model",
+    "when": "the contract-face reading executes over base tables",
+    "then": "every edge reports whether the from face equals the to face",
+    "operations": [
+     {
+      "operationId": "verify-compatibility.0",
+      "kind": "invoke-port",
+      "portId": "verify-compatibility-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "verify-compatibility-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nWITH route_edges AS (\n  SELECT ec.capability_version_pk, c.capability_id, N'route' AS edge_kind,\n    JSON_VALUE(r.value,'$.fromScenario') AS from_scenario,\n    JSON_VALUE(r.value,'$.toScenario') AS to_scenario,\n    (SELECT ct.contract_id\n     FROM model.capability_scenario fcs\n     JOIN model.scenario fs ON fs.scenario_pk=fcs.scenario_pk\n     JOIN model.scenario_outcome_contract foc ON foc.scenario_version_pk=fcs.scenario_version_pk\n     JOIN model.contract_version cv ON cv.contract_version_pk=foc.contract_version_pk\n     JOIN model.contract ct ON ct.contract_pk=cv.contract_pk\n     WHERE fcs.capability_version_pk=ec.capability_version_pk\n       AND fs.scenario_id=JSON_VALUE(r.value,'$.fromScenario') COLLATE Latin1_General_100_BIN2) AS from_contract,\n    (SELECT ct.contract_id\n     FROM model.capability_scenario tcs\n     JOIN model.scenario ts ON ts.scenario_pk=tcs.scenario_pk\n     JOIN model.scenario_input ti ON ti.scenario_version_pk=tcs.scenario_version_pk\n     JOIN model.contract_version cv ON cv.contract_version_pk=ti.input_contract_version_pk\n     JOIN model.contract ct ON ct.contract_pk=cv.contract_pk\n     WHERE tcs.capability_version_pk=ec.capability_version_pk\n       AND ts.scenario_id=JSON_VALUE(r.value,'$.toScenario') COLLATE Latin1_General_100_BIN2) AS to_contract\n  FROM model.estate_capability ec\n  JOIN model.capability c ON c.capability_pk=ec.capability_pk\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ec.semantic_object_definition_pk\n  JOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk\n  CROSS APPLY OPENJSON(JSON_QUERY(CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8),'$.semantics.routing')) r\n  WHERE ec.estate_model_pk=@estate_model_pk\n    AND (@capability_id IS NULL OR c.capability_id=@capability_id COLLATE Latin1_General_100_BIN2)),\ninvoke_edges AS (\n  SELECT ec.capability_version_pk, c.capability_id, N'invoke-scenario' AS edge_kind,\n    fs.scenario_id AS from_scenario, ts.scenario_id AS to_scenario,\n    (SELECT ct.contract_id FROM model.scenario_outcome_contract foc\n     JOIN model.contract_version cv ON cv.contract_version_pk=foc.contract_version_pk\n     JOIN model.contract ct ON ct.contract_pk=cv.contract_pk\n     WHERE foc.scenario_version_pk=cs.scenario_version_pk) AS from_contract,\n    (SELECT ct.contract_id FROM model.scenario_outcome_contract toc\n     JOIN model.contract_version cv ON cv.contract_version_pk=toc.contract_version_pk\n     JOIN model.contract ct ON ct.contract_pk=cv.contract_pk\n     WHERE toc.scenario_version_pk=osi.target_scenario_version_pk) AS to_contract\n  FROM model.estate_capability ec\n  JOIN model.capability c ON c.capability_pk=ec.capability_pk\n  JOIN model.capability_scenario cs ON cs.capability_version_pk=ec.capability_version_pk\n  JOIN model.scenario fs ON fs.scenario_pk=cs.scenario_pk\n  JOIN model.scenario_event se ON se.scenario_version_pk=cs.scenario_version_pk\n  JOIN model.execution_authority_version eav ON eav.execution_authority_version_pk=se.execution_authority_version_pk\n  JOIN model.execution_operation eo ON eo.execution_authority_version_pk=eav.execution_authority_version_pk\n  JOIN model.operation_scenario_invocation osi ON osi.execution_operation_pk=eo.execution_operation_pk\n  JOIN model.scenario_version tsv ON tsv.scenario_version_pk=osi.target_scenario_version_pk\n  JOIN model.scenario ts ON ts.scenario_pk=tsv.scenario_pk\n  WHERE ec.estate_model_pk=@estate_model_pk\n    AND (@capability_id IS NULL OR c.capability_id=@capability_id COLLATE Latin1_General_100_BIN2)\n    AND eo.ordinal=(SELECT MAX(eo2.ordinal) FROM model.execution_operation eo2 WHERE eo2.execution_authority_version_pk=eav.execution_authority_version_pk)),\nall_edges AS (\n  SELECT * FROM route_edges\n  UNION ALL\n  SELECT * FROM invoke_edges),\nresult AS (\n  SELECT capability_id, edge_kind, from_scenario, to_scenario, from_contract, to_contract,\n    CASE WHEN from_contract IS NOT NULL AND to_contract IS NOT NULL AND from_contract=to_contract COLLATE Latin1_General_100_BIN2 THEN 1 ELSE 0 END AS identity_holds,\n    CASE WHEN from_contract IS NULL OR to_contract IS NULL THEN 'NOT_FORMALLY_OBSERVABLE'\n         WHEN from_contract=to_contract COLLATE Latin1_General_100_BIN2 THEN 'PROVED'\n         ELSE 'COUNTEREXAMPLE' END AS disposition,\n    CASE WHEN from_contract IS NULL OR to_contract IS NULL THEN N'a contract face does not resolve; the identity cannot be checked'\n         WHEN from_contract=to_contract COLLATE Latin1_General_100_BIN2 THEN N'from face and to face are the same contract id'\n         ELSE N'from face '+from_contract+N' differs from to face '+to_contract END AS basis\n  FROM all_edges)\nSELECT (SELECT\n    N'governed-formal-verification-contract-face-compatibility.v1' AS [contractId],\n    N'contract-face-compatibility' AS [reading],\n    @capability_id AS [capabilityId],\n    (SELECT COUNT(*) FROM result) AS [rowCount],\n    JSON_QUERY((SELECT\n        ISNULL(COUNT(*),0) AS [edges],\n        ISNULL(SUM(CASE WHEN edge_kind=N'route' THEN 1 ELSE 0 END),0) AS [routes],\n        ISNULL(SUM(CASE WHEN edge_kind=N'invoke-scenario' THEN 1 ELSE 0 END),0) AS [terminalInvokeEdges],\n        ISNULL(SUM(identity_holds),0) AS [identityHolds],\n        ISNULL(SUM(CASE WHEN disposition=N'PROVED' THEN 1 ELSE 0 END),0) AS [PROVED],\n        ISNULL(SUM(CASE WHEN disposition=N'COUNTEREXAMPLE' THEN 1 ELSE 0 END),0) AS [COUNTEREXAMPLE],\n        ISNULL(SUM(CASE WHEN disposition=N'NOT_FORMALLY_OBSERVABLE' THEN 1 ELSE 0 END),0) AS [NOT_FORMALLY_OBSERVABLE]\n      FROM result FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS [summary],\n    JSON_QUERY((SELECT * FROM result FOR JSON PATH)) AS [rows]\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value"
+      }
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-witnesses",
+    "name": "Governed formal verification witnesses",
+    "inputId": "governed-formal-verification-route-witnesses",
+    "inputContract": "governed-formal-verification-route.v1",
+    "eventId": "verify-witnesses-selected",
+    "eventAuthority": "verify-witnesses.v1",
+    "outcomeId": "governed-formal-verification-witnesses",
+    "outcomeContract": "governed-formal-verification-witnesses.v1",
+    "terminal": true,
+    "given": "one scoped capability and the current estate model",
+    "when": "the witnesses reading executes over base tables",
+    "then": "every owned fixture reports its outcome assertions and disposition",
+    "operations": [
+     {
+      "operationId": "verify-witnesses.0",
+      "kind": "invoke-port",
+      "portId": "verify-witnesses-port"
+     }
+    ],
+    "portBindings": [
+     {
+      "portId": "verify-witnesses-port",
+      "platformCapabilityId": "sda-embodiment-plan-port.v1",
+      "configuration": {
+       "statement": "DECLARE @capability_id nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,'$.capabilityId'),N''),NULLIF(JSON_VALUE(@input,'$.payload.capabilityId'),N''));\nWITH sel AS (\n  SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk) AS sod_pk\n  FROM model.estate_definition ed\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ed.semantic_object_definition_pk\n  WHERE ed.estate_model_pk=@estate_model_pk AND d.object_kind='FIXTURE'\n  GROUP BY d.semantic_object_pk),\ndoc AS (\n  SELECT so.declared_id, n.namespace_id,\n    CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) AS j\n  FROM sel\n  JOIN model.semantic_object so ON so.semantic_object_pk=sel.semantic_object_pk\n  JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk\n  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=sel.sod_pk\n  JOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk),\na AS (\n  SELECT d.declared_id, d.namespace_id,\n    CASE WHEN JSON_QUERY(d.j,'$.semantics.fixture.expected.outcomeAssertions') IS NOT NULL THEN 1 ELSE 0 END AS with_outcome_assertions,\n    JSON_VALUE(d.j,'$.semantics.fixture.expected.disposition') AS expected_disposition,\n    (SELECT COUNT(*) FROM OPENJSON(JSON_QUERY(d.j,'$.semantics.fixture.expected.outcomeAssertions')) x) AS assertion_count\n  FROM doc d),\nresult AS (\n  SELECT declared_id AS fixture_id, namespace_id, with_outcome_assertions, assertion_count, expected_disposition,\n    CASE WHEN with_outcome_assertions=1 THEN 'PROVED' ELSE 'NOT_FORMALLY_OBSERVABLE' END AS disposition,\n    CASE WHEN with_outcome_assertions=1 THEN N'machine-checkable outcome assertions declared'\n         ELSE N'no outcome assertion declared; the fixture is not a witness' END AS basis\n  FROM a\n  WHERE @capability_id IS NULL\n     OR namespace_id=N'sidefx:capability:'+@capability_id COLLATE Latin1_General_100_BIN2\n     OR EXISTS (\n       SELECT 1 FROM model.estate_capability ec\n       JOIN model.capability c ON c.capability_pk=ec.capability_pk\n       JOIN model.semantic_object_definition sd ON sd.semantic_object_definition_pk=ec.semantic_object_definition_pk\n       WHERE ec.estate_model_pk=@estate_model_pk AND c.capability_id=@capability_id COLLATE Latin1_General_100_BIN2\n         AND a.namespace_id=N'owner:sha256:'+LOWER(CONVERT(varchar(64),sd.definition_digest,2)) COLLATE Latin1_General_100_BIN2)\n     OR EXISTS (\n       SELECT 1 FROM model.estate_capability ec\n       JOIN model.capability c ON c.capability_pk=ec.capability_pk\n       JOIN model.capability_scenario cs ON cs.capability_version_pk=ec.capability_version_pk\n       JOIN model.scenario_version sv ON sv.scenario_version_pk=cs.scenario_version_pk\n       JOIN model.semantic_object_definition sd ON sd.semantic_object_definition_pk=sv.semantic_object_definition_pk\n       WHERE ec.estate_model_pk=@estate_model_pk AND c.capability_id=@capability_id COLLATE Latin1_General_100_BIN2\n         AND a.namespace_id=N'owner:sha256:'+LOWER(CONVERT(varchar(64),sd.definition_digest,2)) COLLATE Latin1_General_100_BIN2))\nSELECT (SELECT\n    N'governed-formal-verification-witnesses.v1' AS [contractId],\n    N'witnesses' AS [reading],\n    @capability_id AS [capabilityId],\n    (SELECT COUNT(*) FROM result) AS [rowCount],\n    JSON_QUERY((SELECT\n        ISNULL(COUNT(*),0) AS [fixtures],\n        ISNULL(SUM(with_outcome_assertions),0) AS [withOutcomeAssertions],\n        ISNULL(SUM(assertion_count),0) AS [assertions],\n        ISNULL(COUNT(DISTINCT namespace_id),0) AS [owningNamespaces],\n        ISNULL(SUM(CASE WHEN disposition=N'PROVED' THEN 1 ELSE 0 END),0) AS [PROVED],\n        ISNULL(SUM(CASE WHEN disposition=N'NOT_FORMALLY_OBSERVABLE' THEN 1 ELSE 0 END),0) AS [NOT_FORMALLY_OBSERVABLE]\n      FROM result FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS [summary],\n    JSON_QUERY((SELECT * FROM result FOR JSON PATH)) AS [rows]\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];",
+       "resultColumn": "value"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

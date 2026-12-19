@@ -1,0 +1,10 @@
+{
+  "$schema": "../contracts/receipts.draft.schema.json",
+  "about": "The prover's receipts, simulated: each names the obligation and the state of the capability whose covered parts it was asked about, the solver, the query's result and how long it took. A receipt stands for exactly the digest of what it covered: the method finds the receipt whose state covers the same digest as the circuit now does, so a receipt never outlives the revision it proved.",
+  "receipts": [
+    { "obligation": "covers", "capability": "assess-pickup-availability", "state": "r2t", "solver": "z3 4.13.0", "theory": "QF_LIA", "result": "unsat", "seconds": 0.04 },
+    { "obligation": "no-oversell", "capability": "assess-pickup-availability", "state": "r2t", "solver": "z3 4.13.0", "theory": "QF_LIA", "result": "unsat", "seconds": 0.03 },
+    { "obligation": "no-oversell", "capability": "assess-pickup-availability", "state": "r3", "solver": "z3 4.13.0", "theory": "QF_LIA", "result": "unsat", "seconds": 0.03 },
+    { "obligation": "shelf", "capability": "assess-pickup-availability", "state": "r3", "solver": "z3 4.13.0", "theory": "QF_LIA", "result": "unsat", "seconds": 0.05 }
+  ]
+}

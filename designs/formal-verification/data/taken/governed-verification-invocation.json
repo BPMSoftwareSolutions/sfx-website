@@ -1,0 +1,36 @@
+{
+ "$schema": "../../contracts/taken.draft.schema.json",
+ "id": "governed-verification-invocation",
+ "from": {
+  "repository": "sfx-embody",
+  "commit": "5fe691d",
+  "file": "docs/research/scenario-inspection-48h/governed-verification-invocation.json",
+  "digest": "sha256:8b4b7453627f11448678cfce89af664f7cc961db91d96df8c38699bf0f4b3878"
+ },
+ "taken": "2026-12-19",
+ "evidence": {
+  "contractId": "governed-formal-verification-scenario-predicates.v1",
+  "reading": "scenario-predicates",
+  "capabilityId": "request-capability-from-objective",
+  "rowCount": 1,
+  "summary": {
+   "scenarios": 1,
+   "withInputContract": 1,
+   "withOutcomeContract": 1,
+   "PROVED": 1,
+   "NOT_FORMALLY_OBSERVABLE": 0
+  },
+  "rows": [
+   {
+    "capability_id": "request-capability-from-objective",
+    "scenario_id": "request-capability-from-objective",
+    "scenario_version_pk": 102226,
+    "has_input_contract": 1,
+    "has_outcome_contract": 1,
+    "variants": 3,
+    "disposition": "PROVED",
+    "basis": "P_I and P_O both declared"
+   }
+  ]
+ }
+}

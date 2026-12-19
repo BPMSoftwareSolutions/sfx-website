@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/edits.draft.schema.json",
+  "id": "hold-idempotent",
+  "about": "The repair the lost receipt calls for: the hold carries the order as its idempotency key, so a hold sent again for the same order answers the reservation already made.",
+  "edits": [
+    {
+      "source": "hold-pickup-order",
+      "note": "The hold carries the order as its idempotency key: sent again, it answers the reservation already made and holds nothing more.",
+      "step": {
+        "name": "hold",
+        "provider": "reserve-store-inventory",
+        "when": { "op": "equals", "left": { "op": "path", "path": "assess" }, "right": { "op": "literal", "value": "AVAILABLE" } },
+        "expression": { "op": "object", "fields": { "store": { "op": "path", "path": "store" }, "sku": { "op": "path", "path": "sku" }, "units": { "op": "path", "path": "requested" }, "order": { "op": "path", "path": "order" }, "condition": { "op": "literal", "value": "unreserved" }, "idempotencyKey": { "op": "path", "path": "order" } } }
+      }
+    }
+  ]
+}

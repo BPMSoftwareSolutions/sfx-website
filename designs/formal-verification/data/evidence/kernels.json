@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/evidence.draft.schema.json",
+  "about": "How each kernel reports a run of a capability, in its own shape, as API catalogue maintenance's compare-kernel-evidence reads them (its examples are where the shapes come from). The design runs the pinned revision of the capability on each kernel with the shared engine and writes what it did into the kernel's shape; compare-kernel-evidence, by reference, puts them in one shape and selects COMPARABLE when every kernel's outcome agrees.",
+  "kernels": [
+    { "id": "node", "runtime": "node 22.11", "shape": { "kernel": "{kernel}", "input": { "store": "{store}", "sku": "{sku}", "requested": "{requested}" }, "outcome": "{outcome}", "value": { "unreserved": "{unreserved}" }, "runtime": "{runtime}" } },
+    { "id": "python", "runtime": "python 3.12", "shape": { "kernel": "{kernel}", "input": { "store": "{store}", "sku": "{sku}", "requested": "{requested}" }, "outcome": "{outcome}", "value": { "unreserved": "{unreserved}" }, "runtime": "{runtime}" } },
+    { "id": "csharp", "runtime": ".NET 9.0", "shape": { "Kernel": "{kernel}", "Request": { "Store": "{store}", "Sku": "{sku}", "Requested": "{requested}" }, "Outcome": "{outcome}", "Result": { "Unreserved": "{unreserved}" }, "Host": "{runtime}" } },
+    { "id": "java", "runtime": "temurin 21", "shape": { "kernel": "{kernel}", "args": { "store": "{store}", "sku": "{sku}", "requested": "{requested}" }, "selected": "{outcome}", "answer": { "unreserved": "{unreserved}" }, "vm": "{runtime}" } }
+  ],
+  "compare": { "from": "api-catalogue-maintenance/data/sej/compare-kernel-evidence.json", "label": "Pickup availability on every kernel", "answers": "evidence", "agree": "COMPARABLE" }
+}

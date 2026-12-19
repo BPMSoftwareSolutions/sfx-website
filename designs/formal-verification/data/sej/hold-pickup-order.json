@@ -1,0 +1,206 @@
+{
+  "id": "hold-pickup-order",
+  "revision": 1,
+  "intent": "Hold a pickup order's units at the store: assess the store's availability first, and when the order is available, reserve its units for it.",
+  "given": [
+    {
+      "name": "store",
+      "type": "string"
+    },
+    {
+      "name": "sku",
+      "type": "string"
+    },
+    {
+      "name": "requested",
+      "type": "integer",
+      "schema": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    {
+      "name": "order",
+      "type": "string"
+    }
+  ],
+  "steps": [
+    {
+      "name": "assess",
+      "provider": "assess-pickup-availability",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "store": {
+            "op": "path",
+            "path": "store"
+          },
+          "sku": {
+            "op": "path",
+            "path": "sku"
+          },
+          "requested": {
+            "op": "path",
+            "path": "requested"
+          }
+        }
+      }
+    },
+    {
+      "name": "hold",
+      "provider": "reserve-store-inventory",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "assess"
+        },
+        "right": {
+          "op": "literal",
+          "value": "AVAILABLE"
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "store": {
+            "op": "path",
+            "path": "store"
+          },
+          "sku": {
+            "op": "path",
+            "path": "sku"
+          },
+          "units": {
+            "op": "path",
+            "path": "requested"
+          },
+          "order": {
+            "op": "path",
+            "path": "order"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "HELD",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "hold.held"
+        },
+        "right": {
+          "op": "literal",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "SHORT",
+      "classification": "failure",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "assess"
+          },
+          "right": {
+            "op": "literal",
+            "value": "SHORT"
+          }
+        },
+        "then": {
+          "op": "literal",
+          "value": true
+        },
+        "else": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "hold.held"
+          },
+          "right": {
+            "op": "literal",
+            "value": false
+          }
+        }
+      }
+    },
+    {
+      "id": "UNKNOWN",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "assess"
+        },
+        "right": {
+          "op": "literal",
+          "value": "UNKNOWN"
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "label": "Register 1 holds the last unit",
+      "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88142"
+      },
+      "answers": {
+        "assess": "AVAILABLE",
+        "hold": {
+          "held": true,
+          "reservation": "R-O-88142-1"
+        }
+      },
+      "expect": {
+        "outcome": "HELD"
+      }
+    },
+    {
+      "label": "Register 2 holds the last unit",
+      "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1,
+        "order": "O-88157"
+      },
+      "answers": {
+        "assess": "AVAILABLE",
+        "hold": {
+          "held": true,
+          "reservation": "R-O-88157-1"
+        }
+      },
+      "expect": {
+        "outcome": "HELD"
+      }
+    },
+    {
+      "label": "Too few units to hold",
+      "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 2,
+        "order": "O-88160"
+      },
+      "answers": {
+        "assess": "SHORT"
+      },
+      "expect": {
+        "outcome": "SHORT"
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "../contracts/take.draft.schema.json",
+  "about": "What scripts/take.mjs reads from the estate's repository, once, as text: the declaration of governed-formal-verification (the capability document its install statement carries) and the evidence retained of its delivery. The intent cites both at this repository's commit 5fe691d.",
+  "repository": "sfx-embody",
+  "taken": "2026-12-19",
+  "files": [
+    {
+      "id": "governed-formal-verification",
+      "kind": "declaration",
+      "file": "sql/migrations/declare-governed-formal-verification-capability.commit.sql",
+      "marker": "DECLARE @document nvarchar(max)=N'"
+    },
+    {
+      "id": "governed-tool-delivery",
+      "kind": "evidence",
+      "file": "docs/research/scenario-inspection-48h/governed-tool-delivery.json"
+    },
+    {
+      "id": "governed-verification-invocation",
+      "kind": "evidence",
+      "file": "docs/research/scenario-inspection-48h/governed-verification-invocation.json"
+    }
+  ]
+}

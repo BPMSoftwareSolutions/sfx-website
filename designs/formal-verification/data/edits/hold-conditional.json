@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/edits.draft.schema.json",
+  "id": "hold-conditional",
+  "about": "The repair the interleavings call for: the hold asks the store to reserve only while the units are still unreserved, checked and taken in one step, and a hold the store declines ends SHORT.",
+  "edits": [
+    {
+      "source": "hold-pickup-order",
+      "note": "The hold carries its condition: the store reserves the units only while they are still unreserved, in the same step that takes them.",
+      "step": {
+        "name": "hold",
+        "provider": "reserve-store-inventory",
+        "when": { "op": "equals", "left": { "op": "path", "path": "assess" }, "right": { "op": "literal", "value": "AVAILABLE" } },
+        "expression": { "op": "object", "fields": { "store": { "op": "path", "path": "store" }, "sku": { "op": "path", "path": "sku" }, "units": { "op": "path", "path": "requested" }, "order": { "op": "path", "path": "order" }, "condition": { "op": "literal", "value": "unreserved" } } }
+      }
+    }
+  ]
+}

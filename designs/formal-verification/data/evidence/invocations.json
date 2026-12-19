@@ -1,0 +1,7 @@
+{
+  "$schema": "../../contracts/evidence.draft.schema.json",
+  "about": "The readings governed formal verification can be asked for, and how the design simulates the invocations the estate has not run yet: the one real invocation is the estate's own record (data/taken/governed-verification-invocation.json); each simulated one answers in the outcome contract of the reading it was asked for, and is marked simulated wherever it is drawn.",
+  "readings": ["contract-satisfiability", "scenario-predicates", "expression-semantics", "expression-totality", "route-variant-coverage", "reachability-cycles", "contract-face-compatibility", "witnesses"],
+  "simulated": { "capabilityId": "request-capability-from-objective", "rowCount": 1, "rows": [{ "capability_id": "request-capability-from-objective", "disposition": "PROVED" }], "simulated": true },
+  "contract": { "prefix": "governed-formal-verification-", "suffix": ".v1" }
+}
