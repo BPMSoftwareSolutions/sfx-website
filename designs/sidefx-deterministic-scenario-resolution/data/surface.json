@@ -1,0 +1,464 @@
+{
+ "$schema": "../contracts/surface.draft.schema.json",
+ "title": "Deterministic scenario resolution",
+ "place": "projects",
+ "surface": "project-code-scenarios",
+ "address": "/circuit/projects/code/{project}/scenarios",
+ "code": "Project code",
+ "shell": {
+  "from": "sfx-platform-web-desktop-application-parity/data/navigation/navigation.json",
+  "about": "The one shell, as the parity design keeps it, with the places sfx-platform has added from their integration plans, in the rail's order as the platform draws it. Project code opens a project's code from Projects; its scenarios are resolved there.",
+  "rail": [
+   "explorer",
+   "run-analysis",
+   "agent",
+   "estate-foundry",
+   "maintenance",
+   "api-catalogue",
+   "foundry",
+   "projects",
+   "providers",
+   "build",
+   "services",
+   "workspace"
+  ],
+  "added": [
+   {
+    "id": "run-analysis",
+    "label": "Run analysis",
+    "glyph": "inspect",
+    "group": "main",
+    "address": "/circuit/run-analysis",
+    "title": "Run analysis",
+    "about": "Every run the platform kept, read the way an engineer reads a database.",
+    "plan": "docs/run-analysis-integration.md#1-a-place-of-the-one-shell"
+   },
+   {
+    "id": "agent",
+    "label": "Coding agent",
+    "glyph": "chat",
+    "group": "main",
+    "address": "/circuit/agent",
+    "title": "Coding agent",
+    "about": "The conversation with the coding agent: its program, a repository read, code turned into capabilities.",
+    "plan": "docs/coding-agent-integration.md#10-destinations-and-the-way-back"
+   },
+   {
+    "id": "estate-foundry",
+    "label": "SideFX Foundry",
+    "glyph": "hexagons",
+    "group": "main",
+    "address": "/circuit/estate-foundry",
+    "title": "SideFX Foundry",
+    "about": "Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced.",
+    "plan": "docs/foundry-integration.md#1-a-place-of-the-one-shell"
+   },
+   {
+    "id": "foundry",
+    "label": "Language foundry",
+    "glyph": "pilcrow",
+    "group": "main",
+    "address": "/circuit/foundry",
+    "title": "Language foundry",
+    "about": "The words every screen says, read at their content ids, reworded where they don't read plainly, held to what they mean, reviewed by screen and published as revisions the client reads without a build.",
+    "plan": "designs/language-foundry/README.md"
+   }
+  ],
+  "client": "Desktop · 0.9"
+ },
+ "views": [
+  {
+   "id": "resolution",
+   "label": "Resolution",
+   "glyph": "derive",
+   "about": "Each public action of the project beside the obligations in scope, an arrow for each answer the resolver gave; an action pressed is tied on its obligation's scenario circuit, facet by facet."
+  },
+  {
+   "id": "scenarios",
+   "label": "Scenarios",
+   "glyph": "walkthrough",
+   "about": "The scenarios document the resolution projects: each scenario's circuit, its operations bound to the project's circuits by content, and every step claimed or unassigned with its reason."
+  },
+  {
+   "id": "rules",
+   "label": "Rules",
+   "glyph": "checklist",
+   "about": "The resolver itself: one SEJ source the catalogue keeps, run through its kernel on its fixtures, each fixture reaching the disposition it declares."
+  }
+ ],
+ "camera": {
+  "zoom-out": "Zoom out",
+  "zoom-in": "Zoom in",
+  "fit": "Fit",
+  "expand": "Expand"
+ },
+ "player": {
+  "aria": "Scene player",
+  "restart": "Restart",
+  "prev": "Previous step",
+  "play": "Play",
+  "pause": "Pause",
+  "next": "Next step",
+  "speed": "Speed",
+  "captions": "Captions",
+  "guided": "Your turn",
+  "close": "Leave the scene",
+  "step": "Step {n} of {of}",
+  "yourTurn": "Your turn: click the part that pulses",
+  "ended": "End of the scene. Restart, step back, or keep working: the resolution is yours.",
+  "scenes": "Scenes"
+ },
+ "panels": {
+  "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",
+  "collapsed": "Hidden: double-click or Enter brings it back",
+  "names": {
+   "dock": "agent's dock",
+   "evidence": "sidebar's record",
+   "board": "actions and obligations",
+   "ties": "action's ties",
+   "scenario": "scenario's circuit",
+   "rules": "resolver's circuit",
+   "player": "scene player"
+  }
+ },
+ "dock": {
+  "title": "Project code agent",
+  "mode": "Resolves by rule, words only what is settled",
+  "about": "Ask the agent to resolve the project's scenarios, observe a revision again, or declare the obligation an action serves. It works on the screens you're looking at; the resolver decides, and a model only words what the resolver already settled.",
+  "ask": "Ask the agent…",
+  "send": "Send",
+  "you": "You"
+ },
+ "tile": {
+  "revision": "{label}",
+  "discovery": "{observed} of {found}",
+  "resolution": "{resolved} of {observed}",
+  "none": "Not yet",
+  "steps": "{claimed} of {steps}",
+  "stepsRead": "{steps}",
+  "rules": "{digest}",
+  "digest": "{digest}",
+  "full": "{label} · {digest}"
+ },
+ "tiles": [
+  {
+   "id": "revision",
+   "shows": "revision",
+   "glyph": "revision",
+   "label": "Revision",
+   "about": "The revision resolved: its circuits as the reader wrote them, its SEJ edits applied, named by the digest of its circuits. A revision whose SEJ is the same as one already observed reads that one's evidence.",
+   "from": "data/project.json /revisions"
+  },
+  {
+   "id": "discovery",
+   "shows": "discovery",
+   "glyph": "search",
+   "label": "Discovered",
+   "about": "How many triggers the reading rules found, and how many of them the observer has pressed on the cases in scope. It measures what the next observation adds, never what resolution missed.",
+   "from": "data/project.json /reading"
+  },
+  {
+   "id": "resolution",
+   "shows": "resolution",
+   "glyph": "derive",
+   "label": "Resolved",
+   "about": "Of the actions observed, how many the resolver settled: proposed for one obligation, or retained where one was accepted. Every other answer is explicit and says why.",
+   "from": "js/resolve.js resolution"
+  },
+  {
+   "id": "steps",
+   "shows": "steps",
+   "glyph": "route",
+   "label": "Steps claimed",
+   "about": "Every step of the revision's circuits, claimed by an operation of a resolved scenario or unassigned with its reason.",
+   "from": "js/resolve.js document"
+  },
+  {
+   "id": "rules",
+   "shows": "rules",
+   "glyph": "checklist",
+   "label": "Rule set",
+   "about": "The resolver the catalogue keeps, named by the digest of its SEJ: the same facts and declarations always reach the same disposition.",
+   "from": "data/ruleset.json"
+  },
+  {
+   "id": "semantic",
+   "shows": "semantic",
+   "glyph": "digest",
+   "label": "Meaning",
+   "about": "The digest of what the scenarios mean: each obligation, the actions it serves, its outcomes and its operations. Wording, names and where steps stand don't move it.",
+   "from": "js/resolve.js document"
+  },
+  {
+   "id": "binding",
+   "shows": "binding",
+   "glyph": "binding",
+   "label": "Binding",
+   "about": "The digest of where each operation is bound: every range, by its circuit and the content of its steps. It moves when code moves, even when the meaning doesn't.",
+   "from": "js/resolve.js document"
+  }
+ ],
+ "edit": {
+  "title": "What the revision changed, as SEJ",
+  "line": "{from} → {to} · {n} circuits changed · {edits}",
+  "more": "{n} more circuits changed the same way",
+  "revisions": "The revisions landed"
+ },
+ "resolution": {
+  "title": "Actions and the obligations they serve",
+  "line": "{revision} · {n} actions · {obligations} obligations in scope",
+  "board": "{n} of {found} triggers are actions a person presses · {obligations} obligations in scope",
+  "resolve": "Resolve scenarios",
+  "resolveAbout": "Run the resolver on every action's facts and the declarations in scope, through the catalogue's kernel. No model is asked which events belong together.",
+  "observe": "Observe again",
+  "observeAbout": "Press every action on every case in scope at this revision, through the page kernel, and keep what each did by the revision's digest.",
+  "accept": "Accept the proposals",
+  "acceptAbout": "Keep every proposed scenario as declared: each action's obligation becomes its accepted identity, retained until evidence contradicts it.",
+  "notResolved": "Not resolved",
+  "unresolved": "{n} actions found. Resolve scenarios runs the resolver on each.",
+  "noCandidates": "No declaration in scope shares this action's identity, policy and effects.",
+  "declared": "{title} declares",
+  "observedBy": "{action} observed",
+  "expected": "Expected",
+  "observed": "Observed",
+  "tieLine": "Tied on {obligation} · {n} facets · run in {kernel}"
+ },
+ "ties": {
+  "identity": "Identity",
+  "policy": "Policy and effects",
+  "input": "Input binding",
+  "case": "{case}"
+ },
+ "observations": {
+  "title": "What each action did · {revision} · {n} actions · {cases} cases",
+  "line": "Each cell is one case pressed on one action, lit by its verdict against the obligation it resolved to. A dashed cell is the design's simulation.",
+  "unseen": "Not observed",
+  "none": "No evidence"
+ },
+ "changes": {
+  "insert-one-and-select": "Added",
+  "preserve-and-report-capacity": "Kept, full",
+  "preserve-during-gesture": "Kept, dragging",
+  "fill-selected": "Filled",
+  "move-selected": "Moved",
+  "preserve-at-edge": "Kept, at edge",
+  "other": "Other"
+ },
+ "scenarios": {
+  "title": "Scenarios",
+  "line": "{n} scenarios · {contract} · {claimed} of {steps} steps claimed",
+  "board": "{n} scenarios at {revision}",
+  "empty": "No scenarios yet",
+  "emptyAbout": "The scenarios document is written from the resolution. Resolve scenarios first.",
+  "wordingOn": "Model wording on",
+  "wordingOff": "Model wording off",
+  "wordingAbout": "A model may word a scenario once its identity, boundaries and bindings are settled. Turned off, every label is the declaration's own and the meaning's digest is the same.",
+  "fixture": "{case} on {action} → {outcome}",
+  "holds": "Reaches the variant the obligation expects on this case.",
+  "fails": "A counterexample: the case reaches a variant the obligation doesn't expect.",
+  "none": "no outcome",
+  "moved": "{op}: {from} → {to}, by content",
+  "scenarioLine": "{actions} · {identity} · each operation run in {kernel}",
+  "kind": "{kind} · {n} steps",
+  "unassigned": "{unassigned} of {steps} steps unassigned",
+  "unassignedLine": "Every step no operation claims, by circuit, with its reason by rule."
+ },
+ "kinds": {
+  "entry": "Entries",
+  "gesture": "Gesture",
+  "start": "Start",
+  "library": "Library",
+  "outside": "Outside",
+  "unresolved": "Waiting on resolution"
+ },
+ "rules": {
+  "line": "{steps} steps · {outcomes} dispositions · run in {kernel} · {digest}",
+  "run": "Run the fixtures",
+  "runAbout": "Run every fixture of the resolver through the catalogue's kernel. Each holds only by reaching the disposition it declares.",
+  "fixtures": "{held} of {n} fixtures reach their disposition",
+  "fixturesLine": "The qualification's inventory cases in the six facets, and the same declarations in reverse order.",
+  "reached": "Reached {outcome}",
+  "notRun": "Not run yet",
+  "none": "no outcome",
+  "twin": "{expect}, reversed"
+ },
+ "evidence": {
+  "aria": "The record behind what is pressed, and what produced it",
+  "close": "Close",
+  "record": "The record",
+  "process": "Produced by",
+  "declaration": "The declaration, in its six facets",
+  "spec": "Its feature spec",
+  "unassigned": "Why it is unassigned",
+  "sej": "Its SEJ",
+  "observation": "What the case observed",
+  "case": "The case, as the declaration gives it",
+  "run": "The run",
+  "fixture": "The fixture",
+  "bound": "Each range, checked by content",
+  "facts": "The action's facts",
+  "answer": "The resolver's answer",
+  "processes": {
+   "revision": "js/resolve.js world: the taken SEJ with its edits applied (applySejEdits), digested",
+   "discovery": "js/resolve.js reading: the reading rules over the revision",
+   "resolution": "data/sej/resolve-scenario-obligation.json, run by fixtureRunOf through the node kernel",
+   "steps": "js/resolve.js document: operations' ranges claimed, the rest by rule",
+   "rules": "data/ruleset.json, the resolver's SEJ digested",
+   "semantic": "js/resolve.js document: the scenarios' meaning, digested",
+   "binding": "js/resolve.js document: every range's content, digested",
+   "gain": "js/view.js gainOf, from the runs this scene kept",
+   "declaration": "The estate keeps it; the catalogue authored it (declare-feature-obligation)",
+   "unassigned": "js/resolve.js document: the reading rules' kinds",
+   "real": "The research's qualification, through sfx-platform's page kernel at 6f74cd01",
+   "simulated": "The design's simulation of the page kernel's answer",
+   "fixture": "fixtureRunOf, through the kernel",
+   "resolver": "data/sej/resolve-scenario-obligation.json, run by fixtureRunOf",
+   "projection": "js/view.js scenarioSej: the scenario's SEJ written by rule from its declaration"
+  },
+  "kinds": {
+   "reading": {
+    "glyph": "search",
+    "label": "What the reading rules found at {revision}",
+    "from": "js/resolve.js reading"
+   },
+   "dispositions": {
+    "glyph": "derive",
+    "label": "The resolver's answer for each action",
+    "from": "data/sej/resolve-scenario-obligation.json"
+   },
+   "facts": {
+    "glyph": "input-mark",
+    "label": "The facts of {action}",
+    "from": "js/resolve.js factsOf"
+   },
+   "verdicts": {
+    "glyph": "comparison",
+    "label": "Each declaration against {action}",
+    "from": "data/sej/resolve-scenario-obligation.json /steps/verdicts"
+   },
+   "coverage": {
+    "glyph": "route",
+    "label": "Steps and triggers",
+    "from": "js/resolve.js document"
+   },
+   "digests": {
+    "glyph": "digest",
+    "label": "Meaning and binding",
+    "from": "js/resolve.js document"
+   },
+   "edit": {
+    "glyph": "braces",
+    "label": "The SEJ edits of {revision}",
+    "from": "data/edits"
+   },
+   "declaration": {
+    "glyph": "contract",
+    "label": "The declaration",
+    "from": "data/obligations.json /obligations/{of}"
+   },
+   "binding": {
+    "glyph": "binding",
+    "label": "The binding",
+    "from": "data/obligations.json /supplied/{of}"
+   },
+   "fixtures": {
+    "glyph": "fixture",
+    "label": "Every fixture and what it reached",
+    "from": "data/fixtures.json"
+   },
+   "followed": {
+    "glyph": "move",
+    "label": "Ranges found by content",
+    "from": "js/resolve.js boundOf"
+   }
+  }
+ },
+ "gain": {
+  "word": "Saves",
+  "tile": "{n} judgements",
+  "about": "What this scene saved you: every facet the resolver compared on its runs, every step its scenarios placed, and every bound range checked by content, beside the presses it took. Pressed, the records behind it.",
+  "before": "Before",
+  "here": "Here",
+  "by": "{n} by hand",
+  "presses": "{n} presses, simulated",
+  "from": "The records behind it",
+  "compared": "{n} facets you don't compare by hand",
+  "placed": "{n} steps you don't place by hand",
+  "checked": "{n} bound ranges you don't check by hand",
+  "press": "{n} press, simulated"
+ },
+ "review": {
+  "lede": "Deterministic scenario resolution replaces the model that groups a project's events into scenarios. Every public action is resolved against the declared obligations by a versioned rule set written as SEJ and run by the kernel, and the answer is explicit: proposed, retained, ambiguous, incomplete, no match, conflict, stale, an invalid rule set or no profile, never a score. The scenarios document is written from the answers, every step claimed by an operation or assigned a reason, and a model words labels only once the meaning is settled.",
+  "counts": "{obligations} obligations declared, {fixtures} fixtures of the resolver, {scenes} scenes of {beats} steps. The drawing project is the qualification's own, taken from tiny-svg-editor; what each case observed is the qualification's measurement where it took one and simulated elsewhere, marked as such. No model is called and no run is admitted.",
+  "scenes": "The scenes",
+  "scenesHead": [
+   "Scene",
+   "What it shows",
+   "Steps",
+   "The way before",
+   "This way"
+  ],
+  "uses": "Use cases",
+  "usesHead": [
+   "Use case",
+   "From the research",
+   "Scene"
+  ],
+  "holds": "What it holds to",
+  "rules": [
+   {
+    "title": "An action resolves by rule, never by a model.",
+    "says": "The resolver is one capability of the catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json) and run through the kernel on each action's facts and the declarations in scope. Declaration order and names weigh nothing; the fixtures run every inventory case in both orders."
+   },
+   {
+    "title": "Every answer is explicit.",
+    "says": "One complete match is proposed, never accepted, until the person accepts it. Two complete matches are ambiguous, and the person settles it once. A facet nobody observed is incomplete, and nothing in scope is no match. Evidence of another revision is stale."
+   },
+   {
+    "title": "An accepted identity is kept until evidence contradicts it.",
+    "says": "A revision whose action now contradicts its accepted obligation is a conflict, with the case that contradicts it drawn as a counterexample on the scenario's circuit. Nothing is replaced silently."
+   },
+   {
+    "title": "Evidence belongs to a digest.",
+    "says": "What each case observed is kept by the revision's SEJ digest. A revision with the same digest reuses it; any other is stale until it's observed."
+   },
+   {
+    "title": "A binding is checked by its content.",
+    "says": "Each operation is bound to ranges of the project's circuits, each with its content. Code that moves keeps its binding; code that changes doesn't."
+   },
+   {
+    "title": "Every step is accounted for.",
+    "says": "Every step of the revision is claimed by an operation of a resolved scenario or assigned a reason by rule. Discovery and resolution are counted apart, so an action nobody found can't inflate resolution."
+   },
+   {
+    "title": "A model only words.",
+    "says": "With the model's wording off, every label is the declaration's own and the meaning's digest is the same."
+   },
+   {
+    "title": "Every scene ends on what it saves.",
+    "says": "The facets the resolver compared, the steps it placed and the bindings it checked, beside the presses it took, worked out from the runs the scene kept."
+   }
+  ],
+  "dispositions": "The dispositions",
+  "dispositionsHead": [
+   "Disposition",
+   "What it means"
+  ],
+  "obligations": "The obligations declared for the drawing project",
+  "obligationsHead": [
+   "Obligation",
+   "Identity",
+   "Owner",
+   "Cases"
+  ],
+  "needs": "What the backend must add",
+  "needsHead": [
+   "Need",
+   "Met by",
+   "For",
+   "Takes the place of",
+   "Beats"
+  ],
+  "foot": "Every count on this page is the bundle's, worked out when the page loads."
+ }
+}

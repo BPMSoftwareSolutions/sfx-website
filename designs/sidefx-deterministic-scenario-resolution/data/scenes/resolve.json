@@ -1,0 +1,240 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "resolve",
+ "use": "resolve",
+ "title": "Resolve a project's scenarios by rule",
+ "about": "The drawing project's seven buttons, resolved against the obligations in scope by the catalogue's rule set: five proposed for adding an item, one incomplete until its binding is supplied, one with no match until its obligation is declared. Then the scenarios document, its wording turned off with the meaning unchanged, and accepted.",
+ "start": {
+  "view": "resolution",
+  "rev": "r1",
+  "observed": [
+   "r1"
+  ],
+  "inScope": [
+   "drawing.add-one-selected-item",
+   "drawing.restyle-selected-item"
+  ],
+  "dock": true
+ },
+ "chapters": [
+  {
+   "id": "read",
+   "title": "Read and resolve",
+   "beats": [
+    {
+     "id": "found",
+     "by": "agent",
+     "say": "The drawing project's first revision is open. Its triggers are read by rule, and the ones a person presses are its seven buttons.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "search",
+      "says": "The reading rules found {found} triggers in {revision}, and {observed} of them are buttons. I'll resolve each one against the {declarations} declarations in scope.",
+      "evidence": [
+       {
+        "kind": "reading"
+       }
+      ]
+     }
+    },
+    {
+     "id": "resolve",
+     "say": "Resolve scenarios runs the resolver on every button, through the catalogue's kernel. No model is asked which events belong together.",
+     "do": [
+      {
+       "click": "resolve"
+      }
+     ]
+    },
+    {
+     "id": "answers",
+     "by": "agent",
+     "say": "Every button gets an explicit answer, and none of them is a score.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "derive",
+      "says": "{PROPOSED} buttons are proposed for one obligation and {INCOMPLETE} is incomplete. Each answer says what's settled and what isn't.",
+      "evidence": [
+       {
+        "kind": "dispositions"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "tie",
+   "title": "Tie it out",
+   "beats": [
+    {
+     "id": "circle",
+     "say": "Press the Circle button. Its resolution is tied on the add an item scenario circuit, with one numbered tie for each facet.",
+     "do": [
+      {
+       "click": "trigger:+ Circle"
+      }
+     ]
+    },
+    {
+     "id": "full",
+     "say": "Tie five is the full drawing. The declaration expects the drawing kept and its capacity shown, and that's what the kernel saw.",
+     "do": [
+      {
+       "click": "tie:5"
+      }
+     ]
+    },
+    {
+     "id": "cell",
+     "say": "Each cell is one case pressed on one button. This one is the qualification's own measurement, read where the research keeps it.",
+     "do": [
+      {
+       "click": "case:+ Circle|full"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settle",
+   "title": "Settle what's open",
+   "beats": [
+    {
+     "id": "paint",
+     "say": "Paint it red is incomplete. Restyling the selection fits every case it was pressed on, but that declaration's binding doesn't name this button.",
+     "do": [
+      {
+       "click": "trigger:Paint it red"
+      }
+     ]
+    },
+    {
+     "id": "unbound",
+     "say": "Tie three shows why. The input binding is empty, though red fits the declaration's input.",
+     "do": [
+      {
+       "click": "tie:3"
+      }
+     ]
+    },
+    {
+     "id": "bind",
+     "say": "Supplying the binding takes one change, authored through the catalogue. The resolver runs again and proposes it.",
+     "do": [
+      {
+       "click": "supply:restyle-binding"
+      }
+     ]
+    },
+    {
+     "id": "move",
+     "say": "Move right fits nothing in scope. Every declaration's cases contradict what it did.",
+     "do": [
+      {
+       "click": "trigger:Move right"
+      }
+     ]
+    },
+    {
+     "id": "declare",
+     "by": "agent",
+     "say": "The agent scaffolds the obligation from what the button did, and declaring it takes one press.",
+     "do": [
+      {
+       "turn": "agent"
+      },
+      {
+       "click": "declare:drawing.move-selected-item"
+      }
+     ],
+     "agent": {
+      "glyph": "contract",
+      "says": "I scaffolded Move the selected item from what Move right did: its cases, its effect and its request. Once it's declared, every project resolves against it.",
+      "evidence": [
+       {
+        "kind": "declaration",
+        "of": "drawing.move-selected-item"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accept",
+   "title": "Accept the scenarios",
+   "beats": [
+    {
+     "id": "scenarios",
+     "say": "The scenarios document is written from the answers, one scenario for each obligation a button resolved to.",
+     "do": [
+      {
+       "click": "view:scenarios"
+      }
+     ]
+    },
+    {
+     "id": "scenario",
+     "say": "Open adding an item. Its circuit is written by rule from the declaration, and each operation is bound to ranges of the project's own circuits.",
+     "do": [
+      {
+       "click": "scenario:add-item"
+      }
+     ]
+    },
+    {
+     "id": "wording",
+     "say": "Turn the model's wording off. Every label goes back to the declaration's own, and the meaning's digest doesn't move.",
+     "do": [
+      {
+       "click": "worded"
+      }
+     ]
+    },
+    {
+     "id": "accept",
+     "say": "Now accept the proposals. Each button's obligation becomes its accepted identity, and it's kept until evidence contradicts it.",
+     "do": [
+      {
+       "click": "accept"
+      }
+     ]
+    },
+    {
+     "id": "saves",
+     "say": "Here's what it saved, worked out from the runs it kept.",
+     "do": [
+      {
+       "click": "gain"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "rev": "r1",
+  "dispositions": {
+   "+ Rectangle": "RETAINED",
+   "+ Circle": "RETAINED",
+   "+ Triangle": "RETAINED",
+   "+ Diamond": "RETAINED",
+   "+ Container": "RETAINED",
+   "Paint it red": "RETAINED",
+   "Move right": "RETAINED"
+  },
+  "scenarios": [
+   "add-item",
+   "move-item",
+   "restyle-item"
+  ]
+ }
+}

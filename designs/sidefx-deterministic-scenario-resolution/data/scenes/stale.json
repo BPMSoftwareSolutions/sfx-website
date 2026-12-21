@@ -1,0 +1,163 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "stale",
+ "use": "moved",
+ "title": "Keep a scenario when its code moves",
+ "about": "A revision renames the buttons' callbacks and moves the code that registers them. Every answer goes stale until the buttons are observed again; then each is retained, the meaning's digest unchanged, and every binding follows its content to its new place.",
+ "start": {
+  "view": "resolution",
+  "rev": "r1",
+  "observed": [
+   "r1"
+  ],
+  "resolved": [
+   "r1"
+  ],
+  "inScope": [
+   "drawing.add-one-selected-item",
+   "drawing.restyle-selected-item",
+   "drawing.move-selected-item"
+  ],
+  "supplied": [
+   "restyle-binding"
+  ],
+  "accepted": {
+   "+ Rectangle": "drawing.add-one-selected-item",
+   "+ Circle": "drawing.add-one-selected-item",
+   "+ Triangle": "drawing.add-one-selected-item",
+   "+ Diamond": "drawing.add-one-selected-item",
+   "+ Container": "drawing.add-one-selected-item",
+   "Paint it red": "drawing.restyle-selected-item",
+   "Move right": "drawing.move-selected-item"
+  },
+  "dock": true
+ },
+ "chapters": [
+  {
+   "id": "land",
+   "title": "A revision lands",
+   "beats": [
+    {
+     "id": "landed",
+     "by": "agent",
+     "say": "A revision lands that renames the buttons' callbacks. Nothing they do has changed.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "history",
+      "press": [
+       "land:r4"
+      ],
+      "says": "{revision} landed. Its buttons' callbacks were renamed, so every answer is stale until they're observed again.",
+      "evidence": [
+       {
+        "kind": "edit"
+       }
+      ]
+     }
+    },
+    {
+     "id": "binding",
+     "say": "The binding's digest has moved, because the code it's bound to sits somewhere else now.",
+     "do": [
+      {
+       "click": "tile:binding"
+      }
+     ]
+    },
+    {
+     "id": "observe",
+     "say": "Observe the revision again, and each button does what it did before, case by case.",
+     "do": [
+      {
+       "click": "observe"
+      }
+     ]
+    },
+    {
+     "id": "answers",
+     "by": "agent",
+     "say": "Every button is retained.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "derive",
+      "says": "All {RETAINED} buttons are retained. The meaning's digest is still {semantic}, and only the binding moved.",
+      "evidence": [
+       {
+        "kind": "digests"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "follow",
+   "title": "Follow the binding",
+   "beats": [
+    {
+     "id": "scenarios",
+     "say": "Open the scenarios view to see where the binding went.",
+     "do": [
+      {
+       "click": "view:scenarios"
+      }
+     ]
+    },
+    {
+     "id": "restyle",
+     "say": "Open filling the selection. The note under its cases says where each range moved.",
+     "do": [
+      {
+       "click": "scenario:restyle-item"
+      }
+     ]
+    },
+    {
+     "id": "part",
+     "say": "Press its first operation. Each range it's bound to is checked by content, and the check holds at its new place.",
+     "do": [
+      {
+       "click": "part:operation:receive"
+      }
+     ]
+    },
+    {
+     "id": "saves",
+     "say": "Here's what it saved, worked out from the runs it kept.",
+     "do": [
+      {
+       "click": "gain"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "rev": "r4",
+  "dispositions": {
+   "+ Rectangle": "RETAINED",
+   "+ Circle": "RETAINED",
+   "+ Triangle": "RETAINED",
+   "+ Diamond": "RETAINED",
+   "+ Container": "RETAINED",
+   "Paint it red": "RETAINED",
+   "Move right": "RETAINED"
+  },
+  "scenarios": [
+   "add-item",
+   "move-item",
+   "restyle-item"
+  ],
+  "semantic": "same",
+  "binding": "moved"
+ }
+}

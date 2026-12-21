@@ -1,0 +1,769 @@
+[
+ {
+  "source": "src-main-on-line-229",
+  "drop": true,
+  "note": "Paint it red's callback no longer stands on line 229."
+ },
+ {
+  "source": "src-main-on-line-230",
+  "note": "Paint it red's callback, read under line 230: the same steps.",
+  "create": {
+   "id": "src-main-on-line-230",
+   "intent": "Run on-line-230 on the page instance that owns this port.",
+   "given": [],
+   "steps": [
+    {
+     "name": "take-1",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "action": "take",
+       "name": "selected"
+      }
+     },
+     "provider": "embody"
+    },
+    {
+     "name": "method-2",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "action": "method",
+       "receiver": {
+        "op": "path",
+        "path": "take-1.value.item"
+       },
+       "name": "querySelector",
+       "optional": false,
+       "args": {
+        "op": "array",
+        "items": [
+         {
+          "op": "object",
+          "fields": {
+           "item": "rect, circle, polygon"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "provider": "embody"
+    },
+    {
+     "name": "record-3",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "action": "record",
+       "parts": {
+        "op": "array",
+        "items": [
+         {
+          "op": "object",
+          "fields": {
+           "key": "fill",
+           "item": "red"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "provider": "embody"
+    },
+    {
+     "name": "import-4",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "action": "import",
+       "name": "setAttrs",
+       "args": {
+        "op": "array",
+        "items": [
+         {
+          "op": "object",
+          "fields": {
+           "item": {
+            "op": "path",
+            "path": "method-2.value.item"
+           }
+          }
+         },
+         {
+          "op": "object",
+          "fields": {
+           "item": {
+            "op": "path",
+            "path": "record-3.value.item"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     "provider": "embody"
+    },
+    {
+     "name": "completion-5",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "kind": "return",
+       "value": {
+        "op": "path",
+        "path": "import-4.value.item"
+       }
+      }
+     }
+    },
+    {
+     "name": "answer",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "failed": {
+        "op": "structural-equals",
+        "left": {
+         "op": "path",
+         "path": "completion-5.kind"
+        },
+        "right": "throw"
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "completion-5"
+         },
+         "right": null
+        },
+        "then": {
+         "op": "literal",
+         "value": {
+          "absent": true
+         }
+        },
+        "else": {
+         "op": "path",
+         "path": "completion-5.value"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "literal",
+      "value": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "source": "src-main-on-line-228",
+  "drop": true,
+  "note": "+ Container's callback no longer stands on line 228."
+ },
+ {
+  "source": "src-main-on-line-229",
+  "note": "+ Container's callback, read under line 229: the same steps.",
+  "create": {
+   "id": "src-main-on-line-229",
+   "intent": "Run on-line-229 on the page instance that owns this port.",
+   "given": [],
+   "steps": [
+    {
+     "name": "raise-1",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "action": "raise",
+       "port": "container",
+       "args": {
+        "op": "array",
+        "items": []
+       }
+      }
+     },
+     "provider": "embody"
+    },
+    {
+     "name": "completion-2",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "kind": "return",
+       "value": {
+        "op": "path",
+        "path": "raise-1.value.item"
+       }
+      }
+     }
+    },
+    {
+     "name": "answer",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "failed": {
+        "op": "structural-equals",
+        "left": {
+         "op": "path",
+         "path": "completion-2.kind"
+        },
+        "right": "throw"
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "completion-2"
+         },
+         "right": null
+        },
+        "then": {
+         "op": "literal",
+         "value": {
+          "absent": true
+         }
+        },
+        "else": {
+         "op": "path",
+         "path": "completion-2.value"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "literal",
+      "value": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "source": "src-main-on-line-227",
+  "drop": true,
+  "note": "+ Diamond's callback no longer stands on line 227."
+ },
+ {
+  "source": "src-main-on-line-228",
+  "note": "+ Diamond's callback, read under line 228: the same steps.",
+  "create": {
+   "id": "src-main-on-line-228",
+   "intent": "Run on-line-228 on the page instance that owns this port.",
+   "given": [],
+   "steps": [
+    {
+     "name": "raise-1",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "action": "raise",
+       "port": "shape",
+       "args": {
+        "op": "array",
+        "items": [
+         {
+          "op": "object",
+          "fields": {
+           "item": "Diamond"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "provider": "embody"
+    },
+    {
+     "name": "completion-2",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "kind": "return",
+       "value": {
+        "op": "path",
+        "path": "raise-1.value.item"
+       }
+      }
+     }
+    },
+    {
+     "name": "answer",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "failed": {
+        "op": "structural-equals",
+        "left": {
+         "op": "path",
+         "path": "completion-2.kind"
+        },
+        "right": "throw"
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "completion-2"
+         },
+         "right": null
+        },
+        "then": {
+         "op": "literal",
+         "value": {
+          "absent": true
+         }
+        },
+        "else": {
+         "op": "path",
+         "path": "completion-2.value"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "literal",
+      "value": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "source": "src-main-on-line-226",
+  "drop": true,
+  "note": "+ Triangle's callback no longer stands on line 226."
+ },
+ {
+  "source": "src-main-on-line-227",
+  "note": "+ Triangle's callback, read under line 227: the same steps.",
+  "create": {
+   "id": "src-main-on-line-227",
+   "intent": "Run on-line-227 on the page instance that owns this port.",
+   "given": [],
+   "steps": [
+    {
+     "name": "raise-1",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "action": "raise",
+       "port": "shape",
+       "args": {
+        "op": "array",
+        "items": [
+         {
+          "op": "object",
+          "fields": {
+           "item": "Triangle"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "provider": "embody"
+    },
+    {
+     "name": "completion-2",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "kind": "return",
+       "value": {
+        "op": "path",
+        "path": "raise-1.value.item"
+       }
+      }
+     }
+    },
+    {
+     "name": "answer",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "failed": {
+        "op": "structural-equals",
+        "left": {
+         "op": "path",
+         "path": "completion-2.kind"
+        },
+        "right": "throw"
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "completion-2"
+         },
+         "right": null
+        },
+        "then": {
+         "op": "literal",
+         "value": {
+          "absent": true
+         }
+        },
+        "else": {
+         "op": "path",
+         "path": "completion-2.value"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "literal",
+      "value": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "source": "src-main-on-line-225",
+  "drop": true,
+  "note": "+ Circle's callback no longer stands on line 225."
+ },
+ {
+  "source": "src-main-on-line-226",
+  "note": "+ Circle's callback, read under line 226: the same steps.",
+  "create": {
+   "id": "src-main-on-line-226",
+   "intent": "Run on-line-226 on the page instance that owns this port.",
+   "given": [],
+   "steps": [
+    {
+     "name": "raise-1",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "action": "raise",
+       "port": "shape",
+       "args": {
+        "op": "array",
+        "items": [
+         {
+          "op": "object",
+          "fields": {
+           "item": "Circle"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "provider": "embody"
+    },
+    {
+     "name": "completion-2",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "kind": "return",
+       "value": {
+        "op": "path",
+        "path": "raise-1.value.item"
+       }
+      }
+     }
+    },
+    {
+     "name": "answer",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "failed": {
+        "op": "structural-equals",
+        "left": {
+         "op": "path",
+         "path": "completion-2.kind"
+        },
+        "right": "throw"
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "completion-2"
+         },
+         "right": null
+        },
+        "then": {
+         "op": "literal",
+         "value": {
+          "absent": true
+         }
+        },
+        "else": {
+         "op": "path",
+         "path": "completion-2.value"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "literal",
+      "value": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "source": "src-main-on-line-224",
+  "drop": true,
+  "note": "+ Rectangle's callback no longer stands on line 224."
+ },
+ {
+  "source": "src-main-on-line-225",
+  "note": "+ Rectangle's callback, read under line 225: the same steps.",
+  "create": {
+   "id": "src-main-on-line-225",
+   "intent": "Run on-line-225 on the page instance that owns this port.",
+   "given": [],
+   "steps": [
+    {
+     "name": "raise-1",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "action": "raise",
+       "port": "shape",
+       "args": {
+        "op": "array",
+        "items": [
+         {
+          "op": "object",
+          "fields": {
+           "item": "Rectangle"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "provider": "embody"
+    },
+    {
+     "name": "completion-2",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "kind": "return",
+       "value": {
+        "op": "path",
+        "path": "raise-1.value.item"
+       }
+      }
+     }
+    },
+    {
+     "name": "answer",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "failed": {
+        "op": "structural-equals",
+        "left": {
+         "op": "path",
+         "path": "completion-2.kind"
+        },
+        "right": "throw"
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "completion-2"
+         },
+         "right": null
+        },
+        "then": {
+         "op": "literal",
+         "value": {
+          "absent": true
+         }
+        },
+        "else": {
+         "op": "path",
+         "path": "completion-2.value"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "literal",
+      "value": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "source": "src-main-initialize",
+  "note": "+ Rectangle is bound to the callback on line 225.",
+  "step": {
+   "name": "bind-39",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "action": "bind",
+     "port": "on-line-225",
+     "captures": {
+      "op": "object",
+      "fields": {}
+     }
+    }
+   },
+   "provider": "embody"
+  }
+ },
+ {
+  "source": "src-main-initialize",
+  "note": "+ Circle is bound to the callback on line 226.",
+  "step": {
+   "name": "bind-41",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "action": "bind",
+     "port": "on-line-226",
+     "captures": {
+      "op": "object",
+      "fields": {}
+     }
+    }
+   },
+   "provider": "embody"
+  }
+ },
+ {
+  "source": "src-main-initialize",
+  "note": "+ Triangle is bound to the callback on line 227.",
+  "step": {
+   "name": "bind-43",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "action": "bind",
+     "port": "on-line-227",
+     "captures": {
+      "op": "object",
+      "fields": {}
+     }
+    }
+   },
+   "provider": "embody"
+  }
+ },
+ {
+  "source": "src-main-initialize",
+  "note": "+ Diamond is bound to the callback on line 228.",
+  "step": {
+   "name": "bind-45",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "action": "bind",
+     "port": "on-line-228",
+     "captures": {
+      "op": "object",
+      "fields": {}
+     }
+    }
+   },
+   "provider": "embody"
+  }
+ },
+ {
+  "source": "src-main-initialize",
+  "note": "+ Container is bound to the callback on line 229.",
+  "step": {
+   "name": "bind-47",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "action": "bind",
+     "port": "on-line-229",
+     "captures": {
+      "op": "object",
+      "fields": {}
+     }
+    }
+   },
+   "provider": "embody"
+  }
+ },
+ {
+  "source": "src-main-initialize",
+  "note": "Paint it red is bound to the callback on line 230.",
+  "step": {
+   "name": "bind-49",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "action": "bind",
+     "port": "on-line-230",
+     "captures": {
+      "op": "object",
+      "fields": {}
+     }
+    }
+   },
+   "provider": "embody"
+  }
+ }
+]

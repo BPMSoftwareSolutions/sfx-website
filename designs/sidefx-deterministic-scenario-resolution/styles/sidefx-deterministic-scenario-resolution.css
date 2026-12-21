@@ -1,0 +1,230 @@
+/*
+ * Deterministic scenario resolution. The shell, the lenses, the tiles, the chips with their popups, the buttons, the circuit and the agent's
+ * dock are circuit maintenance's (styles/circuit.css: .app, .top, .viewbar, .stage, .lens, .tile, .chips .chip .pop, .act, .tb, .ag-dock,
+ * .rp-list, .estate .chip-box ...), read where that design keeps them. This sheet lays out only what resolution adds: the board of actions
+ * and obligations with an arrow for each answer, an action tied on its obligation's scenario circuit facet by facet and a pressed tie opened
+ * over its ends, the cells of what each case observed, the scenarios document and what is unassigned, the resolver's fixtures, and the
+ * dock's record of what is pressed. Every panel is resized by the shared splitter (look.json panels), and every drawing is fitted by the
+ * camera (js/camera.js).
+ */
+body { overflow: hidden; }
+
+/* An icon that guides: the shared chip, its words its name, its popup what it indicates. */
+.sr-g { display: inline-flex; flex-wrap: nowrap; max-width: 100%; }
+.sr-g .chip { cursor: default; max-width: 100%; }
+.sr-g .chip[data-t] { cursor: pointer; }
+.sr-g .chip-w { min-width: 0; overflow-wrap: anywhere; }
+.sr-g .chip .pop { left: 0; right: auto; bottom: auto; top: calc(100% + 6px); width: 340px; z-index: 30; }
+.ag-dock .sr-g .chip .pop, .top-acts .sr-g .chip .pop { left: auto; right: 0; }
+.sr-g .chip:focus-visible .pop, .sr-g .chip.is-hover .pop { display: grid; }
+.sr-g .chip.on { outline: 2px solid var(--blue); outline-offset: -1px; }
+.sr-g .chip.tone-green { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, var(--line2)); }
+.sr-g .chip.tone-red { color: var(--red); border-color: color-mix(in srgb, var(--red) 55%, var(--line2)); }
+.sr-g .chip.tone-gold, .sr-g .chip.tone-amber { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, var(--line2)); }
+.sr-g .chip .pop b, .sr-g .chip .pop span { color: var(--ink); }
+.sr-alt { display: flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 12px; }
+.sr-alt .ic { width: 14px; height: 14px; }
+.tile.is-hover .pop, .tile:focus-visible .pop { display: grid; }
+.tile.on { outline: 2px solid var(--blue); outline-offset: -1px; }
+.tile.tone-green { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); }
+.tile.tone-green .tile-v { color: var(--green); }
+.tile.tone-amber { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.tile.tone-amber .tile-v { color: var(--amber); }
+
+/* The stage: the page, and the dock beside it at the width its splitter keeps. The shell's column may shrink to the window. */
+.app.sr-app { grid-template-rows: 54px 46px minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.sr-app > * { min-width: 0; }
+.sr-app .crumb { min-width: 0; flex: 0 1 auto; }
+.sr-app .top-acts { flex: none; }
+.sr-app .viewbar .seg { flex: none; }
+.sr-app .viewbar .hint { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viewbar .seg-b { white-space: nowrap; }
+.viewbar .seg-b .ic { width: 16px; height: 16px; }
+.viewbar span.seg-b { cursor: default; }
+@media (max-width: 1280px) { .sr-app .viewbar span.seg-b.on > span:not(.sr) { display: none; } }
+@media (max-width: 1100px) { .sr-app .viewbar .seg-b[data-t^="view:"] > span { display: none; } }
+.stage.sr-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--sr-dock, 380px); }
+.sr-page { grid-column: 1; position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; overflow: auto; padding: 12px 16px 16px; }
+#sr .lens { grid-template-columns: minmax(0, 1fr); }
+.sr-page > .lens, .sr-page > .tiles, .sr-page > .sej-strip { flex: none; }
+
+/* The facets: compact tiles in one row, the icon, its name and its value on one line each; what it says in full is its popup's. */
+.sr-facets { display: flex; flex-wrap: wrap; gap: 6px; }
+.sr-facets .tile { flex: 1 1 140px; min-width: 140px; max-width: 260px; }
+.tiles.sr-compact { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+.sr-compact .tile { min-height: 0; padding: 6px 8px; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 7px; border-radius: 10px; }
+.sr-compact .tile > .ic { grid-row: 1 / span 2; width: 22px; height: 22px; padding: 3px; border-radius: 7px; }
+.sr-compact .tile-l { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-compact .tile-v { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.sr-compact .tile .pop { width: 300px; }
+
+/* A drawing on its canvas: the camera fits the whole of it, again whenever its box changes size; it never scrolls. */
+.sr-run { display: flex; flex-direction: column; min-height: 0; }
+.sr-runh { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 0 4px 8px; }
+.sr-runh .sr-cam { margin-left: auto; }
+.sr-canvas { position: relative; width: 100%; aspect-ratio: var(--sr-aspect); min-height: 220px; max-height: 70vh; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); cursor: grab; touch-action: none; overscroll-behavior: contain; }
+.sr-canvas:active { cursor: grabbing; }
+.sr-canvas > svg { display: block; width: 100%; height: 100%; }
+.sr-canvas [data-t] { cursor: pointer; }
+body.sr-expanded .sr-over { position: fixed; z-index: 6; margin: 0; display: flex; flex-direction: column; gap: 10px; overflow: auto; border-radius: 0; background: var(--bg); box-shadow: 0 0 0 1px var(--line2); padding: 10px; }
+body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; }
+
+/* The circuit's lens: its height its splitter's, the circuit taking what is left of it once the obligations are read. */
+.lens.sr-tiel { flex: 0 0 var(--sr-ties, 480px); overflow: hidden; }
+.lens.sr-boardl { flex: 0 0 var(--sr-board, 560px); overflow: hidden; }
+.lens.sr-scl { flex: 0 0 var(--sr-sc, 560px); overflow: hidden; }
+.lens.sr-rulesl { flex: 0 0 var(--sr-rules, 720px); overflow: hidden; }
+.sr-tiel .sr-canvas, .sr-boardl .sr-canvas, .sr-scl .sr-canvas, .sr-rulesl .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 160px; }
+.sr-obs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 4px 8px; }
+.sr-obs .chip { font-size: 12px; padding-top: 2px; padding-bottom: 2px; }
+.sr-obs .chip-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34ch; }
+.sr-states { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; height: auto; }
+.sr-states .seg-b { height: auto; min-height: 28px; font-size: 12px; white-space: normal; text-align: left; }
+
+/* The method's lens under it: its height its splitter's, its board taking what is left once the tabs and the loop are read. */
+.sr-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 4px 0; }
+.sr-acts .act { height: auto; min-height: 32px; }
+
+/* The obligations, numbered on the parts their ties end on (circuit maintenance's drawing), lit by what each stands at. */
+.sr-tie { cursor: pointer; }
+.sr-tie circle { fill: var(--panel); stroke-width: 2; stroke: var(--line2); }
+.sr-tie text { font: 700 12px var(--sans, system-ui); fill: var(--ink); pointer-events: none; }
+.sr-tie.tone-green circle { stroke: var(--green); }
+.sr-tie.tone-red circle { stroke: var(--red); fill: color-mix(in srgb, var(--red) 20%, var(--panel)); }
+.sr-tie.tone-amber circle { stroke: var(--amber); fill: color-mix(in srgb, var(--amber) 16%, var(--panel)); }
+.sr-tie.on circle { stroke-width: 4; }
+.sr-tie:hover circle, .sr-tie.is-hover circle { stroke: var(--blue); }
+
+/* A tie pressed, opened on the drawing over its ends (view.js tieOver): each end outlined, its values in a callout in the drawing's units
+   (its font the look's tie, as --sr-call), a line between two ends, the verdict at the foot of the last. */
+.sr-call-end { fill: none; stroke-width: 3; stroke: var(--green); }
+.sr-tieon.tone-red .sr-call-end { stroke: var(--red); }
+.sr-tieon.tone-amber .sr-call-end, .sr-tieon.tone-info .sr-call-end { stroke: var(--amber); }
+.sr-call-tie { stroke: var(--amber); stroke-width: 4; stroke-dasharray: 10 6; }
+.sr-call { box-sizing: border-box; height: 100%; overflow: auto; display: flex; flex-direction: column; gap: .45em; padding: .6em .75em; border: 2px solid var(--green); border-radius: 12px; background: var(--panel); color: var(--ink); font: var(--sr-call)/1.35 var(--sans, system-ui); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 16%, transparent); }
+.sr-call.tone-red { border-color: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 16%, transparent); }
+.sr-call.tone-amber, .sr-call.tone-info { border-color: var(--amber); box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 16%, transparent); }
+.sr-call-h { display: flex; align-items: center; gap: .5em; font-weight: 700; overflow-wrap: anywhere; }
+.sr-calln { flex: none; display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .3em; white-space: nowrap; border-radius: .75em; background: var(--amber); color: #1d1500; font: 800 .8em var(--sans, system-ui); font-style: normal; }
+.sr-call-rows { display: grid; gap: .2em .7em; margin: 0; }
+.sr-call-rows.beside { grid-template-columns: max-content minmax(0, 1fr); }
+.sr-call-rows dt { color: var(--ink3); font-size: .85em; overflow-wrap: anywhere; }
+.sr-call-rows dd { margin: 0; min-width: 0; font: .95em/1.35 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.sr-call-rows.under dd { margin-bottom: .25em; }
+.sr-call-rows dd .ca-json { font: inherit; }
+.sr-call-v { display: flex; align-items: center; gap: .45em; margin: auto 0 0; font-weight: 700; color: var(--green); }
+.sr-call.tone-red .sr-call-v { color: var(--red); }
+.sr-call.tone-amber .sr-call-v, .sr-call.tone-info .sr-call-v { color: var(--amber); }
+.sr-call-v .ic { width: 1.1em; height: 1.1em; flex: none; }
+
+/* The boards: chips holding circuits (circuit maintenance's estate chip), and cells, each lit by what it holds. */
+.sr-board .sr-chip.on .chip-box { stroke: var(--blue); stroke-width: 2.5; }
+.sr-board .sr-chip.tone-green .chip-box { stroke: color-mix(in srgb, var(--green) 60%, var(--line2)); }
+.sr-board .sr-chip.tone-red .chip-box { stroke: color-mix(in srgb, var(--red) 70%, var(--line2)); stroke-width: 2; }
+.sr-board .sr-chip.tone-gold .chip-box { stroke: color-mix(in srgb, var(--amber) 55%, var(--line2)); stroke-dasharray: 4 3; }
+.sr-board .sr-chip.tone-gold .chip-g, .sr-board .sr-chip.tone-amber .chip-g { color: var(--amber); }
+.sr-board .sr-chip.tone-green .chip-g { color: var(--green); }
+.sr-board .sr-chip.tone-red .chip-g { color: var(--red); }
+.sr-board .sr-chip[data-t] { cursor: pointer; }
+.sr-board .sr-chip[data-t]:hover .chip-box, .sr-board .sr-chip.is-hover .chip-box { stroke: var(--blue); }
+.sr-chipv { box-sizing: border-box; height: 100%; overflow: hidden; padding: 4px 2px; color: var(--ink2); font: 12px/1.45 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.sr-cells .est-t, .sr-board .est-t { font-size: 15px; }
+.sr-cell { cursor: pointer; }
+.sr-cell rect { fill: var(--panel); stroke: var(--line2); stroke-width: 1.5; }
+.sr-cell text { font: 600 11px var(--mono, ui-monospace, monospace); fill: var(--ink2); pointer-events: none; }
+.sr-cell.tone-green rect { fill: color-mix(in srgb, var(--green) 16%, var(--panel)); stroke: color-mix(in srgb, var(--green) 55%, var(--line2)); }
+.sr-cell.tone-red rect { fill: color-mix(in srgb, var(--red) 26%, var(--panel)); stroke: var(--red); }
+.sr-cell.tone-red text { fill: var(--ink); }
+.sr-cell.tone-amber rect { fill: color-mix(in srgb, var(--amber) 18%, var(--panel)); stroke: var(--amber); stroke-dasharray: 4 3; }
+.sr-cell.on rect { stroke: var(--blue); stroke-width: 3.5; }
+.sr-cell:hover rect, .sr-cell.is-hover rect { stroke: var(--blue); }
+.sr-axis { font: 11px var(--mono, ui-monospace, monospace); fill: var(--ink3); }
+.sr-axis-n { font: 600 11px var(--sans, system-ui); fill: var(--ink2); }
+
+/* What an act changed in the SEJ, before and after: circuit maintenance's strip. */
+.sej-strip.sr-strip { margin: 0; }
+.sr-strip-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 14px; }
+.sr-strip-h .ic { width: 16px; height: 16px; color: var(--violet); }
+.sr-diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.sr-diff small { display: block; color: var(--ink3); margin-bottom: 4px; }
+.sr-diff .sej-out { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.sr-tally { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.sr-tally .chip { font-size: 11.5px; }
+
+/* The dock: the record behind what is pressed, above the agent's turns; each scrolls in its own part. */
+.sr-dock .rp-list { overflow: visible; }
+.sr-dock.has-evidence { display: flex; flex-direction: column; }
+.sr-evidence { flex: 0 0 var(--sr-ev, 420px); min-height: 0; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 8px; padding: 4px 2px 10px; border-bottom: 1px solid var(--line); }
+.sr-evidence > *, .sr-ev { min-width: 0; }
+.sr-evidence .sej-out { white-space: pre-wrap; overflow-wrap: anywhere; max-height: none; }
+.sr-talk { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 8px; }
+.sr-talk .sej-out { max-height: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sr-ev-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.sr-ev-h .ic { width: 16px; height: 16px; color: var(--violet); }
+.sr-ev-h small { color: var(--ink3); overflow-wrap: anywhere; min-width: 0; flex: 1 1 100%; font-size: 11.5px; line-height: 1.4; }
+.sr-ev-h .tb { margin-left: auto; flex: none; }
+.sr-ev-h > b { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-q { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; font-size: 12px; color: var(--ink3); }
+.sr-q .ic { width: 14px; height: 14px; }
+.sr-q code { font: 11px var(--mono, ui-monospace, monospace); color: var(--ink3); overflow-wrap: anywhere; }
+.sr-you { display: grid; gap: 2px; background: var(--raise); }
+.sr-you small { color: var(--ink3); }
+.sr-turn { display: grid; gap: 6px; }
+.sr-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.sr-row .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--violet); }
+.sr-row b { font-weight: 600; }
+.sr-ask { width: 100%; resize: vertical; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font: inherit; padding: 8px 10px; }
+
+/* What a scene saves: the way before beside this way, each a bar as long as its count, and what each check was. */
+.sr-gain { display: grid; gap: 8px; padding: 4px 2px; }
+.sr-bar { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 4px 10px; font-size: 12.5px; }
+.sr-bar > span { color: var(--ink3); }
+.sr-bar > i { display: block; width: var(--sr-w); height: 12px; border-radius: 6px; background: var(--tone); }
+.sr-bar > b { grid-column: 2; font-weight: 600; overflow-wrap: anywhere; }
+.sr-gainl { list-style: none; margin: 0; padding: 0 2px; display: grid; gap: 4px; font-size: 12.5px; }
+.sr-gainl li { display: flex; align-items: flex-start; gap: 8px; }
+.sr-gainl .ic { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--green); }
+
+/* The review page. */
+#review { max-width: 1180px; margin: 0 auto; padding: 24px 24px 80px; overflow: auto; height: 100vh; box-sizing: border-box; }
+#review h1 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+#review h1 .ic { width: 28px; height: 28px; color: var(--blue); }
+#review h2 { margin: 28px 0 8px; }
+#review .lede { color: var(--ink2); max-width: 880px; }
+#review table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#review td, #review th { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+#review td .ic { width: 16px; height: 16px; vertical-align: -3px; }
+#review .sr-scenes a { font-weight: 600; }
+#review code { font: 12px var(--mono, ui-monospace, monospace); }
+
+
+/* What resolution adds: an answer's disposition, the candidates of an action as tabs, the tally, the cells, the arrows, what is unassigned. */
+.sr-disp { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.sr-disp.tone-green { color: var(--green); } .sr-disp.tone-amber { color: var(--amber); } .sr-disp.tone-red { color: var(--red); }
+.sr-cands { flex-wrap: wrap; height: auto; margin: 0 4px 8px; }
+.sr-cands .seg-b { height: auto; min-height: 28px; font-size: 12.5px; }
+.sr-cands .seg-b.tone-green .ic { color: var(--green); } .sr-cands .seg-b.tone-red .ic { color: var(--red); } .sr-cands .seg-b.tone-amber .ic { color: var(--amber); }
+.sr-tally { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 4px 8px; }
+.sr-tally .chip { font-size: 12px; }
+.sr-arc { fill: none; stroke-width: 2.5; stroke: var(--line2); }
+.sr-arc.tone-green { stroke: var(--green); } .sr-arc.tone-amber { stroke: var(--amber); stroke-dasharray: 7 5; } .sr-arc.tone-red { stroke: var(--red); }
+.sr-pin { fill: var(--line2); } .sr-pin.tone-green { fill: var(--green); } .sr-pin.tone-amber { fill: var(--amber); } .sr-pin.tone-red { fill: var(--red); }
+.sr-board .sr-chip.tone-amber .chip-box { stroke: color-mix(in srgb, var(--amber) 60%, var(--line2)); stroke-dasharray: 4 3; }
+.sr-board .sr-chip.tone-amber .chip-g { color: var(--amber); }
+.sr-cell.sim rect { stroke-dasharray: 3 3; }
+.lens.sr-cellsl .sr-canvas { min-height: 220px; }
+.sr-ua { display: grid; gap: 4px; padding: 4px 4px 10px; }
+.sr-ua-h { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 4px 8px; margin: 0; font-size: 12.5px; }
+.sr-ua-h .ic { width: 16px; height: 16px; flex: none; color: var(--violet); }
+.sr-ua-h span { color: var(--ink3); flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere; }
+.sr-proc { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; font-size: 11.5px; color: var(--ink3); }
+.sr-proc .ic { width: 14px; height: 14px; flex: none; }
+.sr-proc code { font: 11px var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+
+/* An action open: the board folded to a row of its actions; the tie chips share their row with the camera. */
+.sr-row-acts { padding-bottom: 2px; }
+.sr-tierow { display: flex; align-items: center; gap: 6px; padding: 0 4px 8px; }
+.sr-tierow > .sr-obs { flex: 1 1 auto; padding: 0; }
+.sr-tierow > .sr-cam { flex: none; margin-left: auto; }
+.lens-head .opts .sr-revs { height: auto; }

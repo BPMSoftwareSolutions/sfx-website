@@ -1,0 +1,260 @@
+// @ts-check
+/**
+ * Deterministic scenario resolution, worked out from the bundle alone, the same in Node and the browser. Nothing here decides by what a
+ * project, an action, an obligation or a case is: each is read from the data, and every decision is the resolver's, an SEJ source the
+ * catalogue keeps (data/sej/resolve-scenario-obligation.json), run through a kernel by the shared engine (fixtureRunOf) on the facts below.
+ *
+ *   - A revision is the taken SEJ with its SEJ edits applied (applySejEdits); its identity is the digest of its circuits.
+ *   - Its triggers are read by the project's reading rules: a port handed to a control or a listener where the page starts, listeners of
+ *     one gesture as one trigger, and every export an entry. What each reaches is followed through raises, bound ports and imports.
+ *   - Its effects are each page action a reached step performs, classed by the rules; one no rule names leaves the inventory incomplete.
+ *   - Its observations are the evidence kept for the revision (or for an observed revision with the same digest), case by case.
+ *   - A declaration's bindings are checked by content: a range whose steps moved is found where its content now stands.
+ *   - The scenarios document is projected from what resolved, in sfx-platform's project-scenarios shape, with its semantic and binding
+ *     digests, and every step of the revision is claimed by an operation or unassigned with its reason.
+ *
+ *   const R = contextOf(D)   R.world(rev) · R.reading(rev) · R.observations(rev) · R.factsOf(s, trigger) · R.resolution(s) · R.document(s)
+ */
+import { applySejEdits, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
+import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
+
+/** A step's page action and, for a method, its name. @param {any} st */
+const actionOf = (st) => { const f = st?.expression?.fields; return f && typeof f.action === 'string' ? { action: f.action, name: typeof f.name === 'string' ? f.name : null, port: typeof f.port === 'string' ? f.port : null, args: f.args?.items ?? [] } : null; };
+/** The literal an argument holds, else null. @param {any} a */
+const literalOf = (a) => { const v = a?.fields?.item; return typeof v === 'string' || typeof v === 'number' ? v : null; };
+/** The step an argument reads the value of (`<step>.value.item`), else null. @param {any} a */
+const readsStep = (a) => { const p = a?.fields?.item?.path; return a?.fields?.item?.op === 'path' && typeof p === 'string' && p.endsWith('.value.item') ? p.slice(0, -'.value.item'.length) : null; };
+
+/** @param {any} D the bundle */
+export function contextOf(D) {
+  const cache = new Map();
+  const once = (/** @type {string} */ k, /** @type {() => any} */ f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
+  const P = D.project, rules = P.reading;
+  const revOf = (/** @type {string} */ id) => { const r = P.revisions.find((/** @type {any} */ x) => x.id === id); if (!r) throw new Error(`no revision ${id}`); return r; };
+
+  /** A revision's circuits, its modules' ports and exports, and its digest. @param {string} id */
+  function world(id) {
+    return once(`world|${id}`, () => {
+      const r = revOf(id);
+      if (r.taken) {
+        const t = D.taken[r.taken.file];
+        const modules = t.modules.map((/** @type {any} */ m) => {
+          const ports = Object.entries(m.written.app.ports), [k, v] = /** @type {any} */ (ports[0]);
+          return { path: m.path, prefix: v.source.slice(0, -k.length - 1), start: m.written.original.call, out: m.written.original.out ?? {}, imports: m.written.controller?.bindings ?? [] };
+        });
+        const sources = Object.assign({}, ...t.modules.map((/** @type {any} */ m) => m.written.sources));
+        return { id, n: r.n, label: r.label, modules, sources, digest: sha256(canonical(sources)), reported: r.taken.reported };
+      }
+      const base = world(r.from), edits = D.edits[r.edits];
+      const sources = applySejEdits(base.sources, edits);
+      return { id, n: r.n, label: r.label, modules: base.modules, sources, digest: sha256(canonical(sources)), edits: r.edits };
+    });
+  }
+  /** The source a module's port names, where the revision has it. @param {any} w @param {any} m @param {string} port */
+  const portSource = (w, m, port) => (w.sources[`${m.prefix}-${port}`] ? `${m.prefix}-${port}` : null);
+  /** The module a source belongs to. @param {any} w @param {string} id */
+  const moduleOf = (w, id) => w.modules.find((/** @type {any} */ m) => id.startsWith(`${m.prefix}-`));
+
+  /** Every source a set of roots reaches: through a raise, a bound port, an import. @param {any} w @param {string[]} roots */
+  function reach(w, roots) {
+    const seen = new Set(), queue = [...roots];
+    while (queue.length) {
+      const id = /** @type {string} */ (queue.shift());
+      if (seen.has(id) || !w.sources[id]) continue;
+      seen.add(id);
+      const m = moduleOf(w, id);
+      for (const st of w.sources[id].steps) {
+        const a = actionOf(st);
+        if (!a || !m) continue;
+        if ((a.action === 'raise' || a.action === rules.bind) && a.port) { const to = portSource(w, m, a.port); if (to) queue.push(to); }
+        if (a.action === 'import' && a.name) {
+          const b = m.imports.find((/** @type {any} */ x) => x.local === a.name), lib = b && w.modules.find((/** @type {any} */ x) => x.path === b.path);
+          const to = lib && lib.out[b.name] ? portSource(w, lib, lib.out[b.name]) : null;
+          if (to) queue.push(to);
+        }
+      }
+    }
+    return [...seen].sort();
+  }
+  /** The effects the steps of some sources perform, by the rules; and what no rule names. @param {any} w @param {string[]} ids */
+  function effectsOf(w, ids) {
+    const effects = new Set(), unclassed = new Set(), reads = new Set();
+    for (const id of ids) for (const st of w.sources[id].steps) {
+      const a = actionOf(st);
+      if (!a) continue;
+      const key = a.action === 'method' ? a.name : a.action;
+      const cls = rules.effects.find((/** @type {any} */ e) => (a.action === 'method' ? (e.methods ?? []).includes(a.name) : (e.actions ?? []).includes(a.action)));
+      if (cls) effects.add(cls.class);
+      else if (a.action === 'method' ? rules.reads.methods.includes(a.name) : rules.reads.actions.includes(a.action)) reads.add(key);
+      else unclassed.add(key);
+    }
+    return { effects: [...effects].sort(), reads: [...reads].sort(), unclassed: [...unclassed].sort() };
+  }
+
+  /** What the reading rules find in a revision: its triggers, entries and starts, each with what it reaches and does. @param {string} id */
+  function reading(id) {
+    return once(`reading|${id}`, () => {
+      const w = world(id), triggers = /** @type {any[]} */ ([]), starts = /** @type {string[]} */ ([]);
+      const listeners = /** @type {any[]} */ ([]), libraries = w.modules.flatMap((/** @type {any} */ m) => m.imports.map((/** @type {any} */ b) => b.path));
+      for (const m of w.modules) {
+        const start = portSource(w, m, m.start);
+        if (!start) continue;
+        starts.push(start);
+        const steps = w.sources[start].steps, byName = new Map(steps.map((/** @type {any} */ st) => [st.name, st]));
+        for (const st of steps) {
+          const a = actionOf(st);
+          if (!a) continue;
+          for (const h of rules.handed) {
+            if (a.action !== h.action || (h.name && a.name !== h.name)) continue;
+            const bound = a.args.map(readsStep).map((/** @type {string | null} */ n) => (n ? actionOf(byName.get(n)) : null)).find((/** @type {any} */ x) => x && x.action === rules.bind && x.port);
+            const label = literalOf(a.args[h.identity]);
+            if (!bound || label === null) continue;
+            const root = portSource(w, m, bound.port);
+            if (!root) continue;
+            if (h.gathers) listeners.push({ event: label, root, at: `${start}/${st.name}` });
+            else triggers.push({ id: `${h.kind}:${label}`, kind: h.kind, action: String(label), glyph: h.glyph, roots: [root], at: [`${start}/${st.name}`] });
+          }
+        }
+        // A module another imports from is a library: what it exports is reached through the import. The page's own exports are entries.
+        if (libraries.includes(m.path)) continue;
+        for (const [name, port] of Object.entries(m.out)) { const root = portSource(w, m, /** @type {string} */ (port)); if (root) triggers.push({ id: `${rules.entries.kind}:${name}`, kind: rules.entries.kind, action: name, glyph: rules.entries.glyph, roots: [root], at: [`${m.path}/${name}`] }); }
+      }
+      // Listeners of one gesture are one trigger; any other listener is a trigger of its own.
+      for (const g of rules.gestures) {
+        const mine = listeners.filter((x) => g.events.includes(x.event));
+        if (mine.length) triggers.push({ id: `${g.kind}:${g.id}`, kind: g.kind, action: g.label, glyph: g.glyph, roots: [...new Set(mine.map((x) => x.root))].sort(), events: mine.map((x) => x.event), at: mine.map((x) => x.at) });
+      }
+      for (const x of listeners.filter((l) => !rules.gestures.some((/** @type {any} */ g) => g.events.includes(l.event)))) { const h = rules.handed.find((/** @type {any} */ y) => y.gathers); triggers.push({ id: `${h.kind}:${x.event}`, kind: h.kind, action: x.event, glyph: h.glyph, roots: [x.root], at: [x.at] }); }
+      for (const t of triggers) { t.sources = reach(w, t.roots); Object.assign(t, effectsOf(w, t.sources)); t.inventoryComplete = t.unclassed.length === 0; }
+      const steps = Object.values(w.sources).reduce((n, /** @type {any} */ s) => n + s.steps.length, 0);
+      const library = w.modules.filter((/** @type {any} */ m) => libraries.includes(m.path)).map((/** @type {any} */ m) => portSource(w, m, m.start)).filter(Boolean);
+      return { triggers, starts, library, steps, circuits: Object.keys(w.sources).length };
+    });
+  }
+
+  /** The observations kept for a revision, action by action and case by case. @param {string} id */
+  function observations(id) {
+    return once(`obs|${id}`, () => {
+      const set = D.evidence.sets.find((/** @type {any} */ x) => x.revision === id);
+      if (!set) return null;
+      /** @type {Record<string, Record<string, any>>} */ const out = {};
+      const put = (/** @type {string} */ a, /** @type {string} */ c, /** @type {any} */ o) => { (out[a] ??= {})[c] = o; };
+      if (set.from) for (const [a, cs] of Object.entries(observations(set.from) ?? {})) for (const [c, o] of Object.entries(cs)) put(a, c, { ...o, at: id, carried: set.from });
+      const E = D.evidence.real;
+      if (E.revision === id) for (const o of D.qualification.observed) for (const [c, m] of Object.entries(o.measurements)) put(o.control, c, { change: m.change, request: E.request[c] ? m[E.request[c]] ?? null : null, at: id, real: E.file, measured: m });
+      if (E.counterexample.revision === id) { const m = D.qualification.counterexample.observation; put(E.counterexample.action, E.counterexample.case, { change: m.change, request: null, at: id, real: E.file, measured: m }); }
+      for (const [a, cs] of Object.entries(set.by)) for (const [c, o] of Object.entries(/** @type {any} */ (cs))) put(a, c, { ...o, at: id, simulated: set.simulated });
+      return out;
+    });
+  }
+  /** The revision whose evidence a state reads at a revision: one observed with the same digest, else the latest observed. @param {any} s */
+  function evidenceAt(s) {
+    const now = world(s.rev).digest, kept = s.observed.filter((/** @type {string} */ r) => observations(r));
+    return kept.find((/** @type {string} */ r) => world(r).digest === now) ?? kept.at(-1) ?? null;
+  }
+
+  /** The declarations in scope at a state, with the bindings the person supplied and every range bound by content. @param {any} s */
+  function declarations(s) {
+    return once(`decl|${s.rev}|${s.inScope.join(',')}|${s.supplied.join(',')}`, () => D.obligations.obligations.filter((/** @type {any} */ o) => s.inScope.includes(o.id)).map((/** @type {any} */ o) => {
+      const extra = D.obligations.supplied.filter((/** @type {any} */ x) => s.supplied.includes(x.id) && x.obligation === o.id).map((/** @type {any} */ x) => x.binding);
+      return { ...o, bindings: [...o.bindings, ...extra].map((b) => ({ ...b, operations: b.operations.map((/** @type {any} */ op) => ({ ...op, ...(op.at ? { bound: op.at.map((/** @type {any} */ a) => boundOf(s.rev, b.since, a)) } : {}) })) })) };
+    }));
+  }
+  /** A range's steps in a circuit, from one step to another, else the whole circuit; null where they don't stand. @param {any} src @param {any} a */
+  const rangeOf = (src, a) => {
+    if (!src) return null;
+    const names = src.steps.map((/** @type {any} */ x) => x.name), i = a.from ? names.indexOf(a.from) : 0, j = a.to ? names.indexOf(a.to) : names.length - 1;
+    return i < 0 || j < i ? null : src.steps.slice(i, j + 1);
+  };
+  /** A binding's range checked by content at a revision: where it was bound, where its content stands now. @param {string} rev @param {string} since @param {any} a */
+  function boundOf(rev, since, a) {
+    return once(`bound|${rev}|${since}|${canonical(a)}`, () => {
+      const was = rangeOf(world(since).sources[a.circuit], a), content = was ? sha256(canonical(was)) : null, w = world(rev);
+      const here = rangeOf(w.sources[a.circuit], a);
+      if (here && sha256(canonical(here)) === content) return { ...a, content, holds: true };
+      // Moved: the same steps, under another circuit's name.
+      for (const [id, src] of Object.entries(w.sources)) {
+        const r = rangeOf(src, { ...a, circuit: id });
+        if (r && sha256(canonical(r)) === content) return { ...a, circuit: id, content, holds: true, moved: a.circuit };
+      }
+      return { ...a, content, holds: false, found: here ? sha256(canonical(here)) : null };
+    });
+  }
+
+  /** One trigger's facts at a state: what the resolver reads. @param {any} s @param {any} t */
+  function factsOf(s, t) {
+    const env = P.environment, at = evidenceAt(s), obs = at ? observations(at)?.[t.action] ?? null : null;
+    return {
+      action: t.action, namespace: env.namespace, scope: env.scope, policy: env.policy, invocation: t.kind === 'control' ? env.invocation : t.kind,
+      effects: t.effects, inventoryComplete: t.inventoryComplete,
+      observations: Object.fromEntries(Object.entries(obs ?? {}).map(([c, o]) => [c, { change: o.change, request: o.request ?? null }])),
+      revision: world(s.rev).digest, evidenceRevision: obs ? world(/** @type {string} */ (at)).digest : null,
+      ...(s.accepted[t.action] ? { accepted: s.accepted[t.action] } : {}),
+    };
+  }
+  /** The resolver run on facts and declarations, through the catalogue's kernel. @param {any} facts @param {any[]} decls */
+  function run(facts, decls) {
+    const src = D.resolver, given = { facts, declarations: decls, project: P.id };
+    return once(`run|${sha256(canonical(given))}`, () => {
+      const r = fixtureRunOf(src, { label: facts.action ?? 'facts', given }, { kernels: D.cm.kernels, kernel: D.ruleset.kernel });
+      return { run: r, disposition: r.outcome, ids: r.result?.ids ?? [], candidates: r.result?.candidates ?? [], verdicts: r.result?.verdicts ?? [] };
+    });
+  }
+  /** Every trigger the state resolves (each one observed), with its facts and the resolver's answer. @param {any} s */
+  function resolution(s) {
+    const decls = declarations(s), rd = reading(s.rev);
+    const observed = rd.triggers.filter((/** @type {any} */ t) => t.kind === 'control' || (evidenceAt(s) && observations(/** @type {string} */ (evidenceAt(s)))?.[t.action]));
+    return observed.map((/** @type {any} */ t) => { const facts = factsOf(s, t); return { trigger: t, facts, ...run(facts, decls) }; });
+  }
+
+  /** The scenarios document: one scenario for each obligation an action resolved to, every step claimed or unassigned with its reason. @param {any} s */
+  function document(s) {
+    const w = world(s.rev), rd = reading(s.rev), res = resolution(s), decls = declarations(s), resolvedTo = new Map();
+    // An obligation stands in the document when an action resolves to it, or when an action accepted for it waits on new evidence.
+    for (const x of res) for (const id of D.ruleset.resolved.includes(x.disposition) ? x.ids : s.accepted[x.trigger.action] ? [s.accepted[x.trigger.action]] : []) { if (!resolvedTo.has(id)) resolvedTo.set(id, []); resolvedTo.get(id).push(x); }
+    /** @type {Map<string, Set<string>>} */ const claimed = new Map();
+    const claim = (/** @type {string} */ c, /** @type {any[]} */ steps) => { if (!claimed.has(c)) claimed.set(c, new Set()); for (const st of steps) claimed.get(c)?.add(st.name); };
+    const scenarios = [...resolvedTo.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, xs]) => {
+      const d = decls.find((/** @type {any} */ o) => o.id === id), b = d.bindings.find((/** @type {any} */ x) => x.project === P.id), spec = d.spec;
+      const actions = xs.map((/** @type {any} */ x) => x.trigger.action).sort();
+      const operations = (b?.operations ?? []).map((/** @type {any} */ op) => {
+        const at = op.receives && !op.at ? xs.flatMap((/** @type {any} */ x) => x.trigger.roots.map((/** @type {string} */ r) => ({ circuit: r }))) : (op.bound ?? []).map((/** @type {any} */ a) => ({ circuit: a.circuit, ...(a.from ? { from: a.from } : {}), ...(a.to ? { to: a.to } : {}) }));
+        for (const a of at) claim(a.circuit, rangeOf(w.sources[a.circuit], a) ?? []);
+        return { id: op.id, label: op.label, does: op.does, basis: 'derived', at };
+      });
+      const identity = actions.every((/** @type {string} */ a) => s.accepted[a] === id) ? 'declared' : 'proposed';
+      return {
+        id: d.intent.scenario, label: d.title, identity, basis: 'derived', obligation: id, actions, stands: [...new Set(xs.map((/** @type {any} */ x) => x.disposition))].sort(),
+        input: { contract: spec.input.contract, fields: spec.input.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, says: f.says })) },
+        event: { id: spec.event.id, responsibility: spec.event.responsibility },
+        outcomes: d.contracts.variants.map((/** @type {any} */ v) => ({ id: v.id, label: v.label, says: v.says, classification: v.classification })),
+        operations,
+        fixtures: d.evidence.cases.map((/** @type {any} */ c) => ({ case: c.case, expect: c.variant })),
+      };
+    });
+    // Every step no operation claims, by circuit, with its reason by rule.
+    // Each by the first of the reading's assignment rules that holds of its circuit.
+    const waiting = new Set(res.filter((x) => !resolvedTo.size || ![...resolvedTo.values()].some((xs) => xs.includes(x))).flatMap((x) => x.trigger.sources));
+    const reachedBy = (/** @type {string} */ kind) => new Set(rd.triggers.filter((/** @type {any} */ t) => t.kind === kind).flatMap((/** @type {any} */ t) => t.sources));
+    /** @type {Record<string, (c: string, r: any) => boolean>} */
+    const holds = { claimed: (c) => claimed.has(c), imported: (c) => rd.library.includes(c), 'module-start': (c) => rd.starts.includes(c), awaiting: (c) => waiting.has(c), reached: (c, r) => reachedBy(r.by).has(c), rest: () => true };
+    const kindOf = (/** @type {string} */ c) => rules.assign.find((/** @type {any} */ r) => holds[r.when](c, r)).kind;
+    const unassigned = Object.entries(w.sources).map(([c, src]) => ({ circuit: c, steps: /** @type {any} */ (src).steps.filter((/** @type {any} */ st) => !claimed.get(c)?.has(st.name)).map((/** @type {any} */ st) => st.name) })).filter((x) => x.steps.length).map((x) => ({ ...x, kind: kindOf(x.circuit) }));
+    const n = (/** @type {Map<string, Set<string>>} */ m) => [...m.values()].reduce((k, v) => k + v.size, 0);
+    const semantic = sha256(canonical(scenarios.map((x) => ({ obligation: x.obligation, actions: x.actions, outcomes: x.outcomes.map((/** @type {any} */ o) => o.id), operations: x.operations.map((/** @type {any} */ o) => o.id) }))));
+    const binding = sha256(canonical(scenarios.map((x) => ({ obligation: x.obligation, at: x.operations.map((/** @type {any} */ o) => ({ id: o.id, at: o.at.map((/** @type {any} */ a) => ({ ...a, content: sha256(canonical(rangeOf(w.sources[a.circuit], a))) })) })) }))));
+    return {
+      contractId: D.ruleset.document, revision: w.digest, proposed: { command: D.ruleset.command, rules: D.ruleset.digest }, scenarios,
+      unassigned: unassigned.map((x) => ({ at: x.circuit, steps: x.steps.length, kind: x.kind })),
+      coverage: { steps: rd.steps, claimed: n(claimed), unassigned: rd.steps - n(claimed) },
+      digests: { semantic, binding },
+    };
+  }
+  /** Coverage: how many triggers the reading found and observed (discovery), and how many observed resolved (resolution). @param {any} s */
+  function coverage(s) {
+    const rd = reading(s.rev), res = resolution(s), resolved = res.filter((x) => D.ruleset.resolved.includes(x.disposition));
+    return { found: rd.triggers.length, observed: res.length, resolved: resolved.length, accepted: res.filter((x) => x.disposition === D.ruleset.kept).length };
+  }
+
+  return { D, once, world, reading, observations, evidenceAt, declarations, boundOf, rangeOf, factsOf, run, resolution, document, coverage, reach };
+}

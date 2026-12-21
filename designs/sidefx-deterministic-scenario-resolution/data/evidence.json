@@ -1,0 +1,44 @@
+{
+ "$schema": "../contracts/evidence.draft.schema.json",
+ "about": "What each public action did on each discriminating case, by revision: the observer's answer, kept by the revision it was observed at. Revision 1's room, full and drag answers are the research's own qualification, read where it keeps them, by digest. The cases the other declarations add, and the answers of later revisions, are the design's simulation of what the page kernel answers, each marked so.",
+ "real": {
+  "file": "qualification/results/summary.json",
+  "bytes": "sha256:bb9d6a001fbe085263393724dad2e91957aac0802d25f1ddb00b28c877ce7511",
+  "revision": "r1",
+  "how": "The qualification pressed every control on room, full and drag through sfx-platform's page kernel at 6f74cd01, with no model, and kept each measurement: the event's root, the circuits it ran, the drawing before and after, and the change it amounts to.",
+  "request": { "room": "addedKind" },
+  "counterexample": { "revision": "r2", "action": "+ Circle", "case": "full", "says": "The qualification also pressed + Circle on a full drawing at capacity 65, in an isolated copy of the SEJ." }
+ },
+ "sets": [
+  {
+   "revision": "r1",
+   "simulated": "The selected and edge cases the restyle and move declarations add, pressed on every control.",
+   "by": {
+    "+ Rectangle": { "selected": { "change": "insert-one-and-select", "request": "Rectangle" }, "edge": { "change": "insert-one-and-select", "request": "Rectangle" } },
+    "+ Circle": { "selected": { "change": "insert-one-and-select", "request": "Circle" }, "edge": { "change": "insert-one-and-select", "request": "Circle" } },
+    "+ Triangle": { "selected": { "change": "insert-one-and-select", "request": "Triangle" }, "edge": { "change": "insert-one-and-select", "request": "Triangle" } },
+    "+ Diamond": { "selected": { "change": "insert-one-and-select", "request": "Diamond" }, "edge": { "change": "insert-one-and-select", "request": "Diamond" } },
+    "+ Container": { "selected": { "change": "insert-one-and-select", "request": "Container" }, "edge": { "change": "insert-one-and-select", "request": "Container" } },
+    "Paint it red": { "selected": { "change": "fill-selected", "request": "red" }, "edge": { "change": "fill-selected", "request": "red" } },
+    "Move right": { "selected": { "change": "move-selected", "request": "right" }, "edge": { "change": "preserve-at-edge" } }
+   }
+  },
+  {
+   "revision": "r2",
+   "from": "r1",
+   "simulated": "At capacity 65 a drawing of 64 has room for one more, so every add control inserts on the full case; + Circle's answer is the qualification's own.",
+   "by": {
+    "+ Rectangle": { "full": { "change": "insert-one-and-select", "request": "Rectangle" } },
+    "+ Triangle": { "full": { "change": "insert-one-and-select", "request": "Triangle" } },
+    "+ Diamond": { "full": { "change": "insert-one-and-select", "request": "Diamond" } },
+    "+ Container": { "full": { "change": "insert-one-and-select", "request": "Container" } }
+   }
+  },
+  {
+   "revision": "r4",
+   "from": "r1",
+   "simulated": "Revision 4 moves the callbacks under new lines and changes no behavior, so every case answers as it did at revision 1.",
+   "by": {}
+  }
+ ]
+}

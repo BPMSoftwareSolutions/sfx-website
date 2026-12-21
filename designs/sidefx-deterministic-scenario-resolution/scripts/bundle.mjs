@@ -1,0 +1,117 @@
+// @ts-check
+/**
+ * Deterministic scenario resolution's data, put together on every request and held to its contracts. Nothing a screen draws is typed:
+ * every disposition is the resolver's run (js/resolve.js), over what is read here by reference, never copied.
+ *
+ *   - The drawing project (data/project.json): revision 1's circuits as sfx-platform's reader wrote them (data/taken, held to the bytes the
+ *     project names), and each later revision as SEJ edits over one before it (data/edits).
+ *   - What each action did on each case (data/evidence.json): revision 1's room, full and drag answers read from the research's
+ *     qualification where it keeps them (qualification/results/summary.json, held to its digest), the rest the design's simulation.
+ *   - The declarations in scope, in their six facets, each feature spec held to circuit maintenance's contract (data/obligations.json).
+ *   - The resolver, an SEJ source held to circuit maintenance's contract and named by its digest (data/sej, data/ruleset.json), and its
+ *     fixtures, each put together from the inventory example and its change (data/fixtures.json).
+ *   - The screens' words, look, glyphs, use cases, scenes and needs, and the one shell as the parity design keeps it.
+ *
+ *   import { bundle } from './bundle.mjs'   bundle() → bundle.json; throws on the first contract a document breaks
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
+import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
+
+export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const DESIGNS = path.resolve(DESIGN, '..');
+const ROOT = path.resolve(DESIGNS, '..');
+const NAME = path.basename(DESIGN);
+/** @param {string} p a path under the designs folder */
+export const read = (p) => JSON.parse(fs.readFileSync(path.join(DESIGNS, p), 'utf8'));
+const mine = (/** @type {string} */ p) => read(`${NAME}/${p}`);
+const dir = (/** @type {string} */ p) => fs.readdirSync(path.join(DESIGN, p)).filter((f) => f.endsWith('.json')).sort();
+const ID = (/** @type {string} */ n) => `https://www.sidefx.io/designs/${NAME}/${n}.draft.json`;
+const CM = (/** @type {string} */ n) => `https://www.sidefx.io/designs/circuit-maintenance/${n}.draft.json`;
+/** A file's own bytes, digested, as the documents that name it record them. @param {string} p a path under this design */
+const bytesOf = (p) => `sha256:${crypto.createHash('sha256').update(fs.readFileSync(path.join(DESIGN, p))).digest('hex')}`;
+
+/** Every contract here, compiled with circuit maintenance's it references by $id. */
+export function validator() {
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
+  ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
+  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'panels', 'glyphs']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
+  for (const f of dir('contracts')) ajv.addSchema(mine(`contracts/${f}`));
+  return ajv;
+}
+/** @param {any} ajv @param {string} id @param {any} doc @param {string} where */
+export function hold(ajv, id, doc, where) {
+  const v = ajv.getSchema(id.startsWith('https:') ? id : ID(id));
+  if (!v) throw new Error(`no contract ${id}`);
+  if (!v(doc)) throw new Error(`${where} breaks ${id}: ${ajv.errorsText(v.errors, { separator: '; ' })}`);
+}
+/** A file named with the bytes it must have: read, and held to them. @param {string} p @param {string} bytes */
+function pinned(p, bytes) {
+  const got = bytesOf(p);
+  if (got !== bytes) throw new Error(`${p} is ${got}, not the ${bytes} it is named with`);
+  return mine(p);
+}
+
+/** The resolver's fixtures, each its facts and declarations put together from the example and its change. @param {any} F */
+function fixturesOf(F) {
+  const decl = (/** @type {any} */ x) => { const base = F.declarations.stock, d = F.declarations[x.as]; return { ...base, ...d, ...(x.change ?? {}) }; };
+  return F.fixtures.map((/** @type {any} */ f) => ({ id: f.id, label: f.label, about: f.twin ? `${f.twin}` : f.label, expect: f.expect, ...(f.twin ? { twin: f.twin } : {}), given: { facts: { ...F.facts, ...f.facts }, declarations: f.declarations.map(decl), project: F.project } }));
+}
+
+export function bundle() {
+  const ajv = validator();
+  const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = mine(file); hold(ajv, name, x, file); return x; };
+  const project = doc('project', 'data/project.json'), evidence = doc('evidence', 'data/evidence.json'), obligations = doc('obligations', 'data/obligations.json');
+  const ruleset = doc('ruleset', 'data/ruleset.json'), F = doc('fixtures', 'data/fixtures.json'), dispositions = doc('dispositions', 'data/dispositions.json');
+  const acts = doc('acts', 'data/acts.json'), wording = doc('wording', 'data/wording.json');
+  /** @type {Record<string, any>} */ const taken = {}, edits = {};
+  for (const r of project.revisions) {
+    if (r.taken) { taken[r.taken.file] = pinned(r.taken.file, r.taken.bytes); hold(ajv, 'taken', taken[r.taken.file], r.taken.file); }
+    if (r.edits) { edits[r.edits] = mine(r.edits); hold(ajv, CM('sej-edit'), edits[r.edits], r.edits); }
+  }
+  for (const o of obligations.obligations) hold(ajv, CM('feature-spec'), o.spec, `data/obligations.json ${o.id} spec`);
+  for (const [k, d] of Object.entries(F.declarations)) if (/** @type {any} */ (d).spec) hold(ajv, CM('feature-spec'), /** @type {any} */ (d).spec, `data/fixtures.json ${k} spec`);
+  const resolver = mine(ruleset.source);
+  hold(ajv, CM('sej-source'), resolver, ruleset.source);
+  // The qualification, read where the research keeps it, held to the digest the evidence names.
+  const qualification = pinned(evidence.real.file, evidence.real.bytes);
+  const fromRules = bytesOf(ruleset.from.file), fromTests = bytesOf(F.from.file);
+  if (fromRules !== ruleset.from.bytes) throw new Error(`${ruleset.from.file} is ${fromRules}, not ${ruleset.from.bytes}`);
+  if (fromTests !== F.from.bytes) throw new Error(`${F.from.file} is ${fromTests}, not ${F.from.bytes}`);
+
+  // The drawing every circuit is drawn with: circuit maintenance's, with the page kernel among its kernels (the frontend kernel's).
+  const K = read('frontend-kernel/data/kernels.json'), cm = { ...cmDrawing(), kernels: { kernels: K.kernels, profiles: K.profiles } };
+  // Code in colour: the app's language profiles, where the coding agent design and the app keep them (rule 6).
+  const L = read('coding-agent/data/languages.json').languages, policy = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/learning-source.json'), 'utf8')).languages;
+  const languages = { json: L.json, javascript: L.javascript, gherkin: policy.gherkin };
+
+  return {
+    project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
+    obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
+    dispositions, acts: acts.acts, wording, cm, languages, ...viewData(ajv),
+  };
+}
+
+/** The screens' own data: words, look, glyphs, use cases, scenes, needs and the shell. @param {any} ajv */
+function viewData(ajv) {
+  if (!fs.existsSync(path.join(DESIGN, 'data/surface.json'))) return {};
+  const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = mine(file); hold(ajv, name, x, file); return x; };
+  const surface = doc('surface', 'data/surface.json'), look = doc('look', 'data/look.json'), uses = doc('uses', 'data/uses.json'), needs = doc('needs', 'data/needs.json');
+  doc('fit', 'data/fit.json');
+  const glyphs = mine('data/glyphs.json');
+  hold(ajv, CM('glyphs'), glyphs, 'data/glyphs.json');
+  // The scenes, in the order of the use cases they play.
+  /** @type {Record<string, any>} */ const found = {};
+  for (const f of dir('data/scenes')) { const x = mine(`data/scenes/${f}`); hold(ajv, 'scene', x, `data/scenes/${f}`); found[x.id] = x; }
+  const scenes = Object.fromEntries([...uses.uses.map((/** @type {any} */ u) => u.scene), ...Object.keys(found)].filter((id, i, a) => found[id] && a.indexOf(id) === i).map((id) => [id, found[id]]));
+  // The one shell, as the parity design keeps it: its places with the ones sfx-platform added, in the rail's order.
+  const nav = read(surface.shell.from);
+  const byId = new Map([...nav.places, ...surface.shell.added].map((/** @type {any} */ p) => [p.id, p]));
+  const places = surface.shell.rail.map((/** @type {string} */ id) => { const p = byId.get(id); if (!p) throw new Error(`rail names ${id}, which the shell has no place for`); return p; });
+  return { surface, look, glyphs, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: { places, bar: nav.bar, status: nav.status, session: nav.session, trail: nav.trail, dock: nav.dock, rail: nav.rail } };
+}

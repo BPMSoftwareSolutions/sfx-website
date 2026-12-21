@@ -1,0 +1,178 @@
+// @ts-check
+/**
+ * Deterministic scenario resolution's checks, in seconds. The bundle holds every document to its contract (every SEJ source and edit to
+ * circuit maintenance's, every declaration's spec to the feature spec's, the taken file and the qualification by their bytes); then this
+ * holds what the design promises:
+ *
+ *   - the resolver is the research's rule: on the first revision, with the add an item obligation in scope, the five add controls are
+ *     proposed and the rest aren't, and its scenario claims the steps the qualification's projection claimed; every fixture reaches the
+ *     disposition it declares, and a fixture's twin with the declarations reversed reaches the same answer;
+ *   - every glyph the data names is one of the app's sprite;
+ *   - every scene: replayed as the player plays it, each part a beat names is on the screen at that beat (reached the way a person reaches
+ *     it), and every part the screen draws for pressing does something when pressed; the agent's words name only the facts the state has;
+ *     its narration is written to be heard (src/policy/video-production.json speech); a tie pressed opens on its drawing, over its ends;
+ *     it ends complete, at the state it declares (`ends`): every action it resolved retained, every step claimed or given its reason by
+ *     rule, the scenarios and digests it names; and on what it saves the person (the way before beside this way, worked out from its runs,
+ *     with the records behind it), and a scene that saves nothing fails;
+ *   - every need names beats that exist, and what meets a need is named once; every use case plays in a scene;
+ *   - nothing the data holds (an obligation, a scenario, a disposition, an act, a fixture, a revision, an action, a case, a change or a
+ *     glyph) is written in the design's code;
+ *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
+ *     design's say (circuit maintenance's js/fit.js), read from the sheets with no browser;
+ *   - the integration plans written for sfx-platform still hold (docs/integration).
+ *
+ *   node designs/sidefx-deterministic-scenario-resolution/scripts/check.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { bundle, DESIGN, DESIGNS } from './bundle.mjs';
+import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf, gainOf, ctx, fixtureRun } from '../js/view.js';
+import { measure, said } from '../../../scripts/video/speech.mjs';
+
+const ROOT = path.resolve(DESIGNS, '..');
+let n = 0;
+/** @type {string[]} */
+const failed = [];
+/** @param {any} cond @param {string} msg */
+const ok = (cond, msg) => { if (cond) n++; else failed.push(msg); };
+const t0 = Date.now();
+const D = bundle();
+n++;
+const R = ctx(D);
+
+// ---------------------------------------------------------------- the resolver is the research's rule
+{
+  const rev = D.project.revisions[0].id, first = D.obligations.obligations[0].id;
+  const s = { ...initial(D, Object.keys(D.scenes)[0]), rev, observed: [rev], resolved: [rev], inScope: [first], supplied: [], accepted: {} };
+  const res = R.resolution(s), doc = R.document(s);
+  const proposed = res.filter((/** @type {any} */ r) => r.disposition === D.ruleset.proposes).map((/** @type {any} */ r) => r.trigger.action).sort();
+  const measured = [...JSON.parse(fs.readFileSync(path.join(DESIGN, D.evidence.real.file), 'utf8')).matchedControls].sort();
+  ok(measured.length > 0 && JSON.stringify(proposed) === JSON.stringify(measured), `the resolver proposes ${proposed.join(', ')} where the qualification fitted ${measured.join(', ')}`);
+  ok(doc.coverage.claimed === D.qualification.coverage.claimed && doc.coverage.steps === D.qualification.coverage.steps, `the scenario claims ${doc.coverage.claimed} of ${doc.coverage.steps} steps where the qualification's projection claimed ${D.qualification.coverage.claimed} of ${D.qualification.coverage.steps}`);
+  for (const f of D.fixtures.fixtures) {
+    const r = fixtureRun(D, f);
+    ok(r.holds && !r.caught, `fixture ${f.id} reaches ${r.outcome ?? (r.caught ? `a refusal at ${r.caught.step}` : 'no outcome')}, not ${f.expect}`);
+    if (f.twin) { const t = D.fixtures.fixtures.find((/** @type {any} */ x) => x.id === f.twin), u = fixtureRun(D, t); ok(JSON.stringify(u.result?.ids) === JSON.stringify(r.result?.ids) && u.outcome === r.outcome, `fixture ${f.id} and its reversed twin answer differently`); }
+  }
+}
+
+// ---------------------------------------------------------------- glyphs are data the sprite holds
+const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+const sprite = new Set([...String(iconSprite().value ?? iconSprite()).matchAll(/id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));
+const glyphs = new Set();
+(function walk(/** @type {any} */ x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk); for (const [k, v] of Object.entries(x)) { if (k === 'glyph' && typeof v === 'string') glyphs.add(v); else walk(v); } })({ s: D.surface, o: D.obligations, d: D.dispositions, a: D.acts, p: D.project, sc: D.scenes, sh: D.shell.places, sb: D.shell.bar });
+for (const g of [...glyphs, ...Object.entries(D.glyphs).filter(([k]) => !k.startsWith('$')).map(([, v]) => v), ...D.look.camera.controls]) ok(sprite.has(g), `no glyph ${g} in the app's sprite`);
+
+// ---------------------------------------------------------------- every scene, replayed as the player plays it
+const speech = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/video-production.json'), 'utf8')).speech.rules;
+const beatIds = new Set();
+const kinds = new Set(D.project.reading.unassigned.map((/** @type {any} */ u) => u.kind));
+for (const [id, scene] of Object.entries(D.scenes)) {
+  const beats = beatsOf(scene);
+  for (const b of beats) beatIds.add(`${id}#${b.chapter}/${b.id}`);
+  const spoken = measure(beats, speech, (x) => said(x, { measured: true }));
+  ok(spoken.length === 0, `${id}: narration\n    ${spoken.map((x) => JSON.stringify(x)).join('\n    ')}`);
+  let s = initial(D, id);
+  const start = s;
+  for (const [k, b] of beats.entries()) {
+    s = begin(D, s, k);
+    if (b.agent) {
+      const t = s.said.at(-1), facts = factsOf(D, s);
+      for (const m of b.agent.says.matchAll(/\{([a-zA-Z_]+)\}/g)) ok(facts[m[1]] != null, `${id} ${b.id}: the agent names ${m[1]}, a fact the state doesn't have`);
+      ok(!/\{[a-zA-Z_]+\}/.test(t.says), `${id} ${b.id}: the agent's words keep a hole: ${t.says}`);
+      ok(b.do.some((/** @type {any} */ a) => a.turn), `${id} ${b.id}: an agent's beat takes its turn`);
+      for (const e of t.evidence) ok(e.value != null, `${id} ${b.id}: the agent rests on ${e.label}, which holds nothing`);
+    }
+    for (const a of b.do) {
+      const t = a.click ?? a.hover ?? a.type;
+      if (!t) continue;
+      if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
+      ok(targets(D, s).has(t) && shellHtml(D, s).includes(`data-t="${t}"`), `${id} beat ${k + 1} (${b.id}): ${t} is not on the screen`);
+      if (!targets(D, s).has(t)) break;
+      if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a));
+    }
+    // Every element the screen draws for pressing does something when pressed: what is displayed is selectable, and pressed shows its data.
+    // (The tab already open is the one press allowed to change nothing; the camera and the theme act on the page, not the state.)
+    const html = shellHtml(D, s);
+    for (const m of html.matchAll(/<(button|g|div|span|li)\b[^>]*?data-t="([^"]+)"[^>]*>/g)) {
+      const t = m[2].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      if (t === 'theme' || t.startsWith('cam:') || t.startsWith('input:') || /class="[^"]*\bseg-b[^"]*\bon\b/.test(m[0])) continue;
+      let after; try { after = apply(D, s, t); } catch (e) { ok(false, `${id} beat ${k + 1} (${b.id}): ${t} fails when pressed: ${/** @type {any} */ (e).message}`); continue; }
+      ok(JSON.stringify({ ...after, at: 0 }) !== JSON.stringify({ ...s, at: 0 }), `${id} beat ${k + 1} (${b.id}): ${t} changes nothing when pressed`);
+    }
+    // A tie pressed opens on its drawing, over its ends, each end its callout: a verification stands on the circuit.
+    if (s.tie && s.trigger && s.view === D.surface.views[0].id) {
+      const at = html.indexOf('class="lens sr-run sr-tiel'), lensHtml = at < 0 ? '' : html.slice(at), o = lensHtml.slice(lensHtml.indexOf('<g class="sr-tieon'));
+      ok(lensHtml.includes('<g class="sr-tieon') && o.split('<rect class="sr-call-end"').length - 1 === o.split('<foreignObject').length - 1 && o.includes('<foreignObject'), `${id} beat ${k + 1} (${b.id}): the tie pressed (${s.tie}) doesn't open on its drawing over its ends`);
+    }
+  }
+  // It ends where it says, complete: every action it resolved retained, every step accounted for.
+  const E = scene.ends ?? {};
+  ok(Object.keys(E).length > 0, `${id} declares where it ends`);
+  if (E.rev) ok(s.rev === E.rev, `${id} ends at ${s.rev}, not ${E.rev}`);
+  const res = s.resolved.includes(s.rev) ? R.resolution(s) : [];
+  for (const [a, want] of Object.entries(E.dispositions ?? {})) { const r = res.find((/** @type {any} */ x) => x.trigger.action === a); ok(r?.disposition === want, `${id} ends with ${a} at ${r?.disposition ?? 'never resolved'}, not ${want}`); }
+  for (const r of res) ok(r.disposition === D.ruleset.kept, `${id} ends with ${r.trigger.action} open at ${r.disposition}`);
+  const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
+  if (doc) {
+    ok(doc.coverage.claimed + doc.unassigned.reduce((k, /** @type {any} */ u) => k + u.steps, 0) === doc.coverage.steps && doc.unassigned.every((/** @type {any} */ u) => kinds.has(u.kind)), `${id} ends with a step neither claimed nor given its reason by rule`);
+    if (E.scenarios) ok(JSON.stringify(doc.scenarios.map((/** @type {any} */ x) => x.id).sort()) === JSON.stringify([...E.scenarios].sort()), `${id} ends with scenarios ${doc.scenarios.map((/** @type {any} */ x) => x.id).join(', ')}, not ${E.scenarios.join(', ')}`);
+    const d0 = start.resolved.includes(start.rev) ? R.document(start) : null;
+    if (E.semantic && d0) ok((doc.digests.semantic === d0.digests.semantic) === (E.semantic === 'same'), `${id} ends with its meaning ${E.semantic === 'same' ? 'moved' : 'unmoved'}`);
+    if (E.binding && d0) ok((doc.digests.binding === d0.digests.binding) === (E.binding === 'same'), `${id} ends with its binding ${E.binding === 'same' ? 'moved' : 'unmoved'}`);
+  }
+  if (E.fixtures) ok(s.ranFixtures && D.fixtures.fixtures.every((/** @type {any} */ f) => fixtureRun(D, f).holds), `${id} ends without every fixture holding`);
+  // It ends on what it saves the person, shown with the records behind it: the way before beside this way, and never nothing.
+  const g = gainOf(D, s);
+  ok(g && g.saved > 0 && g.before > g.here, `${id} saves nothing: ${JSON.stringify(g && { before: g.before, here: g.here })}`);
+  ok(s.focus === 'gain' && shellHtml(D, s).includes('class="sr-gain"'), `${id} doesn't end on what it saves, its records beside it`);
+}
+for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id}: no beat ${b}`);
+{
+  /** @type {Map<string, string>} */ const met = new Map();
+  for (const x of D.needs) for (const c of x.by) { ok(!met.has(c), `${c} meets ${met.get(c)} and ${x.id}`); met.set(c, x.id); }
+  for (const a of D.acts) ok(D.needs.some((/** @type {any} */ x) => x.by.includes(a.by)), `act ${a.id} is met by ${a.by}, which no need names`);
+}
+for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
+ok(Object.keys(D.scenes).every((id) => D.uses.some((/** @type {any} */ u) => u.scene === id)), 'every scene plays a use case');
+
+// ---------------------------------------------------------------- nothing the data holds is written in code
+// The design's code is what sfx-platform takes as its pattern: it names no obligation, scenario, disposition, act, fixture, revision, action,
+// case or change as a literal, and no glyph (each glyph is a role in data/glyphs.json). Each is read from the data.
+{
+  const ids = new Set([
+    ...D.obligations.obligations.flatMap((/** @type {any} */ o) => [o.id, o.intent.scenario, ...o.contracts.variants.map((/** @type {any} */ v) => v.outcome)]),
+    ...D.obligations.cases.map((/** @type {any} */ c) => c.id), ...D.obligations.supplied.map((/** @type {any} */ x) => x.id),
+    ...D.dispositions.dispositions.map((/** @type {any} */ x) => x.id), ...D.acts.map((/** @type {any} */ a) => a.id), ...D.fixtures.fixtures.map((/** @type {any} */ f) => f.id),
+    ...D.project.revisions.map((/** @type {any} */ r) => r.id), ...R.reading(D.project.revisions[0].id).triggers.map((/** @type {any} */ t) => t.action),
+    ...Object.keys(D.surface.changes), ...kinds,
+  ]);
+  /** @type {string[]} */ const found = [];
+  for (const f of ['js/view.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
+    fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n').forEach((l, i) => {
+      if (/^\s*(\/\/|\*)/.test(l)) return;
+      for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"/g)) { const v = m[1] ?? m[2]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }
+    });
+  }
+  const { glyphCheck } = await import(pathToFileURL(path.join(DESIGNS, 'circuit-maintenance/scripts/glyph-check.mjs')).href);
+  found.push(...await glyphCheck(DESIGN));
+  ok(found.length === 0, `nothing the data holds is written in the design's code:\n  ${found.join('\n  ')}`);
+}
+
+// ---------------------------------------------------------------- words stay inside what holds them, by contract
+{
+  const { fitFindings } = await import(pathToFileURL(path.join(DESIGNS, 'circuit-maintenance/js/fit.js')).href);
+  const shared = JSON.parse(fs.readFileSync(path.join(DESIGNS, 'circuit-maintenance/data/fit.json'), 'utf8')), own = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/fit.json'), 'utf8'));
+  const sheets = ['circuit-maintenance/styles/circuit.css', 'sidefx-deterministic-scenario-resolution/styles/sidefx-deterministic-scenario-resolution.css'].map((p) => ({ name: p, text: fs.readFileSync(path.join(DESIGNS, p), 'utf8') }));
+  const variables = [...Object.values(JSON.parse(fs.readFileSync(path.join(DESIGNS, 'circuit-maintenance/data/look.json'), 'utf8')).panels).flat(), ...D.look.panels].map((/** @type {any} */ p) => p.variable);
+  const found = fitFindings(sheets, { modes: shared.modes, boxes: [...shared.boxes, ...own.boxes] }, { variables });
+  ok(found.length === 0, `every box holds its words as data/fit.json says:\n  ${found.join('\n  ')}`);
+}
+
+// ---------------------------------------------------------------- the integration plans hold
+const coverage = path.join(ROOT, 'docs/integration/scripts/coverage.mjs');
+if (fs.existsSync(coverage)) { const { integrationHolds } = await import(pathToFileURL(coverage).href); ok(integrationHolds(), 'the integration plans written for sfx-platform hold (node docs/integration/scripts/coverage.mjs)'); }
+
+if (failed.length) { console.error(`${failed.length} checks fail:\n- ${failed.join('\n- ')}`); process.exit(1); }
+console.log(`${n} checks hold (${((Date.now() - t0) / 1000).toFixed(1)} s)`);

@@ -1,0 +1,192 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "ambiguous",
+ "use": "choose",
+ "title": "Settle a button two obligations both fit",
+ "about": "With the layout team's container obligation declared beside adding an item, the container button fits both on every facet. The resolver says ambiguous rather than guess, the person settles it once, and the choice is kept as the button's identity.",
+ "start": {
+  "view": "resolution",
+  "rev": "r1",
+  "observed": [
+   "r1"
+  ],
+  "inScope": [
+   "drawing.add-one-selected-item",
+   "drawing.add-one-container",
+   "drawing.restyle-selected-item",
+   "drawing.move-selected-item"
+  ],
+  "supplied": [
+   "restyle-binding"
+  ],
+  "dock": true
+ },
+ "chapters": [
+  {
+   "id": "read",
+   "title": "Read and resolve",
+   "beats": [
+    {
+     "id": "declared",
+     "by": "agent",
+     "say": "The layout team has declared its own obligation for adding a container. Now four declarations are in scope for the drawing project.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "contract",
+      "says": "{declarations} declarations are in scope. The layout team's covers adding a container, and I'll resolve the seven buttons against all four.",
+      "evidence": [
+       {
+        "kind": "declaration",
+        "of": "drawing.add-one-container"
+       }
+      ]
+     }
+    },
+    {
+     "id": "resolve",
+     "say": "Resolve scenarios runs the resolver again, through the kernel.",
+     "do": [
+      {
+       "click": "resolve"
+      }
+     ]
+    },
+    {
+     "id": "answers",
+     "by": "agent",
+     "say": "Six buttons are proposed, and one is ambiguous.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "derive",
+      "says": "{PROPOSED} buttons are proposed and {AMBIGUOUS} is ambiguous. The container button fits two obligations on every facet, so I won't pick one.",
+      "evidence": [
+       {
+        "kind": "dispositions"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "compare",
+   "title": "Compare the two",
+   "beats": [
+    {
+     "id": "container",
+     "say": "Press the container button. Its ties open on the first obligation it fits.",
+     "do": [
+      {
+       "click": "trigger:+ Container"
+      }
+     ]
+    },
+    {
+     "id": "input",
+     "say": "Tie three is the input. A container is a kind that adding an item accepts, so nothing here tells them apart.",
+     "do": [
+      {
+       "click": "tie:3"
+      }
+     ]
+    },
+    {
+     "id": "other",
+     "say": "Now the layout team's obligation. It fits on every tie as well.",
+     "do": [
+      {
+       "click": "cand:drawing.add-one-container"
+      }
+     ]
+    },
+    {
+     "id": "verdicts",
+     "by": "agent",
+     "say": "Both match, and the evidence can't decide between them.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "comparison",
+      "says": "Both obligations match on identity, policy, input and every case. Which one this button serves is your call, and I'll keep whatever you choose.",
+      "evidence": [
+       {
+        "kind": "verdicts"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "settle",
+   "title": "Settle it once",
+   "beats": [
+    {
+     "id": "choose",
+     "say": "Choose the layout team's obligation. It's kept as the button's identity, so the question doesn't come back.",
+     "do": [
+      {
+       "click": "choose:+ Container|drawing.add-one-container"
+      }
+     ]
+    },
+    {
+     "id": "accept",
+     "say": "Accept the other proposals, and every button stands retained.",
+     "do": [
+      {
+       "click": "accept"
+      }
+     ]
+    },
+    {
+     "id": "scenarios",
+     "say": "The document now holds four scenarios, adding a container among them.",
+     "do": [
+      {
+       "click": "view:scenarios"
+      }
+     ]
+    },
+    {
+     "id": "saves",
+     "say": "Here's what it saved, worked out from the runs it kept.",
+     "do": [
+      {
+       "click": "gain"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "rev": "r1",
+  "dispositions": {
+   "+ Rectangle": "RETAINED",
+   "+ Circle": "RETAINED",
+   "+ Triangle": "RETAINED",
+   "+ Diamond": "RETAINED",
+   "+ Container": "RETAINED",
+   "Paint it red": "RETAINED",
+   "Move right": "RETAINED"
+  },
+  "scenarios": [
+   "add-container",
+   "add-item",
+   "move-item",
+   "restyle-item"
+  ]
+ }
+}

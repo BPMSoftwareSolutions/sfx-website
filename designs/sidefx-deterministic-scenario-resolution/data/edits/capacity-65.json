@@ -1,0 +1,7 @@
+[
+ {
+  "source": "src-main-full",
+  "note": "The capacity check compares the drawing's count with 65 instead of 64. The step keeps its name, so every binding that names it still resolves.",
+  "step": {"name":"operate-4","expression":{"op":"object","fields":{"action":"operate","name":"<","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"operate-3.value.item"}}},{"op":"object","fields":{"item":65}}]}}},"provider":"embody"}
+ }
+]

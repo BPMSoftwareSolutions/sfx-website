@@ -1,0 +1,478 @@
+{
+ "$schema": "../contracts/fixtures.draft.schema.json",
+ "about": "The resolver's fixtures: the research's inventory cases (qualification/resolution.test.mjs), written in the six facets, its different-product case as a request the binding doesn't ask for; each a change to one action's facts and the declarations in scope, and every one with two declarations again in reverse order. Each holds only by reaching the disposition it declares, run through the catalogue's kernel; none is a refusal.",
+ "from": {
+  "file": "qualification/resolution.test.mjs",
+  "bytes": "sha256:be4372626b5e283f20a461a9eb1acec9f0225827d94ca57d9ece2df84adb1681"
+ },
+ "project": "shop",
+ "facts": {
+  "action": "Reserve",
+  "namespace": "inventory",
+  "scope": "store",
+  "invocation": "reserve",
+  "policy": "stock-policy.v2",
+  "effects": [
+   "stock-hold"
+  ],
+  "inventoryComplete": true,
+  "observations": {
+   "available": {
+    "change": "one-hold",
+    "request": "sku-1"
+   },
+   "empty": {
+    "change": "unchanged",
+    "request": null
+   }
+  },
+  "revision": "sha256:test-2",
+  "evidenceRevision": "sha256:test-2"
+ },
+ "declarations": {
+  "stock": {
+   "id": "inventory.stock.reserve",
+   "title": "Reserve stock",
+   "glyph": "archive",
+   "kept": "estate",
+   "spec": {
+    "id": "inventory.reserve.v1",
+    "title": "Reserve stock for an order",
+    "story": {
+     "as": "a store",
+     "want": "to hold one unit for an order",
+     "soThat": "it isn't sold twice"
+    },
+    "input": {
+     "contract": "stock-request.v1",
+     "fields": [
+      {
+       "name": "sku",
+       "type": "string",
+       "says": "The item to hold.",
+       "schema": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "reserve-requested",
+     "responsibility": "Hold one unit, or say none is left."
+    },
+    "outcomeContract": "reservation.v1",
+    "outcomes": [
+     {
+      "id": "held",
+      "classification": "success",
+      "says": "One unit is held."
+     },
+     {
+      "id": "none",
+      "classification": null,
+      "says": "Nothing is left to hold."
+     }
+    ],
+    "providers": [],
+    "scenarios": [
+     {
+      "id": "reserve",
+      "title": "Reserve stock",
+      "given": [
+       "A store with stock."
+      ],
+      "when": [
+       "An order asks for one unit."
+      ],
+      "then": [
+       "One unit is held, or none is left."
+      ]
+     }
+    ],
+    "levels": []
+   },
+   "identity": {
+    "namespace": "inventory",
+    "feature": "inventory.reserve.v1",
+    "owner": "stores",
+    "version": 1,
+    "lifecycle": "active",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "reserve",
+    "event": "reserve-requested",
+    "consumer": "a store",
+    "product": "reservation.v1"
+   },
+   "contracts": {
+    "input": "stock-request.v1",
+    "request": "sku",
+    "variants": [
+     {
+      "outcome": "held",
+      "id": "held",
+      "label": "Held",
+      "classification": "success",
+      "change": "one-hold",
+      "says": "One unit held."
+     },
+     {
+      "outcome": "none",
+      "id": "none",
+      "label": "None left",
+      "classification": "refusal",
+      "change": "unchanged",
+      "says": "Stock unchanged."
+     }
+    ],
+    "invariants": [
+     "Never hold more than is in stock."
+    ]
+   },
+   "policies": {
+    "scope": "store",
+    "invocation": "reserve",
+    "policy": "stock-policy.v2",
+    "allowed": [
+     "stock-hold"
+    ],
+    "required": [
+     "stock-hold"
+    ],
+    "permissions": "Holds stock only."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "available",
+      "variant": "held"
+     },
+     {
+      "case": "empty",
+      "variant": "none"
+     }
+    ],
+    "request": "available"
+   },
+   "bindings": [
+    {
+     "project": "shop",
+     "since": "r1",
+     "by": "the stores team",
+     "requests": {
+      "Reserve": "sku-1"
+     },
+     "operations": [
+      {
+       "id": "hold",
+       "label": "Hold a unit",
+       "glyph": "archive",
+       "does": "Hold one unit.",
+       "receives": true
+      }
+     ]
+    }
+   ]
+  },
+  "order": {
+   "id": "inventory.order.reserve",
+   "identity": {
+    "namespace": "inventory",
+    "feature": "inventory.order-reserve.v1",
+    "owner": "orders",
+    "version": 1,
+    "lifecycle": "active",
+    "revision": 1
+   }
+  }
+ },
+ "fixtures": [
+  {
+   "id": "unique",
+   "label": "One complete match is only a proposal",
+   "facts": {},
+   "declarations": [
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "PROPOSED"
+  },
+  {
+   "id": "no-profile",
+   "label": "No declaration in scope",
+   "facts": {},
+   "declarations": [],
+   "expect": "NO_PROFILE"
+  },
+  {
+   "id": "missing-case",
+   "label": "A case not observed",
+   "facts": {
+    "observations": {
+     "available": {
+      "change": "one-hold",
+      "request": "sku-1"
+     }
+    }
+   },
+   "declarations": [
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "INCOMPLETE"
+  },
+  {
+   "id": "open-competitor",
+   "label": "A competitor not fully observed blocks a unique match",
+   "facts": {},
+   "declarations": [
+    {
+     "as": "stock"
+    },
+    {
+     "as": "order",
+     "change": {
+      "evidence": {
+       "cases": [
+        {
+         "case": "available",
+         "variant": "held"
+        },
+        {
+         "case": "empty",
+         "variant": "none"
+        },
+        {
+         "case": "partial",
+         "variant": "none"
+        }
+       ],
+       "request": "available"
+      }
+     }
+    }
+   ],
+   "expect": "INCOMPLETE"
+  },
+  {
+   "id": "open-competitor-reversed",
+   "label": "A competitor not fully observed blocks a unique match, in reverse order",
+   "facts": {},
+   "declarations": [
+    {
+     "as": "order",
+     "change": {
+      "evidence": {
+       "cases": [
+        {
+         "case": "available",
+         "variant": "held"
+        },
+        {
+         "case": "empty",
+         "variant": "none"
+        },
+        {
+         "case": "partial",
+         "variant": "none"
+        }
+       ],
+       "request": "available"
+      }
+     }
+    },
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "INCOMPLETE",
+   "twin": "open-competitor"
+  },
+  {
+   "id": "competitor",
+   "label": "A second matching declaration is ambiguity",
+   "facts": {},
+   "declarations": [
+    {
+     "as": "stock"
+    },
+    {
+     "as": "order"
+    }
+   ],
+   "expect": "AMBIGUOUS"
+  },
+  {
+   "id": "competitor-reversed",
+   "label": "A second matching declaration is ambiguity, in reverse order",
+   "facts": {},
+   "declarations": [
+    {
+     "as": "order"
+    },
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "AMBIGUOUS",
+   "twin": "competitor"
+  },
+  {
+   "id": "undeclared-effect",
+   "label": "An effect no declaration allows",
+   "facts": {
+    "effects": [
+     "stock-hold",
+     "charge"
+    ]
+   },
+   "declarations": [
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "NO_MATCH"
+  },
+  {
+   "id": "effects-unknown",
+   "label": "Effects no rule classes leave no claim",
+   "facts": {
+    "inventoryComplete": false
+   },
+   "declarations": [
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "INCOMPLETE"
+  },
+  {
+   "id": "other-policy",
+   "label": "A different policy",
+   "facts": {
+    "policy": "stock-policy.v3"
+   },
+   "declarations": [
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "NO_MATCH"
+  },
+  {
+   "id": "other-revision",
+   "label": "Evidence of another revision",
+   "facts": {
+    "revision": "sha256:test-3"
+   },
+   "declarations": [
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "STALE"
+  },
+  {
+   "id": "kept",
+   "label": "An accepted identity is kept",
+   "facts": {
+    "accepted": "inventory.stock.reserve"
+   },
+   "declarations": [
+    {
+     "as": "stock"
+    },
+    {
+     "as": "order"
+    }
+   ],
+   "expect": "RETAINED"
+  },
+  {
+   "id": "kept-reversed",
+   "label": "An accepted identity is kept, in reverse order",
+   "facts": {
+    "accepted": "inventory.stock.reserve"
+   },
+   "declarations": [
+    {
+     "as": "order"
+    },
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "RETAINED",
+   "twin": "kept"
+  },
+  {
+   "id": "contradicted",
+   "label": "No fallback from a contradicted accepted identity",
+   "facts": {
+    "accepted": "inventory.stock.reserve"
+   },
+   "declarations": [
+    {
+     "as": "order"
+    }
+   ],
+   "expect": "CONFLICT"
+  },
+  {
+   "id": "repeated",
+   "label": "A repeated identity is an invalid rule set",
+   "facts": {},
+   "declarations": [
+    {
+     "as": "stock"
+    },
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "INVALID_RULESET"
+  },
+  {
+   "id": "names",
+   "label": "Names, helper counts and presentation weigh nothing",
+   "facts": {
+    "caption": "new",
+    "port": "process",
+    "colour": "new",
+    "helpers": 224
+   },
+   "declarations": [
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "PROPOSED"
+  },
+  {
+   "id": "wrong-request",
+   "label": "A request the binding doesn't ask for",
+   "facts": {
+    "observations": {
+     "available": {
+      "change": "one-hold",
+      "request": "sku-9"
+     },
+     "empty": {
+      "change": "unchanged",
+      "request": null
+     }
+    }
+   },
+   "declarations": [
+    {
+     "as": "stock"
+    }
+   ],
+   "expect": "NO_MATCH"
+  }
+ ]
+}

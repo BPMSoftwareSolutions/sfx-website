@@ -1,0 +1,107 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "rules",
+ "use": "rules",
+ "title": "Prove the resolver on its fixtures",
+ "about": "The resolver is one capability written as SEJ and run by the catalogue's kernel. Its fixtures are the research's inventory cases in the six facets; each holds only by reaching the disposition it declares, and the same declarations in reverse order reach the same answer.",
+ "start": {
+  "view": "rules",
+  "rev": "r1",
+  "dock": true
+ },
+ "chapters": [
+  {
+   "id": "read",
+   "title": "The resolver",
+   "beats": [
+    {
+     "id": "open",
+     "by": "agent",
+     "say": "The rules view opens on the resolver itself, with its circuit and the fixtures it's proven on.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "checklist",
+      "says": "The resolver is one capability written as SEJ. Its {fixtures} fixtures are the research's inventory cases in the six facets, some of them in both orders."
+     }
+    },
+    {
+     "id": "run",
+     "say": "Run the fixtures, and each one runs through the kernel. It holds only by reaching the answer it declares.",
+     "do": [
+      {
+       "click": "fixtures"
+      }
+     ]
+    },
+    {
+     "id": "held",
+     "by": "agent",
+     "say": "Every fixture holds, each at the answer it declares.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "check-circle",
+      "says": "Every fixture reached the disposition it declares, and none of them passed by being refused.",
+      "evidence": [
+       {
+        "kind": "fixtures"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "title": "Order doesn't matter",
+   "beats": [
+    {
+     "id": "open-competitor",
+     "say": "Press the fixture where a second declaration is still open. It's incomplete, because one of that declaration's cases hasn't been observed.",
+     "do": [
+      {
+       "click": "fixture:open-competitor"
+      }
+     ]
+    },
+    {
+     "id": "reversed",
+     "say": "Its twin lists the same declarations in reverse order, and the answer's the same.",
+     "do": [
+      {
+       "click": "fixture:open-competitor-reversed"
+      }
+     ]
+    },
+    {
+     "id": "step",
+     "say": "Press the disposition step. Its expression is the order the answers are tried in, written once for every project.",
+     "do": [
+      {
+       "click": "part:operation:disposition"
+      }
+     ]
+    },
+    {
+     "id": "saves",
+     "say": "Here's what it saved, worked out from the runs it kept.",
+     "do": [
+      {
+       "click": "gain"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "fixtures": true
+ }
+}

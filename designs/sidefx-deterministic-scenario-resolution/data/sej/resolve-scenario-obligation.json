@@ -1,0 +1,1517 @@
+{
+ "id": "resolve-scenario-obligation",
+ "intent": "Resolve which declared obligation one public action of a project serves, from the action's behavioral facts and the declarations in scope, by rule: every facet compared, no score, every disposition explicit.",
+ "given": [
+  {
+   "name": "facts",
+   "type": "object",
+   "schema": {
+    "type": "object",
+    "description": "The action's behavioral facts at one revision: its identity, the effects its circuits reach, whether every effect was classified, what each discriminating case observed, and the revision its evidence belongs to."
+   }
+  },
+  {
+   "name": "declarations",
+   "type": "array",
+   "schema": {
+    "type": "array",
+    "description": "The behavioral feature obligations in scope, each in its six facets: identity, intent, contracts, policies, evidence and bindings."
+   }
+  },
+  {
+   "name": "project",
+   "type": "string",
+   "schema": {
+    "type": "string",
+    "description": "The project whose bindings are read."
+   }
+  }
+ ],
+ "named": [
+  {
+   "id": "in-order",
+   "expression": {
+    "op": "map",
+    "from": {
+     "op": "path",
+     "path": ""
+    },
+    "as": "x",
+    "value": {
+     "op": "find",
+     "from": {
+      "op": "path",
+      "path": ""
+     },
+     "as": "y",
+     "where": {
+      "op": "equals",
+      "left": {
+       "op": "length",
+       "value": {
+        "op": "filter",
+        "from": {
+         "op": "path",
+         "path": ""
+        },
+        "as": "z",
+        "where": {
+         "op": "greater-than",
+         "left": {
+          "op": "path",
+          "from": "y",
+          "path": ""
+         },
+         "right": {
+          "op": "path",
+          "from": "z",
+          "path": ""
+         }
+        }
+       }
+      },
+      "right": {
+       "op": "path",
+       "from": "xIndex",
+       "path": ""
+      }
+     }
+    }
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "rules",
+   "expression": {
+    "op": "map",
+    "from": {
+     "op": "path",
+     "path": "declarations"
+    },
+    "as": "d",
+    "value": {
+     "op": "let",
+     "bindings": {
+      "b": {
+       "op": "find",
+       "from": {
+        "op": "path",
+        "from": "d",
+        "path": "bindings"
+       },
+       "as": "b",
+       "where": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "from": "b",
+         "path": "project"
+        },
+        "right": {
+         "op": "path",
+         "path": "project"
+        }
+       }
+      }
+     },
+     "value": {
+      "op": "object",
+      "fields": {
+       "id": {
+        "op": "path",
+        "from": "d",
+        "path": "id"
+       },
+       "namespace": {
+        "op": "path",
+        "from": "d",
+        "path": "identity.namespace"
+       },
+       "scope": {
+        "op": "path",
+        "from": "d",
+        "path": "policies.scope"
+       },
+       "invocation": {
+        "op": "path",
+        "from": "d",
+        "path": "policies.invocation"
+       },
+       "policy": {
+        "op": "path",
+        "from": "d",
+        "path": "policies.policy"
+       },
+       "allowed": {
+        "op": "path",
+        "from": "d",
+        "path": "policies.allowed"
+       },
+       "required": {
+        "op": "path",
+        "from": "d",
+        "path": "policies.required"
+       },
+       "expect": {
+        "op": "map",
+        "from": {
+         "op": "path",
+         "from": "d",
+         "path": "evidence.cases"
+        },
+        "as": "c",
+        "value": {
+         "op": "object",
+         "fields": {
+          "case": {
+           "op": "path",
+           "from": "c",
+           "path": "case"
+          },
+          "change": {
+           "op": "lookup",
+           "value": {
+            "op": "find",
+            "from": {
+             "op": "path",
+             "from": "d",
+             "path": "contracts.variants"
+            },
+            "as": "v",
+            "where": {
+             "op": "equals",
+             "left": {
+              "op": "path",
+              "from": "v",
+              "path": "id"
+             },
+             "right": {
+              "op": "path",
+              "from": "c",
+              "path": "variant"
+             }
+            }
+           },
+           "path": "change"
+          }
+         }
+        }
+       },
+       "requestCase": {
+        "op": "path",
+        "from": "d",
+        "path": "evidence.request"
+       },
+       "request": {
+        "op": "lookup",
+        "value": {
+         "op": "lookup",
+         "value": {
+          "op": "path",
+          "from": "b",
+          "path": ""
+         },
+         "path": "requests"
+        },
+        "path": {
+         "op": "path",
+         "path": "facts.action"
+        }
+       },
+       "accepts": {
+        "op": "lookup",
+        "value": {
+         "op": "find",
+         "from": {
+          "op": "path",
+          "from": "d",
+          "path": "spec.input.fields"
+         },
+         "as": "f",
+         "where": {
+          "op": "equals",
+          "left": {
+           "op": "path",
+           "from": "f",
+           "path": "name"
+          },
+          "right": {
+           "op": "path",
+           "from": "d",
+           "path": "contracts.request"
+          }
+         }
+        },
+        "path": "schema"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "valid",
+   "expression": {
+    "op": "every",
+    "as": "k",
+    "where": {
+     "op": "path",
+     "from": "k",
+     "path": ""
+    },
+    "from": {
+     "op": "array",
+     "items": [
+      {
+       "op": "equals",
+       "left": {
+        "op": "length",
+        "value": {
+         "op": "unique",
+         "value": {
+          "op": "map",
+          "from": {
+           "op": "path",
+           "path": "rules"
+          },
+          "as": "r",
+          "value": {
+           "op": "path",
+           "from": "r",
+           "path": "id"
+          }
+         }
+        }
+       },
+       "right": {
+        "op": "length",
+        "value": {
+         "op": "path",
+         "path": "rules"
+        }
+       }
+      },
+      {
+       "op": "every",
+       "from": {
+        "op": "path",
+        "path": "rules"
+       },
+       "as": "r",
+       "where": {
+        "op": "every",
+        "from": {
+         "op": "path",
+         "from": "r",
+         "path": "required"
+        },
+        "as": "q",
+        "where": {
+         "op": "includes",
+         "in": {
+          "op": "path",
+          "from": "r",
+          "path": "allowed"
+         },
+         "value": {
+          "op": "path",
+          "from": "q",
+          "path": ""
+         }
+        }
+       }
+      },
+      {
+       "op": "every",
+       "from": {
+        "op": "path",
+        "path": "rules"
+       },
+       "as": "r",
+       "where": {
+        "op": "greater-than",
+        "left": {
+         "op": "length",
+         "value": {
+          "op": "path",
+          "from": "r",
+          "path": "expect"
+         }
+        },
+        "right": 0
+       }
+      },
+      {
+       "op": "every",
+       "from": {
+        "op": "path",
+        "path": "rules"
+       },
+       "as": "r",
+       "where": {
+        "op": "every",
+        "from": {
+         "op": "path",
+         "from": "r",
+         "path": "expect"
+        },
+        "as": "e",
+        "where": {
+         "op": "if",
+         "when": {
+          "op": "equals",
+          "left": {
+           "op": "path",
+           "from": "e",
+           "path": "change"
+          },
+          "right": null
+         },
+         "then": false,
+         "else": true
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "revisioned",
+   "expression": {
+    "op": "every",
+    "as": "k",
+    "where": {
+     "op": "path",
+     "from": "k",
+     "path": ""
+    },
+    "from": {
+     "op": "array",
+     "items": [
+      {
+       "op": "if",
+       "when": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "path": "facts.revision"
+        },
+        "right": null
+       },
+       "then": false,
+       "else": true
+      },
+      {
+       "op": "if",
+       "when": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "path": "facts.evidenceRevision"
+        },
+        "right": null
+       },
+       "then": false,
+       "else": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "fresh",
+   "expression": {
+    "op": "structural-equals",
+    "left": {
+     "op": "path",
+     "path": "facts.revision"
+    },
+    "right": {
+     "op": "path",
+     "path": "facts.evidenceRevision"
+    }
+   }
+  },
+  {
+   "name": "complete",
+   "expression": {
+    "op": "every",
+    "as": "k",
+    "where": {
+     "op": "path",
+     "from": "k",
+     "path": ""
+    },
+    "from": {
+     "op": "array",
+     "items": [
+      {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "facts.inventoryComplete"
+       },
+       "right": true
+      },
+      {
+       "op": "equals",
+       "left": {
+        "op": "type",
+        "value": {
+         "op": "path",
+         "path": "facts.effects"
+        }
+       },
+       "right": "array"
+      },
+      {
+       "op": "equals",
+       "left": {
+        "op": "type",
+        "value": {
+         "op": "path",
+         "path": "facts.observations"
+        }
+       },
+       "right": "object"
+      },
+      {
+       "op": "every",
+       "from": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "path": "facts.namespace"
+         },
+         {
+          "op": "path",
+          "path": "facts.scope"
+         },
+         {
+          "op": "path",
+          "path": "facts.invocation"
+         },
+         {
+          "op": "path",
+          "path": "facts.policy"
+         }
+        ]
+       },
+       "as": "f",
+       "where": {
+        "op": "equals",
+        "left": {
+         "op": "type",
+         "value": {
+          "op": "path",
+          "from": "f",
+          "path": ""
+         }
+        },
+        "right": "string"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "candidates",
+   "expression": {
+    "op": "map",
+    "from": {
+     "op": "path",
+     "path": "rules"
+    },
+    "as": "r",
+    "value": {
+     "op": "object",
+     "fields": {
+      "id": {
+       "op": "path",
+       "from": "r",
+       "path": "id"
+      },
+      "identity": {
+       "op": "every",
+       "as": "k",
+       "where": {
+        "op": "path",
+        "from": "k",
+        "path": ""
+       },
+       "from": {
+        "op": "array",
+        "items": [
+         {
+          "op": "equals",
+          "left": {
+           "op": "path",
+           "from": "r",
+           "path": "namespace"
+          },
+          "right": {
+           "op": "path",
+           "path": "facts.namespace"
+          }
+         },
+         {
+          "op": "equals",
+          "left": {
+           "op": "path",
+           "from": "r",
+           "path": "scope"
+          },
+          "right": {
+           "op": "path",
+           "path": "facts.scope"
+          }
+         },
+         {
+          "op": "equals",
+          "left": {
+           "op": "path",
+           "from": "r",
+           "path": "invocation"
+          },
+          "right": {
+           "op": "path",
+           "path": "facts.invocation"
+          }
+         }
+        ]
+       }
+      },
+      "policy": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "from": "r",
+        "path": "policy"
+       },
+       "right": {
+        "op": "path",
+        "path": "facts.policy"
+       }
+      },
+      "effects": {
+       "op": "every",
+       "as": "k",
+       "where": {
+        "op": "path",
+        "from": "k",
+        "path": ""
+       },
+       "from": {
+        "op": "array",
+        "items": [
+         {
+          "op": "every",
+          "from": {
+           "op": "path",
+           "path": "facts.effects"
+          },
+          "as": "e",
+          "where": {
+           "op": "includes",
+           "in": {
+            "op": "path",
+            "from": "r",
+            "path": "allowed"
+           },
+           "value": {
+            "op": "path",
+            "from": "e",
+            "path": ""
+           }
+          }
+         },
+         {
+          "op": "every",
+          "from": {
+           "op": "path",
+           "from": "r",
+           "path": "required"
+          },
+          "as": "q",
+          "where": {
+           "op": "includes",
+           "in": {
+            "op": "path",
+            "path": "facts.effects"
+           },
+           "value": {
+            "op": "path",
+            "from": "q",
+            "path": ""
+           }
+          }
+         }
+        ]
+       }
+      },
+      "cases": {
+       "op": "map",
+       "from": {
+        "op": "path",
+        "from": "r",
+        "path": "expect"
+       },
+       "as": "c",
+       "value": {
+        "op": "let",
+        "bindings": {
+         "o": {
+          "op": "lookup",
+          "value": {
+           "op": "lookup",
+           "value": {
+            "op": "path",
+            "path": "facts.observations"
+           },
+           "path": {
+            "op": "path",
+            "from": "c",
+            "path": "case"
+           }
+          },
+          "path": "change"
+         }
+        },
+        "value": {
+         "op": "object",
+         "fields": {
+          "case": {
+           "op": "path",
+           "from": "c",
+           "path": "case"
+          },
+          "expected": {
+           "op": "path",
+           "from": "c",
+           "path": "change"
+          },
+          "observed": {
+           "op": "path",
+           "from": "o",
+           "path": ""
+          },
+          "verdict": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "path",
+             "from": "o",
+             "path": ""
+            },
+            "right": null
+           },
+           "then": "unknown",
+           "else": {
+            "op": "if",
+            "when": {
+             "op": "equals",
+             "left": {
+              "op": "path",
+              "from": "o",
+              "path": ""
+             },
+             "right": {
+              "op": "path",
+              "from": "c",
+              "path": "change"
+             }
+            },
+            "then": "satisfied",
+            "else": "contradicted"
+           }
+          }
+         }
+        }
+       }
+      },
+      "input": {
+       "op": "let",
+       "bindings": {
+        "want": {
+         "op": "path",
+         "from": "r",
+         "path": "request"
+        },
+        "got": {
+         "op": "lookup",
+         "value": {
+          "op": "lookup",
+          "value": {
+           "op": "path",
+           "path": "facts.observations"
+          },
+          "path": {
+           "op": "path",
+           "from": "r",
+           "path": "requestCase"
+          }
+         },
+         "path": "request"
+        },
+        "allows": {
+         "op": "let",
+         "bindings": {
+          "en": {
+           "op": "lookup",
+           "value": {
+            "op": "path",
+            "from": "r",
+            "path": "accepts"
+           },
+           "path": "enum"
+          },
+          "co": {
+           "op": "lookup",
+           "value": {
+            "op": "path",
+            "from": "r",
+            "path": "accepts"
+           },
+           "path": "const"
+          }
+         },
+         "value": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "from": "en",
+             "path": ""
+            }
+           },
+           "right": "array"
+          },
+          "then": {
+           "op": "includes",
+           "in": {
+            "op": "path",
+            "from": "en",
+            "path": ""
+           },
+           "value": {
+            "op": "path",
+            "from": "got",
+            "path": ""
+           }
+          },
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "from": "co",
+              "path": ""
+             }
+            },
+            "right": "null"
+           },
+           "then": true,
+           "else": {
+            "op": "equals",
+            "left": {
+             "op": "path",
+             "from": "co",
+             "path": ""
+            },
+            "right": {
+             "op": "path",
+             "from": "got",
+             "path": ""
+            }
+           }
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "expected": {
+          "op": "path",
+          "from": "want",
+          "path": ""
+         },
+         "observed": {
+          "op": "path",
+          "from": "got",
+          "path": ""
+         },
+         "verdict": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {
+            "op": "path",
+            "from": "got",
+            "path": ""
+           },
+           "right": null
+          },
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "path",
+             "from": "want",
+             "path": ""
+            },
+            "right": null
+           },
+           "then": "unbound",
+           "else": "unknown"
+          },
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "path",
+             "from": "want",
+             "path": ""
+            },
+            "right": null
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "path",
+             "from": "allows",
+             "path": ""
+            },
+            "then": "unbound",
+            "else": "contradicted"
+           },
+           "else": {
+            "op": "if",
+            "when": {
+             "op": "equals",
+             "left": {
+              "op": "path",
+              "from": "want",
+              "path": ""
+             },
+             "right": {
+              "op": "path",
+              "from": "got",
+              "path": ""
+             }
+            },
+            "then": "satisfied",
+            "else": "contradicted"
+           }
+          }
+         },
+         "allows": {
+          "op": "path",
+          "from": "allows",
+          "path": ""
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "verdicts",
+   "expression": {
+    "op": "map",
+    "from": {
+     "op": "path",
+     "path": "candidates"
+    },
+    "as": "c",
+    "value": {
+     "op": "object",
+     "fields": {
+      "id": {
+       "op": "path",
+       "from": "c",
+       "path": "id"
+      },
+      "verdict": {
+       "op": "if",
+       "when": {
+        "op": "every",
+        "as": "k",
+        "where": {
+         "op": "path",
+         "from": "k",
+         "path": ""
+        },
+        "from": {
+         "op": "array",
+         "items": [
+          {
+           "op": "path",
+           "from": "c",
+           "path": "identity"
+          },
+          {
+           "op": "path",
+           "from": "c",
+           "path": "policy"
+          },
+          {
+           "op": "path",
+           "from": "c",
+           "path": "effects"
+          }
+         ]
+        }
+       },
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "some",
+         "as": "k",
+         "where": {
+          "op": "path",
+          "from": "k",
+          "path": ""
+         },
+         "from": {
+          "op": "array",
+          "items": [
+           {
+            "op": "some",
+            "from": {
+             "op": "path",
+             "from": "c",
+             "path": "cases"
+            },
+            "as": "x",
+            "where": {
+             "op": "equals",
+             "left": {
+              "op": "path",
+              "from": "x",
+              "path": "verdict"
+             },
+             "right": "contradicted"
+            }
+           },
+           {
+            "op": "equals",
+            "left": {
+             "op": "path",
+             "from": "c",
+             "path": "input.verdict"
+            },
+            "right": "contradicted"
+           }
+          ]
+         }
+        },
+        "then": "contradicted",
+        "else": {
+         "op": "if",
+         "when": {
+          "op": "some",
+          "as": "k",
+          "where": {
+           "op": "path",
+           "from": "k",
+           "path": ""
+          },
+          "from": {
+           "op": "array",
+           "items": [
+            {
+             "op": "some",
+             "from": {
+              "op": "path",
+              "from": "c",
+              "path": "cases"
+             },
+             "as": "x",
+             "where": {
+              "op": "equals",
+              "left": {
+               "op": "path",
+               "from": "x",
+               "path": "verdict"
+              },
+              "right": "unknown"
+             }
+            },
+            {
+             "op": "includes",
+             "in": {
+              "op": "literal",
+              "value": [
+               "unknown",
+               "unbound"
+              ]
+             },
+             "value": {
+              "op": "path",
+              "from": "c",
+              "path": "input.verdict"
+             }
+            }
+           ]
+          }
+         },
+         "then": "unknown",
+         "else": "match"
+        }
+       },
+       "else": "outside"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "matches",
+   "expression": {
+    "op": "call",
+    "target": "in-order",
+    "value": {
+     "op": "map",
+     "from": {
+      "op": "filter",
+      "from": {
+       "op": "path",
+       "path": "verdicts"
+      },
+      "as": "v",
+      "where": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "from": "v",
+        "path": "verdict"
+       },
+       "right": "match"
+      }
+     },
+     "as": "v",
+     "value": {
+      "op": "path",
+      "from": "v",
+      "path": "id"
+     }
+    }
+   }
+  },
+  {
+   "name": "unknown",
+   "expression": {
+    "op": "call",
+    "target": "in-order",
+    "value": {
+     "op": "map",
+     "from": {
+      "op": "filter",
+      "from": {
+       "op": "path",
+       "path": "verdicts"
+      },
+      "as": "v",
+      "where": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "from": "v",
+        "path": "verdict"
+       },
+       "right": "unknown"
+      }
+     },
+     "as": "v",
+     "value": {
+      "op": "path",
+      "from": "v",
+      "path": "id"
+     }
+    }
+   }
+  },
+  {
+   "name": "accepted",
+   "expression": {
+    "op": "path",
+    "path": "facts.accepted"
+   }
+  },
+  {
+   "name": "disposition",
+   "expression": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "length",
+      "value": {
+       "op": "path",
+       "path": "rules"
+      }
+     },
+     "right": 0
+    },
+    "then": "NO_PROFILE",
+    "else": {
+     "op": "if",
+     "when": {
+      "op": "path",
+      "path": "revisioned"
+     },
+     "then": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "path": "fresh"
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "complete"
+       },
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "path": "valid"
+        },
+        "then": {
+         "op": "if",
+         "when": {
+          "op": "equals",
+          "left": {
+           "op": "path",
+           "path": "accepted"
+          },
+          "right": null
+         },
+         "then": {
+          "op": "if",
+          "when": {
+           "op": "greater-than",
+           "left": {
+            "op": "length",
+            "value": {
+             "op": "path",
+             "path": "matches"
+            }
+           },
+           "right": 1
+          },
+          "then": "AMBIGUOUS",
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "greater-than",
+            "left": {
+             "op": "length",
+             "value": {
+              "op": "path",
+              "path": "unknown"
+             }
+            },
+            "right": 0
+           },
+           "then": "INCOMPLETE",
+           "else": {
+            "op": "if",
+            "when": {
+             "op": "equals",
+             "left": {
+              "op": "length",
+              "value": {
+               "op": "path",
+               "path": "matches"
+              }
+             },
+             "right": 1
+            },
+            "then": "PROPOSED",
+            "else": "NO_MATCH"
+           }
+          }
+         },
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "includes",
+           "in": {
+            "op": "path",
+            "path": "matches"
+           },
+           "value": {
+            "op": "path",
+            "path": "accepted"
+           }
+          },
+          "then": "RETAINED",
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "includes",
+            "in": {
+             "op": "path",
+             "path": "unknown"
+            },
+            "value": {
+             "op": "path",
+             "path": "accepted"
+            }
+           },
+           "then": "INCOMPLETE",
+           "else": "CONFLICT"
+          }
+         }
+        },
+        "else": "INVALID_RULESET"
+       },
+       "else": "INCOMPLETE"
+      },
+      "else": "STALE"
+     },
+     "else": "INCOMPLETE"
+    }
+   }
+  },
+  {
+   "name": "ids",
+   "expression": {
+    "op": "if",
+    "when": {
+     "op": "includes",
+     "in": {
+      "op": "literal",
+      "value": [
+       "NO_PROFILE",
+       "INVALID_RULESET",
+       "STALE",
+       "NO_MATCH"
+      ]
+     },
+     "value": {
+      "op": "path",
+      "path": "disposition"
+     }
+    },
+    "then": {
+     "op": "literal",
+     "value": []
+    },
+    "else": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "accepted"
+      },
+      "right": null
+     },
+     "then": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "disposition"
+       },
+       "right": "INCOMPLETE"
+      },
+      "then": {
+       "op": "call",
+       "target": "in-order",
+       "value": {
+        "op": "flat-map",
+        "from": {
+         "op": "array",
+         "items": [
+          {
+           "op": "path",
+           "path": "unknown"
+          },
+          {
+           "op": "path",
+           "path": "matches"
+          }
+         ]
+        },
+        "as": "g",
+        "value": {
+         "op": "path",
+         "from": "g",
+         "path": ""
+        }
+       }
+      },
+      "else": {
+       "op": "path",
+       "path": "matches"
+      }
+     },
+     "else": {
+      "op": "array",
+      "items": [
+       {
+        "op": "path",
+        "path": "accepted"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "result",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "disposition": {
+      "op": "path",
+      "path": "disposition"
+     },
+     "ids": {
+      "op": "path",
+      "path": "ids"
+     },
+     "candidates": {
+      "op": "path",
+      "path": "candidates"
+     },
+     "verdicts": {
+      "op": "path",
+      "path": "verdicts"
+     }
+    }
+   }
+  }
+ ],
+ "outcomes": [
+  {
+   "id": "PROPOSED",
+   "classification": "success",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "disposition"
+    },
+    "right": "PROPOSED"
+   }
+  },
+  {
+   "id": "RETAINED",
+   "classification": "success",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "disposition"
+    },
+    "right": "RETAINED"
+   }
+  },
+  {
+   "id": "AMBIGUOUS",
+   "classification": null,
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "disposition"
+    },
+    "right": "AMBIGUOUS"
+   }
+  },
+  {
+   "id": "INCOMPLETE",
+   "classification": null,
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "disposition"
+    },
+    "right": "INCOMPLETE"
+   }
+  },
+  {
+   "id": "NO_MATCH",
+   "classification": null,
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "disposition"
+    },
+    "right": "NO_MATCH"
+   }
+  },
+  {
+   "id": "CONFLICT",
+   "classification": null,
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "disposition"
+    },
+    "right": "CONFLICT"
+   }
+  },
+  {
+   "id": "STALE",
+   "classification": null,
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "disposition"
+    },
+    "right": "STALE"
+   }
+  },
+  {
+   "id": "INVALID_RULESET",
+   "classification": "failure",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "disposition"
+    },
+    "right": "INVALID_RULESET"
+   }
+  },
+  {
+   "id": "NO_PROFILE",
+   "classification": "failure",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "disposition"
+    },
+    "right": "NO_PROFILE"
+   }
+  }
+ ]
+}
