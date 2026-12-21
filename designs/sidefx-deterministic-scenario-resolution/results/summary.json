@@ -1,0 +1,518 @@
+{
+  "scope": "Offline qualification of one draft feature, seven controls and three contexts. No live acceptance, catalogue run or publication.",
+  "platform": "6f74cd01a3070a4b7ced1f6dbafcc5ac37e09961",
+  "revisionAsReported": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+  "rawBytes": "sha256:9f4aa7adadebd6a0855b0af87ecb117f28df054c9808f3528b544b30cb0cb547",
+  "moduleDigest": "sha256:fe8360473f0b2427c3ebc759565587b1cb5f4ac2cac76b18455073132629a2ea",
+  "featureDigest": "sha256:f09127c369333916dc475a2cd160864b0c0176194b507eaa420693f639ad4b13",
+  "profileDigest": "sha256:732af4d82df791b7d0fd1380dc4a448486abcad667b57b68d124c236032b7a8c",
+  "trialDigest": "sha256:4dcf0fce82c7e076790a53f7d0302bf15b134f86e741445a3f2f1ce8e75dc161",
+  "ruleDigest": "sha256:b695fea0e73e2936da9e655cd882455543f302b97cce6df10ffff9db4557723c",
+  "domDigest": "sha256:b61fc7166b04d4c26fe0772a8a5ed1149b63ea7cde5f0c92bfbe5e955df97e2b",
+  "candidateDigest": "sha256:6bd26b51e930031995ffeccf6c323e7dc36809c6e01bcca9f1d97f7ed89deb51",
+  "checks": [
+    "All seven button controls checked on three inputs each. Five share the addition behavior and independently match the requested kind.",
+    "Changing display text leaves the behavior match intact. Changing the locator requires a fresh input binding.",
+    "An ambiguous classification stays unresolved in either rule order.",
+    "Missing profile, missing observation and wrong requested kind each block the binding.",
+    "Static source scope for the four operations agrees with the observed button paths. Reverse discovery order has no effect.",
+    "The platform reads the native draft, covers all steps as bound or explicitly unassigned, and projects four Event operations and three outcome counters.",
+    "All 15 native fixture inputs reran in fresh simulated windows and their raw observations matched. No live verifier dispositions are assigned.",
+    "An isolated capacity change leaves the source index and every named range intact but adds a 65th item. The behavior check rejects it.",
+    "Completion is distinct from fulfillment. Readback probe completions are excluded from the Event."
+  ],
+  "coverage": {
+    "steps": 778,
+    "claimed": 213,
+    "unassigned": 565
+  },
+  "matchedControls": [
+    "+ Circle",
+    "+ Container",
+    "+ Diamond",
+    "+ Rectangle",
+    "+ Triangle"
+  ],
+  "outsideProfile": [
+    "Move right",
+    "Paint it red"
+  ],
+  "counterexample": {
+    "testOnly": true,
+    "change": "capacity 64 to 65",
+    "sameSourceIndex": true,
+    "oldRangeNamesStillResolve": true,
+    "observation": {
+      "eventRoot": "src-main-on-line-225",
+      "eventSources": [
+        "src-index-each-line-20",
+        "src-index-sel",
+        "src-index-set-attrs",
+        "src-main-full",
+        "src-main-make",
+        "src-main-make-shape",
+        "src-main-on-line-225",
+        "src-main-place",
+        "src-main-select",
+        "src-main-shape"
+      ],
+      "outer": "RETURNED",
+      "probeSources": [
+        "src-main-each-line-192",
+        "src-main-save-drawing"
+      ],
+      "eventCompletions": 18,
+      "probeCompletions": 66,
+      "before": 64,
+      "after": 65,
+      "addedKind": "Circle",
+      "change": "insert-one-and-select"
+    }
+  },
+  "observed": [
+    {
+      "control": "+ Circle",
+      "measurements": {
+        "room": {
+          "eventRoot": "src-main-on-line-225",
+          "eventSources": [
+            "src-index-each-line-20",
+            "src-index-sel",
+            "src-index-set-attrs",
+            "src-main-full",
+            "src-main-make",
+            "src-main-make-shape",
+            "src-main-on-line-225",
+            "src-main-place",
+            "src-main-select",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 18,
+          "probeCompletions": 65,
+          "before": 63,
+          "after": 64,
+          "addedKind": "Circle",
+          "change": "insert-one-and-select"
+        },
+        "full": {
+          "eventRoot": "src-main-on-line-225",
+          "eventSources": [
+            "src-main-full",
+            "src-main-on-line-225",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 65,
+          "before": 64,
+          "after": 64,
+          "addedKind": null,
+          "change": "preserve-and-report-capacity"
+        },
+        "drag": {
+          "eventRoot": "src-main-on-line-225",
+          "eventSources": [
+            "src-main-full",
+            "src-main-on-line-225",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 1,
+          "change": "preserve-during-gesture"
+        }
+      }
+    },
+    {
+      "control": "+ Container",
+      "measurements": {
+        "room": {
+          "eventRoot": "src-main-on-line-228",
+          "eventSources": [
+            "src-index-each-line-20",
+            "src-index-sel",
+            "src-index-set-attrs",
+            "src-main-container",
+            "src-main-full",
+            "src-main-make",
+            "src-main-make-container",
+            "src-main-on-line-228",
+            "src-main-place",
+            "src-main-select"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 43,
+          "probeCompletions": 65,
+          "before": 63,
+          "after": 64,
+          "addedKind": "Container",
+          "change": "insert-one-and-select"
+        },
+        "full": {
+          "eventRoot": "src-main-on-line-228",
+          "eventSources": [
+            "src-main-container",
+            "src-main-full",
+            "src-main-on-line-228"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 65,
+          "before": 64,
+          "after": 64,
+          "addedKind": null,
+          "change": "preserve-and-report-capacity"
+        },
+        "drag": {
+          "eventRoot": "src-main-on-line-228",
+          "eventSources": [
+            "src-main-container",
+            "src-main-full",
+            "src-main-on-line-228"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 1,
+          "change": "preserve-during-gesture"
+        }
+      }
+    },
+    {
+      "control": "+ Diamond",
+      "measurements": {
+        "room": {
+          "eventRoot": "src-main-on-line-227",
+          "eventSources": [
+            "src-index-each-line-20",
+            "src-index-sel",
+            "src-index-set-attrs",
+            "src-main-full",
+            "src-main-make",
+            "src-main-make-shape",
+            "src-main-on-line-227",
+            "src-main-place",
+            "src-main-select",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 18,
+          "probeCompletions": 65,
+          "before": 63,
+          "after": 64,
+          "addedKind": "Diamond",
+          "change": "insert-one-and-select"
+        },
+        "full": {
+          "eventRoot": "src-main-on-line-227",
+          "eventSources": [
+            "src-main-full",
+            "src-main-on-line-227",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 65,
+          "before": 64,
+          "after": 64,
+          "addedKind": null,
+          "change": "preserve-and-report-capacity"
+        },
+        "drag": {
+          "eventRoot": "src-main-on-line-227",
+          "eventSources": [
+            "src-main-full",
+            "src-main-on-line-227",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 1,
+          "change": "preserve-during-gesture"
+        }
+      }
+    },
+    {
+      "control": "+ Rectangle",
+      "measurements": {
+        "room": {
+          "eventRoot": "src-main-on-line-224",
+          "eventSources": [
+            "src-index-each-line-20",
+            "src-index-sel",
+            "src-index-set-attrs",
+            "src-main-full",
+            "src-main-make",
+            "src-main-make-shape",
+            "src-main-on-line-224",
+            "src-main-place",
+            "src-main-select",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 22,
+          "probeCompletions": 65,
+          "before": 63,
+          "after": 64,
+          "addedKind": "Rectangle",
+          "change": "insert-one-and-select"
+        },
+        "full": {
+          "eventRoot": "src-main-on-line-224",
+          "eventSources": [
+            "src-main-full",
+            "src-main-on-line-224",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 65,
+          "before": 64,
+          "after": 64,
+          "addedKind": null,
+          "change": "preserve-and-report-capacity"
+        },
+        "drag": {
+          "eventRoot": "src-main-on-line-224",
+          "eventSources": [
+            "src-main-full",
+            "src-main-on-line-224",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 1,
+          "change": "preserve-during-gesture"
+        }
+      }
+    },
+    {
+      "control": "+ Triangle",
+      "measurements": {
+        "room": {
+          "eventRoot": "src-main-on-line-226",
+          "eventSources": [
+            "src-index-each-line-20",
+            "src-index-sel",
+            "src-index-set-attrs",
+            "src-main-full",
+            "src-main-make",
+            "src-main-make-shape",
+            "src-main-on-line-226",
+            "src-main-place",
+            "src-main-select",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 18,
+          "probeCompletions": 65,
+          "before": 63,
+          "after": 64,
+          "addedKind": "Triangle",
+          "change": "insert-one-and-select"
+        },
+        "full": {
+          "eventRoot": "src-main-on-line-226",
+          "eventSources": [
+            "src-main-full",
+            "src-main-on-line-226",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 65,
+          "before": 64,
+          "after": 64,
+          "addedKind": null,
+          "change": "preserve-and-report-capacity"
+        },
+        "drag": {
+          "eventRoot": "src-main-on-line-226",
+          "eventSources": [
+            "src-main-full",
+            "src-main-on-line-226",
+            "src-main-shape"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 1,
+          "change": "preserve-during-gesture"
+        }
+      }
+    },
+    {
+      "control": "Move right",
+      "measurements": {
+        "room": {
+          "eventRoot": "src-main-nudge",
+          "eventSources": [
+            "src-index-sel",
+            "src-index-translate",
+            "src-main-nudge"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 64,
+          "before": 63,
+          "after": 63,
+          "addedKind": null,
+          "change": "other"
+        },
+        "full": {
+          "eventRoot": "src-main-nudge",
+          "eventSources": [
+            "src-index-sel",
+            "src-index-translate",
+            "src-main-nudge"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 65,
+          "before": 64,
+          "after": 64,
+          "addedKind": null,
+          "change": "other"
+        },
+        "drag": {
+          "eventRoot": "src-main-nudge",
+          "eventSources": [
+            "src-index-sel",
+            "src-index-translate",
+            "src-main-nudge"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 3,
+          "probeCompletions": 1,
+          "change": "other"
+        }
+      }
+    },
+    {
+      "control": "Paint it red",
+      "measurements": {
+        "room": {
+          "eventRoot": "src-main-on-line-229",
+          "eventSources": [
+            "src-index-each-line-20",
+            "src-index-sel",
+            "src-index-set-attrs",
+            "src-main-on-line-229"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 4,
+          "probeCompletions": 64,
+          "before": 63,
+          "after": 63,
+          "addedKind": null,
+          "change": "other"
+        },
+        "full": {
+          "eventRoot": "src-main-on-line-229",
+          "eventSources": [
+            "src-index-each-line-20",
+            "src-index-sel",
+            "src-index-set-attrs",
+            "src-main-on-line-229"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-each-line-192",
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 4,
+          "probeCompletions": 65,
+          "before": 64,
+          "after": 64,
+          "addedKind": null,
+          "change": "other"
+        },
+        "drag": {
+          "eventRoot": "src-main-on-line-229",
+          "eventSources": [
+            "src-index-each-line-20",
+            "src-index-sel",
+            "src-index-set-attrs",
+            "src-main-on-line-229"
+          ],
+          "outer": "RETURNED",
+          "probeSources": [
+            "src-main-save-drawing"
+          ],
+          "eventCompletions": 4,
+          "probeCompletions": 1,
+          "change": "other"
+        }
+      }
+    }
+  ]
+}

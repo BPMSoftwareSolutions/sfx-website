@@ -1,0 +1,26 @@
+{
+ "profile":"drawing.item-addition.v1",
+ "status":"EXAMPLE_ONLY",
+ "intentSource":"feature-spec.json",
+ "ownership":{"namespace":"drawing","feature":"drawing.add-item.v1","version":1,"lifecycle":"draft","scenario":"add-item","event":"item-requested","obligation":"drawing.add-one-selected-item"},
+ "admission":{"scope":"local-test-only","effect":"drawing.update","provider":"embody","contract":"drawing.edit-local.v1","permissions":"no external writes","rateLimit":"not specified for this local test","compliance":"not specified for this local test"},
+ "result":{"contract":"drawing.add-item-result.v1","variants":[
+   {"feature":"added","id":"added","classification":"success","label":"Item added"},
+   {"feature":"at_capacity","id":"at-capacity","classification":"refusal","label":"Drawing full"},
+   {"feature":"drag_active","id":"drag-active","classification":"refusal","label":"Drag active"}
+ ]},
+ "entry":"src/main.js",
+ "adapter":{"snapshot":"saveDrawing","restore":"openDrawing","itemSelector":"[data-name]","captionSelector":"svg text","width":7,"kind":0,"identity":1,"selected":6,"capacityCaption":"Drawing full (64 items)"},
+ "requestKinds":{"+ Circle":"Circle","+ Rectangle":"Rectangle","+ Container":"Container","+ Diamond":"Diamond","+ Triangle":"Triangle"},
+ "expectedEffects":[
+   {"when":"room","change":"insert-one-and-select","variant":"added"},
+   {"when":"full","change":"preserve-and-report-capacity","variant":"at-capacity"},
+   {"when":"drag","change":"preserve-during-gesture","variant":"drag-active"}
+ ],
+ "operations":[
+   {"id":"receive","label":"Receive request","does":"Receive the control activation for the requested item."},
+   {"id":"check","label":"Check availability","does":"Check capacity and the active gesture before creating an item."},
+   {"id":"create","label":"Create item","does":"Build the item and attach it to its layer."},
+   {"id":"position","label":"Position and select","does":"Set the initial position and select the new item."}
+ ]
+}

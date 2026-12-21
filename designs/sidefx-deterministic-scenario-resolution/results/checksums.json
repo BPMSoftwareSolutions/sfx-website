@@ -1,0 +1,32 @@
+{
+  "local": {
+    "README.md": "sha256:da3c1596d936b4d0406a0546f89d7df4fa55eab606e5081cbf903a019599e771",
+    "dom.mjs": "sha256:b61fc7166b04d4c26fe0772a8a5ed1149b63ea7cde5f0c92bfbe5e955df97e2b",
+    "feature-spec.json": "sha256:ed1d6b2e98350a89bd3ca7ee025a88045f02b17657c588091675c35a2e7dd120",
+    "profile.json": "sha256:c47279d1d2cde7f5c39827b2fe5749e7b8e3140a47ee15525e583618079679e7",
+    "resolution.mjs": "sha256:b695fea0e73e2936da9e655cd882455543f302b97cce6df10ffff9db4557723c",
+    "resolution.test.mjs": "sha256:be4372626b5e283f20a461a9eb1acec9f0225827d94ca57d9ece2df84adb1681",
+    "results/add-item.feature": "sha256:2ee967ffc48a4ab1e60fc4f7ebe42e45b9ee5cdfb7987ead125b3e9a50ffe7cb",
+    "results/qualification.json": "sha256:4f6f48876545dc0cf5bde2525c6dcdecb6d5e0b4248dc11292662f7490381200",
+    "results/summary.json": "sha256:bb9d6a001fbe085263393724dad2e91957aac0802d25f1ddb00b28c877ce7511",
+    "trial.mjs": "sha256:4dcf0fce82c7e076790a53f7d0302bf15b134f86e741445a3f2f1ce8e75dc161"
+  },
+  "platform": {
+    "kernel/js/controller.js": "sha256:e88513ca2e31c8d676c2508a090b3e25ac8a15f6a8b1c1b209aba16a9a2ab049",
+    "kernel/js/kernel.js": "sha256:1e3e02d4a75b27ab2de4da9928bb7bfb8ba9a64a30ae318efe3fb343720ac8ee",
+    "kernel/js/page-policy.js": "sha256:7b2c1efd003089bb7247becf610c95702cd2e088c19f4465293ed4f49cac3aee",
+    "kernel/js/operators.js": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
+    "agent/js/operators.js": "sha256:5cbfc9564980417402a80e16741d83364d629b25e64828866936b5225fc1a0fd",
+    "kernel/data/kernel.json": "sha256:eaa95a9c7e3cc24f42d2f319fb2786079b41ffe0d97a6576efa22e732a052974",
+    "sej/contracts/feature-spec.schema.json": "sha256:c36faa4dd966648eb4e850a7b858ae8dbaac7ef45c899c04942f76677c67ed1f",
+    "agent/frontend/contracts/project-scenarios.schema.json": "sha256:c1c9d165c1f175dbaf54a5639b9e81cf8742a28ffac482b9dc343912507b3a7e",
+    "contract-check.js": "sha256:a9906c5a9533952f5bce1ce7165ba72eba60f638c11a281af733eb14a06f2ad2",
+    "agent/js/scenarios.js": "sha256:a563197b431ab6ceb4516fe756eb3239d7fde9f72018b331cb8fbef4876b67fb",
+    "sej/js/declaration.js": "sha256:865c79e669fa92ae672dafc4cbce86f52dc8f8283f5405c94c181a71c29a1449",
+    "sej/js/model.js": "sha256:6ad73cfe151fe432133fa29ad91b2e12cc15a3de0ed3aff5f4b20b810e6329fb",
+    "sej/js/sej.js": "sha256:704c61b8d4d426f0555a056818dea99bb93381ed5303a09c70f50063f7254e9d",
+    "sej/js/schema.js": "sha256:f2ad987e39a06f70bb3201160e90856854a9c5e0eb48743e0133e04e9f5885d2",
+    "sej/js/feature.js": "sha256:10b46f8f28f45d0a969e9cce457611c87d86ccadbb626171690df05dc5cf6d83",
+    "kernel/js/project-page.js": "sha256:045d00d1e63a366a7be262e27a897cec59239f0ee7a352f6bec16a4f365964ca"
+  }
+}

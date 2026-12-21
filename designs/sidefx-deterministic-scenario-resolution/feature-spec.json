@@ -1,0 +1,22 @@
+{
+  "id":"drawing.add-item.v1",
+  "title":"Add an item to a drawing",
+  "status":"proposed-for-review",
+  "story":{"as":"an editor","want":"to add one item of the chosen kind","soThat":"I can work on it immediately"},
+  "purpose":"Create one selected item in an editable drawing, respecting capacity and active gestures.",
+  "input":{"contract":"drawing.add-item-request.v1","fields":[
+    {"name":"drawing","type":"array","says":"The current ordered list of items.","schema":{"type":"array","maxItems":64}},
+    {"name":"kind","type":"string","says":"The requested item kind.","schema":{"type":"string","enum":["Rectangle","Circle","Triangle","Diamond","Container"]}},
+    {"name":"dragActive","type":"boolean","says":"Whether the editor is handling a drag.","schema":{"type":"boolean"}}
+  ]},
+  "event":{"id":"item-requested","responsibility":"Create and select one item of the requested kind."},
+  "outcomeContract":"drawing.add-item-result.v1",
+  "outcomes":[
+    {"id":"added","classification":"success","says":"A single new item of the requested kind is selected."},
+    {"id":"at_capacity","classification":null,"says":"The drawing is unchanged and its capacity is reported."},
+    {"id":"drag_active","classification":null,"says":"The active gesture prevents an addition."}
+  ],
+  "providers":[{"id":"embody","step":"apply","kind":"platform","says":"Realize the page operations in the page kernel."}],
+  "scenarios":[{"id":"add-item","title":"Add an item","given":["A drawing and a requested kind."],"when":["The user requests that kind."],"then":["The editor returns one addition result with a disposition."]}],
+  "levels":[]
+}
