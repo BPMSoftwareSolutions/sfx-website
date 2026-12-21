@@ -119,7 +119,7 @@ body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
    visits an overlay (solid where it went, dashed where it is only proposed), and the unresolved boundary a band of pills beneath. */
 .sr-asm .est-t { font-size: 22px; }
 .sr-asm .chip.on .chip-box { stroke: var(--blue); stroke-width: 3; }
-.sr-asm .chip.end-read { --tone: var(--ink3); }
+.sr-asm .chip.end-src { --tone: var(--ink3); }
 .sr-asm .chip.end-null { --tone: var(--amber); }
 .sr-asm .chip:not([data-t]) { cursor: default; }
 .sr-wire { cursor: pointer; }
@@ -165,3 +165,8 @@ body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .sr-tierow > .sr-obs { flex: 1 1 auto; padding: 0; }
 .sr-tierow > .sr-cam { flex: none; margin-left: auto; }
 .lens-head .opts .sr-revs { height: auto; }
+
+/* The dock's turns hold their width: a long line of evidence (a digest, a path) scrolls in its own block, never widens the dock. */
+.sr-dock .rp-list { grid-template-columns: minmax(0, 1fr); }
+.sr-dock .rp-item, .sr-dock .rp-item > *, .sr-dock .sr-ev { min-width: 0; }
+.sr-dock .sr-q { overflow-wrap: anywhere; }

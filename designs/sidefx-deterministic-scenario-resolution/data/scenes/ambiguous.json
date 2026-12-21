@@ -2,10 +2,10 @@
  "$schema": "../../contracts/scene.draft.schema.json",
  "id": "ambiguous",
  "use": "choose",
- "title": "Settle a button two obligations both fit",
- "about": "With the layout team's container obligation declared beside adding an item, the container button fits both on every facet. The resolver says ambiguous rather than guess, the person settles it once, and the choice is kept as the button's identity.",
+ "title": "Settle an ambiguous action once",
+ "about": "The layout team declares its own obligation for adding a container. The container button now fits two obligations on every facet, so the resolver answers ambiguous and leaves it on the boundary. The choice is made once, kept as the button's identity, and the assembly gains its chip.",
  "start": {
-  "view": "resolution",
+  "view": "assembly",
   "rev": "r1",
   "observed": [
    "r1"
@@ -28,13 +28,13 @@
    "beats": [
     {
      "id": "declared",
-     "by": "agent",
-     "say": "The layout team has declared its own obligation for adding a container. Now four declarations are in scope for the drawing project.",
+     "say": "The layout team has declared its own obligation for adding a container. Now four declarations are in scope for the same seven buttons.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
       "glyph": "contract",
       "says": "{declarations} declarations are in scope. The layout team's covers adding a container, and I'll resolve the seven buttons against all four.",
@@ -57,13 +57,13 @@
     },
     {
      "id": "answers",
-     "by": "agent",
-     "say": "Six buttons are proposed, and one is ambiguous.",
+     "say": "Six buttons are proposed, and one stays on the boundary as ambiguous.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
       "glyph": "derive",
       "says": "{PROPOSED} buttons are proposed and {AMBIGUOUS} is ambiguous. The container button fits two obligations on every facet, so I won't pick one.",
@@ -78,11 +78,11 @@
   },
   {
    "id": "compare",
-   "title": "Compare the two",
+   "title": "Compare both",
    "beats": [
     {
      "id": "container",
-     "say": "Press the container button. Its ties open on the first obligation it fits.",
+     "say": "Press the container button on the boundary. Its ties open on the first chip it fits.",
      "do": [
       {
        "click": "trigger:+ Container"
@@ -109,13 +109,13 @@
     },
     {
      "id": "verdicts",
-     "by": "agent",
      "say": "Both match, and the evidence can't decide between them.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
       "glyph": "comparison",
       "says": "Both obligations match on identity, policy, input and every case. Which one this button serves is your call, and I'll keep whatever you choose.",
@@ -130,7 +130,7 @@
   },
   {
    "id": "settle",
-   "title": "Settle it once",
+   "title": "Settle it",
    "beats": [
     {
      "id": "choose",
@@ -152,10 +152,10 @@
     },
     {
      "id": "scenarios",
-     "say": "The document now holds four scenarios, adding a container among them.",
+     "say": "The assembly now holds a chip for adding a container beside the others.",
      "do": [
       {
-       "click": "view:scenarios"
+       "click": "top"
       }
      ]
     },
@@ -185,8 +185,12 @@
   "scenarios": [
    "add-container",
    "add-item",
+   "capture-drawing",
    "move-item",
-   "restyle-item"
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "write-project-file"
   ]
  }
 }

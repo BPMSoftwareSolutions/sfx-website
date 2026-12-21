@@ -2,10 +2,10 @@
  "$schema": "../../contracts/scene.draft.schema.json",
  "id": "counterexample",
  "use": "conflict",
- "title": "Catch a change that breaks an accepted scenario",
- "about": "A revision raises the drawing's capacity. Five buttons now conflict with the obligation they were accepted for, and nothing is replaced silently: the full drawing's case is the counterexample, on the scenario's circuit. The change is reverted, and the evidence kept for that digest answers it without observing again.",
+ "title": "Catch a change that contradicts an accepted scenario",
+ "about": "A revision changes what adding an item does at capacity. Observed again, five buttons conflict with the obligation they were accepted for, and the full case is a counterexample run on the chip. The next revision reverts the change, its SEJ the same as the first, and the evidence kept for that digest answers it.",
  "start": {
-  "view": "resolution",
+  "view": "assembly",
   "rev": "r1",
   "observed": [
    "r1"
@@ -39,23 +39,23 @@
    "beats": [
     {
      "id": "landed",
-     "by": "agent",
      "say": "A new revision of the drawing project lands. Its code changed, so the evidence from the first revision doesn't count for it.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
-      "glyph": "history",
-      "press": [
-       "land:r2"
-      ],
+      "glyph": "revision",
       "says": "{revision} landed with a new digest, so every answer is stale until its buttons are observed again.",
       "evidence": [
        {
         "kind": "edit"
        }
+      ],
+      "press": [
+       "land:r2"
       ]
      }
     },
@@ -70,13 +70,13 @@
     },
     {
      "id": "answers",
-     "by": "agent",
      "say": "Five buttons conflict with what they were accepted for.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
       "glyph": "derive",
       "says": "{CONFLICT} buttons conflict with the obligation they were accepted for, and {RETAINED} still hold. Nothing was replaced.",
@@ -91,11 +91,11 @@
   },
   {
    "id": "find",
-   "title": "Find what broke",
+   "title": "Find the counterexample",
    "beats": [
     {
      "id": "circle",
-     "say": "Press the Circle button. It's tied on adding an item again, and one tie is red.",
+     "say": "Press the Circle button on the boundary. It's tied on adding an item again, and one tie is red.",
      "do": [
       {
        "click": "trigger:+ Circle"
@@ -104,7 +104,7 @@
     },
     {
      "id": "full",
-     "say": "Tie five is the full drawing. The declaration expects the drawing kept at capacity, but the button added one more item.",
+     "say": "Tie five is the full drawing. The declaration expects the drawing kept at capacity, but the button added one more.",
      "do": [
       {
        "click": "tie:5"
@@ -112,29 +112,11 @@
      ]
     },
     {
-     "id": "cell",
-     "say": "That cell is the research's own counterexample, measured on the page, not simulated.",
-     "do": [
-      {
-       "click": "case:+ Circle|full"
-      }
-     ]
-    },
-    {
-     "id": "scenario",
-     "say": "Open adding an item on the scenarios view.",
-     "do": [
-      {
-       "click": "scenario:add-item"
-      }
-     ]
-    },
-    {
      "id": "run",
-     "say": "Its full case runs through the page kernel and reaches the wrong outcome. That's the counterexample, drawn where it broke.",
+     "say": "Run the full case on the chip. It goes through the page kernel and reaches the wrong outcome. That's the counterexample, drawn where it happens.",
      "do": [
       {
-       "click": "case:add-item|full"
+       "click": "run:full"
       }
      ]
     }
@@ -142,27 +124,27 @@
   },
   {
    "id": "repair",
-   "title": "Repair and reuse",
+   "title": "Repair it",
    "beats": [
     {
      "id": "revert",
-     "by": "agent",
      "say": "The capacity change is reverted in the next revision.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
-      "glyph": "history",
-      "press": [
-       "land:r3"
-      ],
+      "glyph": "digest",
       "says": "{revision} landed, and its SEJ matches the first revision's digest. The evidence kept for that digest answers it, so nothing is observed again.",
       "evidence": [
        {
         "kind": "digests"
        }
+      ],
+      "press": [
+       "land:r3"
       ]
      }
     },
@@ -171,7 +153,7 @@
      "say": "Every button is retained again, on evidence it didn't have to gather twice.",
      "do": [
       {
-       "click": "view:resolution"
+       "click": "tile:resolution"
       }
      ]
     },
@@ -200,8 +182,12 @@
   },
   "scenarios": [
    "add-item",
+   "capture-drawing",
    "move-item",
-   "restyle-item"
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "write-project-file"
   ]
  }
 }

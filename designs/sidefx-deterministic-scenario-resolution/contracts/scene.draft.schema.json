@@ -46,8 +46,7 @@
     },
     "view": {
      "enum": [
-      "resolution",
-      "scenarios",
+      "assembly",
       "rules"
      ]
     },
@@ -109,6 +108,16 @@
     },
     "ranFixtures": {
      "type": "boolean"
+    },
+    "members": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     },
+     "uniqueItems": true,
+     "description": "The members the assembly declares at the start, where they differ from data/assembly.json's."
     }
    }
   },
@@ -246,7 +255,9 @@
                "declaration",
                "binding",
                "followed",
-               "fixtures"
+               "fixtures",
+               "assembly",
+               "trace"
               ]
              },
              "of": {

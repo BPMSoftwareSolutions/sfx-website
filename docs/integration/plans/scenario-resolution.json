@@ -8,7 +8,7 @@
   "coding-agent",
   "frontend-kernel"
  ],
- "about": "Deterministic scenario resolution, three views of the board in Project code: Resolution, each public action beside the obligations in scope at the resolver's explicit answer, tied facet by facet on its scenario circuit; Scenarios, today's board drawn from the document the resolution writes, bound by content, with its two digests; and Rules, the resolver run on its fixtures. A model only words labels. The design's scenes are its acceptance, replayed against the board's step and captured in both clients and themes.",
+ "about": "Deterministic scenario resolution in Project code: a converted project opens on its circuit assembly, every scenario and declared member the ontology's canonical chip with typed calls and an unresolved boundary, recorded runs overlaid on a stable topology, and granularity a drill-down on the chip from OA3 to OA8. Each action is answered by rule, never by a model; Rules runs the resolver on its fixtures. The design's scenes are its acceptance, replayed and captured in both clients and themes.",
  "kernels": {
   "design": "circuit-maintenance",
   "file": "data/kernels.json"
@@ -21,7 +21,7 @@
    "circuits": true,
    "page": "live-circuit/circuit/agent/js/ide.js",
    "stylesheet": "live-circuit/circuit/agent/frontend.css",
-   "reach": "Coding agent in the rail, a project opened in Project code, then Resolution, Scenarios or Rules in the board's view bar, the board given the whole view. Each scene opens on the revision, view and project its start names.",
+   "reach": "Coding agent in the rail, a project opened in Project code, then Assembly or Rules in the view bar, the board given the whole view. Each scene opens on the revision, view and project its start names.",
    "panels": [
     {
      "design": "sidefx-deterministic-scenario-resolution",
@@ -50,6 +50,7 @@
     "wording",
     "resolution",
     "document",
+    "assembly",
     "acts",
     "taken",
     "scene",
@@ -69,7 +70,7 @@
   "file": "data/needs.json",
   "pointer": "/needs",
   "scenes": "/beats",
-  "heading": "8. Where each need lands",
+  "heading": "11. Where each need lands",
   "by": {
    "pointer": "/by",
    "column": "Met by"
@@ -261,6 +262,43 @@
   "panels": {
    "map": "scenario-resolution",
    "value": "/totals/panels",
+   "form": "word"
+  },
+  "steps": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "qualification/results/summary.json",
+   "value": "/coverage/steps",
+   "form": "digits"
+  },
+  "levels": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/surface.json",
+   "count": "/levels",
+   "form": "word"
+  },
+  "level-codes": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/surface.json",
+   "list": "/levels",
+   "key": "code",
+   "form": "codes"
+  },
+  "members": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/assembly.json",
+   "count": "/members",
+   "form": "word"
+  },
+  "member-ids": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/assembly.json",
+   "list": "/members",
+   "form": "codes"
+  },
+  "traces": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "assembly-review/observations.json",
+   "count": "/traces",
    "form": "word"
   }
  }

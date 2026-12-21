@@ -2,10 +2,10 @@
  "$schema": "../../contracts/scene.draft.schema.json",
  "id": "resolve",
  "use": "resolve",
- "title": "Resolve a project's scenarios by rule",
- "about": "The drawing project's seven buttons, resolved against the obligations in scope by the catalogue's rule set: five proposed for adding an item, one incomplete until its binding is supplied, one with no match until its obligation is declared. Then the scenarios document, its wording turned off with the meaning unchanged, and accepted.",
+ "title": "Resolve a project into its circuit assembly",
+ "about": "The drawing project opens as Project code draws it today, a circuit for each function. Resolve scenarios answers every button by rule and opens the assembly: canonical chips, typed calls, and the unresolved boundary beneath. One button's resolution is tied on its chip, the open ones settled, the wording turned off with the meaning unchanged, and the proposals accepted.",
  "start": {
-  "view": "resolution",
+  "view": "assembly",
   "rev": "r1",
   "observed": [
    "r1"
@@ -23,16 +23,16 @@
    "beats": [
     {
      "id": "found",
-     "by": "agent",
-     "say": "The drawing project's first revision is open. Its triggers are read by rule, and the ones a person presses are its seven buttons.",
+     "say": "The drawing project's first revision opens the way Project code draws it today. That's a circuit for each function, and none of them is a scenario.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
       "glyph": "search",
-      "says": "The reading rules found {found} triggers in {revision}, and {observed} of them are buttons. I'll resolve each one against the {declarations} declarations in scope.",
+      "says": "Project code reads {revision} as {circuits} function circuits and {steps} steps. I'll resolve its {observed} buttons against the {declarations} declarations in scope.",
       "evidence": [
        {
         "kind": "reading"
@@ -41,8 +41,17 @@
      }
     },
     {
+     "id": "source",
+     "say": "Press one of them. It's the save function, every step of it, and nothing on it says what it's for.",
+     "do": [
+      {
+       "click": "src:src-main-save-drawing"
+      }
+     ]
+    },
+    {
      "id": "resolve",
-     "say": "Resolve scenarios runs the resolver on every button, through the catalogue's kernel. No model is asked which events belong together.",
+     "say": "Resolve scenarios runs the resolver on every button through the catalogue's kernel, and the assembly opens. No model is asked which events belong together.",
      "do": [
       {
        "click": "resolve"
@@ -51,32 +60,53 @@
     },
     {
      "id": "answers",
-     "by": "agent",
-     "say": "Every button gets an explicit answer, and none of them is a score.",
+     "say": "The assembly is a chip for each scenario, the calls between them typed, and what's still open drawn beneath them.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
-      "glyph": "derive",
-      "says": "{PROPOSED} buttons are proposed for one obligation and {INCOMPLETE} is incomplete. Each answer says what's settled and what isn't.",
+      "glyph": "assembly",
+      "says": "The assembly holds {chips} chips and {calls} typed calls. {PROPOSED} buttons are proposed, and {open} are still open, drawn as a boundary and never as an edge.",
       "evidence": [
        {
-        "kind": "dispositions"
+        "kind": "assembly"
        }
       ]
      }
+    },
+    {
+     "id": "before",
+     "say": "Switch back to how it's read today, then to the assembly again. It's the same revision both times.",
+     "do": [
+      {
+       "click": "asread"
+      },
+      {
+       "click": "assembled"
+      }
+     ]
     }
    ]
   },
   {
    "id": "tie",
-   "title": "Tie it out",
+   "title": "Tie it out on the chip",
    "beats": [
     {
+     "id": "chip",
+     "say": "Open adding an item. It's the same chip the ontology draws. The operations sit inline in its Event, with a kernel over each provider and every outcome below.",
+     "do": [
+      {
+       "click": "chip:drawing.add-one-selected-item"
+      }
+     ]
+    },
+    {
      "id": "circle",
-     "say": "Press the Circle button. Its resolution is tied on the add an item scenario circuit, with one numbered tie for each facet.",
+     "say": "Press the Circle button. Its resolution is tied on the chip, one numbered tie for each facet.",
      "do": [
       {
        "click": "trigger:+ Circle"
@@ -94,10 +124,10 @@
     },
     {
      "id": "cell",
-     "say": "Each cell is one case pressed on one button. This one is the qualification's own measurement, read where the research keeps it.",
+     "say": "Run the full case on the chip. It lights the path the kernel took and the outcome it reached.",
      "do": [
       {
-       "click": "case:+ Circle|full"
+       "click": "run:full"
       }
      ]
     }
@@ -109,8 +139,11 @@
    "beats": [
     {
      "id": "paint",
-     "say": "Paint it red is incomplete. Restyling the selection fits every case it was pressed on, but that declaration's binding doesn't name this button.",
+     "say": "Back on the assembly, Paint it red waits on the boundary. Restyling the selection fits every case, but its binding doesn't name this button.",
      "do": [
+      {
+       "click": "top"
+      },
       {
        "click": "trigger:Paint it red"
       }
@@ -139,13 +172,15 @@
      "say": "Move right fits nothing in scope. Every declaration's cases contradict what it did.",
      "do": [
       {
+       "click": "top"
+      },
+      {
        "click": "trigger:Move right"
       }
      ]
     },
     {
      "id": "declare",
-     "by": "agent",
      "say": "The agent scaffolds the obligation from what the button did, and declaring it takes one press.",
      "do": [
       {
@@ -155,6 +190,7 @@
        "click": "declare:drawing.move-selected-item"
       }
      ],
+     "by": "agent",
      "agent": {
       "glyph": "contract",
       "says": "I scaffolded Move the selected item from what Move right did: its cases, its effect and its request. Once it's declared, every project resolves against it.",
@@ -170,29 +206,20 @@
   },
   {
    "id": "accept",
-   "title": "Accept the scenarios",
+   "title": "Accept the assembly",
    "beats": [
     {
-     "id": "scenarios",
-     "say": "The scenarios document is written from the answers, one scenario for each obligation a button resolved to.",
+     "id": "assembly",
+     "say": "Back on the assembly, every button has its chip, and the boundary only holds what no button reaches.",
      "do": [
       {
-       "click": "view:scenarios"
-      }
-     ]
-    },
-    {
-     "id": "scenario",
-     "say": "Open adding an item. Its circuit is written by rule from the declaration, and each operation is bound to ranges of the project's own circuits.",
-     "do": [
-      {
-       "click": "scenario:add-item"
+       "click": "top"
       }
      ]
     },
     {
      "id": "wording",
-     "say": "Turn the model's wording off. Every label goes back to the declaration's own, and the meaning's digest doesn't move.",
+     "say": "Turn the model's wording off. Every chip goes back to the declaration's own name, and the meaning's digest doesn't move.",
      "do": [
       {
        "click": "worded"
@@ -233,8 +260,12 @@
   },
   "scenarios": [
    "add-item",
+   "capture-drawing",
    "move-item",
-   "restyle-item"
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "write-project-file"
   ]
  }
 }

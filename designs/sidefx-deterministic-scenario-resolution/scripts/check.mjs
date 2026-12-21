@@ -47,7 +47,7 @@ const holds = (name, doc, where) => { try { hold(ajv, name, doc, where); n++; } 
 // ---------------------------------------------------------------- the resolver is the research's rule
 {
   const rev = D.project.revisions[0].id, first = D.obligations.obligations[0].id;
-  const s = { ...initial(D, Object.keys(D.scenes)[0]), rev, observed: [rev], resolved: [rev], inScope: [first], supplied: [], accepted: {} };
+  const s = { ...initial(D, Object.keys(D.scenes)[0]), rev, observed: [rev], resolved: [rev], inScope: [first], members: [], supplied: [], accepted: {} };
   const res = R.resolution(s), doc = R.document(s);
   const proposed = res.filter((/** @type {any} */ r) => r.disposition === D.ruleset.proposes).map((/** @type {any} */ r) => r.trigger.action).sort();
   const measured = [...JSON.parse(fs.readFileSync(path.join(DESIGN, D.evidence.real.file), 'utf8')).matchedControls].sort();
@@ -105,8 +105,8 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       ok(JSON.stringify({ ...after, at: 0 }) !== JSON.stringify({ ...s, at: 0 }), `${id} beat ${k + 1} (${b.id}): ${t} changes nothing when pressed`);
     }
     // A tie pressed opens on its drawing, over its ends, each end its callout: a verification stands on the circuit.
-    if (s.tie && s.trigger && s.view === D.surface.views[0].id) {
-      const at = html.indexOf('class="lens sr-run sr-tiel'), lensHtml = at < 0 ? '' : html.slice(at), o = lensHtml.slice(lensHtml.indexOf('<g class="sr-tieon'));
+    if (s.tie && s.trigger && s.chip && s.view === D.surface.views[0].id) {
+      const at = html.indexOf('class="lens sr-run sr-asml'), lensHtml = at < 0 ? '' : html.slice(at), o = lensHtml.slice(lensHtml.indexOf('<g class="sr-tieon'));
       ok(lensHtml.includes('<g class="sr-tieon') && o.split('<rect class="sr-call-end"').length - 1 === o.split('<foreignObject').length - 1 && o.includes('<foreignObject'), `${id} beat ${k + 1} (${b.id}): the tie pressed (${s.tie}) doesn't open on its drawing over its ends`);
     }
   }

@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * The review page, drawn from the bundle: what deterministic scenario resolution holds to, its scenes with what each saves, the use cases,
- * the dispositions, the declarations in scope, and what the backend must add. Nothing on it is typed: every count is the bundle's.
+ * the levels from the assembly down, the six facets, the dispositions, the declarations in scope, and what the backend must add. Nothing on it is typed: every count is the bundle's.
  */
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
@@ -27,6 +27,10 @@ const html = [
   table(R.usesHead ?? [], D.uses.map((/** @type {any} */ u) => row([esc(u.title), esc(u.intent), `<a href="prototype.html?scene=${esc(u.scene)}">${esc(D.scenes[u.scene].title)}</a>`]))),
   `<h2>${esc(R.holds ?? '')}</h2>`,
   `<ol class="lede">${(R.rules ?? []).map((/** @type {any} */ r) => `<li><b>${esc(r.title)}</b> ${esc(r.says)}</li>`).join('')}</ol>`,
+  `<h2>${esc(R.levels ?? '')}</h2>`,
+  table(R.levelsHead ?? [], D.surface.levels.map((/** @type {any} */ l) => row([`<b>${esc(l.code)}</b>`, esc(l.label), esc(l.about)]))),
+  `<h2>${esc(R.facets ?? '')}</h2>`,
+  table(R.facetsHead ?? [], D.surface.facets.map((/** @type {any} */ f) => row([`${icon(f.glyph)} <b>${esc(f.label)}</b>`, esc(f.about)]))),
   `<h2>${esc(R.dispositions ?? '')}</h2>`,
   table(R.dispositionsHead ?? [], D.dispositions.dispositions.map((/** @type {any} */ x) => row([`${icon(x.glyph)} <b>${esc(x.id)}</b>`, esc(x.about)]))),
   `<h2>${esc(R.obligations ?? '')}</h2>`,

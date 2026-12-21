@@ -11,7 +11,8 @@
    ],
    "replaces": [
     "docs/frontend-kernel/project-scenarios.md#the-agents-proposal",
-    "live-circuit/circuit/agent/js/page.js (the model's grouping request)"
+    "live-circuit/circuit/agent/js/page.js (the model's grouping request)",
+    "docs/coding-agent/propose-project-scenarios/question.json (at most four proposed scenarios, each tied to an event port)"
    ],
    "beats": [
     "resolve#read/resolve",
@@ -135,6 +136,70 @@
    "beats": [
     "counterexample#find/run",
     "counterexample#find/full"
+   ]
+  },
+  {
+   "id": "assembly",
+   "title": "Project code opens a converted project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and what is unresolved as a boundary with no invented edge. Chip arrangement is separate from trace discovery and shared with the estate view.",
+   "for": "sfx-platform",
+   "by": [
+    "console-layout-js"
+   ],
+   "replaces": [
+    "live-circuit/circuit/console-layout.js (membership from reached executions, one root when none is kept)"
+   ],
+   "beats": [
+    "resolve#read/resolve",
+    "resolve#read/before",
+    "assembly#run/open"
+   ]
+  },
+  {
+   "id": "canonical-chip",
+   "title": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern.",
+   "for": "sfx-platform",
+   "by": [
+    "ide-js"
+   ],
+   "replaces": [
+    "live-circuit/circuit/agent/js/ide.js (the scenario card drawn as HTML of its own)"
+   ],
+   "beats": [
+    "resolve#tie/chip",
+    "assembly#drill/chip",
+    "assembly#drill/facet",
+    "assembly#drill/collect",
+    "assembly#drill/step"
+   ]
+  },
+  {
+   "id": "declared-calls",
+   "title": "A binding declares each operation's execution relationship: the ranges it is bound to by content, the capability it invokes, or the adapter that discharges it, and the guard it runs under. The scenario's SEJ is written from those, never from the order of the operations.",
+   "for": "sfx-platform",
+   "by": [
+    "scenarios-sej-js"
+   ],
+   "replaces": [
+    "live-circuit/circuit/agent/js/scenarios.js (sequential dependencies between operations)"
+   ],
+   "beats": [
+    "assembly#drill/capture",
+    "assembly#compare/busy"
+   ]
+  },
+  {
+   "id": "trace-overlay",
+   "title": "A recorded run is joined to the assembly by run, revision, parent visit and the operation it came through, every mismatch reported apart; it lights the chips it visited and the calls it took, with counts and outcomes, over the same topology.",
+   "for": "sfx-platform",
+   "by": [
+    "invocation-join"
+   ],
+   "replaces": [],
+   "beats": [
+    "assembly#run/saved",
+    "assembly#run/visits",
+    "assembly#compare/mismatch",
+    "assembly#compare/top"
    ]
   }
  ]

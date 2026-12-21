@@ -359,7 +359,7 @@
   "traced": "{n} visits you don't trace by hand"
  },
  "review": {
-  "lede": "Deterministic scenario resolution replaces the model that groups a project's events into scenarios. Every public action is resolved against the declared obligations by a versioned rule set written as SEJ and run by the kernel, and the answer is explicit: proposed, retained, ambiguous, incomplete, no match, conflict, stale, an invalid rule set or no profile, never a score. The scenarios document is written from the answers, every step claimed by an operation or assigned a reason, and a model words labels only once the meaning is settled.",
+  "lede": "Deterministic scenario resolution replaces the model that groups a project's events into scenarios. A converted project opens on its circuit assembly: every scenario is the canonical chip the ontology draws, every call between chips is typed by contract, and what is still unresolved stands on a boundary, never as an edge. Each public action is resolved against the declared obligations by a versioned rule set written as SEJ and run by the kernel, and the answer is explicit, never a score. Granularity is reached by drilling down on the chip itself, from the assembly to a step's provider, and the runs the kernel recorded light paths over the same topology.",
   "counts": "{obligations} obligations declared, {fixtures} fixtures of the resolver, {scenes} scenes of {beats} steps. The drawing project is the qualification's own, taken from tiny-svg-editor; what each case observed is the qualification's measurement where it took one and simulated elsewhere, marked as such. No model is called and no run is admitted.",
   "scenes": "The scenes",
   "scenesHead": [
@@ -377,6 +377,22 @@
   ],
   "holds": "What it holds to",
   "rules": [
+   {
+    "title": "A converted project opens on its assembly.",
+    "says": "Every scenario the resolution writes is one chip, the same canonical chip the ontology draws: its boundary, Given, the Event with its operations inline, the providers with a kernel over each, Then with its variants, and the observation band. The 31 function circuits Project code draws today stay one toggle away, as read."
+   },
+   {
+    "title": "Granularity is a drill-down on the chip, never a side list.",
+    "says": "An operation that calls another capability opens that chip in its place; one bound to the project's own circuits opens them at full size; a step opens to its provider and kernel. The six facets govern parts of the one chip and are never a level of their own."
+   },
+   {
+    "title": "Nothing reads an operation's position.",
+    "says": "What an operation depends on is declared: the capability it invokes, the adapter that discharges it, or the change it waits on. No dependency is made from the order operations happen to be written in, and no model is asked to propose or cap the scenarios."
+   },
+   {
+    "title": "Runs light the topology, they never redraw it.",
+    "says": "The runs the assembly review recorded through the page kernel are pinned by their bytes, held visit by visit to a declared call, and drawn as an overlay: the calls a run went through turn solid with their counts, and the variant each chip reached is lit."
+   },
    {
     "title": "An action resolves by rule, never by a model.",
     "says": "The resolver is one capability of the catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json) and run through the kernel on each action's facts and the declarations in scope. Declaration order and names weigh nothing; the fixtures run every inventory case in both orders."
@@ -430,7 +446,18 @@
    "Takes the place of",
    "Beats"
   ],
-  "foot": "Every count on this page is the bundle's, worked out when the page loads."
+  "foot": "Every count on this page is the bundle's, worked out when the page loads.",
+  "levels": "The levels, from the assembly down",
+  "levelsHead": [
+   "Level",
+   "Name",
+   "What it shows"
+  ],
+  "facets": "The six facets that govern a chip",
+  "facetsHead": [
+   "Facet",
+   "What it governs"
+  ]
  },
  "levels": [
   {

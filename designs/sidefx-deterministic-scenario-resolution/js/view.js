@@ -172,7 +172,7 @@ export function apply(D, s, t) {
     case 'trigger': {
       if (s.trigger === id) return { ...s, trigger: null, tie: null };
       const r = resAt(D, s, id), to = r?.ids[0] ?? r?.verdicts.find((/** @type {any} */ v) => v.verdict !== D.ruleset.outside)?.id ?? r?.verdicts[0]?.id ?? null;
-      return { ...s, ...SHUT, view: D.surface.views[0].id, trigger: id, chip: to, asRead: false };
+      return { ...s, ...SHUT, view: D.surface.views[0].id, trigger: id, chip: to, asRead: false, run: null };
     }
     case 'cand': return { ...s, chip: id, tie: null, sel: null, facet: null };
     case 'tie': return s.tie === id ? { ...s, tie: null } : { ...s, tie: id, sel: null, facet: null };
@@ -500,7 +500,7 @@ function readBoard(D, s) {
   const L = D.look.read, W = D.surface.assembly, R = ctx(D), w = R.world(s.rev), rd = R.reading(s.rev), K = pageKernels(D);
   const items = Object.keys(w.sources).sort().map((id) => {
     const src = w.sources[id];
-    return { id, lay: laid(D, src, K.kernel).lay, t: `src:${id}`, title: id, glyph: GL.read, end: 'read', foot: fill(W.stepsN, { n: src.steps.length }), n: src.intent ?? '', inner: circuitSvg(D, src, K, { mini: true }), on: s.focus === `src:${id}` };
+    return { id, lay: laid(D, src, K.kernel).lay, t: `src:${id}`, title: id, glyph: GL.circuit, end: 'src', foot: fill(W.stepsN, { n: src.steps.length }), n: src.intent ?? '', inner: circuitSvg(D, src, K, { mini: true }), on: s.focus === `src:${id}` };
   });
   const g = gridOf(L, items), title = fill(W.readBoard, rd);
   const H = g.bottom + L.pad;
@@ -683,20 +683,22 @@ function assemblyPage(D, s) {
     return `<div class="sr-page">${tiles(D, s)}${lens('info', GL.mechanic, `${lv.code} · ${lv.label}`, lv.about, body, 'sr-run sr-asml', back)}</div>`;
   }
   const c = chipDrawing(D, s, sc), r = resAt(D, s);
+  // The open action is tied on this chip whenever the chip is one of its candidates, a scenario already in the document included.
+  const tied = Boolean(r && r.candidates.some((/** @type {any} */ x) => x.id === sc.obligation));
   // The actions the chip stands for, each its resolution; a declared member names what starts it.
   const actions = sc.trigger
     ? guide(GL.member, `${sc.trigger.kind} · ${sc.trigger.action}`, fill(W.memberEnd, sc.trigger))
     : sc.actions.map((/** @type {string} */ a) => { const x = resAt(D, s, a), X = x ? dispo(D, x.disposition) : null; return guide(X?.glyph ?? GL.unknown, `${a} · ${x?.disposition ?? W.notResolved}`, X?.about ?? W.notResolved, `tone-${X?.tone ?? 'info'}${s.trigger === a ? ' on' : ''}`, `trigger:${a}`); }).join('');
-  const cands = sc.candidate && r ? `<div class="seg sr-cands">${r.verdicts.map((/** @type {any} */ v) => { const V = verdictOf(D, v.verdict), x = declOf(D, v.id); return btn(`cand:${v.id}`, `${icon(V.glyph)}<span>${esc(x.title)} · ${esc(V.word)}</span>`, `seg-b${s.chip === v.id ? ' on' : ''} tone-${V.tone}`, x.identity.owner); }).join('')}</div>` : '';
+  const cands = tied ? `<div class="seg sr-cands">${r.verdicts.map((/** @type {any} */ v) => { const V = verdictOf(D, v.verdict), x = declOf(D, v.id); return btn(`cand:${v.id}`, `${icon(V.glyph)}<span>${esc(x.title)} · ${esc(V.word)}</span>`, `seg-b${s.chip === v.id ? ' on' : ''} tone-${V.tone}`, x.identity.owner); }).join('')}</div>` : '';
   const facets = D.surface.facets.map((/** @type {any} */ f) => guide(f.glyph, f.label, f.about, s.facet === f.id ? 'on' : '', `facet:${f.id}`)).join('');
   const net = levelAt(D, OA.network), cells = d.evidence.cases.map((/** @type {any} */ k) => { const x = caseRunOf(D, s, sc, k.case), kc = caseOf(D, k.case); return guide(x.holds ? kc?.glyph ?? GL.ok : GL.counterexample, fill(W.case, { case: kc?.label ?? k.case, outcome: x.outcome ?? W.none }), x.holds ? W.holds : W.fails, `tone-${x.holds ? 'green' : 'red'}${s.run === k.case ? ' on' : ''}`, `run:${k.case}`); }).join('');
   const ties = c.ties.length ? `<div class="sr-obs">${c.ties.map((x) => { const V = verdictOf(D, x.verdict); return guide(V.glyph, `${x.n} · ${x.label}`, V.about, `tone-${V.tone}${s.tie === String(x.n) ? ' on' : ''}`, `tie:${x.n}`); }).join('')}</div>` : '';
   const rows = `${cands}<div class="sr-obs sr-acts">${actions}${guide(GL.facet, W.facets, d.identity.feature)}${facets}${guide(d.glyph, d.identity.feature, d.identity.owner, s.focus === `decl:${d.id}` ? 'on' : '', `decl:${d.id}`)}</div>`
     + `<div class="sr-tierow"><div class="sr-obs"><b class="sr-oa">${esc(net.code)}</b>${guide(GL.scenario, fill(W.cases, { n: d.evidence.cases.length }), net.about)}${cells}</div>${camBar(D)}</div>${ties}`;
   const more = sc.operations.some((/** @type {any} */ o) => o.at.length) ? btn('exec', `${icon(GL.exec)}<span>${esc(W.exec)}</span>`, 'act', W.execAbout) : '';
-  const chipActs = sc.candidate && r ? actsFor(D, s, r, d) : '';
-  const tone = sc.candidate ? toneOf(D, r?.disposition ?? null) : 'info';
-  const line = sc.candidate && r ? fill(W.candidateLine, { action: r.trigger.action, disposition: r.disposition }) : lv.about;
+  const chipActs = tied ? actsFor(D, s, r, d) : '';
+  const tone = tied ? toneOf(D, r.disposition) : 'info';
+  const line = tied ? fill(W.candidateLine, { action: r.trigger.action, disposition: r.disposition }) : lv.about;
   const body = `${pathOf(D, s, sc)}${rows}${canvas(`chip-${sc.obligation}-${s.rev}-${s.run}-${s.trigger}`, c.w, c.h, c.svg, chipName(D, s, sc), `${s.tie ?? ''}/${s.sel ?? ''}/${s.facet ?? ''}`)}`;
   return `<div class="sr-page">${tiles(D, s)}${lens(tone, d.glyph, `${lv.code} · ${chipName(D, s, sc)}${sc.candidate ? ` · ${W.candidate}` : ''}`, line, body, 'sr-run sr-asml', `${chipActs}${more}${acts}`)}</div>`;
 }
@@ -830,7 +832,7 @@ function evidenceHtml(D, s) {
   const block = (/** @type {string} */ h, /** @type {any} */ v, from = '') => `<div class="sr-ev"><p class="sr-q">${esc(h)}${from ? ` <code>${esc(from)}</code>` : ''}</p>${json(D, v)}</div>`;
   const proc = (/** @type {string} */ p) => `<p class="sr-proc">${icon(GL.process)}<span>${esc(E.process)}</span> <code>${esc(p)}</code></p>`;
   const wrap = (/** @type {string} */ inner) => `<section class="sr-evidence" aria-label="${esc(E.aria)}">${inner}</section>`;
-  const sc = chipSc(D, s), A = asmOf(D, s), tr = traceOf(D, s);
+  const onAsm = s.view === D.surface.views[0].id, sc = onAsm ? chipSc(D, s) : null, A = asmOf(D, s), tr = traceOf(D, s);
   if (s.focus === 'gain') {
     const g = gainOf(D, s), G = D.surface.gain;
     if (g) {
@@ -890,7 +892,9 @@ function evidenceHtml(D, s) {
   if ((s.op || s.exec) && sc) {
     const src = scenarioSej(D, sc), ops = src.steps.filter((/** @type {any} */ x) => sc.operations.some((/** @type {any} */ o) => o.id === x.name && o.at.length && (s.exec || o.id === s.op)));
     const check = ops.flatMap((/** @type {any} */ st) => (st.expression.fields.at?.value ?? []).map((/** @type {any} */ a) => { const b = R.boundOf(s.rev, s.rev, a); return { operation: st.name, ...a, content: b.content, holds: b.holds }; }));
-    return wrap(`${head(GL.mechanic, levelAt(D, OA.mechanic).label, levelAt(D, OA.mechanic).about)}${block(E.sej, ops, `${src.id} /steps`)}${block(E.bound, check)}${proc(E.processes.projection)}`);
+    // Where a range stands now when an edit moved it: found by its content, the circuit it was declared on beside the one it stands in.
+    const moved = [...R.declarations(s), ...R.members(s)].filter((/** @type {any} */ d) => d.id === sc.obligation).flatMap((/** @type {any} */ d) => d.bindings.flatMap((/** @type {any} */ b) => b.operations.filter((/** @type {any} */ op) => ops.some((/** @type {any} */ st) => st.name === op.id)).flatMap((/** @type {any} */ op) => (op.bound ?? []).filter((/** @type {any} */ a) => a.moved).map((/** @type {any} */ a) => ({ operation: op.id, from: a.moved, to: a.circuit, content: a.content })))));
+    return wrap(`${head(GL.mechanic, levelAt(D, OA.mechanic).label, levelAt(D, OA.mechanic).about)}${block(E.sej, ops, `${src.id} /steps`)}${block(E.bound, check)}${moved.length ? block(E.kinds.followed.label, moved, E.kinds.followed.from) : ''}${proc(E.processes.projection)}`);
   }
   if (s.run && sc) {
     const x = caseRunOf(D, s, sc, s.run), k = caseOf(D, s.run);
@@ -898,6 +902,11 @@ function evidenceHtml(D, s) {
     return wrap(`${head(x.holds ? GL.ok : GL.counterexample, fill(W.case, { case: k?.label ?? s.run, outcome: x.outcome ?? W.none }), x.holds ? W.holds : W.fails)}${block(E.run, { given: k?.fixture ?? null, answered, skipped: x.steps.filter((/** @type {any} */ y) => y.skipped).map((/** @type {any} */ y) => y.name), expect: x.expect, outcome: x.outcome, holds: x.holds, kernel: x.kernel, ...(x.visit ? { visit: x.visit.id } : {}) }, `${sc.id} · ${s.run}`)}${proc(x.recorded ? E.processes.trace : E.processes.fixture)}`);
   }
   if (s.run && tr && !sc) return wrap(`${head(GL.visit, fill(E.kinds.trace.label, { case: caseOf(D, s.run)?.label ?? s.run }), W.runAbout)}${block(E.trace, traceRecord(tr), D.assembly.runs.file)}${proc(E.processes.trace)}`);
+  if (s.sel && s.view === D.surface.views[1].id) {
+    const src = D.resolver, c = laid(D, src, D.ruleset.kernel), part = s.sel.slice(5), [kind, ...rest] = part.split(':'), key = rest.join(':');
+    const st = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === key || `${x.name}-request` === key) : null;
+    return wrap(`${head(GL.edit, key || kind, `${src.id} · ${part}`)}${block(E.sej, st ?? revealOfDoc(c.doc, part)?.expression ?? null, `${src.id}${st ? ` /steps/${st.name}` : ''}`)}${proc(E.processes.resolver)}`);
+  }
   if (s.fixture && s.view === D.surface.views[1].id) {
     const f = D.fixtures.fixtures.find((/** @type {any} */ x) => x.id === s.fixture), r = s.ranFixtures ? fixtureRun(D, f) : null;
     return wrap(`${head(r ? (r.holds ? GL.ok : GL.counterexample) : GL.fixture, f.label, f.about)}${block(E.fixture, { given: f.given, expect: f.expect }, `data/fixtures.json /fixtures/${f.id}`)}${r ? block(E.run, { outcome: r.outcome, holds: r.holds, result: r.result ? { disposition: r.result.disposition, ids: r.result.ids, verdicts: r.result.verdicts } : null, kernel: r.kernel }) : ''}${proc(E.processes.fixture)}`);
@@ -905,11 +914,6 @@ function evidenceHtml(D, s) {
   if (s.trigger) {
     const r = resAt(D, s);
     if (r) return wrap(`${head(dispo(D, r.disposition)?.glyph ?? GL.unknown, `${r.trigger.action} · ${r.disposition}`, dispo(D, r.disposition)?.about ?? '')}${block(E.facts, r.facts, `${r.trigger.kind}:${r.trigger.action} · ${r.trigger.at.join(', ')}`)}${block(E.answer, { disposition: r.disposition, ids: r.ids, verdicts: r.verdicts }, `${D.ruleset.capability} · ${short(D.ruleset.digest)}`)}${proc(E.processes.resolver)}`);
-  }
-  if (s.sel && s.view === D.surface.views[1].id) {
-    const src = D.resolver, c = laid(D, src, D.ruleset.kernel), part = s.sel.slice(5), [kind, ...rest] = part.split(':'), key = rest.join(':');
-    const st = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === key || `${x.name}-request` === key) : null;
-    return wrap(`${head(GL.edit, key || kind, `${src.id} · ${part}`)}${block(E.sej, st ?? revealOfDoc(c.doc, part)?.expression ?? null, `${src.id}${st ? ` /steps/${st.name}` : ''}`)}${proc(E.processes.resolver)}`);
   }
   return '';
 }

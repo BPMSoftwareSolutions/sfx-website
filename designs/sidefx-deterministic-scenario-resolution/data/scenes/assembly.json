@@ -1,0 +1,222 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "assembly",
+ "use": "assembly",
+ "title": "Run the save flow on the assembly and drill down on the chip",
+ "about": "The resolved project opens on its assembly. The save flow's calls are proposed until a run overlays them: a verified save, a readback mismatch and a save during a drag, recorded through the page kernel. Every level beneath is reached by pressing a part of the chip, down to how the kernel realizes one step.",
+ "start": {
+  "view": "assembly",
+  "rev": "r1",
+  "observed": [
+   "r1"
+  ],
+  "resolved": [
+   "r1"
+  ],
+  "inScope": [
+   "drawing.add-one-selected-item",
+   "drawing.restyle-selected-item",
+   "drawing.move-selected-item"
+  ],
+  "supplied": [
+   "restyle-binding"
+  ],
+  "accepted": {
+   "+ Rectangle": "drawing.add-one-selected-item",
+   "+ Circle": "drawing.add-one-selected-item",
+   "+ Triangle": "drawing.add-one-selected-item",
+   "+ Diamond": "drawing.add-one-selected-item",
+   "+ Container": "drawing.add-one-selected-item",
+   "Paint it red": "drawing.restyle-selected-item",
+   "Move right": "drawing.move-selected-item"
+  },
+  "dock": true
+ },
+ "chapters": [
+  {
+   "id": "run",
+   "title": "Overlay a run",
+   "beats": [
+    {
+     "id": "open",
+     "say": "After conversion the project opens on its assembly. The save flow's calls are only proposed, so they're drawn dashed.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "assembly",
+      "says": "The assembly holds {chips} chips and {calls} typed calls. The save flow's calls are proposed until a run goes through them.",
+      "evidence": [
+       {
+        "kind": "assembly"
+       }
+      ]
+     }
+    },
+    {
+     "id": "saved",
+     "say": "Overlay the verified save. Each call the run made turns solid, with how many times it went through.",
+     "do": [
+      {
+       "click": "run:saved"
+      }
+     ]
+    },
+    {
+     "id": "wire",
+     "say": "Press the readback call. It's typed by what reading a file takes and gives back, and the run went through it once.",
+     "do": [
+      {
+       "click": "wire:ide.save-drawing|readback"
+      }
+     ]
+    },
+    {
+     "id": "visits",
+     "say": "Every visit is held to the call it came through, and the run has one root.",
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "pointer",
+      "says": "The verified save made {visits} visits. Each one came through a declared call, and each answered an outcome its chip declares.",
+      "evidence": [
+       {
+        "kind": "trace"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "drill",
+   "title": "Drill down on the chip",
+   "beats": [
+    {
+     "id": "chip",
+     "say": "Now open the Save drawing chip. Its operations sit inline in the Event, each calling another chip or an adapter, and the verified save lights the path it took.",
+     "do": [
+      {
+       "click": "chip:ide.save-drawing"
+      }
+     ]
+    },
+    {
+     "id": "facet",
+     "say": "The bindings facet lights the operations it governs. A facet is a dimension of this one chip, never a level of its own.",
+     "do": [
+      {
+       "click": "facet:bindings"
+      }
+     ]
+    },
+    {
+     "id": "capture",
+     "say": "Capture is the first operation, and it calls the Capture drawing chip. Pressing it opens that chip in its place.",
+     "do": [
+      {
+       "click": "part:operation:capture"
+      }
+     ]
+    },
+    {
+     "id": "collect",
+     "say": "Inside Capture drawing, Collect is bound to the page's own circuits. Pressing it opens them at full size, with the steps the kernel ran lit.",
+     "do": [
+      {
+       "click": "part:operation:collect"
+      }
+     ]
+    },
+    {
+     "id": "step",
+     "say": "Each step opens to show how the kernel realizes it, with its expression, its provider and the kernel that runs it.",
+     "do": [
+      {
+       "click": "mech:src-main-each-line-192|operation:read-1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "compare",
+   "title": "Compare the runs",
+   "beats": [
+    {
+     "id": "up",
+     "say": "Go back up to Save drawing.",
+     "do": [
+      {
+       "click": "up:0"
+      }
+     ]
+    },
+    {
+     "id": "mismatch",
+     "say": "Now the readback mismatch. The same calls ran, but what came back differs, so the save ends unverified.",
+     "do": [
+      {
+       "click": "run:mismatch"
+      }
+     ]
+    },
+    {
+     "id": "busy",
+     "say": "And a save during a drag. Capture refuses, so nothing after it runs.",
+     "do": [
+      {
+       "click": "run:busy"
+      }
+     ]
+    },
+    {
+     "id": "top",
+     "say": "On the assembly only the capture call is solid. The file calls never ran.",
+     "do": [
+      {
+       "click": "top"
+      }
+     ]
+    },
+    {
+     "id": "saves",
+     "say": "Here's what it saved, worked out from the runs it kept.",
+     "do": [
+      {
+       "click": "gain"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "rev": "r1",
+  "dispositions": {
+   "+ Rectangle": "RETAINED",
+   "+ Circle": "RETAINED",
+   "+ Triangle": "RETAINED",
+   "+ Diamond": "RETAINED",
+   "+ Container": "RETAINED",
+   "Paint it red": "RETAINED",
+   "Move right": "RETAINED"
+  },
+  "scenarios": [
+   "add-item",
+   "capture-drawing",
+   "move-item",
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "write-project-file"
+  ]
+ }
+}

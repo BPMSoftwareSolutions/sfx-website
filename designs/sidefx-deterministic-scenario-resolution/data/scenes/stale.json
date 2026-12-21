@@ -3,9 +3,9 @@
  "id": "stale",
  "use": "moved",
  "title": "Keep a scenario when its code moves",
- "about": "A revision renames the buttons' callbacks and moves the code that registers them. Every answer goes stale until the buttons are observed again; then each is retained, the meaning's digest unchanged, and every binding follows its content to its new place.",
+ "about": "A revision renames the buttons' callbacks and changes nothing they do. Observed again, every button is retained: the meaning's digest is the same and only the binding moved. Each range is found by its content where it stands now, on the mechanic circuits under the chip.",
  "start": {
-  "view": "resolution",
+  "view": "assembly",
   "rev": "r1",
   "observed": [
    "r1"
@@ -39,23 +39,23 @@
    "beats": [
     {
      "id": "landed",
-     "by": "agent",
      "say": "A revision lands that renames the buttons' callbacks. Nothing they do has changed.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
-      "glyph": "history",
-      "press": [
-       "land:r4"
-      ],
+      "glyph": "revision",
       "says": "{revision} landed. Its buttons' callbacks were renamed, so every answer is stale until they're observed again.",
       "evidence": [
        {
         "kind": "edit"
        }
+      ],
+      "press": [
+       "land:r4"
       ]
      }
     },
@@ -79,15 +79,15 @@
     },
     {
      "id": "answers",
-     "by": "agent",
      "say": "Every button is retained.",
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
-      "glyph": "derive",
+      "glyph": "digest",
       "says": "All {RETAINED} buttons are retained. The meaning's digest is still {semantic}, and only the binding moved.",
       "evidence": [
        {
@@ -103,29 +103,20 @@
    "title": "Follow the binding",
    "beats": [
     {
-     "id": "scenarios",
-     "say": "Open the scenarios view to see where the binding went.",
-     "do": [
-      {
-       "click": "view:scenarios"
-      }
-     ]
-    },
-    {
      "id": "restyle",
-     "say": "Open filling the selection. The note under its cases says where each range moved.",
+     "say": "Open filling the selection on the assembly.",
      "do": [
       {
-       "click": "scenario:restyle-item"
+       "click": "chip:drawing.restyle-selected-item"
       }
      ]
     },
     {
      "id": "part",
-     "say": "Press its first operation. Each range it's bound to is checked by content, and the check holds at its new place.",
+     "say": "Press its Apply operation. Each range it's bound to opens at full size, found by its content where it stands now.",
      "do": [
       {
-       "click": "part:operation:receive"
+       "click": "part:operation:apply"
       }
      ]
     },
@@ -154,8 +145,12 @@
   },
   "scenarios": [
    "add-item",
+   "capture-drawing",
    "move-item",
-   "restyle-item"
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "write-project-file"
   ],
   "semantic": "same",
   "binding": "moved"

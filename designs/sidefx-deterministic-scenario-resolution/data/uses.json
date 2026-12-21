@@ -1,12 +1,18 @@
 {
  "$schema": "../contracts/uses.draft.schema.json",
- "about": "What deterministic scenario resolution is for, each a use case of the research (research.md) and the product decision (SideFX-Deterministic-Scenario-Resolution.md), played as a scene of its own on the same three views.",
+ "about": "What deterministic scenario resolution is for, each a use case of the research (research.md) and the product decision (SideFX-Deterministic-Scenario-Resolution.md), played as a scene of its own on the same two views.",
  "uses": [
   {
    "id": "resolve",
    "title": "Resolve a project's scenarios by rule",
    "intent": "Every public action of a converted project is resolved against the declared obligations by a versioned rule set the kernel runs: one complete match is proposed, everything else answered explicitly, and the scenarios document is written from the answers. A model words labels only after the meaning is settled.",
    "scene": "resolve"
+  },
+  {
+   "id": "assembly",
+   "title": "See a converted project as its assembly, and drill down on the chip",
+   "intent": "After conversion a project opens on its circuit assembly: one canonical chip for each scenario, the declared calls as typed connections and what is unresolved as a boundary. A recorded run overlays the same topology, and every level down to how a kernel realizes one step is reached by pressing a part of the chip.",
+   "scene": "assembly"
   },
   {
    "id": "choose",
