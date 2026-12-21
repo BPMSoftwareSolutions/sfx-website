@@ -13,6 +13,7 @@
   "kept",
   "proposes",
   "document",
+  "record",
   "command",
   "from",
   "resolves",
@@ -205,6 +206,11 @@
      "type": "string"
     }
    }
+  },
+  "record": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80
   }
  }
 }

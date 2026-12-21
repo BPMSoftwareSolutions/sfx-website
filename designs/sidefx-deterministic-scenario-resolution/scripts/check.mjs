@@ -26,7 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { bundle, DESIGN, DESIGNS } from './bundle.mjs';
+import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
 import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf, gainOf, ctx, fixtureRun } from '../js/view.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 
@@ -40,6 +40,9 @@ const t0 = Date.now();
 const D = bundle();
 n++;
 const R = ctx(D);
+const ajv = validator();
+/** Held to its contract: the check counts it, or names what breaks it. @param {string} name @param {any} doc @param {string} where */
+const holds = (name, doc, where) => { try { hold(ajv, name, doc, where); n++; } catch (e) { failed.push(/** @type {Error} */ (e).message); } };
 
 // ---------------------------------------------------------------- the resolver is the research's rule
 {
@@ -116,6 +119,9 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   for (const r of res) ok(r.disposition === D.ruleset.kept, `${id} ends with ${r.trigger.action} open at ${r.disposition}`);
   const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
   if (doc) {
+    // What sfx-platform keeps is held to the design's contracts: the scenarios document and the resolution beside it.
+    holds('document', doc, `${id}'s scenarios document`);
+    holds('resolution', R.record(s), `${id}'s resolution record`);
     ok(doc.coverage.claimed + doc.unassigned.reduce((k, /** @type {any} */ u) => k + u.steps, 0) === doc.coverage.steps && doc.unassigned.every((/** @type {any} */ u) => kinds.has(u.kind)), `${id} ends with a step neither claimed nor given its reason by rule`);
     if (E.scenarios) ok(JSON.stringify(doc.scenarios.map((/** @type {any} */ x) => x.id).sort()) === JSON.stringify([...E.scenarios].sort()), `${id} ends with scenarios ${doc.scenarios.map((/** @type {any} */ x) => x.id).join(', ')}, not ${E.scenarios.join(', ')}`);
     const d0 = start.resolved.includes(start.rev) ? R.document(start) : null;

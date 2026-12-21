@@ -1,13 +1,13 @@
 {
  "$schema": "../contracts/surface.draft.schema.json",
  "title": "Deterministic scenario resolution",
- "place": "projects",
+ "place": "agent",
  "surface": "project-code-scenarios",
- "address": "/circuit/projects/code/{project}/scenarios",
+ "address": "/circuit/agent?frontend=project&project={project}&view={view}",
  "code": "Project code",
  "shell": {
   "from": "sfx-platform-web-desktop-application-parity/data/navigation/navigation.json",
-  "about": "The one shell, as the parity design keeps it, with the places sfx-platform has added from their integration plans, in the rail's order as the platform draws it. Project code opens a project's code from Projects; its scenarios are resolved there.",
+  "about": "The one shell, as the parity design keeps it, with the places sfx-platform has added from their integration plans, in the rail's order as the platform draws it. Project code is the coding agent's IDE for a project, where sfx-platform draws a project's scenarios today; its scenarios are resolved there. The shell's Projects place is a different thing, and nothing here links to it.",
   "rail": [
    "explorer",
    "run-analysis",

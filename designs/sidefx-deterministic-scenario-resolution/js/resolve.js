@@ -250,11 +250,18 @@ export function contextOf(D) {
       digests: { semantic, binding },
     };
   }
+  /** The record kept beside the scenarios document: every action's answer, the facts it read and every candidate compared, by the revision and the rules' digests. @param {any} s */
+  function record(s) {
+    return {
+      contractId: D.ruleset.record, project: P.id, revision: world(s.rev).digest, rules: D.ruleset.digest,
+      answers: resolution(s).map((x) => ({ action: x.trigger.action, trigger: { kind: x.trigger.kind, at: x.trigger.at, roots: x.trigger.roots }, facts: x.facts, disposition: x.disposition, ids: x.ids, candidates: x.candidates, verdicts: x.verdicts, kernel: x.run.kernel })),
+    };
+  }
   /** Coverage: how many triggers the reading found and observed (discovery), and how many observed resolved (resolution). @param {any} s */
   function coverage(s) {
     const rd = reading(s.rev), res = resolution(s), resolved = res.filter((x) => D.ruleset.resolved.includes(x.disposition));
     return { found: rd.triggers.length, observed: res.length, resolved: resolved.length, accepted: res.filter((x) => x.disposition === D.ruleset.kept).length };
   }
 
-  return { D, once, world, reading, observations, evidenceAt, declarations, boundOf, rangeOf, factsOf, run, resolution, document, coverage, reach };
+  return { D, once, world, reading, observations, evidenceAt, declarations, boundOf, rangeOf, factsOf, run, resolution, document, record, coverage, reach };
 }

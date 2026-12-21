@@ -47,6 +47,10 @@
     "captures-formal-verification": {
       "map": "formal-verification",
       "value": "/totals/captures"
+    },
+    "captures-scenario-resolution": {
+      "map": "scenario-resolution",
+      "value": "/totals/captures"
     }
   }
 }

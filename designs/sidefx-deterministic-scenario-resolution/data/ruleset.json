@@ -11,7 +11,8 @@
  "kept": "RETAINED",
  "proposes": "PROPOSED",
  "document": "project-scenarios.v1",
- "command": "resolve-scenario-obligation",
+ "record": "project-resolution.v1",
+ "command": "propose-project-scenarios",
  "from": {
   "file": "qualification/resolution.mjs",
   "bytes": "sha256:b695fea0e73e2936da9e655cd882455543f302b97cce6df10ffff9db4557723c",

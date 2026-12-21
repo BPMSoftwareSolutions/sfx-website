@@ -1,0 +1,267 @@
+{
+ "$schema": "../contracts/plan.draft.schema.json",
+ "id": "scenario-resolution",
+ "title": "Deterministic scenario resolution",
+ "doc": "scenario-resolution-integration.md",
+ "dependsOn": [
+  "sej-engine",
+  "coding-agent",
+  "frontend-kernel"
+ ],
+ "about": "Deterministic scenario resolution, three views of the board in Project code: Resolution, each public action beside the obligations in scope at the resolver's explicit answer, tied facet by facet on its scenario circuit; Scenarios, today's board drawn from the document the resolution writes, bound by content, with its two digests; and Rules, the resolver run on its fixtures. A model only words labels. The design's scenes are its acceptance, replayed against the board's step and captured in both clients and themes.",
+ "kernels": {
+  "design": "circuit-maintenance",
+  "file": "data/kernels.json"
+ },
+ "surfaces": [
+  {
+   "id": "project-code",
+   "title": "Project code, the coding agent's IDE for a project",
+   "address": "/circuit/agent?frontend=project&project=<id>",
+   "circuits": true,
+   "page": "live-circuit/circuit/agent/js/ide.js",
+   "stylesheet": "live-circuit/circuit/agent/frontend.css",
+   "reach": "Coding agent in the rail, a project opened in Project code, then Resolution, Scenarios or Rules in the board's view bar, the board given the whole view. Each scene opens on the revision, view and project its start names.",
+   "panels": [
+    {
+     "design": "sidefx-deterministic-scenario-resolution",
+     "file": "data/look.json",
+     "pointer": "/panels",
+     "except": [
+      "player"
+     ]
+    }
+   ]
+  }
+ ],
+ "designs": [
+  {
+   "id": "sidefx-deterministic-scenario-resolution",
+   "scenes": "all",
+   "surface": "project-code",
+   "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+   "contracts": [
+    "ruleset",
+    "obligations",
+    "dispositions",
+    "fixtures",
+    "project",
+    "evidence",
+    "wording",
+    "resolution",
+    "document",
+    "acts",
+    "taken",
+    "scene",
+    "surface",
+    "look",
+    "uses",
+    "needs",
+    "fit"
+   ],
+   "styles": [
+    "styles/sidefx-deterministic-scenario-resolution.css"
+   ]
+  }
+ ],
+ "needs": {
+  "design": "sidefx-deterministic-scenario-resolution",
+  "file": "data/needs.json",
+  "pointer": "/needs",
+  "scenes": "/beats",
+  "heading": "8. Where each need lands",
+  "by": {
+   "pointer": "/by",
+   "column": "Met by"
+  }
+ },
+ "captures": [
+  {
+   "screens": "all",
+   "clients": [
+    "web",
+    "desktop"
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "screens": "last",
+   "clients": [
+    "web"
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "width": 390,
+   "height": 844
+  }
+ ],
+ "facts": {
+  "scenes": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "folder": "data/scenes",
+   "count": "",
+   "form": "word"
+  },
+  "scene-ids": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "folder": "data/scenes",
+   "list": "",
+   "form": "codes"
+  },
+  "uses": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/uses.json",
+   "count": "/uses",
+   "form": "word"
+  },
+  "views": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/surface.json",
+   "count": "/views",
+   "form": "word"
+  },
+  "view-ids": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/surface.json",
+   "list": "/views",
+   "form": "codes"
+  },
+  "dispositions": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/dispositions.json",
+   "count": "/dispositions",
+   "form": "word"
+  },
+  "disposition-ids": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/dispositions.json",
+   "list": "/dispositions",
+   "form": "codes"
+  },
+  "resolved-ids": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/ruleset.json",
+   "list": "/resolved",
+   "form": "codes"
+  },
+  "verdict-ids": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/dispositions.json",
+   "list": "/verdicts",
+   "form": "codes"
+  },
+  "obligations": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/obligations.json",
+   "count": "/obligations",
+   "form": "word"
+  },
+  "obligation-ids": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/obligations.json",
+   "list": "/obligations",
+   "form": "codes"
+  },
+  "cases": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/obligations.json",
+   "count": "/cases",
+   "form": "word"
+  },
+  "fixtures": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/fixtures.json",
+   "count": "/fixtures",
+   "form": "digits"
+  },
+  "acts": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/acts.json",
+   "count": "/acts",
+   "form": "word"
+  },
+  "revisions": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/project.json",
+   "count": "/revisions",
+   "form": "word"
+  },
+  "kinds": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/project.json",
+   "count": "/reading/unassigned",
+   "form": "word"
+  },
+  "kind-ids": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/project.json",
+   "list": "/reading/unassigned",
+   "key": "kind",
+   "form": "codes"
+  },
+  "resolver-kernel": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/ruleset.json",
+   "value": "/kernel",
+   "form": "code"
+  },
+  "scenario-kernel": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/ruleset.json",
+   "value": "/scenario/kernel",
+   "form": "code"
+  },
+  "scenario-provider": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/ruleset.json",
+   "value": "/scenario/provider",
+   "form": "code"
+  },
+  "document-contract": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/ruleset.json",
+   "value": "/document",
+   "form": "code"
+  },
+  "record-contract": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/ruleset.json",
+   "value": "/record",
+   "form": "code"
+  },
+  "repo": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/project.json",
+   "value": "/from/repo",
+   "form": "code"
+  },
+  "needs": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/needs.json",
+   "count": "/needs",
+   "form": "word"
+  },
+  "beats": {
+   "map": "scenario-resolution",
+   "value": "/totals/beats",
+   "form": "digits"
+  },
+  "captures": {
+   "map": "scenario-resolution",
+   "value": "/totals/captures",
+   "form": "digits"
+  },
+  "panels": {
+   "map": "scenario-resolution",
+   "value": "/totals/panels",
+   "form": "word"
+  }
+ }
+}

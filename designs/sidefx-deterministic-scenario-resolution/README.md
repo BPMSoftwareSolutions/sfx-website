@@ -8,7 +8,7 @@ Today, Project code's proposal asks a model which events belong together. This d
 - **The scenarios document.** It is written from those answers. Every step of the revision is either claimed by an operation or given its reason by rule.
 - **The model's part.** A model words labels only once the meaning is settled. With its wording turned off, the meaning's digest is the same.
 
-It is three views of Project code, in circuit maintenance's shell:
+It is three views of Project code, the coding agent's IDE for a project (`/circuit/agent?frontend=project`), where sfx-platform already draws a project's scenarios. It is drawn in circuit maintenance's shell:
 - **Resolution.** The actions beside the obligations they serve, with an arrow for each answer. An open action is tied on its obligation's scenario circuit, one numbered tie for each facet, and the cases it was pressed on are cells beneath.
 - **Scenarios.** The document, each scenario's circuit written by rule from its declaration, with its operations bound by content and its cases run through the page kernel. Every step no operation claims is listed with its reason.
 - **Rules.** The resolver's own circuit, run on its fixtures.
@@ -73,6 +73,8 @@ Every use case in [data/uses.json](data/uses.json) is a scene, and each scene en
 - **Reader.** `read-code-into-circuit` answers each action's facts.
 - **Page kernel.** The page kernel (`node-page`) records each case's setup, probes and event apart, by digest.
 - **Scenario reader and document.** The scenario reader checks bindings by content, and the scenarios document carries its two digests.
+
+What sfx-platform keeps is held to this design's contracts at the end of every scene: the scenarios document as the resolution writes it ([contracts/document.draft.schema.json](contracts/document.draft.schema.json)) and the record of every action's answer kept beside it ([contracts/resolution.draft.schema.json](contracts/resolution.draft.schema.json)). The integration plan is [docs/scenario-resolution-integration.md](../../docs/scenario-resolution-integration.md).
 
 ## Cost
 
