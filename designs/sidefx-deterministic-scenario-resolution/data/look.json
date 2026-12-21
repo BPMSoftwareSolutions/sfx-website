@@ -37,27 +37,6 @@
   "most": 1.15,
   "least": 0.42
  },
- "board": {
-  "pad": 24,
-  "title": 34,
-  "gap": 22,
-  "chip": {
-   "w": 300,
-   "h": 126,
-   "inset": 10,
-   "head": 34,
-   "foot": 28
-  }
- },
- "cells": {
-  "pad": 20,
-  "title": 34,
-  "axis": 30,
-  "side": 110,
-  "w": 96,
-  "h": 40,
-  "gap": 6
- },
  "tie": {
   "about": "A tie pressed, opened on the drawing over its ends, in the drawing's own units: above the part (below it where the drawing has no room), its own size.",
   "part": {
@@ -91,31 +70,13 @@
    "size": 440
   },
   {
-   "id": "board",
-   "selector": "#sr .sr-boardl",
+   "id": "assembly",
+   "selector": "#sr .sr-asml",
    "edge": "bottom",
-   "variable": "--sr-board",
-   "min": 240,
-   "max": 1400,
-   "size": 560
-  },
-  {
-   "id": "ties",
-   "selector": "#sr .sr-tiel",
-   "edge": "bottom",
-   "variable": "--sr-ties",
-   "min": 240,
-   "max": 1400,
-   "size": 480
-  },
-  {
-   "id": "scenario",
-   "selector": "#sr .sr-scl",
-   "edge": "bottom",
-   "variable": "--sr-sc",
-   "min": 240,
-   "max": 1400,
-   "size": 560
+   "variable": "--sr-asm",
+   "min": 260,
+   "max": 1600,
+   "size": 720
   },
   {
    "id": "rules",
@@ -135,5 +96,83 @@
    "max": 600,
    "size": 140
   }
- ]
+ ],
+ "assembly": {
+  "about": "The assembly in circuit maintenance's estate grammar: each chip sized to its blueprint, in rows as wide as this allows, a pin over the calling operation and an arrow into the callee; the unresolved boundary a band beneath.",
+  "pad": 40,
+  "title": 62,
+  "width": 3000,
+  "gutter": 110,
+  "lane": 26,
+  "lanes": 4,
+  "laneStep": 10,
+  "chip": {
+   "head": 36,
+   "foot": 44,
+   "body": 260,
+   "inset": 10,
+   "least": 440,
+   "most": 960
+  },
+  "band": {
+   "title": 40,
+   "h": 46,
+   "gap": 12,
+   "least": 200,
+   "most": 420,
+   "font": 15
+  }
+ },
+ "read": {
+  "about": "The revision as Project code draws it today: a chip for each function circuit, in the same grammar.",
+  "pad": 40,
+  "title": 62,
+  "width": 4200,
+  "gutter": 60,
+  "lane": 0,
+  "lanes": 1,
+  "laneStep": 0,
+  "chip": {
+   "head": 36,
+   "foot": 44,
+   "body": 150,
+   "inset": 10,
+   "least": 220,
+   "most": 700
+  },
+  "band": {
+   "title": 0,
+   "h": 0,
+   "gap": 0,
+   "least": 0,
+   "most": 0,
+   "font": 15
+  }
+ },
+ "mech": {
+  "about": "An operation's mechanic circuits: each bound circuit at full size, its claimed steps lit.",
+  "pad": 40,
+  "title": 62,
+  "width": 4200,
+  "gutter": 96,
+  "lane": 0,
+  "lanes": 1,
+  "laneStep": 0,
+  "chip": {
+   "head": 36,
+   "foot": 44,
+   "body": 420,
+   "inset": 10,
+   "least": 520,
+   "most": 2400
+  },
+  "band": {
+   "title": 0,
+   "h": 0,
+   "gap": 0,
+   "least": 0,
+   "most": 0,
+   "font": 15
+  }
+ }
 }

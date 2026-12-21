@@ -17,25 +17,11 @@
    "about": "The sidebar's record of what is pressed, its height its splitter's, the agent's turns below it."
   },
   {
-   "box": ".sr-boardl",
+   "box": ".sr-asml",
    "holds": "frame",
    "as": "panel",
-   "variable": "--sr-board",
-   "about": "The actions and the obligations they serve: its board takes what is left of it, its height its splitter's."
-  },
-  {
-   "box": ".sr-tiel",
-   "holds": "frame",
-   "as": "panel",
-   "variable": "--sr-ties",
-   "about": "The action open, tied on its obligation's scenario circuit: its height its splitter's."
-  },
-  {
-   "box": ".sr-scl",
-   "holds": "frame",
-   "as": "panel",
-   "variable": "--sr-sc",
-   "about": "One scenario's circuit: its height its splitter's."
+   "variable": "--sr-asm",
+   "about": "The assembly's lens: the assembly, a chip open or its mechanic circuits, its drawing taking what is left of it, its height its splitter's."
   },
   {
    "box": ".sr-rulesl",
@@ -54,12 +40,6 @@
    "box": ".sr-calln",
    "holds": "line",
    "about": "A pressed tie's number on its callout, as on the ends it ties: one line."
-  },
-  {
-   "box": ".sr-chipv",
-   "holds": "frame",
-   "as": "block",
-   "about": "A value a chip holds in place of a circuit, in colour, scrolling in its own box."
   }
  ]
 }

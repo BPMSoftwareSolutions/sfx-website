@@ -122,7 +122,8 @@
     "kernel",
     "answer",
     "change",
-    "classes"
+    "classes",
+    "observe"
    ],
    "properties": {
     "$schema": {
@@ -187,6 +188,12 @@
        ]
       }
      }
+    },
+    "observe": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80,
+     "description": "The probe step after the Event: its provider is the declaration's evidence probe, and the outcome is selected by what it answers."
     }
    }
   },

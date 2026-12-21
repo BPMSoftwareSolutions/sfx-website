@@ -22,10 +22,11 @@
  "stale": "STALE",
  "outside": "outside",
  "scenario": {
-  "about": "How a scenario's SEJ is written by rule from its declaration: one step for each operation, realized by the page kernel's host provider over the ranges it is bound to, and one outcome for each variant, selected by the change the observation answers.",
+  "about": "How a scenario's SEJ is written by rule from its declaration: one step for each operation (realized over the ranges it is bound to by the page kernel's host provider, by the capability it calls, or by the adapter that discharges it), a probe after the Event that reports what it did, and one outcome for each variant, selected by the change the probe answers. Nothing reads an operation's position.",
   "provider": "embody",
   "kernel": "node-page",
   "answer": "answer",
+  "observe": "observe",
   "change": "change",
   "classes": {
    "success": "success",

@@ -7,11 +7,12 @@
  "required": [
   "player",
   "camera",
-  "board",
-  "cells",
   "tie",
   "strip",
-  "panels"
+  "panels",
+  "assembly",
+  "read",
+  "mech"
  ],
  "properties": {
   "$schema": {
@@ -39,106 +40,6 @@
       "fit",
       "expand"
      ]
-    }
-   }
-  },
-  "board": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "pad",
-    "title",
-    "gap",
-    "chip"
-   ],
-   "properties": {
-    "pad": {
-     "type": "number"
-    },
-    "title": {
-     "type": "number"
-    },
-    "gap": {
-     "type": "number"
-    },
-    "chip": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "w",
-      "h",
-      "inset",
-      "head",
-      "foot"
-     ],
-     "properties": {
-      "w": {
-       "type": "number",
-       "minimum": 0
-      },
-      "h": {
-       "type": "number",
-       "minimum": 0
-      },
-      "inset": {
-       "type": "number",
-       "minimum": 0
-      },
-      "head": {
-       "type": "number",
-       "minimum": 0
-      },
-      "foot": {
-       "type": "number",
-       "minimum": 0
-      }
-     }
-    }
-   }
-  },
-  "cells": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "pad",
-    "title",
-    "axis",
-    "side",
-    "w",
-    "h",
-    "gap"
-   ],
-   "properties": {
-    "$schema": {
-     "type": "string"
-    },
-    "pad": {
-     "type": "number",
-     "minimum": 0
-    },
-    "title": {
-     "type": "number",
-     "minimum": 0
-    },
-    "axis": {
-     "type": "number",
-     "minimum": 0
-    },
-    "side": {
-     "type": "number",
-     "minimum": 0
-    },
-    "w": {
-     "type": "number",
-     "minimum": 0
-    },
-    "h": {
-     "type": "number",
-     "minimum": 0
-    },
-    "gap": {
-     "type": "number",
-     "minimum": 0
     }
    }
   },
@@ -256,6 +157,144 @@
      },
      "size": {
       "type": "number"
+     }
+    }
+   }
+  },
+  "assembly": {
+   "$ref": "#/$defs/grid"
+  },
+  "read": {
+   "$ref": "#/$defs/grid"
+  },
+  "mech": {
+   "$ref": "#/$defs/grid"
+  }
+ },
+ "$defs": {
+  "grid": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "about",
+    "pad",
+    "title",
+    "width",
+    "gutter",
+    "lane",
+    "lanes",
+    "laneStep",
+    "chip",
+    "band"
+   ],
+   "properties": {
+    "about": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "pad": {
+     "type": "number",
+     "minimum": 0
+    },
+    "title": {
+     "type": "number",
+     "minimum": 0
+    },
+    "width": {
+     "type": "number",
+     "minimum": 0
+    },
+    "gutter": {
+     "type": "number",
+     "minimum": 0
+    },
+    "lane": {
+     "type": "number",
+     "minimum": 0
+    },
+    "lanes": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "laneStep": {
+     "type": "number",
+     "minimum": 0
+    },
+    "chip": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "head",
+      "foot",
+      "body",
+      "inset",
+      "least",
+      "most"
+     ],
+     "properties": {
+      "head": {
+       "type": "number",
+       "minimum": 0
+      },
+      "foot": {
+       "type": "number",
+       "minimum": 0
+      },
+      "body": {
+       "type": "number",
+       "minimum": 0
+      },
+      "inset": {
+       "type": "number",
+       "minimum": 0
+      },
+      "least": {
+       "type": "number",
+       "minimum": 0
+      },
+      "most": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "band": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "title",
+      "h",
+      "gap",
+      "least",
+      "most",
+      "font"
+     ],
+     "properties": {
+      "title": {
+       "type": "number",
+       "minimum": 0
+      },
+      "h": {
+       "type": "number",
+       "minimum": 0
+      },
+      "gap": {
+       "type": "number",
+       "minimum": 0
+      },
+      "least": {
+       "type": "number",
+       "minimum": 0
+      },
+      "most": {
+       "type": "number",
+       "minimum": 0
+      },
+      "font": {
+       "type": "number",
+       "minimum": 0
+      }
      }
     }
    }

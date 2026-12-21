@@ -8,6 +8,8 @@
  *   - What each action did on each case (data/evidence.json): revision 1's room, full and drag answers read from the research's
  *     qualification where it keeps them (qualification/results/summary.json, held to its digest), the rest the design's simulation.
  *   - The declarations in scope, in their six facets, each feature spec held to circuit maintenance's contract (data/obligations.json).
+ *   - The assembly's members and the runs the assembly review recorded for it (data/assembly.json, assembly-review/observations.json held
+ *     to its bytes and to the part of it the assembly reads).
  *   - The resolver, an SEJ source held to circuit maintenance's contract and named by its digest (data/sej, data/ruleset.json), and its
  *     fixtures, each put together from the inventory example and its change (data/fixtures.json).
  *   - The screens' words, look, glyphs, use cases, scenes and needs, and the one shell as the parity design keeps it.
@@ -69,6 +71,11 @@ export function bundle() {
   const project = doc('project', 'data/project.json'), evidence = doc('evidence', 'data/evidence.json'), obligations = doc('obligations', 'data/obligations.json');
   const ruleset = doc('ruleset', 'data/ruleset.json'), F = doc('fixtures', 'data/fixtures.json'), dispositions = doc('dispositions', 'data/dispositions.json');
   const acts = doc('acts', 'data/acts.json'), wording = doc('wording', 'data/wording.json');
+  // The assembly's members, and the runs the assembly review kept for it, read where the review keeps them, by their bytes.
+  const asm = doc('assembly', 'data/assembly.json'), traces = pinned(asm.runs.file, asm.runs.bytes).traces;
+  hold(ajv, `${ID('assembly')}#/$defs/traces`, traces, asm.runs.file);
+  for (const t of traces) if (!obligations.cases.some((/** @type {any} */ c) => c.id === t.test)) throw new Error(`${asm.runs.file} runs ${t.test}, which no case declares`);
+  for (const m of asm.members) if (!obligations.obligations.some((/** @type {any} */ o) => o.id === m)) throw new Error(`data/assembly.json names ${m}, which no obligation declares`);
   /** @type {Record<string, any>} */ const taken = {}, edits = {};
   for (const r of project.revisions) {
     if (r.taken) { taken[r.taken.file] = pinned(r.taken.file, r.taken.bytes); hold(ajv, 'taken', taken[r.taken.file], r.taken.file); }
@@ -93,7 +100,8 @@ export function bundle() {
   return {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
-    dispositions, acts: acts.acts, wording, cm, languages, ...viewData(ajv),
+    dispositions, acts: acts.acts, wording, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
+    cm, languages, ...viewData(ajv),
   };
 }
 

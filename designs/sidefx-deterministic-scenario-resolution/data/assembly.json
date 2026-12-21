@@ -1,0 +1,15 @@
+{
+ "$schema": "../contracts/assembly.draft.schema.json",
+ "about": "The assembly every converted project opens on: each scenario the resolution writes a chip, beside the members the assembly declares (the IDE's save and the project's file reads and writes, which no button of the page presses), every call between them a typed connection, and the runs the assembly review recorded through the page kernel as an overlay on the same topology.",
+ "members": [
+  "ide.save-drawing",
+  "drawing.capture-drawing",
+  "project.read-file",
+  "project.write-file"
+ ],
+ "runs": {
+  "file": "assembly-review/observations.json",
+  "bytes": "sha256:7102e1b2c6e6b04c44e01a42cde816f8e8f95cc08c2d676f6aee1456eae52bfa",
+  "by": "The assembly review's fixture runs: each test of the save flow pressed through sfx-platform's page kernel, every visit kept with the call it came through and its result."
+ }
+}

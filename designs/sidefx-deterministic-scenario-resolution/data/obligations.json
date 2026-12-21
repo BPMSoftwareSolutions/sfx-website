@@ -1,12 +1,164 @@
 {
  "$schema": "../contracts/obligations.draft.schema.json",
- "about": "The behavioral feature contracts the resolver reads: each obligation a feature declares, in the six responsibilities a scenario boundary is resolved by. The estate keeps them; the API capability catalogue authors them; Project code reads them by scope and revision. A declaration says what a consumer may rely on; its bindings say, for one project, which public actions ask for it and which operations of the project's circuits discharge it.",
+ "about": "The behavioral feature contracts the resolver reads: each obligation a feature declares, in the six responsibilities a scenario boundary is resolved by. The estate keeps them; the API capability catalogue authors them; Project code reads them by scope and revision. A declaration says what a consumer may rely on; its bindings say, for one project, which public actions ask for it and which operations of the project's circuits discharge it. The save flow's four members are declared the same way, each a scenario in six facets: their bindings call one another by contract (invokes) or name the adapter that discharges an operation, as the assembly review proposed them.",
  "cases": [
-  { "id": "room", "label": "Room for one", "glyph": "plus", "given": "A drawing of 63 items, nothing being dragged.", "fixture": { "given": [{ "call": "openDrawing", "rows": 63 }], "expect": ["saveDrawing has one row more", "the selected row is of the requested kind, with a fresh name"] } },
-  { "id": "full", "label": "Drawing full", "glyph": "gauge", "given": "A drawing of 64 items, nothing being dragged.", "fixture": { "given": [{ "call": "openDrawing", "rows": 64 }], "expect": ["saveDrawing is unchanged", "the caption reads Drawing full (64 items)"] } },
-  { "id": "drag", "label": "While dragging", "glyph": "move", "given": "One item, held by the pointer.", "fixture": { "given": [{ "call": "openDrawing", "rows": 1 }, { "pointer": "down", "on": "[data-name]" }], "expect": ["the items and their attributes are unchanged", "saveDrawing still refuses during the gesture"] } },
-  { "id": "selected", "label": "One selected", "glyph": "pointer", "given": "A drawing of 12 items, the first selected, with room to its right.", "fixture": { "given": [{ "call": "openDrawing", "rows": 12 }], "expect": ["the selected item's position and fill, and every other row unchanged"] } },
-  { "id": "edge", "label": "At the edge", "glyph": "fit", "given": "The selected item already at its layer's right edge.", "fixture": { "given": [{ "call": "openDrawing", "rows": 12, "edge": true }], "expect": ["the selected item's position and fill, and every other row unchanged"] } }
+  {
+   "id": "room",
+   "label": "Room for one",
+   "glyph": "plus",
+   "given": "A drawing of 63 items, nothing being dragged.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 63
+     }
+    ],
+    "expect": [
+     "saveDrawing has one row more",
+     "the selected row is of the requested kind, with a fresh name"
+    ]
+   }
+  },
+  {
+   "id": "full",
+   "label": "Drawing full",
+   "glyph": "gauge",
+   "given": "A drawing of 64 items, nothing being dragged.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 64
+     }
+    ],
+    "expect": [
+     "saveDrawing is unchanged",
+     "the caption reads Drawing full (64 items)"
+    ]
+   }
+  },
+  {
+   "id": "drag",
+   "label": "While dragging",
+   "glyph": "move",
+   "given": "One item, held by the pointer.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 1
+     },
+     {
+      "pointer": "down",
+      "on": "[data-name]"
+     }
+    ],
+    "expect": [
+     "the items and their attributes are unchanged",
+     "saveDrawing still refuses during the gesture"
+    ]
+   }
+  },
+  {
+   "id": "selected",
+   "label": "One selected",
+   "glyph": "pointer",
+   "given": "A drawing of 12 items, the first selected, with room to its right.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 12
+     }
+    ],
+    "expect": [
+     "the selected item's position and fill, and every other row unchanged"
+    ]
+   }
+  },
+  {
+   "id": "edge",
+   "label": "At the edge",
+   "glyph": "fit",
+   "given": "The selected item already at its layer's right edge.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 12,
+      "edge": true
+     }
+    ],
+    "expect": [
+     "the selected item's position and fill, and every other row unchanged"
+    ]
+   }
+  },
+  {
+   "id": "saved",
+   "label": "Verified save",
+   "glyph": "check-circle",
+   "given": "A drawing of four items and no file yet, nothing being dragged.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 4
+     },
+     {
+      "store": "empty"
+     }
+    ],
+    "expect": [
+     "one read before the write and one after it",
+     "the bytes read back are the bytes written"
+    ]
+   }
+  },
+  {
+   "id": "busy",
+   "label": "Drag active",
+   "glyph": "move",
+   "given": "A drawing of four items, one held by the pointer.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 4
+     },
+     {
+      "pointer": "down",
+      "on": "[data-name]"
+     }
+    ],
+    "expect": [
+     "capture answers false",
+     "no storage is read or written"
+    ]
+   }
+  },
+  {
+   "id": "mismatch",
+   "label": "Readback mismatch",
+   "glyph": "finding",
+   "given": "A drawing of four items, the store answering other bytes on the second read.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 4
+     },
+     {
+      "store": "different on readback"
+     }
+    ],
+    "expect": [
+     "the write answers KEPT",
+     "the save is reported unverified"
+    ]
+   }
+  }
  ],
  "obligations": [
   {
@@ -18,49 +170,275 @@
     "id": "drawing.add-item.v1",
     "title": "Add an item to a drawing",
     "status": "proposed-for-review",
-    "story": { "as": "an editor", "want": "to add one item of the chosen kind", "soThat": "I can work on it immediately" },
+    "story": {
+     "as": "an editor",
+     "want": "to add one item of the chosen kind",
+     "soThat": "I can work on it immediately"
+    },
     "purpose": "Create one selected item in an editable drawing, respecting capacity and active gestures.",
-    "input": { "contract": "drawing.add-item-request.v1", "fields": [
-     { "name": "drawing", "type": "array", "says": "The current ordered list of items.", "schema": { "type": "array", "maxItems": 64 } },
-     { "name": "kind", "type": "string", "says": "The requested item kind.", "schema": { "type": "string", "enum": ["Rectangle", "Circle", "Triangle", "Diamond", "Container"] } },
-     { "name": "dragActive", "type": "boolean", "says": "Whether the editor is handling a drag.", "schema": { "type": "boolean" } }
-    ] },
-    "event": { "id": "item-requested", "responsibility": "Create and select one item of the requested kind." },
+    "input": {
+     "contract": "drawing.add-item-request.v1",
+     "fields": [
+      {
+       "name": "drawing",
+       "type": "array",
+       "says": "The current ordered list of items.",
+       "schema": {
+        "type": "array",
+        "maxItems": 64
+       }
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "says": "The requested item kind.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "Rectangle",
+         "Circle",
+         "Triangle",
+         "Diamond",
+         "Container"
+        ]
+       }
+      },
+      {
+       "name": "dragActive",
+       "type": "boolean",
+       "says": "Whether the editor is handling a drag.",
+       "schema": {
+        "type": "boolean"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "item-requested",
+     "responsibility": "Create and select one item of the requested kind."
+    },
     "outcomeContract": "drawing.add-item-result.v1",
     "outcomes": [
-     { "id": "added", "classification": "success", "says": "A single new item of the requested kind is selected." },
-     { "id": "at_capacity", "classification": null, "says": "The drawing is unchanged and its capacity is reported." },
-     { "id": "drag_active", "classification": null, "says": "The active gesture prevents an addition." }
+     {
+      "id": "added",
+      "classification": "success",
+      "says": "A single new item of the requested kind is selected."
+     },
+     {
+      "id": "at_capacity",
+      "classification": null,
+      "says": "The drawing is unchanged and its capacity is reported."
+     },
+     {
+      "id": "drag_active",
+      "classification": null,
+      "says": "The active gesture prevents an addition."
+     }
     ],
-    "providers": [{ "id": "embody", "step": "apply", "kind": "platform", "says": "Realize the page operations in the page kernel." }],
-    "scenarios": [{ "id": "add-item", "title": "Add an item", "given": ["A drawing and a requested kind."], "when": ["The user requests that kind."], "then": ["The editor returns one addition result with a disposition."] }],
+    "providers": [
+     {
+      "id": "embody",
+      "step": "apply",
+      "kind": "platform",
+      "says": "Realize the page operations in the page kernel."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "add-item",
+      "title": "Add an item",
+      "given": [
+       "A drawing and a requested kind."
+      ],
+      "when": [
+       "The user requests that kind."
+      ],
+      "then": [
+       "The editor returns one addition result with a disposition."
+      ]
+     }
+    ],
     "levels": []
    },
-   "identity": { "namespace": "drawing", "feature": "drawing.add-item.v1", "owner": "drawing editor", "version": 1, "lifecycle": "draft", "revision": 1 },
-   "intent": { "scenario": "add-item", "event": "item-requested", "consumer": "an editor", "product": "drawing.add-item-result.v1" },
+   "identity": {
+    "namespace": "drawing",
+    "feature": "drawing.add-item.v1",
+    "owner": "drawing editor",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "add-item",
+    "event": "item-requested",
+    "consumer": "an editor",
+    "product": "drawing.add-item-result.v1"
+   },
    "contracts": {
     "input": "drawing.add-item-request.v1",
     "request": "kind",
     "variants": [
-     { "outcome": "added", "id": "added", "label": "Item added", "classification": "success", "change": "insert-one-and-select", "says": "Exactly one fresh item of the requested kind, selected, every other item kept." },
-     { "outcome": "at_capacity", "id": "at-capacity", "label": "Drawing full", "classification": "refusal", "change": "preserve-and-report-capacity", "says": "The whole drawing unchanged, and the capacity caption shown." },
-     { "outcome": "drag_active", "id": "drag-active", "label": "While dragging", "classification": "refusal", "change": "preserve-during-gesture", "says": "Items and their graphics unchanged, and capture still refused." }
+     {
+      "outcome": "added",
+      "id": "added",
+      "label": "Item added",
+      "classification": "success",
+      "change": "insert-one-and-select",
+      "says": "Exactly one fresh item of the requested kind, selected, every other item kept."
+     },
+     {
+      "outcome": "at_capacity",
+      "id": "at-capacity",
+      "label": "Drawing full",
+      "classification": "refusal",
+      "change": "preserve-and-report-capacity",
+      "says": "The whole drawing unchanged, and the capacity caption shown."
+     },
+     {
+      "outcome": "drag_active",
+      "id": "drag-active",
+      "label": "While dragging",
+      "classification": "refusal",
+      "change": "preserve-during-gesture",
+      "says": "Items and their graphics unchanged, and capture still refused."
+     }
     ],
-    "invariants": ["No more than 64 items.", "Items present before the request keep their identity, kind and geometry."]
+    "invariants": [
+     "No more than 64 items.",
+     "Items present before the request keep their identity, kind and geometry."
+    ]
    },
-   "policies": { "scope": "local", "invocation": "click", "policy": "drawing.edit-local.v1", "allowed": ["drawing.update"], "required": ["drawing.update"], "permissions": "Edits the open drawing only. No external writes." },
-   "evidence": { "cases": [{ "case": "room", "variant": "added" }, { "case": "full", "variant": "at-capacity" }, { "case": "drag", "variant": "drag-active" }], "request": "room" },
+   "policies": {
+    "scope": "local",
+    "invocation": "click",
+    "policy": "drawing.edit-local.v1",
+    "allowed": [
+     "drawing.update"
+    ],
+    "required": [
+     "drawing.update"
+    ],
+    "permissions": "Edits the open drawing only. No external writes."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "room",
+      "variant": "added"
+     },
+     {
+      "case": "full",
+      "variant": "at-capacity"
+     },
+     {
+      "case": "drag",
+      "variant": "drag-active"
+     }
+    ],
+    "request": "room",
+    "probe": "embody"
+   },
    "bindings": [
     {
      "project": "tiny-svg-editor",
      "since": "r1",
      "by": "the research's qualification, reviewed",
-     "requests": { "+ Rectangle": "Rectangle", "+ Circle": "Circle", "+ Triangle": "Triangle", "+ Diamond": "Diamond", "+ Container": "Container" },
+     "requests": {
+      "+ Rectangle": "Rectangle",
+      "+ Circle": "Circle",
+      "+ Triangle": "Triangle",
+      "+ Diamond": "Diamond",
+      "+ Container": "Container"
+     },
      "operations": [
-      { "id": "receive", "label": "Receive request", "glyph": "input-mark", "does": "Receive the control activation for the requested item.", "receives": true },
-      { "id": "check", "label": "Check availability", "glyph": "gauge", "does": "Check capacity and the active gesture before creating an item.", "at": [{ "circuit": "src-main-container", "from": "raise-1", "to": "completion-9" }, { "circuit": "src-main-full" }, { "circuit": "src-main-shape", "from": "raise-1", "to": "completion-9" }] },
-      { "id": "create", "label": "Create item", "glyph": "plus", "does": "Build the item and attach it to its layer.", "at": [{ "circuit": "src-index-each-line-20" }, { "circuit": "src-index-sel" }, { "circuit": "src-index-set-attrs" }, { "circuit": "src-main-container", "from": "take-10", "to": "method-16" }, { "circuit": "src-main-make" }, { "circuit": "src-main-make-container" }, { "circuit": "src-main-make-shape" }, { "circuit": "src-main-shape", "from": "operate-10", "to": "method-17" }] },
-      { "id": "position", "label": "Position and select", "glyph": "place", "does": "Set the initial position and select the new item.", "at": [{ "circuit": "src-main-container", "from": "take-17", "to": "answer" }, { "circuit": "src-main-place" }, { "circuit": "src-main-select" }, { "circuit": "src-main-shape", "from": "take-18", "to": "answer" }] }
+      {
+       "id": "receive",
+       "label": "Receive request",
+       "glyph": "input-mark",
+       "does": "Receive the control activation for the requested item.",
+       "receives": true
+      },
+      {
+       "id": "check",
+       "label": "Check availability",
+       "glyph": "gauge",
+       "does": "Check capacity and the active gesture before creating an item.",
+       "at": [
+        {
+         "circuit": "src-main-container",
+         "from": "raise-1",
+         "to": "completion-9"
+        },
+        {
+         "circuit": "src-main-full"
+        },
+        {
+         "circuit": "src-main-shape",
+         "from": "raise-1",
+         "to": "completion-9"
+        }
+       ]
+      },
+      {
+       "id": "create",
+       "label": "Create item",
+       "glyph": "plus",
+       "does": "Build the item and attach it to its layer.",
+       "at": [
+        {
+         "circuit": "src-index-each-line-20"
+        },
+        {
+         "circuit": "src-index-sel"
+        },
+        {
+         "circuit": "src-index-set-attrs"
+        },
+        {
+         "circuit": "src-main-container",
+         "from": "take-10",
+         "to": "method-16"
+        },
+        {
+         "circuit": "src-main-make"
+        },
+        {
+         "circuit": "src-main-make-container"
+        },
+        {
+         "circuit": "src-main-make-shape"
+        },
+        {
+         "circuit": "src-main-shape",
+         "from": "operate-10",
+         "to": "method-17"
+        }
+       ]
+      },
+      {
+       "id": "position",
+       "label": "Position and select",
+       "glyph": "place",
+       "does": "Set the initial position and select the new item.",
+       "at": [
+        {
+         "circuit": "src-main-container",
+         "from": "take-17",
+         "to": "answer"
+        },
+        {
+         "circuit": "src-main-place"
+        },
+        {
+         "circuit": "src-main-select"
+        },
+        {
+         "circuit": "src-main-shape",
+         "from": "take-18",
+         "to": "answer"
+        }
+       ]
+      }
      ]
     }
    ]
@@ -74,49 +452,247 @@
     "id": "drawing.add-container.v1",
     "title": "Add a container to a drawing",
     "status": "approved",
-    "story": { "as": "a layout designer", "want": "to add one container frame", "soThat": "I can group items inside it" },
+    "story": {
+     "as": "a layout designer",
+     "want": "to add one container frame",
+     "soThat": "I can group items inside it"
+    },
     "purpose": "Create one selected container frame in an editable drawing, under the layout team's governance of frames.",
-    "input": { "contract": "drawing.add-container-request.v1", "fields": [
-     { "name": "drawing", "type": "array", "says": "The current ordered list of items.", "schema": { "type": "array", "maxItems": 64 } },
-     { "name": "kind", "type": "string", "says": "The requested kind, always a container.", "schema": { "type": "string", "const": "Container" } },
-     { "name": "dragActive", "type": "boolean", "says": "Whether the editor is handling a drag.", "schema": { "type": "boolean" } }
-    ] },
-    "event": { "id": "container-requested", "responsibility": "Create and select one container frame." },
+    "input": {
+     "contract": "drawing.add-container-request.v1",
+     "fields": [
+      {
+       "name": "drawing",
+       "type": "array",
+       "says": "The current ordered list of items.",
+       "schema": {
+        "type": "array",
+        "maxItems": 64
+       }
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "says": "The requested kind, always a container.",
+       "schema": {
+        "type": "string",
+        "const": "Container"
+       }
+      },
+      {
+       "name": "dragActive",
+       "type": "boolean",
+       "says": "Whether the editor is handling a drag.",
+       "schema": {
+        "type": "boolean"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "container-requested",
+     "responsibility": "Create and select one container frame."
+    },
     "outcomeContract": "drawing.add-container-result.v1",
     "outcomes": [
-     { "id": "added", "classification": "success", "says": "A single new container is selected." },
-     { "id": "at_capacity", "classification": null, "says": "The drawing is unchanged and its capacity is reported." },
-     { "id": "drag_active", "classification": null, "says": "The active gesture prevents an addition." }
+     {
+      "id": "added",
+      "classification": "success",
+      "says": "A single new container is selected."
+     },
+     {
+      "id": "at_capacity",
+      "classification": null,
+      "says": "The drawing is unchanged and its capacity is reported."
+     },
+     {
+      "id": "drag_active",
+      "classification": null,
+      "says": "The active gesture prevents an addition."
+     }
     ],
-    "providers": [{ "id": "embody", "step": "apply", "kind": "platform", "says": "Realize the page operations in the page kernel." }],
-    "scenarios": [{ "id": "add-container", "title": "Add a container", "given": ["A drawing."], "when": ["The user asks for a container."], "then": ["The editor returns one addition result with a disposition."] }],
+    "providers": [
+     {
+      "id": "embody",
+      "step": "apply",
+      "kind": "platform",
+      "says": "Realize the page operations in the page kernel."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "add-container",
+      "title": "Add a container",
+      "given": [
+       "A drawing."
+      ],
+      "when": [
+       "The user asks for a container."
+      ],
+      "then": [
+       "The editor returns one addition result with a disposition."
+      ]
+     }
+    ],
     "levels": []
    },
-   "identity": { "namespace": "drawing", "feature": "drawing.add-container.v1", "owner": "layout team", "version": 1, "lifecycle": "active", "revision": 2 },
-   "intent": { "scenario": "add-container", "event": "container-requested", "consumer": "a layout designer", "product": "drawing.add-container-result.v1" },
+   "identity": {
+    "namespace": "drawing",
+    "feature": "drawing.add-container.v1",
+    "owner": "layout team",
+    "version": 1,
+    "lifecycle": "active",
+    "revision": 2
+   },
+   "intent": {
+    "scenario": "add-container",
+    "event": "container-requested",
+    "consumer": "a layout designer",
+    "product": "drawing.add-container-result.v1"
+   },
    "contracts": {
     "input": "drawing.add-container-request.v1",
     "request": "kind",
     "variants": [
-     { "outcome": "added", "id": "added", "label": "Container added", "classification": "success", "change": "insert-one-and-select", "says": "Exactly one fresh container, selected, every other item kept." },
-     { "outcome": "at_capacity", "id": "at-capacity", "label": "Drawing full", "classification": "refusal", "change": "preserve-and-report-capacity", "says": "The whole drawing unchanged, and the capacity caption shown." },
-     { "outcome": "drag_active", "id": "drag-active", "label": "While dragging", "classification": "refusal", "change": "preserve-during-gesture", "says": "Items and their graphics unchanged, and capture still refused." }
+     {
+      "outcome": "added",
+      "id": "added",
+      "label": "Container added",
+      "classification": "success",
+      "change": "insert-one-and-select",
+      "says": "Exactly one fresh container, selected, every other item kept."
+     },
+     {
+      "outcome": "at_capacity",
+      "id": "at-capacity",
+      "label": "Drawing full",
+      "classification": "refusal",
+      "change": "preserve-and-report-capacity",
+      "says": "The whole drawing unchanged, and the capacity caption shown."
+     },
+     {
+      "outcome": "drag_active",
+      "id": "drag-active",
+      "label": "While dragging",
+      "classification": "refusal",
+      "change": "preserve-during-gesture",
+      "says": "Items and their graphics unchanged, and capture still refused."
+     }
     ],
-    "invariants": ["No more than 64 items.", "A container's frame is the layout team's to change."]
+    "invariants": [
+     "No more than 64 items.",
+     "A container's frame is the layout team's to change."
+    ]
    },
-   "policies": { "scope": "local", "invocation": "click", "policy": "drawing.edit-local.v1", "allowed": ["drawing.update"], "required": ["drawing.update"], "permissions": "Edits the open drawing only. Frames are governed by the layout team." },
-   "evidence": { "cases": [{ "case": "room", "variant": "added" }, { "case": "full", "variant": "at-capacity" }, { "case": "drag", "variant": "drag-active" }], "request": "room" },
+   "policies": {
+    "scope": "local",
+    "invocation": "click",
+    "policy": "drawing.edit-local.v1",
+    "allowed": [
+     "drawing.update"
+    ],
+    "required": [
+     "drawing.update"
+    ],
+    "permissions": "Edits the open drawing only. Frames are governed by the layout team."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "room",
+      "variant": "added"
+     },
+     {
+      "case": "full",
+      "variant": "at-capacity"
+     },
+     {
+      "case": "drag",
+      "variant": "drag-active"
+     }
+    ],
+    "request": "room",
+    "probe": "embody"
+   },
    "bindings": [
     {
      "project": "tiny-svg-editor",
      "since": "r1",
      "by": "the layout team, for every drawing project with a container control",
-     "requests": { "+ Container": "Container" },
+     "requests": {
+      "+ Container": "Container"
+     },
      "operations": [
-      { "id": "receive", "label": "Receive request", "glyph": "input-mark", "does": "Receive the container control's activation.", "receives": true },
-      { "id": "check", "label": "Check availability", "glyph": "gauge", "does": "Check capacity and the active gesture before creating a frame.", "at": [{ "circuit": "src-main-container", "from": "raise-1", "to": "completion-9" }, { "circuit": "src-main-full" }] },
-      { "id": "create", "label": "Create the frame", "glyph": "nest", "does": "Build the frame with its label and attach it to the frames layer.", "at": [{ "circuit": "src-main-container", "from": "take-10", "to": "method-16" }, { "circuit": "src-main-make-container" }, { "circuit": "src-main-make" }, { "circuit": "src-index-set-attrs" }, { "circuit": "src-index-each-line-20" }, { "circuit": "src-index-sel" }] },
-      { "id": "position", "label": "Position and select", "glyph": "place", "does": "Place the frame and select it.", "at": [{ "circuit": "src-main-container", "from": "take-17", "to": "answer" }, { "circuit": "src-main-place" }, { "circuit": "src-main-select" }] }
+      {
+       "id": "receive",
+       "label": "Receive request",
+       "glyph": "input-mark",
+       "does": "Receive the container control's activation.",
+       "receives": true
+      },
+      {
+       "id": "check",
+       "label": "Check availability",
+       "glyph": "gauge",
+       "does": "Check capacity and the active gesture before creating a frame.",
+       "at": [
+        {
+         "circuit": "src-main-container",
+         "from": "raise-1",
+         "to": "completion-9"
+        },
+        {
+         "circuit": "src-main-full"
+        }
+       ]
+      },
+      {
+       "id": "create",
+       "label": "Create the frame",
+       "glyph": "nest",
+       "does": "Build the frame with its label and attach it to the frames layer.",
+       "at": [
+        {
+         "circuit": "src-main-container",
+         "from": "take-10",
+         "to": "method-16"
+        },
+        {
+         "circuit": "src-main-make-container"
+        },
+        {
+         "circuit": "src-main-make"
+        },
+        {
+         "circuit": "src-index-set-attrs"
+        },
+        {
+         "circuit": "src-index-each-line-20"
+        },
+        {
+         "circuit": "src-index-sel"
+        }
+       ]
+      },
+      {
+       "id": "position",
+       "label": "Position and select",
+       "glyph": "place",
+       "does": "Place the frame and select it.",
+       "at": [
+        {
+         "circuit": "src-main-container",
+         "from": "take-17",
+         "to": "answer"
+        },
+        {
+         "circuit": "src-main-place"
+        },
+        {
+         "circuit": "src-main-select"
+        }
+       ]
+      }
      ]
     }
    ]
@@ -130,29 +706,128 @@
     "id": "drawing.restyle-item.v1",
     "title": "Restyle the selected item",
     "status": "approved",
-    "story": { "as": "an editor", "want": "to give the selected item a fill", "soThat": "it stands out" },
+    "story": {
+     "as": "an editor",
+     "want": "to give the selected item a fill",
+     "soThat": "it stands out"
+    },
     "purpose": "Change the selected item's fill, and nothing else.",
-    "input": { "contract": "drawing.restyle-request.v1", "fields": [
-     { "name": "drawing", "type": "array", "says": "The current ordered list of items.", "schema": { "type": "array" } },
-     { "name": "fill", "type": "string", "says": "The fill asked for.", "schema": { "type": "string", "minLength": 1 } }
-    ] },
-    "event": { "id": "restyle-requested", "responsibility": "Give the selected item the fill asked for." },
+    "input": {
+     "contract": "drawing.restyle-request.v1",
+     "fields": [
+      {
+       "name": "drawing",
+       "type": "array",
+       "says": "The current ordered list of items.",
+       "schema": {
+        "type": "array"
+       }
+      },
+      {
+       "name": "fill",
+       "type": "string",
+       "says": "The fill asked for.",
+       "schema": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "restyle-requested",
+     "responsibility": "Give the selected item the fill asked for."
+    },
     "outcomeContract": "drawing.restyle-result.v1",
-    "outcomes": [{ "id": "restyled", "classification": "success", "says": "The selected item has the new fill; nothing else changed." }],
-    "providers": [{ "id": "embody", "step": "apply", "kind": "platform", "says": "Realize the page operations in the page kernel." }],
-    "scenarios": [{ "id": "restyle-item", "title": "Restyle the selected item", "given": ["A drawing with an item selected."], "when": ["The user asks for a fill."], "then": ["The selected item has that fill."] }],
+    "outcomes": [
+     {
+      "id": "restyled",
+      "classification": "success",
+      "says": "The selected item has the new fill; nothing else changed."
+     }
+    ],
+    "providers": [
+     {
+      "id": "embody",
+      "step": "apply",
+      "kind": "platform",
+      "says": "Realize the page operations in the page kernel."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "restyle-item",
+      "title": "Restyle the selected item",
+      "given": [
+       "A drawing with an item selected."
+      ],
+      "when": [
+       "The user asks for a fill."
+      ],
+      "then": [
+       "The selected item has that fill."
+      ]
+     }
+    ],
     "levels": []
    },
-   "identity": { "namespace": "drawing", "feature": "drawing.restyle-item.v1", "owner": "drawing editor", "version": 1, "lifecycle": "active", "revision": 3 },
-   "intent": { "scenario": "restyle-item", "event": "restyle-requested", "consumer": "an editor", "product": "drawing.restyle-result.v1" },
+   "identity": {
+    "namespace": "drawing",
+    "feature": "drawing.restyle-item.v1",
+    "owner": "drawing editor",
+    "version": 1,
+    "lifecycle": "active",
+    "revision": 3
+   },
+   "intent": {
+    "scenario": "restyle-item",
+    "event": "restyle-requested",
+    "consumer": "an editor",
+    "product": "drawing.restyle-result.v1"
+   },
    "contracts": {
     "input": "drawing.restyle-request.v1",
     "request": "fill",
-    "variants": [{ "outcome": "restyled", "id": "restyled", "label": "Restyled", "classification": "success", "change": "fill-selected", "says": "The selected item has the fill asked for; every other row and the item's position unchanged." }],
-    "invariants": ["Only the selected item's fill changes."]
+    "variants": [
+     {
+      "outcome": "restyled",
+      "id": "restyled",
+      "label": "Restyled",
+      "classification": "success",
+      "change": "fill-selected",
+      "says": "The selected item has the fill asked for; every other row and the item's position unchanged."
+     }
+    ],
+    "invariants": [
+     "Only the selected item's fill changes."
+    ]
    },
-   "policies": { "scope": "local", "invocation": "click", "policy": "drawing.edit-local.v1", "allowed": ["drawing.update"], "required": ["drawing.update"], "permissions": "Edits the open drawing only. No external writes." },
-   "evidence": { "cases": [{ "case": "selected", "variant": "restyled" }, { "case": "edge", "variant": "restyled" }], "request": "selected" },
+   "policies": {
+    "scope": "local",
+    "invocation": "click",
+    "policy": "drawing.edit-local.v1",
+    "allowed": [
+     "drawing.update"
+    ],
+    "required": [
+     "drawing.update"
+    ],
+    "permissions": "Edits the open drawing only. No external writes."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "selected",
+      "variant": "restyled"
+     },
+     {
+      "case": "edge",
+      "variant": "restyled"
+     }
+    ],
+    "request": "selected",
+    "probe": "embody"
+   },
    "bindings": []
   },
   {
@@ -164,45 +839,993 @@
     "id": "drawing.move-item.v1",
     "title": "Move the selected item",
     "status": "proposed-for-review",
-    "story": { "as": "an editor", "want": "to nudge the selected item to the right", "soThat": "I can line it up without dragging" },
+    "story": {
+     "as": "an editor",
+     "want": "to nudge the selected item to the right",
+     "soThat": "I can line it up without dragging"
+    },
     "purpose": "Move the selected item a step to the right, never past its layer's edge.",
-    "input": { "contract": "drawing.move-request.v1", "fields": [
-     { "name": "drawing", "type": "array", "says": "The current ordered list of items.", "schema": { "type": "array" } },
-     { "name": "direction", "type": "string", "says": "Which way to move.", "schema": { "type": "string", "enum": ["right"] } }
-    ] },
-    "event": { "id": "move-requested", "responsibility": "Move the selected item one step the way asked, inside its layer." },
+    "input": {
+     "contract": "drawing.move-request.v1",
+     "fields": [
+      {
+       "name": "drawing",
+       "type": "array",
+       "says": "The current ordered list of items.",
+       "schema": {
+        "type": "array"
+       }
+      },
+      {
+       "name": "direction",
+       "type": "string",
+       "says": "Which way to move.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "right"
+        ]
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "move-requested",
+     "responsibility": "Move the selected item one step the way asked, inside its layer."
+    },
     "outcomeContract": "drawing.move-result.v1",
     "outcomes": [
-     { "id": "moved", "classification": "success", "says": "The selected item moved one step; nothing else changed." },
-     { "id": "at_edge", "classification": null, "says": "The selected item is already at its layer's edge, so nothing moved." }
+     {
+      "id": "moved",
+      "classification": "success",
+      "says": "The selected item moved one step; nothing else changed."
+     },
+     {
+      "id": "at_edge",
+      "classification": null,
+      "says": "The selected item is already at its layer's edge, so nothing moved."
+     }
     ],
-    "providers": [{ "id": "embody", "step": "apply", "kind": "platform", "says": "Realize the page operations in the page kernel." }],
-    "scenarios": [{ "id": "move-item", "title": "Move the selected item", "given": ["A drawing with an item selected."], "when": ["The user asks to move it right."], "then": ["It moves a step, or stays at the edge."] }],
+    "providers": [
+     {
+      "id": "embody",
+      "step": "apply",
+      "kind": "platform",
+      "says": "Realize the page operations in the page kernel."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "move-item",
+      "title": "Move the selected item",
+      "given": [
+       "A drawing with an item selected."
+      ],
+      "when": [
+       "The user asks to move it right."
+      ],
+      "then": [
+       "It moves a step, or stays at the edge."
+      ]
+     }
+    ],
     "levels": []
    },
-   "identity": { "namespace": "drawing", "feature": "drawing.move-item.v1", "owner": "drawing editor", "version": 1, "lifecycle": "draft", "revision": 1 },
-   "intent": { "scenario": "move-item", "event": "move-requested", "consumer": "an editor", "product": "drawing.move-result.v1" },
+   "identity": {
+    "namespace": "drawing",
+    "feature": "drawing.move-item.v1",
+    "owner": "drawing editor",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "move-item",
+    "event": "move-requested",
+    "consumer": "an editor",
+    "product": "drawing.move-result.v1"
+   },
    "contracts": {
     "input": "drawing.move-request.v1",
     "request": "direction",
     "variants": [
-     { "outcome": "moved", "id": "moved", "label": "Moved", "classification": "success", "change": "move-selected", "says": "The selected item one step further right, every other row unchanged." },
-     { "outcome": "at_edge", "id": "at-edge", "label": "At the edge", "classification": "refusal", "change": "preserve-at-edge", "says": "The whole drawing unchanged." }
+     {
+      "outcome": "moved",
+      "id": "moved",
+      "label": "Moved",
+      "classification": "success",
+      "change": "move-selected",
+      "says": "The selected item one step further right, every other row unchanged."
+     },
+     {
+      "outcome": "at_edge",
+      "id": "at-edge",
+      "label": "At the edge",
+      "classification": "refusal",
+      "change": "preserve-at-edge",
+      "says": "The whole drawing unchanged."
+     }
     ],
-    "invariants": ["The selected item never leaves its layer's bounds."]
+    "invariants": [
+     "The selected item never leaves its layer's bounds."
+    ]
    },
-   "policies": { "scope": "local", "invocation": "click", "policy": "drawing.edit-local.v1", "allowed": ["drawing.update"], "required": ["drawing.update"], "permissions": "Edits the open drawing only. No external writes." },
-   "evidence": { "cases": [{ "case": "selected", "variant": "moved" }, { "case": "edge", "variant": "at-edge" }], "request": "selected" },
+   "policies": {
+    "scope": "local",
+    "invocation": "click",
+    "policy": "drawing.edit-local.v1",
+    "allowed": [
+     "drawing.update"
+    ],
+    "required": [
+     "drawing.update"
+    ],
+    "permissions": "Edits the open drawing only. No external writes."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "selected",
+      "variant": "moved"
+     },
+     {
+      "case": "edge",
+      "variant": "at-edge"
+     }
+    ],
+    "request": "selected",
+    "probe": "embody"
+   },
    "bindings": [
     {
      "project": "tiny-svg-editor",
      "since": "r1",
      "by": "the person, as they declared it",
-     "requests": { "Move right": "right" },
+     "requests": {
+      "Move right": "right"
+     },
      "operations": [
-      { "id": "receive", "label": "Receive request", "glyph": "input-mark", "does": "Receive Move right and find the selected item's layer.", "receives": true, "at": [{ "circuit": "src-main-nudge", "from": "take-1", "to": "let-16" }] },
-      { "id": "measure", "label": "Measure the room", "glyph": "fit", "does": "Work out how far the item may go before its layer's edge.", "at": [{ "circuit": "src-main-nudge", "from": "take-17", "to": "when-53" }] },
-      { "id": "move", "label": "Move it right", "glyph": "move", "does": "Translate the item by the step, or by what room is left.", "at": [{ "circuit": "src-main-nudge", "from": "value-54", "to": "answer" }, { "circuit": "src-index-translate" }] }
+      {
+       "id": "receive",
+       "label": "Receive request",
+       "glyph": "input-mark",
+       "does": "Receive Move right and find the selected item's layer.",
+       "receives": true,
+       "at": [
+        {
+         "circuit": "src-main-nudge",
+         "from": "take-1",
+         "to": "let-16"
+        }
+       ]
+      },
+      {
+       "id": "measure",
+       "label": "Measure the room",
+       "glyph": "fit",
+       "does": "Work out how far the item may go before its layer's edge.",
+       "at": [
+        {
+         "circuit": "src-main-nudge",
+         "from": "take-17",
+         "to": "when-53"
+        }
+       ]
+      },
+      {
+       "id": "move",
+       "label": "Move it right",
+       "glyph": "move",
+       "does": "Translate the item by the step, or by what room is left.",
+       "at": [
+        {
+         "circuit": "src-main-nudge",
+         "from": "value-54",
+         "to": "answer"
+        },
+        {
+         "circuit": "src-index-translate"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ide.save-drawing",
+   "title": "Save drawing",
+   "glyph": "file",
+   "kept": "declared",
+   "spec": {
+    "id": "ide.save-drawing.v1",
+    "title": "Save a drawing to its project file",
+    "status": "proposed-for-review",
+    "story": {
+     "as": "an engineer in Project code",
+     "want": "to save the drawing I have open",
+     "soThat": "the project keeps exactly what I see"
+    },
+    "purpose": "Report a save only when the project returns the same drawing that was written.",
+    "input": {
+     "contract": "save-request.v1",
+     "fields": [
+      {
+       "name": "session",
+       "type": "string",
+       "says": "The open drawing session.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "says": "The drawing's name.",
+       "schema": {
+        "type": "string",
+        "maxLength": 48
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "save-requested",
+     "responsibility": "Capture the drawing, write it, and read it back before reporting it saved."
+    },
+    "outcomeContract": "save-result.v1",
+    "outcomes": [
+     {
+      "id": "saved",
+      "classification": "success",
+      "says": "The file holds the drawing, read back byte for byte."
+     },
+     {
+      "id": "refused",
+      "classification": null,
+      "says": "Nothing was captured, so nothing was written."
+     },
+     {
+      "id": "unverified",
+      "classification": "failure",
+      "says": "The write was acknowledged but the readback differs."
+     }
+    ],
+    "providers": [
+     {
+      "id": "capture-drawing",
+      "step": "capture",
+      "kind": "capability",
+      "says": "The page's snapshot of the drawing."
+     },
+     {
+      "id": "read-project-file",
+      "step": "check",
+      "kind": "capability",
+      "says": "The project's file, read."
+     },
+     {
+      "id": "write-project-file",
+      "step": "write",
+      "kind": "capability",
+      "says": "The project's file, written."
+     },
+     {
+      "id": "harness",
+      "step": "verify",
+      "kind": "platform",
+      "says": "The IDE's own comparison of what was written and read."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "save-drawing",
+      "title": "Save drawing",
+      "given": [
+       "A drawing open in Project code."
+      ],
+      "when": [
+       "The engineer saves it."
+      ],
+      "then": [
+       "The save is reported saved only when the readback matches."
+      ]
+     }
+    ],
+    "levels": []
+   },
+   "identity": {
+    "namespace": "ide",
+    "feature": "ide.save-drawing.v1",
+    "owner": "coding agent IDE",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "save-drawing",
+    "event": "save-requested",
+    "consumer": "an engineer in Project code",
+    "product": "save-result.v1"
+   },
+   "contracts": {
+    "input": "save-request.v1",
+    "request": "name",
+    "variants": [
+     {
+      "outcome": "saved",
+      "id": "saved",
+      "label": "Saved",
+      "classification": "success",
+      "change": "saved",
+      "says": "The file holds the drawing, read back byte for byte."
+     },
+     {
+      "outcome": "refused",
+      "id": "refused",
+      "label": "Refused",
+      "classification": "refusal",
+      "change": "refused",
+      "says": "Nothing was captured, so nothing was written."
+     },
+     {
+      "outcome": "unverified",
+      "id": "unverified",
+      "label": "Unverified",
+      "classification": "failure",
+      "change": "unverified",
+      "says": "The write was acknowledged but the readback differs."
+     }
+    ],
+    "invariants": [
+     "A save is reported only after a readback.",
+     "A refused capture writes nothing."
+    ]
+   },
+   "policies": {
+    "scope": "project",
+    "invocation": "press",
+    "policy": "ide.save-verified.v1",
+    "allowed": [
+     "project.read",
+     "project.write"
+    ],
+    "required": [
+     "project.write"
+    ],
+    "permissions": "Writes the project's drawing file only."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "saved",
+      "variant": "saved"
+     },
+     {
+      "case": "busy",
+      "variant": "refused"
+     },
+     {
+      "case": "mismatch",
+      "variant": "unverified"
+     }
+    ],
+    "request": "saved",
+    "probe": "harness"
+   },
+   "bindings": [
+    {
+     "project": "tiny-svg-editor",
+     "since": "r1",
+     "by": "the assembly review's proposal, reviewed",
+     "status": "proposed",
+     "kernel": "node",
+     "trigger": {
+      "kind": "outside",
+      "action": "Save drawing"
+     },
+     "requests": {
+      "Save drawing": "Demo"
+     },
+     "operations": [
+      {
+       "id": "capture",
+       "label": "Capture",
+       "glyph": "eye",
+       "does": "Ask the page for an ordered snapshot. A refusal ends the request before any storage access.",
+       "invokes": "drawing.capture-drawing"
+      },
+      {
+       "id": "check",
+       "label": "Check file",
+       "glyph": "file",
+       "does": "Read the existing file against the revision the IDE expects.",
+       "invokes": "project.read-file",
+       "when": {
+        "op": "capture",
+        "change": "captured"
+       }
+      },
+      {
+       "id": "write",
+       "label": "Write",
+       "glyph": "arrow-up",
+       "does": "Write a versioned drawing after validating its rows and name.",
+       "invokes": "project.write-file",
+       "when": {
+        "op": "capture",
+        "change": "captured"
+       }
+      },
+      {
+       "id": "readback",
+       "label": "Read back",
+       "glyph": "history",
+       "does": "Read the file again: a second call to the same capability.",
+       "invokes": "project.read-file",
+       "when": {
+        "op": "capture",
+        "change": "captured"
+       }
+      },
+      {
+       "id": "verify",
+       "label": "Verify",
+       "glyph": "check-circle",
+       "does": "Compare the readback with the exact bytes written while the request is still current.",
+       "adapter": "harness",
+       "when": {
+        "op": "capture",
+        "change": "captured"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drawing.capture-drawing",
+   "title": "Capture drawing",
+   "glyph": "eye",
+   "kept": "declared",
+   "spec": {
+    "id": "drawing.capture-drawing.v1",
+    "title": "Capture the drawing for saving",
+    "status": "proposed-for-review",
+    "story": {
+     "as": "the IDE",
+     "want": "an ordered snapshot of the drawing",
+     "soThat": "I can write exactly what the page shows"
+    },
+    "purpose": "Return rows in drawing order, or decline the snapshot while a drag is active.",
+    "input": {
+     "contract": "capture-request.v1",
+     "fields": [
+      {
+       "name": "drawing",
+       "type": "array",
+       "says": "The items, in drawing order.",
+       "schema": {
+        "type": "array",
+        "maxItems": 64
+       }
+      },
+      {
+       "name": "selection",
+       "type": "string",
+       "says": "The selected item.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "pointerState",
+       "type": "string",
+       "says": "Whether a gesture is in progress.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "snapshot-requested",
+     "responsibility": "Collect every item in its parent's coordinates, unless a drag is active."
+    },
+    "outcomeContract": "capture-result.v1",
+    "outcomes": [
+     {
+      "id": "captured",
+      "classification": "success",
+      "says": "Every item, in drawing order, with its selection."
+     },
+     {
+      "id": "drag_active",
+      "classification": null,
+      "says": "Nothing is collected while a drag is active."
+     }
+    ],
+    "providers": [
+     {
+      "id": "embody",
+      "step": "collect",
+      "kind": "platform",
+      "says": "Realize the page operations in the page kernel."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "capture-drawing",
+      "title": "Capture drawing",
+      "given": [
+       "A drawing open in the page."
+      ],
+      "when": [
+       "The IDE asks for a snapshot."
+      ],
+      "then": [
+       "The rows come back in order, or the snapshot is declined during a drag."
+      ]
+     }
+    ],
+    "levels": []
+   },
+   "identity": {
+    "namespace": "drawing",
+    "feature": "drawing.capture-drawing.v1",
+    "owner": "drawing editor",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "capture-drawing",
+    "event": "snapshot-requested",
+    "consumer": "the IDE",
+    "product": "capture-result.v1"
+   },
+   "contracts": {
+    "input": "capture-request.v1",
+    "request": "drawing",
+    "variants": [
+     {
+      "outcome": "captured",
+      "id": "captured",
+      "label": "Captured",
+      "classification": "success",
+      "change": "captured",
+      "says": "Every item, in drawing order, with its selection."
+     },
+     {
+      "outcome": "drag_active",
+      "id": "drag-active",
+      "label": "Drag active",
+      "classification": "refusal",
+      "change": "drag-active",
+      "says": "Nothing is collected while a drag is active."
+     }
+    ],
+    "invariants": [
+     "Rows keep drawing order.",
+     "A drag in progress yields no rows."
+    ]
+   },
+   "policies": {
+    "scope": "local",
+    "invocation": "entry",
+    "policy": "drawing.read-local.v1",
+    "allowed": [
+     "drawing.read"
+    ],
+    "required": [],
+    "permissions": "Reads the open drawing only."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "saved",
+      "variant": "captured"
+     },
+     {
+      "case": "busy",
+      "variant": "drag-active"
+     },
+     {
+      "case": "mismatch",
+      "variant": "captured"
+     }
+    ],
+    "request": "saved",
+    "probe": "embody"
+   },
+   "bindings": [
+    {
+     "project": "tiny-svg-editor",
+     "since": "r1",
+     "by": "the assembly review's proposal, reviewed",
+     "status": "proposed",
+     "kernel": "node-page",
+     "trigger": {
+      "kind": "entry",
+      "action": "saveDrawing"
+     },
+     "requests": {
+      "saveDrawing": "rows"
+     },
+     "operations": [
+      {
+       "id": "guard",
+       "label": "Check drag",
+       "glyph": "move",
+       "does": "Read the pointer state. An active gesture returns false.",
+       "at": [
+        {
+         "circuit": "src-main-save-drawing",
+         "from": "take-1",
+         "to": "completion-5"
+        }
+       ]
+      },
+      {
+       "id": "collect",
+       "label": "Collect",
+       "glyph": "layers",
+       "does": "Read each item in its parent's coordinates and keep its selection.",
+       "at": [
+        {
+         "circuit": "src-main-save-drawing",
+         "from": "list-6",
+         "to": "each-11"
+        },
+        {
+         "circuit": "src-main-each-line-192"
+        }
+       ]
+      },
+      {
+       "id": "return",
+       "label": "Return",
+       "glyph": "arrow-up",
+       "does": "Return the collected rows on the successful path.",
+       "at": [
+        {
+         "circuit": "src-main-save-drawing",
+         "from": "completion-12",
+         "to": "answer"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "project.read-file",
+   "title": "Read project file",
+   "glyph": "page",
+   "kept": "declared",
+   "spec": {
+    "id": "project.read-file.v1",
+    "title": "Read a project file",
+    "status": "proposed-for-review",
+    "story": {
+     "as": "the IDE",
+     "want": "a project file's current content",
+     "soThat": "I can check what is kept"
+    },
+    "purpose": "Answer whether the named file exists and return its content if present.",
+    "input": {
+     "contract": "read-request.v1",
+     "fields": [
+      {
+       "name": "path",
+       "type": "string",
+       "says": "The project file's path.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "read-requested",
+     "responsibility": "Look up the file and answer its content or its absence."
+    },
+    "outcomeContract": "read-result.v1",
+    "outcomes": [
+     {
+      "id": "read",
+      "classification": "success",
+      "says": "The file's current content."
+     },
+     {
+      "id": "absent",
+      "classification": "success",
+      "says": "No file at that path."
+     }
+    ],
+    "providers": [
+     {
+      "id": "harness",
+      "step": "lookup",
+      "kind": "platform",
+      "says": "The project's file store, in memory for the fixture."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "read-project-file",
+      "title": "Read project file",
+      "given": [
+       "A project file path."
+      ],
+      "when": [
+       "The IDE reads it."
+      ],
+      "then": [
+       "Its content comes back, or its absence."
+      ]
+     }
+    ],
+    "levels": []
+   },
+   "identity": {
+    "namespace": "project",
+    "feature": "project.read-file.v1",
+    "owner": "coding agent IDE",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "read-project-file",
+    "event": "read-requested",
+    "consumer": "the IDE",
+    "product": "read-result.v1"
+   },
+   "contracts": {
+    "input": "read-request.v1",
+    "request": "path",
+    "variants": [
+     {
+      "outcome": "read",
+      "id": "read",
+      "label": "Read",
+      "classification": "success",
+      "change": "read",
+      "says": "The file's current content."
+     },
+     {
+      "outcome": "absent",
+      "id": "absent",
+      "label": "Absent",
+      "classification": "success",
+      "change": "absent",
+      "says": "No file at that path."
+     }
+    ],
+    "invariants": [
+     "Reading changes nothing."
+    ]
+   },
+   "policies": {
+    "scope": "project",
+    "invocation": "call",
+    "policy": "project.files.v1",
+    "allowed": [
+     "project.read"
+    ],
+    "required": [
+     "project.read"
+    ],
+    "permissions": "Reads one project file."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "saved",
+      "variant": "read"
+     },
+     {
+      "case": "mismatch",
+      "variant": "read"
+     }
+    ],
+    "request": "saved",
+    "probe": "harness"
+   },
+   "bindings": [
+    {
+     "project": "tiny-svg-editor",
+     "since": "r1",
+     "by": "the assembly review's proposal, reviewed",
+     "status": "proposed",
+     "kernel": "node",
+     "trigger": {
+      "kind": "outside",
+      "action": "read"
+     },
+     "requests": {
+      "read": "drawings/Demo.drawing.json"
+     },
+     "operations": [
+      {
+       "id": "lookup",
+       "label": "Look up",
+       "glyph": "search",
+       "does": "Look up the exact drawing path in the store.",
+       "adapter": "harness"
+      },
+      {
+       "id": "answer",
+       "label": "Answer",
+       "glyph": "arrow-up",
+       "does": "Return the content or the absence of a file.",
+       "adapter": "harness"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "project.write-file",
+   "title": "Write project file",
+   "glyph": "arrow-up",
+   "kept": "declared",
+   "spec": {
+    "id": "project.write-file.v1",
+    "title": "Write a project file",
+    "status": "proposed-for-review",
+    "story": {
+     "as": "the IDE",
+     "want": "to keep a file in the project",
+     "soThat": "the drawing is saved"
+    },
+    "purpose": "Acknowledge the write. The caller verifies what it reads back.",
+    "input": {
+     "contract": "write-request.v1",
+     "fields": [
+      {
+       "name": "path",
+       "type": "string",
+       "says": "The project file's path.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "content",
+       "type": "string",
+       "says": "What to keep.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "write-requested",
+     "responsibility": "Keep the content at the path and acknowledge it."
+    },
+    "outcomeContract": "write-result.v1",
+    "outcomes": [
+     {
+      "id": "kept",
+      "classification": "success",
+      "says": "The store acknowledged the write."
+     }
+    ],
+    "providers": [
+     {
+      "id": "harness",
+      "step": "store",
+      "kind": "platform",
+      "says": "The project's file store, in memory for the fixture."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "write-project-file",
+      "title": "Write project file",
+      "given": [
+       "A path and its content."
+      ],
+      "when": [
+       "The IDE writes it."
+      ],
+      "then": [
+       "The store acknowledges it."
+      ]
+     }
+    ],
+    "levels": []
+   },
+   "identity": {
+    "namespace": "project",
+    "feature": "project.write-file.v1",
+    "owner": "coding agent IDE",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "write-project-file",
+    "event": "write-requested",
+    "consumer": "the IDE",
+    "product": "write-result.v1"
+   },
+   "contracts": {
+    "input": "write-request.v1",
+    "request": "path",
+    "variants": [
+     {
+      "outcome": "kept",
+      "id": "kept",
+      "label": "Kept",
+      "classification": "success",
+      "change": "kept",
+      "says": "The store acknowledged the write."
+     }
+    ],
+    "invariants": [
+     "An acknowledgement is not proof: the caller reads back."
+    ]
+   },
+   "policies": {
+    "scope": "project",
+    "invocation": "call",
+    "policy": "project.files.v1",
+    "allowed": [
+     "project.write"
+    ],
+    "required": [
+     "project.write"
+    ],
+    "permissions": "Writes one project file."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "saved",
+      "variant": "kept"
+     },
+     {
+      "case": "mismatch",
+      "variant": "kept"
+     }
+    ],
+    "request": "saved",
+    "probe": "harness"
+   },
+   "bindings": [
+    {
+     "project": "tiny-svg-editor",
+     "since": "r1",
+     "by": "the assembly review's proposal, reviewed",
+     "status": "proposed",
+     "kernel": "node",
+     "trigger": {
+      "kind": "outside",
+      "action": "write"
+     },
+     "requests": {
+      "write": "drawings/Demo.drawing.json"
+     },
+     "operations": [
+      {
+       "id": "store",
+       "label": "Store",
+       "glyph": "layers",
+       "does": "Keep the serialized drawing and its trailing newline.",
+       "adapter": "harness"
+      },
+      {
+       "id": "reply",
+       "label": "Reply",
+       "glyph": "arrow-up",
+       "does": "Answer KEPT to acknowledge the write.",
+       "adapter": "harness"
+      }
      ]
     }
    ]
@@ -220,10 +1843,46 @@
     "project": "tiny-svg-editor",
     "since": "r1",
     "by": "the person, choosing an existing obligation",
-    "requests": { "Paint it red": "red" },
+    "requests": {
+     "Paint it red": "red"
+    },
     "operations": [
-     { "id": "receive", "label": "Find the selected shape", "glyph": "input-mark", "does": "Take the selected item and find its shape.", "receives": true, "at": [{ "circuit": "src-main-on-line-229", "from": "take-1", "to": "record-3" }] },
-     { "id": "apply", "label": "Apply the fill", "glyph": "wand", "does": "Hand the fill to the library, which sets it on the shape.", "at": [{ "circuit": "src-main-on-line-229", "from": "import-4", "to": "answer" }, { "circuit": "src-index-set-attrs" }, { "circuit": "src-index-each-line-20" }, { "circuit": "src-index-sel" }] }
+     {
+      "id": "receive",
+      "label": "Find the selected shape",
+      "glyph": "input-mark",
+      "does": "Take the selected item and find its shape.",
+      "receives": true,
+      "at": [
+       {
+        "circuit": "src-main-on-line-229",
+        "from": "take-1",
+        "to": "record-3"
+       }
+      ]
+     },
+     {
+      "id": "apply",
+      "label": "Apply the fill",
+      "glyph": "wand",
+      "does": "Hand the fill to the library, which sets it on the shape.",
+      "at": [
+       {
+        "circuit": "src-main-on-line-229",
+        "from": "import-4",
+        "to": "answer"
+       },
+       {
+        "circuit": "src-index-set-attrs"
+       },
+       {
+        "circuit": "src-index-each-line-20"
+       },
+       {
+        "circuit": "src-index-sel"
+       }
+      ]
+     }
     ]
    }
   }

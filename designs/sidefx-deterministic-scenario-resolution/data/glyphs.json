@@ -23,5 +23,14 @@
  "trail": "chev-right",
  "unassigned": "unbind",
  "unknown": "question",
- "wording": "pilcrow"
+ "wording": "pilcrow",
+ "assembly": "assembly",
+ "read": "layers",
+ "call": "link",
+ "exec": "zoom-in",
+ "facet": "hexagons",
+ "member": "plug",
+ "visit": "pointer",
+ "mechanic": "cube",
+ "up": "chev-right"
 }

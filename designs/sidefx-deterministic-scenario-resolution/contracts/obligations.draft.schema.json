@@ -358,7 +358,8 @@
       "additionalProperties": false,
       "required": [
        "cases",
-       "request"
+       "request",
+       "probe"
       ],
       "properties": {
        "$schema": {
@@ -395,6 +396,12 @@
         "type": "string",
         "pattern": "^[a-z][a-z0-9-]*$",
         "maxLength": 80
+       },
+       "probe": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80,
+        "description": "The provider that reports what the Event did, the probe after it: the outcome is selected by its answer, never by an operation's position."
        }
       }
      },
@@ -507,9 +514,76 @@
               }
              }
             }
+           },
+           "invokes": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+            "maxLength": 120,
+            "description": "The obligation this operation calls, typed by its input and its product: a declared execution relationship."
+           },
+           "adapter": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80,
+            "description": "The provider that discharges this operation outside the project's circuits."
+           },
+           "when": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "op",
+             "change"
+            ],
+            "properties": {
+             "op": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*$",
+              "maxLength": 40
+             },
+             "change": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 80
+             }
+            },
+            "description": "The operation runs only when an earlier one answered this change: a guard the binding declares, never one inferred from the order of the operations."
            }
           }
          }
+        },
+        "status": {
+         "enum": [
+          "proposed",
+          "declared"
+         ],
+         "description": "A binding proposed for review, or declared by its owner."
+        },
+        "kernel": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 40,
+         "description": "The runtime kernel the scenario's circuit runs on."
+        },
+        "trigger": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "kind",
+          "action"
+         ],
+         "properties": {
+          "kind": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "maxLength": 40
+          },
+          "action": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 80
+          }
+         },
+         "description": "What starts the scenario where no action of the project resolves to it: an export of the page (entry), or a caller outside the project."
         }
        }
       }

@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/document.draft.json",
  "title": "The project's scenarios document, as the resolution writes it",
- "description": "scenarios/scenarios.json as the resolution projects it: one scenario for each obligation an action resolved to, its operations bound to the revision's circuits, every step claimed or unassigned under a kind with its reason, coverage, and two digests: the meaning (obligations, actions, outcomes and operations, labels and locations left out) and the binding (every bound range by its content). sfx-platform's project-scenarios contract takes these on.",
+ "description": "scenarios/scenarios.json as the resolution projects it: one scenario for each obligation an action resolved to and for each member the assembly declares, its operations bound to the revision's circuits, every step claimed or unassigned under a kind with its reason, coverage, and two digests: the meaning (obligations, actions, outcomes and operations, labels and locations left out) and the binding (every bound range by its content). sfx-platform's project-scenarios contract takes these on.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -162,8 +162,10 @@
     "basis": {
      "enum": [
       "derived",
-      "inferred"
-     ]
+      "inferred",
+      "declared"
+     ],
+     "description": "derived: resolved by rule from an action's facts; declared: a member the assembly declares beside what resolves; inferred: a model's, never written by this resolution."
     },
     "obligation": {
      "type": "string",
@@ -187,8 +189,9 @@
       "pattern": "^[A-Z][A-Z_]*$",
       "maxLength": 40
      },
-     "minItems": 1,
-     "uniqueItems": true
+     "minItems": 0,
+     "uniqueItems": true,
+     "description": "The resolver's answers for the actions resolved to it; empty for a declared member, which no action of the page resolves to."
     },
     "input": {
      "type": "object",
@@ -324,12 +327,13 @@
        "basis": {
         "enum": [
          "derived",
-         "inferred"
+         "inferred",
+         "declared"
         ]
        },
        "at": {
         "type": "array",
-        "minItems": 1,
+        "minItems": 0,
         "items": {
          "type": "object",
          "additionalProperties": false,
@@ -353,9 +357,78 @@
            "maxLength": 200
           }
          }
-        }
+        },
+        "description": "The ranges of the revision's circuits the operation is bound to, by content; empty for an operation that calls another capability or that an adapter discharges."
+       },
+       "invokes": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+        "maxLength": 120,
+        "description": "The obligation this operation calls: a declared execution relationship, typed by the callee's input and product."
+       },
+       "adapter": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80,
+        "description": "The provider that discharges this operation outside the project's circuits."
+       },
+       "broken": {
+        "const": true,
+        "description": "A range the operation is bound to no longer stands at this revision: a boundary the assembly shows unresolved."
        }
-      }
+      },
+      "oneOf": [
+       {
+        "required": [
+         "invokes"
+        ],
+        "properties": {
+         "at": {
+          "maxItems": 0
+         }
+        }
+       },
+       {
+        "required": [
+         "adapter"
+        ],
+        "properties": {
+         "at": {
+          "maxItems": 0
+         }
+        }
+       },
+       {
+        "not": {
+         "anyOf": [
+          {
+           "required": [
+            "invokes"
+           ]
+          },
+          {
+           "required": [
+            "adapter"
+           ]
+          }
+         ]
+        },
+        "anyOf": [
+         {
+          "properties": {
+           "at": {
+            "minItems": 1
+           }
+          }
+         },
+         {
+          "required": [
+           "broken"
+          ]
+         }
+        ]
+       }
+      ]
      }
     },
     "fixtures": {
@@ -380,6 +453,33 @@
        }
       }
      }
+    },
+    "trigger": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "action"
+     ],
+     "properties": {
+      "kind": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "maxLength": 40
+      },
+      "action": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      }
+     },
+     "description": "What starts a declared member: an entry of the page, or a caller outside the project."
+    },
+    "kernel": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 40,
+     "description": "The runtime kernel a declared member's circuit runs on."
     }
    }
   }

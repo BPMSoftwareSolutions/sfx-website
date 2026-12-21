@@ -13,7 +13,10 @@
  *   - The scenarios document is projected from what resolved, in sfx-platform's project-scenarios shape, with its semantic and binding
  *     digests, and every step of the revision is claimed by an operation or unassigned with its reason.
  *
- *   const R = contextOf(D)   R.world(rev) · R.reading(rev) · R.observations(rev) · R.factsOf(s, trigger) · R.resolution(s) · R.document(s)
+ *   - The assembly is the document's scenarios as chips, an edge for each declared call, and what is unresolved as a boundary; a run the
+ *     assembly review kept is read visit by visit, each held to the call it came through.
+ *
+ *   const R = contextOf(D)   R.world(rev) · R.reading(rev) · R.observations(rev) · R.factsOf(s, trigger) · R.resolution(s) · R.document(s) · R.assembly(s) · R.trace(s, case)
  */
 import { applySejEdits, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
@@ -153,12 +156,18 @@ export function contextOf(D) {
     return kept.find((/** @type {string} */ r) => world(r).digest === now) ?? kept.at(-1) ?? null;
   }
 
-  /** The declarations in scope at a state, with the bindings the person supplied and every range bound by content. @param {any} s */
+  /** A declaration with the bindings the person supplied and every range bound by content at a state. @param {any} s @param {any} o */
+  const boundDecl = (s, o) => {
+    const extra = D.obligations.supplied.filter((/** @type {any} */ x) => s.supplied.includes(x.id) && x.obligation === o.id).map((/** @type {any} */ x) => x.binding);
+    return { ...o, bindings: [...o.bindings, ...extra].map((b) => ({ ...b, operations: b.operations.map((/** @type {any} */ op) => ({ ...op, ...(op.at ? { bound: op.at.map((/** @type {any} */ a) => boundOf(s.rev, b.since, a)) } : {}) })) })) };
+  };
+  /** The declarations in scope at a state: the ones the resolver compares. @param {any} s */
   function declarations(s) {
-    return once(`decl|${s.rev}|${s.inScope.join(',')}|${s.supplied.join(',')}`, () => D.obligations.obligations.filter((/** @type {any} */ o) => s.inScope.includes(o.id)).map((/** @type {any} */ o) => {
-      const extra = D.obligations.supplied.filter((/** @type {any} */ x) => s.supplied.includes(x.id) && x.obligation === o.id).map((/** @type {any} */ x) => x.binding);
-      return { ...o, bindings: [...o.bindings, ...extra].map((b) => ({ ...b, operations: b.operations.map((/** @type {any} */ op) => ({ ...op, ...(op.at ? { bound: op.at.map((/** @type {any} */ a) => boundOf(s.rev, b.since, a)) } : {}) })) })) };
-    }));
+    return once(`decl|${s.rev}|${s.inScope.join(',')}|${s.supplied.join(',')}`, () => D.obligations.obligations.filter((/** @type {any} */ o) => s.inScope.includes(o.id)).map((/** @type {any} */ o) => boundDecl(s, o)));
+  }
+  /** The members the assembly declares beside what resolves: capabilities outside the page and entries its own triggers don't press. @param {any} s */
+  function members(s) {
+    return once(`members|${s.rev}|${(s.members ?? []).join(',')}|${s.supplied.join(',')}`, () => D.obligations.obligations.filter((/** @type {any} */ o) => (s.members ?? []).includes(o.id)).map((/** @type {any} */ o) => boundDecl(s, o)));
   }
   /** A range's steps in a circuit, from one step to another, else the whole circuit; null where they don't stand. @param {any} src @param {any} a */
   const rangeOf = (src, a) => {
@@ -207,6 +216,18 @@ export function contextOf(D) {
     return observed.map((/** @type {any} */ t) => { const facts = factsOf(s, t); return { trigger: t, facts, ...run(facts, decls) }; });
   }
 
+  /** A scenario's own parts, read from its declaration: its input, event, outcomes and fixtures. @param {any} d @param {any[]} operations */
+  const scenarioOf = (d, operations) => {
+    const spec = d.spec;
+    return {
+      id: d.intent.scenario, label: d.title, obligation: d.id,
+      input: { contract: spec.input.contract, fields: spec.input.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, says: f.says })) },
+      event: { id: spec.event.id, responsibility: spec.event.responsibility },
+      outcomes: d.contracts.variants.map((/** @type {any} */ v) => ({ id: v.id, label: v.label, says: v.says, classification: v.classification })),
+      operations,
+      fixtures: d.evidence.cases.map((/** @type {any} */ c) => ({ case: c.case, expect: c.variant })),
+    };
+  };
   /** The scenarios document: one scenario for each obligation an action resolved to, every step claimed or unassigned with its reason. @param {any} s */
   function document(s) {
     const w = world(s.rev), rd = reading(s.rev), res = resolution(s), decls = declarations(s), resolvedTo = new Map();
@@ -215,7 +236,7 @@ export function contextOf(D) {
     /** @type {Map<string, Set<string>>} */ const claimed = new Map();
     const claim = (/** @type {string} */ c, /** @type {any[]} */ steps) => { if (!claimed.has(c)) claimed.set(c, new Set()); for (const st of steps) claimed.get(c)?.add(st.name); };
     const scenarios = [...resolvedTo.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, xs]) => {
-      const d = decls.find((/** @type {any} */ o) => o.id === id), b = d.bindings.find((/** @type {any} */ x) => x.project === P.id), spec = d.spec;
+      const d = decls.find((/** @type {any} */ o) => o.id === id), b = d.bindings.find((/** @type {any} */ x) => x.project === P.id);
       const actions = xs.map((/** @type {any} */ x) => x.trigger.action).sort();
       const operations = (b?.operations ?? []).map((/** @type {any} */ op) => {
         const at = op.receives && !op.at ? xs.flatMap((/** @type {any} */ x) => x.trigger.roots.map((/** @type {string} */ r) => ({ circuit: r }))) : (op.bound ?? []).map((/** @type {any} */ a) => ({ circuit: a.circuit, ...(a.from ? { from: a.from } : {}), ...(a.to ? { to: a.to } : {}) }));
@@ -223,15 +244,20 @@ export function contextOf(D) {
         return { id: op.id, label: op.label, does: op.does, basis: 'derived', at };
       });
       const identity = actions.every((/** @type {string} */ a) => s.accepted[a] === id) ? 'declared' : 'proposed';
-      return {
-        id: d.intent.scenario, label: d.title, identity, basis: 'derived', obligation: id, actions, stands: [...new Set(xs.map((/** @type {any} */ x) => x.disposition))].sort(),
-        input: { contract: spec.input.contract, fields: spec.input.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, says: f.says })) },
-        event: { id: spec.event.id, responsibility: spec.event.responsibility },
-        outcomes: d.contracts.variants.map((/** @type {any} */ v) => ({ id: v.id, label: v.label, says: v.says, classification: v.classification })),
-        operations,
-        fixtures: d.evidence.cases.map((/** @type {any} */ c) => ({ case: c.case, expect: c.variant })),
-      };
+      return { ...scenarioOf(d, operations), identity, basis: 'derived', actions, stands: [...new Set(xs.map((/** @type {any} */ x) => x.disposition))].sort() };
     });
+    // The members the assembly declares: each a scenario of its own, every operation bound by content or calling another by contract.
+    for (const d of members(s)) {
+      if (resolvedTo.has(d.id)) continue;
+      const b = d.bindings.find((/** @type {any} */ x) => x.project === P.id);
+      const operations = (b?.operations ?? []).map((/** @type {any} */ op) => {
+        const at = (op.bound ?? []).filter((/** @type {any} */ a) => a.holds).map((/** @type {any} */ a) => ({ circuit: a.circuit, ...(a.from ? { from: a.from } : {}), ...(a.to ? { to: a.to } : {}) }));
+        for (const a of at) claim(a.circuit, rangeOf(w.sources[a.circuit], a) ?? []);
+        return { id: op.id, label: op.label, does: op.does, basis: 'declared', at, ...(op.invokes ? { invokes: op.invokes } : {}), ...(op.adapter ? { adapter: op.adapter } : {}), ...((op.bound ?? []).some((/** @type {any} */ a) => !a.holds) ? { broken: true } : {}) };
+      });
+      scenarios.push({ ...scenarioOf(d, operations), identity: 'declared', basis: 'declared', actions: [b.trigger.action], trigger: b.trigger, kernel: b.kernel, stands: [] });
+    }
+    scenarios.sort((a, b) => a.obligation.localeCompare(b.obligation));
     // Every step no operation claims, by circuit, with its reason by rule.
     // Each by the first of the reading's assignment rules that holds of its circuit.
     const waiting = new Set(res.filter((x) => !resolvedTo.size || ![...resolvedTo.values()].some((xs) => xs.includes(x))).flatMap((x) => x.trigger.sources));
@@ -263,5 +289,54 @@ export function contextOf(D) {
     return { found: rd.triggers.length, observed: res.length, resolved: resolved.length, accepted: res.filter((x) => x.disposition === D.ruleset.kept).length };
   }
 
-  return { D, once, world, reading, observations, evidenceAt, declarations, boundOf, rangeOf, factsOf, run, resolution, document, record, coverage, reach };
+  /**
+   * The assembly: every scenario of the document a chip, an edge for each operation that calls another by contract (typed by the callee's
+   * input and product), and what stays unresolved, drawn as a boundary and never as an edge: an action the resolver left open, a call to a
+   * capability the assembly doesn't hold, an operation whose range no longer stands, and every step no scenario claims, by its kind.
+   * @param {any} s
+   */
+  function assembly(s) {
+    const doc = document(s), res = resolution(s), held = new Set(doc.scenarios.map((/** @type {any} */ x) => x.obligation));
+    const declOf = (/** @type {string} */ id) => D.obligations.obligations.find((/** @type {any} */ o) => o.id === id);
+    const edges = doc.scenarios.flatMap((/** @type {any} */ sc) => sc.operations.filter((/** @type {any} */ op) => op.invokes).map((/** @type {any} */ op) => {
+      const to = declOf(op.invokes);
+      return { from: sc.obligation, op: op.id, label: op.label, to: op.invokes, input: to?.contracts.input ?? null, product: to?.intent.product ?? null, held: held.has(op.invokes) };
+    }));
+    const open = res.filter((/** @type {any} */ x) => !D.ruleset.resolved.includes(x.disposition)).map((/** @type {any} */ x) => ({ action: x.trigger.action, disposition: x.disposition, glyph: x.trigger.glyph }));
+    const broken = doc.scenarios.flatMap((/** @type {any} */ sc) => sc.operations.filter((/** @type {any} */ op) => op.broken).map((/** @type {any} */ op) => ({ obligation: sc.obligation, op: op.id })));
+    const kinds = D.project.reading.unassigned.map((/** @type {any} */ u) => ({ kind: u.kind, circuits: doc.unassigned.filter((/** @type {any} */ x) => x.kind === u.kind) })).filter((/** @type {any} */ x) => x.circuits.length)
+      .map((/** @type {any} */ x) => ({ ...x, steps: x.circuits.reduce((n, /** @type {any} */ c) => n + c.steps, 0) }));
+    return { doc, edges, open, broken, calls: edges.filter((/** @type {any} */ e) => !e.held), kinds };
+  }
+  /**
+   * A run kept for a case, where the assembly review recorded it through the page kernel at this revision's SEJ: each visit placed on its
+   * chip, held to the declared call it came through (its parent's operation that invokes its chip), its result one of its chip's variants,
+   * with exactly one root. A run at another revision's SEJ is no run here. @param {any} s @param {string | null} c
+   */
+  function trace(s, c) {
+    if (!c) return null;
+    return once(`trace|${s.rev}|${c}|${(s.members ?? []).join(',')}`, () => {
+      const t = D.assembly.runs.traces.find((/** @type {any} */ x) => x.test === c);
+      // The run names the revision as sfx-platform reported it; it is read at any revision with the same SEJ.
+      const by = P.revisions.find((/** @type {any} */ r) => r.taken?.reported === t?.revision);
+      if (!t || !by || world(by.id).digest !== world(s.rev).digest) return null;
+      const doc = document(s), byScenario = new Map(doc.scenarios.map((/** @type {any} */ x) => [x.id, x])), at = new Map(), problems = /** @type {string[]} */ ([]);
+      const visits = t.visits.map((/** @type {any} */ v) => {
+        const sc = byScenario.get(v.chip), parent = v.parent ? at.get(v.parent) : null, d = sc ? D.obligations.obligations.find((/** @type {any} */ o) => o.id === sc.obligation) : null;
+        if (!sc) problems.push(`${v.id}: no chip ${v.chip}`);
+        if (v.parent && !parent) problems.push(`${v.id}: its parent ${v.parent} comes later or not at all`);
+        const call = parent?.sc?.operations.find((/** @type {any} */ op) => op.id === v.via);
+        if (parent && (!call || call.invokes !== sc?.obligation)) problems.push(`${v.id}: ${v.via} is no declared call to ${v.chip}`);
+        const variant = d?.contracts.variants.find((/** @type {any} */ x) => x.id === v.result) ?? null;
+        if (d && !variant) problems.push(`${v.id}: ${v.result} is no outcome of ${d.id}`);
+        const x = { id: v.id, sc, obligation: sc?.obligation ?? null, parent: v.parent, via: v.via, result: v.result, variant, ...(v.digest ? { digest: v.digest } : {}), ...(v.rows != null ? { rows: v.rows } : {}) };
+        at.set(v.id, x);
+        return x;
+      });
+      if (visits.filter((/** @type {any} */ v) => !v.parent).length !== 1) problems.push('a run has exactly one root');
+      return { case: c, revision: t.revision, visits, capture: t.capture ?? [], problems, holds: problems.length === 0 };
+    });
+  }
+
+  return { D, once, world, reading, observations, evidenceAt, declarations, members, boundOf, rangeOf, factsOf, run, resolution, document, record, coverage, reach, assembly, trace };
 }

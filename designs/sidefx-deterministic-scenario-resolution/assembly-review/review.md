@@ -95,3 +95,5 @@ SideFX-Assembly-Review\.zip[SideFX-Assembly-Review.zip](sandbox:/workspace/scrat
 **The governing conversion invariant must be that implementation granularity never determines architectural granularity.** Every converted project must reveal its integrated architecture through the existing SideFX ontology, with implementation mechanics available through progressive inspection.
 
 Granularity must be revealable through drill-down circuit components on the main chip. Not some side menu of granular circuits, like the current implementation subscribes to.
+
+The design surface must show how the huge granular circuits appearing in the current implementation are no longer the case in the new design.
