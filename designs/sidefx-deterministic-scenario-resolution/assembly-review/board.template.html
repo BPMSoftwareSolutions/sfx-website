@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SideFX · Tiny SVG Editor · Circuit assembly</title>
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;background:#080f1d;color:#edf4ff;font:14px/1.45 "Segoe UI",system-ui,sans-serif;margin:0;--mint:#61edc4;--sub:#a9bcd5;--gold:#ffcf81;--edge:#2a3a55;--aqua:#9fc6ff}header,main,footer{max-width:1580px;margin:auto;padding:0 3.3vw}
+header{padding-top:22px}h1,h2,h3,p{margin:0}h1{font-size:clamp(21px,2vw,31px);font-weight:600;letter-spacing:-.6px}h2{font-weight:600;font-size:19px;margin:4px 0 8px}h3{font-size:14px;font-weight:600}
+.crumb,.row,nav,.nav,.key,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.crumb{color:var(--sub);font-size:13px}.crumb strong{color:var(--mint);font-size:15px}.row{justify-content:space-between;margin:6px 0 12px}
+nav{justify-content:space-between;border-top:1px solid var(--edge);padding:12px 0}.nav{gap:4px}.key{font-size:12px;color:var(--sub);gap:7px}.key i{width:23px;border-top:2px dashed #9cb8e3}.key i:last-of-type{border-top:2px solid var(--mint);margin-left:6px;box-shadow:0 0 6px #43dccf7a}
+button,select{border:1px solid var(--edge);border-radius:6px;background:#101d32;color:#c6d6ee;font:inherit;padding:7px 11px;cursor:pointer}button:hover,select:hover{color:white;border-color:#779bc7}button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:2px}button[aria-pressed=true]{background:#15384a;color:#8bf3d5;border-color:#3c9b98}.tag,.over{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:1.3px;color:#91baff}.tag{font-size:10px;border:1px solid #6a5431;background:#231e1b;color:var(--gold);padding:4px 8px;border-radius:4px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 342px;gap:15px;align-items:start}
+#stage{position:relative;background:radial-gradient(#23345790 .9px,transparent 1px) 0 0/19px 19px,#091324;border:1px solid #273955;border-radius:9px;overflow:hidden}
+#surface{display:block;height:min(77vh,880px);min-height:525px;width:100%;touch-action:none;cursor:grab;user-select:none}#surface:active{cursor:grabbing}.tools{position:absolute;bottom:10px;right:10px;gap:4px}.tools button{padding:4px 9px;font-size:13px;background:#0d1a30}#up{position:absolute;top:10px;left:10px;font-size:12px}#up[hidden]{display:none}
+#inspector{background:#0e192c;border:1px solid #293b57;border-radius:9px;padding:18px;overflow-wrap:anywhere}#inspector p{color:var(--sub);font-size:13px;margin:6px 0 15px}hr{border:0;border-top:1px solid var(--edge);margin:16px 0}#inspector button.link{width:100%;text-align:left;background:none;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-radius:0;border:none;border-bottom:1px solid #20314b;line-height:1.35;font-size:13px}#inspector button.link:hover{color:#8bffe5;background:#15273b}#inspector button.on{color:var(--mint)}small{color:var(--sub);font-size:12px;display:block;margin-top:3px}.n{color:#8fa4bf;font:12px monospace}.good{color:var(--mint)}.warn{color:var(--gold)}.bad{color:#ff92a5}.mute{color:var(--sub)}
+#summary{font-size:12px;color:#a5bedc}code,pre{font:12px/1.5 ui-monospace,Consolas,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;background:#071323;border:1px solid var(--edge);color:#c2d9ff;padding:10px;border-radius:5px;max-height:265px;overflow:auto}select{width:100%;margin:5px 0;font-size:13px}summary{cursor:pointer;color:var(--aqua);font-size:13px}details{margin:12px 0}footer{font-size:12px;color:#8ea7c5;margin:13px auto 25px}svg text{font-family:"Segoe UI",Arial,sans-serif}svg{--tone:#9fc6ff}.cm-k-blue{--tone:#92b7ff}.cm-k-violet{--tone:#c0a0ff}.cm-k-green{--tone:#52dbb1}.cm-k-amber,.cm-k-gold{--tone:#ffcd75}.cm-k-red{--tone:#ff8598}.cm-k-white{--tone:#dbe8ff}.cm-k-cyan{--tone:#83cdfb}
+.cm-f,.cm-s{fill:#17253d;stroke:var(--tone);stroke-width:1.5}.cm-f-lane,.cm-f-band{fill:var(--tone);fill-opacity:.05}.cm-s{fill:#102039;stroke-width:1.9}.cm-s-dot,.cm-s-ordinal{fill:var(--tone)}.cm-s-ordinal{opacity:.23}.cm-s-dashed{stroke-dasharray:6 5}.cm-wire{stroke:var(--tone);fill:none;stroke-width:2;opacity:.8}.cm-w{fill:#e3edff;font-weight:520}.cm-w-head,.cm-w-title,.cm-w-kicker{fill:var(--tone);font-weight:700}.cm-w-head{letter-spacing:1px}.cm-mid{text-anchor:middle}.cm-end{text-anchor:end}.cm-w-quiet{fill:#bad1ee}.cm-g{stroke:var(--tone);fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.chip,.tap{cursor:pointer;outline:0}.chip:hover>.housing,.chip:focus-visible>.housing,.tap:hover .cm-s:first-of-type,.tap:focus-visible .cm-s:first-of-type{stroke:#fff;stroke-width:4px}.housing{fill:#121f35;stroke:#92b5e9;stroke-width:2.4}.hot>.housing,.lit .cm-s:first-of-type{stroke:#58efc4;stroke-width:4px;filter:drop-shadow(0 0 5px #41ffce88)}.lit.cm-k-red .cm-s:first-of-type{stroke:#ff91a7;filter:drop-shadow(0 0 4px #e5537d88)}.lit.cm-k-amber .cm-s:first-of-type{stroke:#ffc673;filter:drop-shadow(0 0 4px #ffc67355)}.selected .cm-s:first-of-type{stroke:#ffe2ab;stroke-width:4px}.activewire{stroke:#60edc4;filter:drop-shadow(0 0 5px #28ffbf88)}.coolwire{stroke:#89a8d9;stroke-dasharray:13 10;opacity:.85}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,1fr) 289px}header,main,footer{padding-left:2vw;padding-right:2vw}#inspector{padding:13px}#surface{height:65vh;min-height:430px}}
+@media(max-width:810px){main{display:block}#surface{height:86vw;min-height:310px}#inspector{margin-top:10px}nav{gap:9px}.nav button{font-size:12px;padding:7px}#up{font-size:11px;padding:4px 7px}.tools{bottom:5px;right:5px}header{padding-top:10px}}
+</style></head><body>
+<header><div class="crumb"><strong>SideFX</strong> / Tiny SVG Editor / Revision 1 <span class="tag">Proposed assembly</span></div>
+<div class="row"><h1>Save a drawing</h1><div id="summary" aria-live="polite"></div></div>
+<nav><div class="nav" id="choices" aria-label="Fixture selection">
+<button>Assembly</button><button>Verified save</button><button>Drag active</button><button>Readback mismatch</button></div>
+<div class="key"><i></i> Proposed call <i></i> Observed in fixture</div></nav></header>
+<main><div id="stage">
+<svg id="surface" role="group" aria-label="Integrated circuits. Open a chip to inspect its operations." xmlns="http://www.w3.org/2000/svg">
+<defs><!--SYMBOLS--></defs><g id="world"></g></svg>
+<button id="up" hidden>← Assembly</button><div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></div></div>
+<aside id="inspector"></aside></main>
+<footer>Local fixture only · The drawing capture runs revision 1 SEJ. The save uses the IDE function with simulated storage and a simulated page. The four boundaries are proposed for this example.</footer>
+<script>
+'use strict';
+const D=/*PAYLOAD*/;
+const by=id=>document.getElementById(id), el=by('surface'), world=by('world'), panel=by('inspector');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const labels={saved:'Saved',refused:'Refused',unverified:'Unverified',captured:'Captured','drag-active':'Drag active',absent:'Absent',read:'Read',kept:'Kept'};
+let current=null, mode=0, op=-1, cam=[0,0,D.width,D.height], prior=cam, moving, dragged=false;
+const root=()=>D.overlays[mode-1], visits=c=>root()?.visits.filter(x=>x.chip===c.id)??[], count=c=>visits(c).length;
+const status=c=>!mode?'Proposed':count(c)?visits(c).map(x=>labels[x.result]).join(' · '):'Not reached';
+const tone=c=>!mode||!count(c)?'mute':({success:'good',failure:'bad',refusal:'warn'})[c.variants[visits(c).at(-1).result]];
+const clr=c=>({good:'#6ef1ca',bad:'#ff94a8',warn:'#ffd283',mute:'#b6cae9'})[tone(c)];
+const cBy=id=>D.chips.find(c=>c.id===id);
+function shape(p){const cls=`class="${p.class}"`;
+ if('w' in p)return `<rect ${cls} x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.rx}"/>`;
+ if('r' in p)return `<circle ${cls} cx="${p.cx}" cy="${p.cy}" r="${p.r}"/>`;
+ return `<polygon ${cls} points="${p.points}"/>`}
+function word(w,txt=w.text){return `<text class="${w.class}" x="${w.x}" y="${w.y}" font-size="${w.size}">${esc(txt)}</text>`}
+const glyph=g=>`<use href="#i-${g.name}" class="${g.class}" x="${g.x}" y="${g.y}" width="${g.size}" height="${g.size}"/>`;
+const records=c=>!mode?'No fixture selected':!count(c)?'No call recorded in this fixture':status(c)+'  ·  '+count(c)+(count(c)===1?' visit':' visits');
+function diagram(c,big){
+ const b=c.bp;
+ const frames=b.frames.map(shape).join(''),wires=b.wires.map(w=>`<path d="${w.d}" class="${w.class}"/>`).join('');
+ const words=b.words.map(w=>word(w,w.text==='No fixture selected'?records(c):w.text)).join('');
+ const nodes=b.nodes.map(n=>{
+   const i=n.steps?.[0]-1, role=n.part, pick=big&&(['operation','call'].includes(role)||role==='event'||n.id==='open-circuit'||n.id==='authority'), idx=Number.isInteger(i)?i:0;
+   const lit=mode&&((role==='outcome'&&visits(c).some(x=>x.result===n.label))||(['event','given','then'].includes(role)&&count(c))||(['call','operation'].includes(role)&&root().visits.some(x=>x.parent&&x.via===c.ops[i]?.[0]&&root().visits.find(v=>v.id===x.parent)?.chip===c.id)));
+   const msg=pick?c.ops[idx][3]:n.label;
+   return `<g class="${n.class} ${pick?'tap':''} ${lit?'lit':''} ${big&&op===i&&['operation','call'].includes(role)?'selected':''}" ${pick?'role="button" tabindex="0" data-op="'+idx+'" aria-label="'+esc(msg)+'"':''}><title>${esc(msg)}</title>${n.shapes.map(shape).join('')}${n.glyphs.map(glyph).join('')}${n.marks.map(m=>`<text x="${m.x+m.size/2}" y="${m.y+m.size*.75}" text-anchor="middle" font-weight="700" font-size="${m.size*.75}" fill="#83d8bc">N</text>`).join('')}${n.words.map(w=>word(w)).join('')}</g>`
+ }).join('');
+ return frames+wires+words+nodes;
+}
+function chip(c){
+ const {x,y,w,h}=c,C=D.config,k=(w-C.pad*2)/c.bp.w;
+ let pins='';for(let xx=44;xx<w-39;xx+=24)pins+=`M${xx} 0v-12 M${xx} ${h}v12 `;
+ return `<g class="chip ${count(c)?'hot':''}" data-chip="${c.id}" role="button" tabindex="0" aria-label="Open ${c.title}" transform="translate(${x} ${y})"><title>${esc(c.promise)}</title>
+ <path d="${pins}" fill="none" stroke="#94b7e4" stroke-width="4"/><rect class="housing" width="${w}" height="${h}" rx="19"/>
+ <circle cx="37" cy="38" r="9" fill="${clr(c)}"/><text x="61" y="49" fill="white" font-weight="600" font-size="35">${esc(c.title)}</text>
+ <text x="${w-25}" y="47" font-size="27" fill="#bbd6fb" text-anchor="end">Open circuit ↗</text>
+ <g transform="translate(${C.pad} ${C.head}) scale(${k})">${diagram(c,false)}</g>
+ <text x="26" y="${h-29}" font-size="27" fill="${clr(c)}">${esc(mode?records(c):c.origin)}</text><text x="${w-26}" y="${h-29}" font-size="25" fill="#aac0d9" text-anchor="end">${c.ops.length} operations</text></g>`
+}
+function edge(e){
+ const t=root()?.visits.find(v=>v.via===e.op&&v.chip===e.to&&root().visits.find(p=>p.id===v.parent)?.chip===e.from);
+ const [start]=e.points,[x,y]=e.points.at(-1), paint=t?'#61efc7':'#9ab8e2';
+ return `<g><title>${e.op} → ${e.to} · ${e.input} / ${e.output}${t?' · '+t.id:''}</title><polyline class="${t?'activewire':'coolwire'}" points="${e.points.map(p=>p.join(',')).join(' ')}" fill="none" stroke-width="4.2" stroke-linejoin="round"/><circle cx="${start[0]}" cy="${start[1]}" r="6" fill="${paint}"/><path d="M${x-9} ${y-10}h18l-9 15z" fill="${paint}"/></g>`
+}
+const head=['Project wiring','Save verified','Capture refused','Save unverified'];
+const story=['Four proposed circuits cover the save flow. Two call sites share one file reader. Open a circuit to inspect its operations.','The page returned four items. The IDE compared the stored bytes with what it wrote. They matched.','A drag was in progress. Capture returned false. No file was read or written.','The write returned KEPT. The bytes read back differed from the write, so the IDE could not verify the save.'];
+const line=(attr,title,detail,value='',cl='')=>`<button class="link ${cl}" ${attr}><span>${esc(title)}<small>${esc(detail)}</small></span><span>${value} ↗</span></button>`;
+function inspect(){
+ const tr=root(), c=current;
+ if(!c){
+   const list=mode?tr.visits.map((v,i)=>line('data-to="'+v.chip+'"',String(i+1).padStart(2,'0')+'   '+cBy(v.chip).title, v.via?cBy(tr.visits.find(a=>a.id===v.parent).chip).ops.find(o=>o[0]===v.via)[1]+' · '+v.id:v.id,`<span class="${tone(cBy(v.chip))}">${labels[v.result]}</span>`)).join(''):D.edges.map(e=>line('data-to="'+e.to+'"',cBy(e.from).ops.find(o=>o[0]===e.op)[1]+' → '+cBy(e.to).title,e.input+' / '+e.output)).join('');
+   const q=D.inventory;
+   panel.innerHTML=`<div class="over">${mode?'Fixture evidence':'OA2 · Circuit assembly'}</div><h2>${head[mode]}</h2><p>${story[mode]}</p>
+    <div class="over">${mode?'Visits in order':'Calls from Save drawing'}</div>${list}
+    <hr><div class="over">Project boundary</div>${line('data-to="capture-drawing"','Capture drawing','Project SEJ · 50 mapped steps')}
+    <p>The export supplies the capture steps. The IDE and storage are outside the project. The fixture explicitly defines the connections.</p>
+    <details><summary>Revision and evidence</summary><p>${esc(q.project)} · ${q.revision}<br>${q.modules} modules · ${q.ports} ports · ${q.steps} steps<br>No assembly declared in this export.</p>
+    <small>Revision digest</small><code>${q.digest}</code><small>Export digest</small><code>${q.exportHash}</code>${tr?'<pre>'+esc(JSON.stringify(tr.visits,null,2))+'</pre>':''}</details>`;
+ }else{
+  const a=c.ops[op],vv=visits(c);
+  panel.innerHTML=`<div class="over">${esc(c.origin)} · Proposed</div><h2>${c.title}</h2><p>${esc(c.promise)}</p><h3 class="${tone(c)}">${esc(records(c))}</h3>
+  <small>${c.id} · ${c.event}</small>
+  <hr><div class="over">Event operations</div>${c.ops.map(([k,name,dest],i)=>line('data-choose="'+i+'"',(i+1)+'   '+name,dest==='fixture'?'Local harness':dest,'',op===i?'on':'')).join('')}
+  ${a?`<p>${esc(a[3])}</p>${cBy(a[2])?line('data-to="'+a[2]+'"','Open '+cBy(a[2]).title,cBy(a[2]).input):''}`:'<p>Select an operation to see its responsibility and bindings.</p>'}
+  ${a?.[4]?'<div class="over">Bound SEJ steps</div><select id="rawpick" aria-label="Step declaration"></select><pre id="raw"></pre>':''}
+  ${vv.length?'<details><summary>Recorded visits · '+vv.length+'</summary><pre>'+esc(JSON.stringify(vv,null,2))+'</pre></details>':''}
+  ${c.id==='capture-drawing'&&tr?`<details><summary>SEJ completions · ${tr.raw.length}</summary><pre>${esc(JSON.stringify(tr.raw,null,2))}</pre></details>`:''}`;
+  if(a?.[4]){
+    const steps=a[4].flatMap(([id,first,last])=>{const all=D.steps[id];return all.slice(all.findIndex(s=>s.name===first),all.findIndex(s=>s.name===last)+1).map(s=>({source:id,step:s}))});
+    const select=by('rawpick');steps.forEach(({source,step},i)=>select.add(new Option(source+' / '+step.name,i)));
+    select.onchange=()=>by('raw').textContent=JSON.stringify(steps[+select.value],null,2);select.onchange()
+  }
+ }
+}
+function paint(){
+ Array.from(by('choices').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i)));
+ by('up').hidden=!current;
+ const vs=root()?.visits;
+ by('summary').textContent=mode?`${vs.length} fixture visits · ${new Set(vs.map(v=>v.chip)).size} of ${D.chips.length} circuits reached`:`${D.chips.length} circuits · ${D.edges.length} call sites · No run selected`;
+ world.innerHTML=current?diagram(current,true):D.chips.map(chip).join('')+D.edges.map(edge).join('');
+ inspect();view();
+}
+function view(){el.setAttribute('viewBox',cam.join(' '))}
+function fit(){cam=current?[-20,-72,current.bp.w+40,current.bp.h+130]:[0,0,D.width,D.height];view()}
+function openChip(id){if(!current)prior=cam.slice();current=cBy(id);op=-1;fit();paint();by('up').focus({preventScroll:true})}
+function back(){if(!current)return;const id=current.id;current=null;cam=prior.slice();op=-1;paint();world.querySelector('[data-chip="'+id+'"]').focus({preventScroll:true})}
+function choose(i){op=i;paint();panel.querySelector('[data-choose="'+i+'"]').focus({preventScroll:true})}
+by('choices').onclick=e=>{if(e.target.tagName==='BUTTON'){mode=[...e.currentTarget.children].indexOf(e.target);paint()}};
+panel.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.to)openChip(b.dataset.to);else if(b.hasAttribute('data-choose'))choose(+b.dataset.choose)};
+by('up').onclick=back;by('fit').onclick=fit;
+function pick(e){
+ const g=e.target.closest('[data-chip],[data-op]');if(!g)return;
+ if(g.dataset.chip)openChip(g.dataset.chip);else choose(+g.dataset.op)
+}
+el.onclick=e=>{if(!dragged)pick(e)};
+el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')back()});
+function zoom(f,x=cam[0]+cam[2]/2,y=cam[1]+cam[3]/2){
+ const base=current?current.bp.w:D.width;
+ const k=Math.max(base/8, Math.min(cam[2]*f,base*1.8))/cam[2];
+ cam=[x+(cam[0]-x)*k,y+(cam[1]-y)*k,cam[2]*k,cam[3]*k];view()
+}
+by('plus').onclick=()=>zoom(.78);by('minus').onclick=()=>zoom(1.28);
+el.addEventListener('wheel',e=>{e.preventDefault();const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());zoom(e.deltaY<0?.88:1.14,p.x,p.y)},{passive:false});
+el.onpointerdown=e=>{if(e.button!==0)return;dragged=false;moving=[e.clientX,e.clientY,...cam,el.getScreenCTM().a,e.pointerId]};
+el.onpointermove=e=>{if(!moving||moving[7]!==e.pointerId)return;const [x,y,a,b,w,h,s]=moving;const dx=e.clientX-x,dy=e.clientY-y;if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;el.setPointerCapture(e.pointerId);cam=[a-dx/s,b-dy/s,w,h];view()};
+el.onpointerup=el.onpointercancel=()=>moving=null;
+paint();
+</script></body></html>

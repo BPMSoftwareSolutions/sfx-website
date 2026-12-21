@@ -1,0 +1,1590 @@
+{
+  "inventory": {
+    "project": "tiny-svg-editor · fe49bb40",
+    "revision": "revision-1",
+    "digest": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+    "exportHash": "sha256:9f4aa7adadebd6a0855b0af87ecb117f28df054c9808f3528b544b30cb0cb547",
+    "modules": 2,
+    "ports": 31,
+    "sources": 31,
+    "steps": 778
+  },
+  "traces": [
+    {
+      "test": "saved",
+      "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+      "visits": [
+        {
+          "id": "saved-1",
+          "chip": "save-drawing",
+          "parent": null,
+          "via": null,
+          "result": "saved"
+        },
+        {
+          "id": "saved-2",
+          "chip": "capture-drawing",
+          "parent": "saved-1",
+          "via": "capture",
+          "result": "captured",
+          "rows": 4
+        },
+        {
+          "id": "saved-3",
+          "chip": "read-project-file",
+          "parent": "saved-1",
+          "via": "check",
+          "result": "absent"
+        },
+        {
+          "id": "saved-4",
+          "chip": "write-project-file",
+          "parent": "saved-1",
+          "via": "write",
+          "result": "kept",
+          "digest": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
+        },
+        {
+          "id": "saved-5",
+          "chip": "read-project-file",
+          "parent": "saved-1",
+          "via": "readback",
+          "result": "read",
+          "digest": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
+        }
+      ],
+      "capture": [
+        {
+          "source": "src-main-each-line-192",
+          "outcome": "RETURNED",
+          "providers": [
+            "read-1",
+            "method-2",
+            "method-4",
+            "read-6",
+            "read-7",
+            "operate-8",
+            "read-9",
+            "operate-10",
+            "operate-11",
+            "static-12",
+            "operate-13",
+            "read-15",
+            "read-16",
+            "operate-17",
+            "read-18",
+            "operate-19",
+            "operate-20",
+            "static-21",
+            "operate-22",
+            "method-24",
+            "method-25",
+            "read-26",
+            "method-27",
+            "method-31",
+            "method-32",
+            "take-33",
+            "list-35",
+            "method-36"
+          ]
+        },
+        {
+          "source": "src-main-each-line-192",
+          "outcome": "RETURNED",
+          "providers": [
+            "read-1",
+            "method-2",
+            "method-4",
+            "read-6",
+            "read-7",
+            "operate-8",
+            "read-9",
+            "operate-10",
+            "operate-11",
+            "static-12",
+            "operate-13",
+            "read-15",
+            "read-16",
+            "operate-17",
+            "read-18",
+            "operate-19",
+            "operate-20",
+            "static-21",
+            "operate-22",
+            "method-24",
+            "method-25",
+            "read-26",
+            "method-27",
+            "method-31",
+            "method-32",
+            "take-33",
+            "list-35",
+            "method-36"
+          ]
+        },
+        {
+          "source": "src-main-each-line-192",
+          "outcome": "RETURNED",
+          "providers": [
+            "read-1",
+            "method-2",
+            "method-4",
+            "read-6",
+            "read-7",
+            "operate-8",
+            "read-9",
+            "operate-10",
+            "operate-11",
+            "static-12",
+            "operate-13",
+            "read-15",
+            "read-16",
+            "operate-17",
+            "read-18",
+            "operate-19",
+            "operate-20",
+            "static-21",
+            "operate-22",
+            "method-24",
+            "method-25",
+            "read-26",
+            "method-27",
+            "method-31",
+            "method-32",
+            "take-33",
+            "list-35",
+            "method-36"
+          ]
+        },
+        {
+          "source": "src-main-each-line-192",
+          "outcome": "RETURNED",
+          "providers": [
+            "read-1",
+            "method-2",
+            "method-4",
+            "read-6",
+            "read-7",
+            "operate-8",
+            "read-9",
+            "operate-10",
+            "operate-11",
+            "static-12",
+            "operate-13",
+            "read-15",
+            "read-16",
+            "operate-17",
+            "read-18",
+            "operate-19",
+            "operate-20",
+            "static-21",
+            "operate-22",
+            "method-24",
+            "method-25",
+            "read-26",
+            "method-27",
+            "method-31",
+            "method-32",
+            "take-33",
+            "list-35",
+            "method-36"
+          ]
+        },
+        {
+          "source": "src-main-save-drawing",
+          "outcome": "RETURNED",
+          "providers": [
+            "take-1",
+            "list-6",
+            "take-8",
+            "method-9",
+            "bind-10",
+            "each-11"
+          ]
+        }
+      ]
+    },
+    {
+      "test": "busy",
+      "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+      "visits": [
+        {
+          "id": "busy-1",
+          "chip": "save-drawing",
+          "parent": null,
+          "via": null,
+          "result": "refused"
+        },
+        {
+          "id": "busy-2",
+          "chip": "capture-drawing",
+          "parent": "busy-1",
+          "via": "capture",
+          "result": "drag-active"
+        }
+      ],
+      "capture": [
+        {
+          "source": "src-main-save-drawing",
+          "outcome": "RETURNED",
+          "providers": [
+            "take-1"
+          ]
+        }
+      ]
+    },
+    {
+      "test": "mismatch",
+      "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+      "visits": [
+        {
+          "id": "mismatch-1",
+          "chip": "save-drawing",
+          "parent": null,
+          "via": null,
+          "result": "unverified"
+        },
+        {
+          "id": "mismatch-2",
+          "chip": "capture-drawing",
+          "parent": "mismatch-1",
+          "via": "capture",
+          "result": "captured",
+          "rows": 4
+        },
+        {
+          "id": "mismatch-3",
+          "chip": "read-project-file",
+          "parent": "mismatch-1",
+          "via": "check",
+          "result": "absent"
+        },
+        {
+          "id": "mismatch-4",
+          "chip": "write-project-file",
+          "parent": "mismatch-1",
+          "via": "write",
+          "result": "kept",
+          "digest": "sha256:a94aff6256ee74233084b8fe0bb6c3d75df40423d29635a259ae818d21c9951e"
+        },
+        {
+          "id": "mismatch-5",
+          "chip": "read-project-file",
+          "parent": "mismatch-1",
+          "via": "readback",
+          "result": "read",
+          "digest": "sha256:9d6f965ac832e40a5df6c06afe983e3b449c07b843ff51ce76204de05c690d11"
+        }
+      ],
+      "capture": [
+        {
+          "source": "src-main-each-line-192",
+          "outcome": "RETURNED",
+          "providers": [
+            "read-1",
+            "method-2",
+            "method-4",
+            "read-6",
+            "read-7",
+            "operate-8",
+            "read-9",
+            "operate-10",
+            "operate-11",
+            "static-12",
+            "operate-13",
+            "read-15",
+            "read-16",
+            "operate-17",
+            "read-18",
+            "operate-19",
+            "operate-20",
+            "static-21",
+            "operate-22",
+            "method-24",
+            "method-25",
+            "read-26",
+            "method-27",
+            "method-31",
+            "method-32",
+            "take-33",
+            "list-35",
+            "method-36"
+          ]
+        },
+        {
+          "source": "src-main-each-line-192",
+          "outcome": "RETURNED",
+          "providers": [
+            "read-1",
+            "method-2",
+            "method-4",
+            "read-6",
+            "read-7",
+            "operate-8",
+            "read-9",
+            "operate-10",
+            "operate-11",
+            "static-12",
+            "operate-13",
+            "read-15",
+            "read-16",
+            "operate-17",
+            "read-18",
+            "operate-19",
+            "operate-20",
+            "static-21",
+            "operate-22",
+            "method-24",
+            "method-25",
+            "read-26",
+            "method-27",
+            "method-31",
+            "method-32",
+            "take-33",
+            "list-35",
+            "method-36"
+          ]
+        },
+        {
+          "source": "src-main-each-line-192",
+          "outcome": "RETURNED",
+          "providers": [
+            "read-1",
+            "method-2",
+            "method-4",
+            "read-6",
+            "read-7",
+            "operate-8",
+            "read-9",
+            "operate-10",
+            "operate-11",
+            "static-12",
+            "operate-13",
+            "read-15",
+            "read-16",
+            "operate-17",
+            "read-18",
+            "operate-19",
+            "operate-20",
+            "static-21",
+            "operate-22",
+            "method-24",
+            "method-25",
+            "read-26",
+            "method-27",
+            "method-31",
+            "method-32",
+            "take-33",
+            "list-35",
+            "method-36"
+          ]
+        },
+        {
+          "source": "src-main-each-line-192",
+          "outcome": "RETURNED",
+          "providers": [
+            "read-1",
+            "method-2",
+            "method-4",
+            "read-6",
+            "read-7",
+            "operate-8",
+            "read-9",
+            "operate-10",
+            "operate-11",
+            "static-12",
+            "operate-13",
+            "read-15",
+            "read-16",
+            "operate-17",
+            "read-18",
+            "operate-19",
+            "operate-20",
+            "static-21",
+            "operate-22",
+            "method-24",
+            "method-25",
+            "read-26",
+            "method-27",
+            "method-31",
+            "method-32",
+            "take-33",
+            "list-35",
+            "method-36"
+          ]
+        },
+        {
+          "source": "src-main-save-drawing",
+          "outcome": "RETURNED",
+          "providers": [
+            "take-1",
+            "list-6",
+            "take-8",
+            "method-9",
+            "bind-10",
+            "each-11"
+          ]
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "kernel": "node-page",
+    "controller": "sha256:e88513ca2e31c8d676c2508a090b3e25ac8a15f6a8b1c1b209aba16a9a2ab049",
+    "drawings": "sha256:70a9af463228f012a6e1712eddce8652a12ff7d84a4376a9d535050c1c7e5ba9",
+    "page": "sha256:181060e68091f55e41c7a9bac9fd2ce108510178f7645ad257fa189664ead0fd"
+  },
+  "captureSteps": {
+    "src-main-save-drawing": [
+      {
+        "name": "take-1",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "take",
+            "name": "pointer"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "value-2",
+        "expression": {
+          "op": "if",
+          "when": {
+            "op": "structural-equals",
+            "left": {
+              "op": "path",
+              "path": "take-1.value.item"
+            },
+            "right": null
+          },
+          "then": false,
+          "else": true
+        }
+      },
+      {
+        "name": "test-3",
+        "expression": {
+          "op": "if",
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "value-2"
+              },
+              "right": {
+                "op": "literal",
+                "value": {
+                  "absent": true
+                }
+              }
+            },
+            "then": false,
+            "else": true
+          },
+          "then": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "value-2"
+            },
+            "then": true,
+            "else": false
+          },
+          "else": false
+        }
+      },
+      {
+        "name": "when-4",
+        "expression": {
+          "op": "path",
+          "path": "test-3"
+        }
+      },
+      {
+        "name": "completion-5",
+        "expression": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-4"
+          },
+          "then": {
+            "op": "object",
+            "fields": {
+              "kind": "return",
+              "value": false
+            }
+          },
+          "else": null
+        }
+      },
+      {
+        "name": "list-6",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "list",
+            "parts": {
+              "op": "array",
+              "items": []
+            }
+          }
+        },
+        "provider": "embody",
+        "when": {
+          "op": "structural-equals",
+          "left": {
+            "op": "path",
+            "path": "completion-5"
+          },
+          "right": null
+        }
+      },
+      {
+        "name": "let-7",
+        "expression": {
+          "op": "if",
+          "when": {
+            "op": "structural-equals",
+            "left": {
+              "op": "path",
+              "path": "completion-5"
+            },
+            "right": null
+          },
+          "then": {
+            "op": "path",
+            "path": "list-6.value.item"
+          },
+          "else": {
+            "op": "literal",
+            "value": {
+              "absent": true
+            }
+          }
+        }
+      },
+      {
+        "name": "take-8",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "take",
+            "name": "board"
+          }
+        },
+        "provider": "embody",
+        "when": {
+          "op": "structural-equals",
+          "left": {
+            "op": "path",
+            "path": "completion-5"
+          },
+          "right": null
+        }
+      },
+      {
+        "name": "method-9",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "method",
+            "receiver": {
+              "op": "path",
+              "path": "take-8.value.item"
+            },
+            "name": "querySelectorAll",
+            "optional": false,
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": "[data-name]"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody",
+        "when": {
+          "op": "structural-equals",
+          "left": {
+            "op": "path",
+            "path": "completion-5"
+          },
+          "right": null
+        }
+      },
+      {
+        "name": "bind-10",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "bind",
+            "port": "each-line-192",
+            "captures": {
+              "op": "object",
+              "fields": {
+                "rows": {
+                  "op": "path",
+                  "path": "let-7"
+                }
+              }
+            }
+          }
+        },
+        "provider": "embody",
+        "when": {
+          "op": "structural-equals",
+          "left": {
+            "op": "path",
+            "path": "completion-5"
+          },
+          "right": null
+        }
+      },
+      {
+        "name": "each-11",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "each",
+            "list": {
+              "op": "path",
+              "path": "method-9.value.item"
+            },
+            "handler": {
+              "op": "path",
+              "path": "bind-10.value.item"
+            }
+          }
+        },
+        "provider": "embody",
+        "when": {
+          "op": "structural-equals",
+          "left": {
+            "op": "path",
+            "path": "completion-5"
+          },
+          "right": null
+        }
+      },
+      {
+        "name": "completion-12",
+        "expression": {
+          "op": "if",
+          "when": {
+            "op": "structural-equals",
+            "left": {
+              "op": "path",
+              "path": "completion-5"
+            },
+            "right": null
+          },
+          "then": {
+            "op": "object",
+            "fields": {
+              "kind": "return",
+              "value": {
+                "op": "path",
+                "path": "let-7"
+              }
+            }
+          },
+          "else": {
+            "op": "path",
+            "path": "completion-5"
+          }
+        }
+      },
+      {
+        "name": "answer",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "failed": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "completion-12.kind"
+              },
+              "right": "throw"
+            },
+            "value": {
+              "op": "if",
+              "when": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-12"
+                },
+                "right": null
+              },
+              "then": {
+                "op": "literal",
+                "value": {
+                  "absent": true
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "completion-12.value"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "src-main-each-line-192": [
+      {
+        "name": "read-1",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "read",
+            "receiver": {
+              "op": "path",
+              "path": "item"
+            },
+            "name": "parentElement"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "method-2",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "method",
+            "receiver": {
+              "op": "path",
+              "path": "read-1.value.item"
+            },
+            "name": "getScreenCTM",
+            "optional": false,
+            "args": {
+              "op": "array",
+              "items": []
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "let-3",
+        "expression": {
+          "op": "path",
+          "path": "method-2.value.item"
+        }
+      },
+      {
+        "name": "method-4",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "method",
+            "receiver": {
+              "op": "path",
+              "path": "item"
+            },
+            "name": "getScreenCTM",
+            "optional": false,
+            "args": {
+              "op": "array",
+              "items": []
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "let-5",
+        "expression": {
+          "op": "path",
+          "path": "method-4.value.item"
+        }
+      },
+      {
+        "name": "read-6",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "read",
+            "receiver": {
+              "op": "path",
+              "path": "let-5"
+            },
+            "name": "e"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "read-7",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "read",
+            "receiver": {
+              "op": "path",
+              "path": "let-3"
+            },
+            "name": "e"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "operate-8",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "operate",
+            "name": "-",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "read-6.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "read-7.value.item"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "read-9",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "read",
+            "receiver": {
+              "op": "path",
+              "path": "let-3"
+            },
+            "name": "a"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "operate-10",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "operate",
+            "name": "/",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "operate-8.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "read-9.value.item"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "operate-11",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "operate",
+            "name": "*",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "operate-10.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": 1000
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "static-12",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "static",
+            "name": "Math.round",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "operate-11.value.item"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "operate-13",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "operate",
+            "name": "/",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "static-12.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": 1000
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "let-14",
+        "expression": {
+          "op": "path",
+          "path": "operate-13.value.item"
+        }
+      },
+      {
+        "name": "read-15",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "read",
+            "receiver": {
+              "op": "path",
+              "path": "let-5"
+            },
+            "name": "f"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "read-16",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "read",
+            "receiver": {
+              "op": "path",
+              "path": "let-3"
+            },
+            "name": "f"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "operate-17",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "operate",
+            "name": "-",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "read-15.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "read-16.value.item"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "read-18",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "read",
+            "receiver": {
+              "op": "path",
+              "path": "let-3"
+            },
+            "name": "d"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "operate-19",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "operate",
+            "name": "/",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "operate-17.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "read-18.value.item"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "operate-20",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "operate",
+            "name": "*",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "operate-19.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": 1000
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "static-21",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "static",
+            "name": "Math.round",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "operate-20.value.item"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "operate-22",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "operate",
+            "name": "/",
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "static-21.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": 1000
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "let-23",
+        "expression": {
+          "op": "path",
+          "path": "operate-22.value.item"
+        }
+      },
+      {
+        "name": "method-24",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "method",
+            "receiver": {
+              "op": "path",
+              "path": "item"
+            },
+            "name": "getAttribute",
+            "optional": false,
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": "data-kind"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "method-25",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "method",
+            "receiver": {
+              "op": "path",
+              "path": "item"
+            },
+            "name": "getAttribute",
+            "optional": false,
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": "data-name"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "read-26",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "read",
+            "receiver": {
+              "op": "path",
+              "path": "item"
+            },
+            "name": "parentElement"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "method-27",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "method",
+            "receiver": {
+              "op": "path",
+              "path": "read-26.value.item"
+            },
+            "name": "getAttribute",
+            "optional": false,
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": "data-container"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "test-28",
+        "expression": {
+          "op": "if",
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "method-27.value.item"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": {
+                    "absent": true
+                  }
+                }
+              },
+              "then": false,
+              "else": true
+            },
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "method-27.value.item"
+              },
+              "then": true,
+              "else": false
+            },
+            "else": false
+          },
+          "then": false,
+          "else": true
+        }
+      },
+      {
+        "name": "when-29",
+        "expression": {
+          "op": "path",
+          "path": "test-28"
+        }
+      },
+      {
+        "name": "value-30",
+        "expression": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "test-28"
+          },
+          "then": "",
+          "else": {
+            "op": "path",
+            "path": "method-27.value.item"
+          }
+        }
+      },
+      {
+        "name": "method-31",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "method",
+            "receiver": {
+              "op": "path",
+              "path": "item"
+            },
+            "name": "querySelector",
+            "optional": false,
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": "rect, circle, polygon"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "method-32",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "method",
+            "receiver": {
+              "op": "path",
+              "path": "method-31.value.item"
+            },
+            "name": "getAttribute",
+            "optional": false,
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": "fill"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "take-33",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "take",
+            "name": "selected"
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "value-34",
+        "expression": {
+          "op": "structural-equals",
+          "left": {
+            "op": "path",
+            "path": "item"
+          },
+          "right": {
+            "op": "path",
+            "path": "take-33.value.item"
+          }
+        }
+      },
+      {
+        "name": "list-35",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "list",
+            "parts": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "method-24.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "method-25.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "value-30"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "let-14"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "let-23"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "method-32.value.item"
+                    }
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "value-34"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "method-36",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "action": "method",
+            "receiver": {
+              "op": "path",
+              "path": "captures.rows"
+            },
+            "name": "push",
+            "optional": false,
+            "args": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "item": {
+                      "op": "path",
+                      "path": "list-35.value.item"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provider": "embody"
+      },
+      {
+        "name": "answer",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "failed": false,
+            "value": {
+              "op": "literal",
+              "value": {
+                "absent": true
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

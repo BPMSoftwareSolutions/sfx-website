@@ -1,0 +1,32 @@
+{
+  "scope":"Tiny SVG Editor • Save a drawing",
+  "status":"proposed",
+  "version":1,
+  "revision":"sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+  "chips":[
+    {"id":"save-drawing","title":"Save drawing","origin":"IDE fixture","input":"save-request.v1","fields":["session","name"],"event":"save-requested","out":"save-result.v1","variants":{"saved":"success","refused":"refusal","unverified":"failure"},
+     "promise":"Report a save only when the project returns the same drawing that was written.",
+     "ops":[["capture","Capture","capture-drawing","Ask the page for an ordered snapshot. A refusal ends this request before any storage access."],
+     ["check","Check file","read-project-file","Check the existing file against the revision the IDE expects."],
+     ["write","Write","write-project-file","Write a versioned drawing after validating its rows and name."],
+     ["readback","Read back","read-project-file","Read the file again. This is a second visit to the same capability."],
+     ["verify","Verify","fixture","Compare the readback with the exact bytes written while the request is still current."]]},
+    {"id":"capture-drawing","title":"Capture drawing","origin":"Project SEJ","input":"capture-request.v1","fields":["drawing","selection","pointerState"],"event":"snapshot-requested","out":"capture-result.v1","variants":{"captured":"success","drag-active":"refusal"},
+     "promise":"Return rows in drawing order, or decline the snapshot while a drag is active.",
+     "ops":[["guard","Check drag","embody","Read the pointer state. An active gesture returns false.",[["src-main-save-drawing","take-1","completion-5"]]],
+     ["collect","Collect","embody","Read each item in its parent’s coordinates and retain its selection.",[["src-main-save-drawing","list-6","each-11"],["src-main-each-line-192","read-1","answer"]]],
+     ["return","Return","embody","Return the collected rows on the successful path.",[["src-main-save-drawing","completion-12","answer"]]]]},
+    {"id":"read-project-file","title":"Read project file","origin":"Memory fixture","input":"read-request.v1","fields":["path"],"event":"read-requested","out":"read-result.v1","variants":{"read":"success","absent":"success"},
+     "promise":"Answer whether the named file exists and return its current content if present.",
+     "ops":[["lookup","Look up","fixture","Look up the exact drawing path in the in-memory fixture."],["answer","Answer","fixture","Return the content or the absence of a file. The mismatch fixture substitutes different bytes on readback."]]},
+    {"id":"write-project-file","title":"Write project file","origin":"Memory fixture","input":"write-request.v1","fields":["path","content"],"event":"write-requested","out":"write-result.v1","variants":{"kept":"success"},
+     "promise":"Acknowledge the write. The caller verifies what it can read back.",
+     "ops":[["store","Store","fixture","Keep the serialized line and its trailing newline in the test store."],["ack","Reply","fixture","Return KEPT to acknowledge the write."]]}
+  ],
+  "bindings":[
+    ["save-drawing","capture","capture-drawing","capture-request.v1","capture-result.v1"],
+    ["save-drawing","check","read-project-file","read-request.v1","read-result.v1"],
+    ["save-drawing","write","write-project-file","write-request.v1","write-result.v1"],
+    ["save-drawing","readback","read-project-file","read-request.v1","read-result.v1"]
+  ]
+}

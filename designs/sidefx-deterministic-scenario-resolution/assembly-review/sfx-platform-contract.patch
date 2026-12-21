@@ -1,0 +1,207 @@
+diff --git a/docs/sla/product-contract.md b/docs/sla/product-contract.md
+--- a/docs/sla/product-contract.md
++++ b/docs/sla/product-contract.md
+@@ -373,6 +373,15 @@
+ person accepts them. Project code applies this rule as written in
+ [project scenarios](../frontend-kernel/project-scenarios.md).
+ 
++Project conversion opens on the revision's integrated circuits. Project code uses
++the shared capability blueprint and assembly geometry. It distinguishes declared
++bindings, proposed connections, unresolved endpoints and observed invocations.
++Appearance in a run never grants membership or binding authority. A selected run
++overlays only the invocations attributable to it. Repeated visits preserve the chip
++identity and each invocation identity. Missing design authority stays visible.
++Navigation, fitting and replay selection are read-only. See the
++[assembly acceptance criteria](../frontend-kernel/project-scenarios.md#circuit-assembly).
++
+ ## Canonical request and feature lifecycle
+ 
+ This lifecycle governs retained requests for work. A synchronous query to view that work creates
+diff --git a/docs/frontend-kernel/project-scenarios.md b/docs/frontend-kernel/project-scenarios.md
+--- a/docs/frontend-kernel/project-scenarios.md
++++ b/docs/frontend-kernel/project-scenarios.md
+@@ -2,13 +2,49 @@
+ 
+ [Project scenarios feature](page-project.feature) · [Scenarios contract](../../live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json) · [Running a page project](page-project.md)
+ 
+-**Owner's decision, 21 December 2026.** Project code opens on a project's scenarios,
+-not on a source's circuit. The board and the fixtures that prove each outcome
+-variant are built together. The coding agent proposes a revision's scenarios
+-through a catalogue command. A proposal stays **Proposed** until the person
+-accepts it. This applies the [observation altitudes](../observation-altitudes.md)
+-and the [scenario decomposition](scenario-decomposition.md) that converted
+-console files already use. It adds no second model.
++## Circuit Assembly
++
++Open a conversion on its integrated circuits. A revision with a connected set of
++capability circuits opens at [OA2](../observation-altitudes.md#oa2--circuit-assembly).
++Use the console's existing chip, pins, circuit blueprint and grid. Keep independent
++groups separate and retain standalone capabilities. Do not imply a common root
++or invent an assembly to cover a project. A single capability keeps its own
++blueprint. Where assembly authority is missing, keep a reviewable inventory of
++what resolved, show proposals as proposals and state the gaps.
++
++### Resolution before display
++
++1. Pin the project revision, SEJ digest, resolver profile and exact declaration
++   revisions. Enumerate membership from those declarations. Group by namespace,
++   capability identity and revision. Preserve every member even if it never runs.
++2. Resolve each obligation from an explicit feature contract or an unambiguous
++   match under the selected, versioned rule set. Preserve one Input, one Event
++   and one Outcome with variants. Retain the operation bindings under that Event.
++   A port, callback, helper, guard or active provider cannot establish a boundary
++   by itself. Zero matches leave an unresolved obligation. Multiple incompatible
++   matches expose the competing references. Never select by position or score.
++3. Resolve each cross-capability binding by its identity, owner operation, source
++   and destination pins, direction, and exact contract revisions. Check the
++   declared mapping or exact contract equality. Type compatibility alone creates
++   no connection. Route a provider invocation out of its owning call site. Keep
++   product-to-input routes distinct from calls. Shared helper, array order, time
++   proximity and a shared provider establish neither. Show broken endpoints and
++   proposed mappings distinctly. A declared route inside a capability stays at OA4.
++4. Reuse the shared blueprint miniature at every chip, including the inner Event
++   preview where declared, providers, kernels and observation band. No flattened
++   source graph opens by default. Stable membership order and binding identities
++   break layout ties. The same pinned inputs produce the same structural output
++   with model access disabled. Complete coverage has no fixed scenario count cap.
++5. An explicit trace selection joins by revision, run, invocation and caller
++   operation. Preserve parallel calls, multiple sites and repeat visits, including
++   recursion. Highlight only evidenced calls. Keep missed, pending, refused,
++   failed and unknown distinct. Retain unbound evidence as a visible discrepancy.
++   Never create run events to drive a static view. A named run cannot be silently
++   replaced with the latest run. Keep the board and camera stable during replay.
++6. Opening a chip retains the assembly identity and selected run. Follow its
++   blueprint into a scenario, Event, operation, bound SEJ and provider realization.
++   Restore focus, camera, revision, caller and visit when returning. No selection
++   or descent admits an execution or changes a declaration.
+ 
+ ## What failed
+ 
+@@ -54,16 +90,17 @@
+ 
+ | Altitude | What the board draws | How to move |
+ | --- | --- | --- |
++| Circuit assembly (OA2) | Resolved capability chips, typed pins and connections, proposed and unresolved work, optional run evidence | Open a chip without losing project context |
++| Capability circuit (OA3) | The selected blueprint, providers and proof state | Focus the scenario network or a scenario |
++| Scenario network (OA4) | Only explicitly typed scenario routes within that capability | Open a scenario cell |
+ | Scenario cell (OA5) | The chosen scenario's Input, Event and Outcome, its outcome variants and what stands proven for each | The scenario picker changes scenarios. Pressing the Event descends |
+ | Event and its operations (OA6) | The operations that discharge the Event, in order, each with what it does. The engine draws them as a circuit written by rule from the scenarios document, as a decomposition's composition is | Pressing an operation descends |
+ | Mechanic circuit (OA7) | The circuit an operation is bound to, with the operation's steps framed, as the board draws a source today | The crumbs go back up to the same operation, Event and scenario |
+ 
+-The board opens on the first scenario's cell. A press on the picker, the Event,
+-an operation or a crumb changes only the altitude and the focus. It admits no
+-run and changes nothing kept. Zoom, Fit and resizing never change the altitude.
+-Every source stays one press away under **All circuits**, the explicit
+-inspection of the implementation. A source shared by several operations keeps
+-one identity, and the crumbs return to the scenario the person came through.
++A chip retains its inline Event preview when the blueprint provides one.
++Opening a scenario exposes the picker, its fixtures and coverage. Keep source
++inspection available under **All circuits**. Zoom, Fit and resizing preserve
++focus and observation altitude.
+ 
+ The cell's identity says where it came from: **Proposed** for the agent's
+ proposal, **Accepted** once the person accepts it. Coverage stays visible:
+@@ -71,8 +108,9 @@
+ operation claims under **Unassigned**. Unassigned work is never made into a
+ scenario to raise the count.
+ 
+-A project with no scenarios says so. Its board shows the circuits as before,
+-beside **Propose scenarios**.
++Where scenario declarations are absent, show the unresolved scope with
++**All circuits** available explicitly. Project proposals cannot create admitted
++capability membership or typed connections.
+ 
+ ## The scenarios document
+ 
+@@ -157,7 +195,11 @@
+ | The 64th item is added | `openDrawing` with 63 rows | Press **+ Circle** | `saveDrawing` has 64 rows, and the selected row is Circle 64 |
+ | The 65th item is refused | `openDrawing` with 64 rows | Press **+ Circle** | `saveDrawing` is unchanged, and the caption reads "Drawing full (64 items)" |
+ 
+-## The agent's proposal
++## Existing optional proposal path
++
++This section describes the previous command for comparison. It cannot define
++the conversion boundary. Model suggestions are review material only. The
++default conversion and assembly projection must work with this command disabled.
+ 
+ **Propose scenarios** admits one run of `propose-project-scenarios`, a catalogue
+ command of the coding agent, on the person's press. Its request carries the
+@@ -273,9 +315,15 @@
+ 
+ ## Acceptance
+ 
+-- Opening a project with scenarios shows one readable cell and the scenario
+-  picker. No callback names, raw steps or provider calls appear before the
+-  person descends. Fit and resizing keep the altitude.
++- Opening a conversion shows the integrated revision and no invented activity.
++  With the same declarations, a second conversion produces identical chip and
++  route identities, including with model access disabled.
++- A fixture with 30 invocations of 11 capabilities shows 11 distinct chips when
++  the assembly has those 11 members. Its 12 calls to one of them remain
++  individually inspectable. A declared member with no visits is still visible.
++- A missing binding, a stale endpoint and an incompatible contract each produce
++  a visible finding without an admitted wire. Equivalent helper extraction
++  preserves chip, scenario and binding identities.
+ - The Event shows only its operations. An operation opens its circuit with its
+   steps framed. The crumbs return to the same revision, scenario and fixture.
+ - The 64th-item fixture is `FIXTURE_PASSED`. The 65th-item fixture claims
+diff --git a/docs/frontend-kernel/page-project.feature b/docs/frontend-kernel/page-project.feature
+--- a/docs/frontend-kernel/page-project.feature
++++ b/docs/frontend-kernel/page-project.feature
+@@ -98,13 +98,40 @@
+     And neither download asks the API anything or changes what the view keeps
+     And a draft no reading has answered offers neither
+ 
+-  Scenario: Open a project on its scenarios
+-    Given a project whose revision has scenarios kept with it
+-    When the person opens it in Project code
+-    Then the board shows the first scenario's Input, Event and Outcome with its variants
+-    And a picker lists every scenario, each Proposed or Accepted
+-    And no callback name, raw step or provider call is drawn before the person descends
+-    And zooming, fitting or resizing the board keeps the scenario cell
++  Scenario: Reveal a converted revision before any run
++    Given a revision with an assembly of four capability circuits and four bound call sites
++    When Project code opens the conversion with model access disabled
++    Then the shared assembly view shows all four chips and their four connections
++    And each chip retains its own Input, Event preview, Outcome and observation band
++    And no visit, run or green execution path is fabricated
++    And zooming and fitting keep the observation altitude
++
++  Scenario: Resolve one chip per capability identity and revision
++    Given an assembly of eleven capability revisions
++    And a trace of thirty visits to those eleven with twelve visits to one
++    When the person selects that trace
++    Then the same eleven chips remain in position
++    And all thirty visits retain their invocation identities
++    And the repeated capability exposes twelve distinct visits
++
++  Scenario: Leave unused circuits visible during a refused save
++    Given Save calls Capture before reading or writing a file
++    When a selected fixture shows Capture refused an active drag
++    Then only the request and capture circuits show visits
++    And both storage circuits stay visible without observed calls
++
++  Scenario: Reveal incomplete authority
++    Given a project with anonymous callbacks and no declared capability routes
++    When the project is converted
++    Then its unresolved scope is visible
++    And no callback or shared source is promoted to an admitted capability or route
++    And the bound source mechanics remain inspectable
++
++  Scenario: Retain focus when drilling into a chip
++    Given a selected assembly, revision, run, visit and camera
++    When the person opens a chip and chooses a scenario
++    Then its Input, Event, Outcome variants, operations preview and evidence are in scope
++    And returning restores the original assembly selection and camera without a new run
+ 
+   Scenario: Descend from a scenario to its operations and circuits
+     Given the board shows a scenario cell
+@@ -115,7 +142,7 @@
+     And the crumbs return to the same operation, Event and scenario on the same revision
+     And every circuit stays one press away under All circuits
+ 
+-  Scenario: The agent proposes a revision's scenarios
++  Scenario: Request optional proposal material outside deterministic conversion
+     Given a project whose revision has no scenarios
+     When the person presses Propose scenarios
+     Then one run of propose-project-scenarios is admitted, and nothing else
