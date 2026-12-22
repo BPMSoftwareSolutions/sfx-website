@@ -173,7 +173,7 @@
       },
       "when": {
        "glyph": "play",
-       "label": "Kernel",
+       "label": "Fixture execution",
        "value": "{kernel}"
       },
       "then": {
@@ -208,13 +208,13 @@
       "source": "b33b290b1b9746c2779dc976b602d9ba553402b8c8943a11e9a1c428659b6a8c",
       "given": {
        "glyph": "pointer",
-       "label": "Pointer down",
-       "value": "{given}"
+       "label": "Item held by the pointer",
+       "value": "{pointer} · {itemCount} items in the drawing"
       },
       "when": {
        "glyph": "move",
        "label": "Release over the group",
-       "value": "{title} · {kernel}"
+       "value": "Pointer {release} · {kernel}"
       },
       "then": {
        "glyph": "layers",
@@ -231,7 +231,9 @@
       "require": {
        "selected": "grouped",
        "runCase": "drop-group",
-       "kernel": "node-page"
+       "kernel": "node-page",
+       "pointer": "down",
+       "release": "up"
       }
      }
     },
@@ -301,7 +303,9 @@
       "given": {
        "glyph": "question",
        "label": "Missing observation",
-       "value": "{missing} · {first}"
+       "value": "{missing} · {first}",
+       "list": "originalOrder",
+       "style": "table"
       },
       "when": {
        "glyph": "comparison",

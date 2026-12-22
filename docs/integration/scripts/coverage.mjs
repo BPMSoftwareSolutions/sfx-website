@@ -122,11 +122,11 @@ const scenesDir = design => path.join(DESIGNS, design, 'data', 'scenes');
 const experienceOf = design => {
   const dir = path.join(DESIGNS, design);
   if (!fs.existsSync(path.join(dir, 'data/experience-contract.json'))) return null;
-  const { experience, source } = readExperience(dir);
+  const { experience, sources } = readExperience(dir);
   const obligations = path.join(dir, 'data/obligations.json');
   const docs = sceneIds(design).map((/** @type {string} */ id) => json(path.join(scenesDir(design), `${id}.json`)));
   const captions = stepCaptions(experience, docs, fs.existsSync(obligations) ? json(obligations).obligations : []);
-  return { ...experience, source, captions };
+  return { ...experience, sources, captions };
 };
 /** @param {string} design @returns {string[]} */
 const sceneIds = design => fs.existsSync(scenesDir(design)) ? fs.readdirSync(scenesDir(design)).filter(f => f.endsWith('.json')).sort().map(f => f.slice(0, -5)) : [];
@@ -202,7 +202,10 @@ export function mapOf(plan) {
     const owned = d.scenes === 'all' ? sceneIds(d.id) : d.scenes === 'none' ? [] : d.scenes;
     const docs = owned.map((/** @type {string} */ s) => json(path.join(scenesDir(d.id), `${s}.json`)));
     const xp = experienceOf(d.id);
-    if (owned.length) designs.push({ id: d.id, scenes: owned.length, digest: digestOf(docs), experience: xp ? { service: xp.service.id, feature: xp.feature.id, source: xp.source, digest: digestOf({ service: xp.service, feature: xp.feature, consumers: xp.consumers, providerNames: xp.providerNames ?? {} }), scenarios: xp.feature.scenarios.map((/** @type {any} */ s) => s.id) } : 'owed' });
+    const features = xp?.features.map((/** @type {any} */ { scene, feature }) => ({
+      scene, feature: feature.id, source: xp.sources[scene], scenarios: feature.scenarios.map((/** @type {any} */ s) => s.id),
+    }));
+    if (owned.length) designs.push({ id: d.id, scenes: owned.length, digest: digestOf(docs), experience: xp ? { service: xp.service.id, features, digest: digestOf({ service: xp.service, features: xp.features, consumers: xp.consumers, providerNames: xp.providerNames ?? {} }) } : 'owed' });
     for (const doc of docs) {
       const id = `${d.id}/${doc.id}`;
       const seen = new Set();
@@ -223,10 +226,17 @@ export function mapOf(plan) {
           // What the beat demonstrates, upstream: a scenario of its design's experience contract, never one the design doesn't hold.
           if (b.serves) {
             if (!xp) throw new Error(`${beat.id} serves ${b.serves.scenario}, and ${d.id} holds no experience contract`);
-            if (!xp.feature.scenarios.some((/** @type {any} */ s) => s.id === b.serves.scenario)) throw new Error(`${beat.id} serves ${b.serves.scenario}, which ${xp.feature.id} has no scenario for`);
+            const owner = features.find((/** @type {any} */ f) => f.scene === doc.id);
+            if (!owner?.scenarios.includes(b.serves.scenario)) throw new Error(`${beat.id} has no scenario in its scene's feature`);
             const { caption, providers } = xp.captions.get(b.id);
-            beat.serves = { scenario: b.serves.scenario, subjects: b.serves.subjects || [], caption, providers: providers.map((/** @type {any} */ p) => p.id) };
-          } else if (xp) throw new Error(`${beat.id} serves no scenario of ${xp.feature.id}`);
+            const visuals = Object.fromEntries(['given', 'when', 'then'].map(phase => {
+              const item = b.shows?.[phase];
+              if (!item) throw new Error(`${beat.id}: missing visual for ${phase}`);
+              const fields = Array.from(/** @type {string} */ (item.value).matchAll(/\{([\w.-]+)\}/g), m => m[1]);
+              return [phase, [...new Set([...fields, item.list, item.diagram?.field].filter(Boolean))]];
+            }));
+            beat.serves = { scenario: b.serves.scenario, subjects: b.serves.subjects || [], caption, providers: providers.map((/** @type {any} */ p) => p.id), visuals };
+          } else if (xp) throw new Error(`${beat.id} serves no scenario of ${xp.service.id}`);
           return beat;
         });
         const screen = `${id}/${c.id}`;
@@ -319,7 +329,7 @@ export function mapOf(plan) {
     captures: [...captures.values()],
     adopted: { contracts, styles },
     ...(kernels ? { kernels } : {}),
-    evidence: { ...EVIDENCE, ...(kernels ? { kernels: KERNEL_EVIDENCE } : {}), ...(beats.some(b => b.serves) ? { served: ['reference', 'caption', 'providers'] } : {}) },
+    evidence: { ...EVIDENCE, ...(kernels ? { kernels: KERNEL_EVIDENCE } : {}), ...(beats.some(b => b.serves) ? { served: ['reference', 'caption', 'providers', 'visuals'] } : {}) },
     totals: {
       scenes: scenes.length,
       chapters: scenes.reduce((n, s) => n + s.chapters.length, 0),
@@ -386,7 +396,7 @@ export function sectionOf(map, plan) {
     const held = map.designs.filter((/** @type {any} */ d) => d.experience !== 'owed'), owed = map.designs.filter((/** @type {any} */ d) => d.experience === 'owed');
     const beatsOf = (/** @type {string} */ id) => map.scenes.filter((/** @type {any} */ s) => s.design === id).flatMap((/** @type {any} */ s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats)).length;
     if (held.length || owed.length) {
-      const words = held.map((/** @type {any} */ d) => `${code(d.id)} serves ${code(d.experience.service)} through ${code(d.experience.feature)} at ${code(d.experience.digest)}. Each of its ${beatsOf(d.id)} steps demonstrates one of the ${d.experience.scenarios.length} scenarios in ${code(d.experience.source)}. Replay must read the visible Given, When and Then and the highlighted providers from the player. The ledger’s \`reference\`, \`caption\` and \`providers\` must match the scenario identity, exact clauses and ordered provider identities in the map.`);
+      const words = held.map((/** @type {any} */ d) => `${code(d.id)} serves ${code(d.experience.service)} at ${code(d.experience.digest)}. Each of its ${beatsOf(d.id)} steps demonstrates a scenario in its scene’s feature. ${d.experience.features.map((/** @type {any} */ f) => `${code(f.scene)} reads ${code(f.source)}`).join(', ')}. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.`);
       if (owed.length) words.push(`${owed.map((/** @type {any} */ d) => code(d.id)).join(', ')} ${owed.length === 1 ? 'holds' : 'hold'} no experience contract: ${owed.reduce((n, /** @type {any} */ d) => n + beatsOf(d.id), 0)} beats name no scenario, and the map counts ${owed.length === 1 ? 'it' : 'them'} as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.`);
       L.push(`**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). ${words.join(' ')}`);
       L.push('');
@@ -451,7 +461,7 @@ export function exampleOf(map) {
       { id: 'capture', tool: 'the capture tool: each screen reached by replaying its scene in the client, then shot', client: 'web', started: at, ended: at, log: file(`${dir}/capture-web.log`), passed: true },
       { id: 'contracts', tool: 'the contracts test', client: 'node', started: at, ended: at, log: file(`${dir}/contracts.log`), passed: true },
     ],
-    beats: Object.fromEntries(chapter.beats.map((/** @type {any} */ b) => [b.id, { run: 'replay', held: true, hooks: Object.fromEntries(b.hooks.map((/** @type {string} */ h) => [h, 'found'])), ...(b.serves ? { reference: b.serves.scenario, caption: b.serves.caption, providers: b.serves.providers } : {}), view: `sha256:${zero}` }])),
+    beats: Object.fromEntries(chapter.beats.map((/** @type {any} */ b) => [b.id, { run: 'replay', held: true, hooks: Object.fromEntries(b.hooks.map((/** @type {string} */ h) => [h, 'found'])), ...(b.serves ? { reference: b.serves.scenario, caption: b.serves.caption, providers: b.serves.providers, visuals: b.serves.visuals } : {}), view: `sha256:${zero}` }])),
     captures: Object.fromEntries(screen.captures.filter((/** @type {string} */ c) => c.includes('@web-')).map((/** @type {string} */ c) => [c, {
       run: 'capture',
       screenshot: file(`${dir}/shots/${c.replace(/[/@]/g, '_')}.png`),
@@ -501,6 +511,9 @@ export function verify(map, ledger, o = {}) {
     if (b.serves && (rules.served || []).includes('reference') && e.reference !== b.serves.scenario) add('beat', b.id, `its caption's reference names ${e.reference ?? 'nothing'}, not the scenario ${b.serves.scenario} it serves`);
     if (b.serves && rules.served.includes('caption') && e.caption !== b.serves.caption) add('beat', b.id, 'the visible caption differs from the feature scenario');
     if (b.serves && rules.served.includes('providers') && JSON.stringify(e.providers) !== JSON.stringify(b.serves.providers)) add('beat', b.id, 'the highlighted providers differ from the feature scenario');
+    if (b.serves && rules.served.includes('visuals')) for (const phase of ['given', 'when', 'then']) {
+      if (JSON.stringify(e.visuals?.[phase]) !== JSON.stringify(b.serves.visuals[phase])) add('beat', b.id, `visible evidence differs for ${phase}`);
+    }
   }
   for (const c of map.captures) {
     const e = (ledger.captures || {})[c.id];

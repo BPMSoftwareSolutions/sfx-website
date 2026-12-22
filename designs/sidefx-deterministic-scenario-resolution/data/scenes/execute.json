@@ -339,7 +339,7 @@
       },
       "then": {
        "glyph": "plug",
-       "label": "Provider → kernel",
+       "label": "Runtime binding",
        "value": "{host} → {kernel}"
       },
       "require": {

@@ -445,7 +445,7 @@
       },
       "when": {
        "glyph": "assembly",
-       "label": "Assembly",
+       "label": "Project code",
        "value": "{chips} circuits · {calls} calls"
       },
       "then": {

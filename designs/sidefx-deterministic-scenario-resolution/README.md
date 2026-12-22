@@ -14,7 +14,7 @@ The SideFX agent transforms the whole repository into canonical features and exe
 
 The [owner’s original statement](experience-contract/owner's%20original%20statement.md) puts the engineer’s experience first. The [review](experience-contract/review.md#1-the-complete-contractual-hierarchy) traces it down to physical effects and back. The [adopted rules](experience-contract/README.md#apply-the-same-rule-at-every-entry) apply to the design, the agent and the code it modernizes.
 
-The four scenes describe one service, `repository-transformation`. Its canonical feature, `transform-repository.v1`, describes the engineer’s task in Project code. The features the agent discovers in the repository each describe what their own consumers need.
+The four scenes describe one service, `repository-transformation`. Each scene has a canonical feature of its own that describes the engineer’s task there: `transform-repository.v1`, `verify-repository.v1`, `publish-repository.v1` and `execute-scenario-circuit.v1`. The features the agent discovers in the repository each describe what their own consumers need.
 
 ## The scenes
 
@@ -132,7 +132,7 @@ The [resolver check](scripts/check.mjs) repeats the trial in both candidate orde
 
 ## How each step gets its caption
 
-[The canonical feature file](data/features/transform-repository.v1.feature) owns the wording. Each of the four scenes groups several scenarios. **One player step is exactly one tagged scenario.** The four Gherkin summaries above describe the goals of the scenes. The player reads the individual steps from the feature file.
+[Transform](data/features/transform-repository.v1.feature), [Verify](data/features/verify-repository.v1.feature), [Publish](data/features/publish-repository.v1.feature) and [Execute](data/features/execute-scenario-circuit.v1.feature) each have a canonical feature file. It describes the scene’s goal, inputs, event, outcomes and providers, followed by the scenarios in playback order. **One player step is exactly one tagged scenario.** The Gherkin summaries above describe each scene’s goal. The player reads its steps directly from the feature file.
 
 ```gherkin
 @scenario:infer @providers:inference-model,resolve-scenario-obligation
@@ -144,9 +144,27 @@ Scenario: Explain a new behavior
 
 The [scene contract](contracts/scene.draft.schema.json) binds the step’s ID and `serves.scenario` to the same `@scenario`. The caption shows the exact Given, When and Then. The provider names in the event and outcome are highlighted. Their `@providers` identities must resolve to consumers serving that scenario or providers declared on the step’s subject features. In a refused Save, only Capture runs. Neither the file reader nor the writer gets credit for an effect.
 
-The [shared reader](../circuit-maintenance/scripts/experience.mjs) checks the JSON projection, the one-to-one mapping, provider names and the order of the callouts. The [integration map](../../docs/integration/coverage/scenario-resolution.json) records the expected caption and provider identities. The sfx-platform replay must read the scenario reference, visible text and highlighted provider IDs from each rendered step. A difference in any of them fails validation.
+The [shared reader](../circuit-maintenance/scripts/experience.mjs) checks each JSON projection, the one-to-one mapping, provider names and the order of the callouts.
 
-Edit the `.feature` file first. Refresh the projection and integration map from the repository root, then run the design check below.
+## What the engineer must see at every step
+
+**The screen must demonstrate every claim in the scenario.** Read the screen with the caption hidden. The engineer must be able to identify the starting state, the action or provider call and the resulting change. A copied sentence, an unrelated circuit, a hidden transcript or a number without its underlying record cannot establish an effect.
+
+| Clause | What must be visible in Project code | Example from the drawing project |
+|---|---|---|
+| Given | The actual input and conditions that distinguish this case | The store acknowledged a write. The record shows its digest. |
+| When | The operation or interaction and the provider responsible for it | The file reader returns the stored bytes. Its digest appears below the written digest. |
+| Then | The observed result, the comparison that establishes it and its consequence for the consumer | Different digests lead to `unverified`. Matching digests lead to `saved`. During a drag, the trace ends at Capture with no file calls. |
+
+Each step’s `shows.given`, `shows.when` and `shows.then` in the [scene data](data/scenes) bind the three parts of the agent dock to [values from the current circuit and its records](js/view.js). The player acts on the application. Once the action lands, the [shared rendering logic](js/visual.js) draws the evidence and names the providers beside the work they did. The diagrams of relative movement and containment are schematic. The underlying case determines the effect. The recorded row visits show collection order and completion, without inventing row contents.
+
+For **Move right**, the circuit and comparison show the alternatives, each prediction, the observation and the model’s justified default. For **Container**, both features fit the same three cases. The engineer chooses once. Only after the identity service retains the choice can the binding service show every step accounted for. The check requires `claimed` to equal `steps` and no step to remain unassigned.
+
+The [design check](scripts/check.mjs) replays the actions, tests the comparisons in `shows.require`, and checks the rendered evidence for each clause and provider. The [integration map](../../docs/integration/coverage/scenario-resolution.json) names the fields to find in the rendered application. The sfx-platform replay must collect those fields independently in `visuals.given`, `visuals.when` and `visuals.then`, alongside the visible caption, provider IDs and scenario reference. Compare the visible values to the run and keep the screen capture. A missing clause, incorrect result or hidden field fails the step.
+
+### Changing a scenario
+
+Edit the scene’s `.feature` file first and refresh the projection. Walk each changed step, update its actions and visuals, and check the comparisons. The reader pins the exact clauses and ordered providers in `shows.source`. If they change, the check stops and reports the new digest. Record that digest once the visual describes the changed scenario. Regenerate the map and run the design check from the repository root.
 
 ```sh
 node designs/circuit-maintenance/scripts/experience.mjs designs/sidefx-deterministic-scenario-resolution --write

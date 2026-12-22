@@ -32,7 +32,7 @@ body { overflow: hidden; }
 .sr-series.sr-tags div, .sr-series.sr-chain span { background: var(--bg2); padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; }
 .sr-series.sr-chain div { display: flex; align-items: center; gap: 4px; }
 .sr-series.sr-chain div:not(:last-child)::after { content: "→"; color: var(--blue); }
-.sr-change { width: 100%; height: 54px; color: var(--blue); margin: 5px 0 0; }
+.sr-change { width: 100%; height: auto; color: var(--blue); margin: 5px 0 0; }
 .sr-destination { fill: var(--green); }
 .sr-latest { display: flex; gap: 8px; font-size: 13px; line-height: 1.55; padding: 5px; }
 .sr-latest .ic { flex: none; color: var(--violet); }
@@ -105,9 +105,9 @@ body.sr-expanded .sr-over { position: fixed; z-index: 6; margin: 0; display: fle
 body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; }
 
 /* The assembly's lens: its height its splitter's, its drawing (the assembly, a chip open or its mechanic circuits) taking what is left. */
-.lens.sr-asml { flex: 0 0 var(--sr-asm, 720px); overflow: hidden; }
-.sr-stage .sr-asml, .sr-stage .sr-rulesl { max-height: max(510px, calc(100% - 84px)); }
-.lens.sr-rulesl { flex: 0 0 var(--sr-rules, 720px); overflow: hidden; }
+.lens.sr-asml { flex: 0 0 var(--sr-asm, 560px); gap: 7px; padding-block: 8px; overflow: auto; }
+
+.lens.sr-rulesl { flex: 0 0 var(--sr-rules, 560px); gap: 7px; padding-block: 8px; overflow: auto; }
 .sr-asml .sr-canvas, .sr-rulesl .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 160px; }
 .sr-obs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 4px 8px; }
 .sr-obs .chip { font-size: 12px; padding-top: 2px; padding-bottom: 2px; }

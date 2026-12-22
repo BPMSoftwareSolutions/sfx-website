@@ -130,7 +130,7 @@
       },
       "when": {
        "glyph": "contract",
-       "label": "Catalogue",
+       "label": "Declarations",
        "value": "{manifest.length} declared features · {drafted} drafts"
       },
       "then": {
@@ -206,7 +206,7 @@
       },
       "when": {
        "glyph": "contract",
-       "label": "Catalogue entry",
+       "label": "Entry",
        "value": "{spec.id}"
       },
       "then": {

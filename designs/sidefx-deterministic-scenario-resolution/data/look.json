@@ -76,7 +76,7 @@
    "variable": "--sr-asm",
    "min": 260,
    "max": 1600,
-   "size": 720
+   "size": 560
   },
   {
    "id": "rules",
@@ -85,7 +85,7 @@
    "variable": "--sr-rules",
    "min": 240,
    "max": 1600,
-   "size": 720
+   "size": 560
   },
   {
    "id": "player",

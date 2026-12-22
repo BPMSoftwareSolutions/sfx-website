@@ -16,8 +16,8 @@ The engineer starts with a repository of code and asks the SideFX agent to trans
 
 ## How the contract reaches the work
 
-- The [canonical feature](../data/features/transform-repository.v1.feature) describes the engineer’s request and provides the scenarios. The [service contract](../data/experience-contract.json) carries its checked projection and the downstream consumer contracts.
-- The [scene data](../data/scenes) identifies each step by its scenario ID and lists the subject obligations it touches. The [shared player](../../language-foundry/js/player.js) shows the Gherkin clauses with provider names highlighted. Integration replay checks the visible caption, provider identities and scenario reference against the feature.
+- Each scene has a [canonical feature](../data/features) of its own that describes the engineer’s request there and provides that scene’s scenarios. The [service contract](../data/experience-contract.json) carries their checked projections, each naming its scene, and the downstream consumer contracts.
+- The [scene data](../data/scenes) identifies each step by its scenario ID and lists the subject obligations it touches. The [shared player](../../language-foundry/js/player.js) shows the Gherkin clauses with provider names highlighted. Integration replay checks the visible caption, provider identities and scenario reference against the feature. Each step also binds its three clauses to [visible evidence in Project code](../README.md#what-the-engineer-must-see-at-every-step). The input, provider action and observed outcome must be recognizable with captions hidden.
 - The [design check](../scripts/check.mjs) and [integration coverage](../../../docs/integration/README.md) must trace every beat in both directions. When scenes change, their digests, references and affected evidence must follow. A passing check against an earlier scene set cannot validate the current experience.
 
 ## Limits of the original review

@@ -309,16 +309,16 @@
    "value": "/service/id",
    "form": "code"
   },
-  "feature": {
+  "features": {
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
-   "value": "/feature/id",
+   "count": "/features",
    "form": "code"
   },
-  "feature-scenarios": {
+  "transform-scenarios": {
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
-   "count": "/feature/scenarios",
+   "count": "/features/0/feature/scenarios",
    "form": "word"
   },
   "consumers": {

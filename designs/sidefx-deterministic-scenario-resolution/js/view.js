@@ -901,6 +901,8 @@ export function visualData(D, s) {
   const sel = s.sel?.split('|operation:')[1];
   const source = capture.find((/** @type {any} */ x) => x.providers.includes(sel))?.source;
   const selected = s.run ? active.find((/** @type {any} */ k) => k.case === s.run) : null;
+  const input = caseOf(D, s.run)?.fixture?.given ?? [];
+  const pointers = input.filter((/** @type {any} */ x) => x.pointer);
   const changes = D.surface.changes;
   const matching = r?.candidates.filter((/** @type {any} */ c) => r.ids.includes(c.id)) ?? [];
   const results = matching[0]?.cases ?? [];
@@ -915,7 +917,7 @@ export function visualData(D, s) {
   return {
     ...factsOf(D, s), gain: gainOf(D, s), state: s, shared,
     boundSource: sc?.operations.find((/** @type {any} */ op) => op.id === s.op)?.at[0]?.circuit,
-    pathName: example?.actions[0], pathSteps: example && [...example.operations.map((/** @type {any} */ o) => o.label), outcome?.outcome],
+    pathName: example?.actions[0], pathSteps: outcome && [...example.operations.map((/** @type {any} */ o) => o.label), outcome?.outcome],
     comparedCases: results.length, differences: results.filter((/** @type {any} */ k) => matching.some((/** @type {any} */ c) => c.cases.find((/** @type {any} */ x) => x.case === k.case)?.expected !== k.expected)).length,
     caseResults: results.map((/** @type {any} */ k) => [caseOf(D, k.case).label, changes[k.observed] ?? k.observed]),
     distinguishing: turn && caseOf(D, turn.tells).given,
@@ -940,6 +942,8 @@ export function visualData(D, s) {
     outcomes: [...new Set(runs.map((/** @type {any} */ k) => k.outcome))],
     misses: runs.filter((/** @type {any} */ k) => !k.holds || k.outcome !== k.expect).length,
     first: original?.disposition, reversed: reversed?.disposition,
+    originalOrder: original?.verdicts.map((/** @type {any} */ v) => [v.id, v.verdict]),
+    pointer: pointers[0]?.pointer, release: pointers.at(-1)?.pointer, itemCount: input[0]?.rows,
     candidatesInOrder: reversed?.verdicts.map((/** @type {any} */ v) => [v.id, v.verdict]),
     missing: reversed?.candidates.flatMap((/** @type {any} */ x) => x.cases).find((/** @type {any} */ c) => c.observed == null)?.case,
     published: pub, stored: pub?.stored.length, location: pub?.document.at,
