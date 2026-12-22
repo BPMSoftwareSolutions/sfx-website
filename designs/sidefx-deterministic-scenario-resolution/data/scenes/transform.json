@@ -20,8 +20,7 @@
    "title": "Ask the agent",
    "beats": [
     {
-     "id": "ask",
-     "say": "There’s nothing to set up first. The engineer asks the agent to transform the project.",
+     "id": "transform",
      "serves": {
       "scenario": "transform",
       "subjects": []
@@ -33,10 +32,9 @@
      ]
     },
     {
-     "id": "read",
-     "say": "The agent reads the code by rule, with no model. Every public behavior is found and observed.",
+     "id": "read-behavior",
      "serves": {
-      "scenario": "transform",
+      "scenario": "read-behavior",
       "subjects": []
      },
      "do": [
@@ -57,7 +55,6 @@
     },
     {
      "id": "decompose",
-     "say": "Behavior is split by responsibility, never by function. Each feature runs forward to one outcome.",
      "serves": {
       "scenario": "decompose",
       "subjects": []
@@ -80,7 +77,6 @@
     },
     {
      "id": "infer",
-     "say": "Where no feature explains a behavior, the agent infers one. The rule decides which explanation holds.",
      "serves": {
       "scenario": "infer",
       "subjects": [
@@ -108,10 +104,9 @@
      }
     },
     {
-     "id": "account",
-     "say": "Every step of the code belongs to a feature now. Nothing’s drawn as a meaningless circuit.",
+     "id": "account-for-steps",
      "serves": {
-      "scenario": "transform",
+      "scenario": "account-for-steps",
       "subjects": [
        "drawing.drag-item",
        "drawing.open-drawing",
@@ -136,7 +131,6 @@
     },
     {
      "id": "exception",
-     "say": "One behavior fits two features on every case. It’s the only thing that comes back.",
      "serves": {
       "scenario": "exception",
       "subjects": [
@@ -170,10 +164,9 @@
    "title": "Decide the one exception",
    "beats": [
     {
-     "id": "compare",
-     "say": "Container could add an item, or make a group. Both explain what it did.",
+     "id": "compare-container",
      "serves": {
-      "scenario": "exception",
+      "scenario": "compare-container",
       "subjects": [
        "drawing.add-one-selected-item",
        "drawing.add-one-container"
@@ -186,10 +179,9 @@
      ]
     },
     {
-     "id": "choose",
-     "say": "The engineer decides it makes a group. That choice is kept for every later revision.",
+     "id": "choose-container",
      "serves": {
-      "scenario": "exception",
+      "scenario": "choose-container",
       "subjects": [
        "drawing.add-one-container"
       ]
@@ -207,10 +199,9 @@
    "title": "See what it made",
    "beats": [
     {
-     "id": "assembly",
-     "say": "Project code opens on its canonical features. Every call between them is typed.",
+     "id": "inspect-assembly",
      "serves": {
-      "scenario": "flow",
+      "scenario": "inspect-assembly",
       "subjects": []
      },
      "do": [
@@ -220,10 +211,9 @@
      ]
     },
     {
-     "id": "drag",
-     "say": "Dragging spans five functions of the code. Here it’s one feature, with a step for each responsibility.",
+     "id": "inspect-drag",
      "serves": {
-      "scenario": "decompose",
+      "scenario": "inspect-drag",
       "subjects": [
        "drawing.drag-item"
       ]
@@ -235,10 +225,9 @@
      ]
     },
     {
-     "id": "move",
-     "say": "No feature explained Move right. The agent inferred two, and the rule kept one.",
+     "id": "inspect-move",
      "serves": {
-      "scenario": "infer",
+      "scenario": "inspect-move",
       "subjects": [
        "drawing.move-selected-item"
       ]
@@ -253,10 +242,9 @@
      ]
     },
     {
-     "id": "tell",
-     "say": "Aligning would leave the item at the edge. With room to the right, it moved one step.",
+     "id": "distinguish-move",
      "serves": {
-      "scenario": "infer",
+      "scenario": "distinguish-move",
       "subjects": [
        "drawing.move-selected-item",
        "drawing.align-selected-right"
@@ -272,10 +260,9 @@
      ]
     },
     {
-     "id": "saves",
-     "say": "Here’s the work the agent did that you’d otherwise do by hand.",
+     "id": "transform-savings",
      "serves": {
-      "scenario": "saved",
+      "scenario": "transform-savings",
       "subjects": []
      },
      "do": [

@@ -87,6 +87,7 @@
           "given": { "type": "array", "items": { "type": "string" } },
           "when": { "type": "array", "items": { "type": "string" } },
           "then": { "type": "array", "items": { "type": "string" } },
+          "providers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$" }, "description": "The providers responsible for this scenario’s effects, in the order named by its @providers tag. The same provider may be called several times." },
           "fixtures": { "type": "array", "items": { "type": "string" }, "description": "The labels of the fixtures that prove it." }
         }
       }

@@ -113,9 +113,12 @@ export function gherkinOf(spec) {
     L.push('      ' + rowOf(['step', 'provider', 'kind', 'takes', 'spec', 'what it is asked for']));
     for (const p of spec.providers) L.push('      ' + rowOf([p.step, p.id, p.kind ?? '', (p.takes ?? []).join(', '), p.spec ?? '', p.says ?? '']));
   }
-  for (const sc of spec.scenarios ?? []) {
+  // A feature that groups its scenarios by Rule writes each rule, then the scenarios it holds; one that doesn't writes them in order.
+  const ruled = (spec.rules ?? []).length ? [...(spec.scenarios ?? []).filter((/** @type {any} */ x) => !x.rule), ...spec.rules.flatMap((/** @type {any} */ r) => [{ rule: r }, ...spec.scenarios.filter((/** @type {any} */ x) => x.rule === r.id)])] : spec.scenarios ?? [];
+  for (const sc of ruled) {
+    if (sc.rule && typeof sc.rule === 'object') { L.push('', '  @rule:' + sc.rule.id, '  Rule: ' + sc.rule.title, ...(sc.rule.says ? ['', '  ' + sc.rule.says] : [])); continue; }
     L.push('');
-    L.push('  ' + ['@scenario:' + sc.id, ...(sc.status ? ['@status:' + sc.status] : [])].join(' '));
+    L.push('  ' + ['@scenario:' + sc.id, ...(sc.status ? ['@status:' + sc.status] : []), ...(sc.providers?.length ? ['@providers:' + sc.providers.join(',')] : [])].join(' '));
     L.push('  Scenario: ' + sc.title);
     sc.given.forEach((/** @type {string} */ g, /** @type {number} */ k) => L.push('    ' + (k ? 'And ' : 'Given ') + g));
     sc.when.forEach((/** @type {string} */ g, /** @type {number} */ k) => L.push('    ' + (k ? 'And ' : 'When ') + g));
@@ -132,6 +135,17 @@ export function gherkinOf(spec) {
 }
 
 /**
+ * A scenario said as a caption, written from the feature file and never typed: Given its input, when its event, then its outcome, as one
+ * sentence, and each further outcome a sentence of its own that opens with And. A design's scene beat is a scenario, so its caption is this.
+ * The owner, 2026-12-22: “Each step in the scene is a scenario (give x, when y happens, then z is the outcome).” And: “.feature files
+ * essentially drive the captions.”
+ * @param {{ given: string[], when: string[], then: string[] }} sc
+ */
+export function captionOf(sc) {
+  return [`Given ${sc.given.join(' and ')}, when ${sc.when.join(' and ')}, then ${sc.then[0]}.`, ...sc.then.slice(1).map((t) => `And ${t}.`)].join(' ');
+}
+
+/**
  * A feature file read back into its spec: the inverse of gherkinOf, for a spec pasted or typed as Gherkin. Answers the spec, or the line it
  * could not read.
  * @param {string} text @returns {{ spec: any } | { refused: string, line: number }}
@@ -142,7 +156,7 @@ export function featureOfGherkin(text) {
   /** @type {any} */
   const spec = { id: '', title: '', story: { as: '', want: '', soThat: '' }, input: { contract: '', fields: [] }, event: { id: '', responsibility: '' }, outcomes: [], providers: [], scenarios: [], levels: [] };
   /** @type {string|null} */ let table = null;
-  /** @type {any} */ let sc = null, tags = /** @type {Record<string, string>} */ ({}), part = 'head', last = '', rows = false;
+  /** @type {any} */ let sc = null, tags = /** @type {Record<string, string>} */ ({}), part = 'head', last = '', rows = false, rule = null;
   const purpose = /** @type {string[]} */ ([]);
   for (let n = 0; n < lines.length; n++) {
     const l = lines[n], t = l.trim();
@@ -170,9 +184,13 @@ export function featureOfGherkin(text) {
     if (part === 'story' && t.startsWith('So that ')) { spec.story.soThat = t.slice(8); part = 'purpose'; continue; }
     if (t === 'Background:') { part = 'background'; continue; }
     if (part === 'purpose') { purpose.push(t); continue; }
+    // A Rule groups the scenarios after it, until the next: its words, if any, stand under its title.
+    if (t.startsWith('Rule: ')) { rule = { id: tags.rule ?? 'rule-' + ((spec.rules ?? []).length + 1), title: t.slice(6) }; (spec.rules ??= []).push(rule); part = 'rule'; tags = {}; continue; }
+    if (part === 'rule' && !/^(Given|When|Then|And|But) |^Scenario: |^Examples:/.test(t)) { rule.says = rule.says ? rule.says + ' ' + t : t; continue; }
     if (t.startsWith('Scenario: ')) {
       if (tags.slo) { part = 'level'; sc = null; continue; }
-      sc = { id: tags.scenario ?? 'scenario-' + (spec.scenarios.length + 1), title: t.slice(10), ...(tags.status ? { status: tags.status } : {}), given: [], when: [], then: [] };
+      sc = { id: tags.scenario ?? 'scenario-' + (spec.scenarios.length + 1), title: t.slice(10), ...(rule ? { rule: rule.id } : {}), ...(tags.status ? { status: tags.status } : {}), given: [], when: [], then: [] };
+      if (tags.providers) sc.providers = tags.providers.split(',');
       spec.scenarios.push(sc); part = 'scenario'; tags = {}; continue;
     }
     const kw = /^(Given|When|Then|And|But) (.*)$/.exec(t);

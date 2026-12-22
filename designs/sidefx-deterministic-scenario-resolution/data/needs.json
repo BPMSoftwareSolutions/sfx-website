@@ -17,7 +17,7 @@
    "beats": [
     "transform#ask/decompose",
     "transform#ask/infer",
-    "transform#see/tell"
+    "transform#see/distinguish-move"
    ]
   },
   {
@@ -28,9 +28,9 @@
     "resolve-scenario-obligation"
    ],
    "beats": [
-    "verify#rule/rule",
+    "verify#rule/rules",
     "transform#ask/exception",
-    "transform#see/tell"
+    "transform#see/distinguish-move"
    ]
   },
   {
@@ -42,7 +42,7 @@
    ],
    "beats": [
     "publish#publish/publish",
-    "publish#publish/spec"
+    "publish#publish/inspect-spec"
    ]
   },
   {
@@ -53,8 +53,8 @@
     "bind-feature-obligation"
    ],
    "beats": [
-    "transform#ask/account",
-    "publish#moved/landed"
+    "transform#ask/account-for-steps",
+    "publish#moved/moved"
    ]
   },
   {
@@ -65,7 +65,7 @@
     "retain-scenario-identity"
    ],
    "beats": [
-    "transform#decide/choose",
+    "transform#decide/choose-container",
     "publish#publish/publish"
    ]
   },
@@ -77,7 +77,7 @@
     "read-code-into-circuit"
    ],
    "beats": [
-    "transform#ask/read"
+    "transform#ask/read-behavior"
    ]
   },
   {
@@ -91,8 +91,8 @@
     "live-circuit/circuit/kernel/js/project-page.js (after-probes read before completions are copied)"
    ],
    "beats": [
-    "transform#ask/read",
-    "publish#moved/landed"
+    "transform#ask/read-behavior",
+    "publish#moved/moved"
    ]
   },
   {
@@ -106,8 +106,8 @@
     "live-circuit/circuit/agent/js/scenarios.js (ranges resolved by name)"
    ],
    "beats": [
-    "publish#moved/follow",
-    "publish#moved/binding"
+    "publish#moved/follow-apply",
+    "publish#moved/compare-bindings"
    ]
   },
   {
@@ -121,8 +121,8 @@
     "live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json"
    ],
    "beats": [
-    "publish#moved/binding",
-    "publish#publish/record"
+    "publish#moved/compare-bindings",
+    "publish#publish/inspect-publication"
    ]
   },
   {
@@ -134,9 +134,9 @@
    ],
    "beats": [
     "verify#verify/verify",
-    "verify#verify/held",
-    "verify#cases/group",
-    "verify#cases/mismatch"
+    "verify#verify/check-outcomes",
+    "verify#cases/drop-in-group",
+    "verify#cases/verify-mismatch"
    ]
   },
   {
@@ -150,7 +150,7 @@
     "live-circuit/circuit/console-layout.js (membership from reached executions, one root when none is kept)"
    ],
    "beats": [
-    "transform#see/assembly",
+    "transform#see/inspect-assembly",
     "transform#ask/decompose"
    ]
   },
@@ -165,9 +165,9 @@
     "live-circuit/circuit/agent/js/ide.js (the scenario card drawn as HTML of its own)"
    ],
    "beats": [
-    "transform#see/drag",
-    "execute#drill/chip",
-    "execute#drill/step"
+    "transform#see/inspect-drag",
+    "execute#drill/inspect-save",
+    "execute#drill/inspect-kernel"
    ]
   },
   {
@@ -181,8 +181,8 @@
     "live-circuit/circuit/agent/js/scenarios.js (sequential dependencies between operations)"
    ],
    "beats": [
-    "execute#run/wire",
-    "execute#drill/capture"
+    "execute#run/flow",
+    "execute#drill/inspect-capture"
    ]
   },
   {
@@ -195,7 +195,7 @@
    "replaces": [],
    "beats": [
     "execute#run/execute",
-    "execute#run/ran"
+    "execute#run/execute-providers"
    ]
   },
   {
@@ -206,10 +206,10 @@
     "transformation-agent"
    ],
    "beats": [
-    "transform#ask/ask",
+    "transform#ask/transform",
     "transform#ask/exception",
     "verify#verify/verify",
-    "publish#moved/landed"
+    "publish#moved/moved"
    ]
   },
   {
@@ -222,7 +222,7 @@
    ],
    "beats": [
     "transform#ask/infer",
-    "transform#see/tell"
+    "transform#see/distinguish-move"
    ]
   },
   {
@@ -234,8 +234,8 @@
    ],
    "beats": [
     "publish#publish/publish",
-    "publish#publish/stored",
-    "publish#moved/again"
+    "publish#publish/persist-features",
+    "publish#moved/publish-binding"
    ]
   },
   {
@@ -247,8 +247,8 @@
    ],
    "beats": [
     "execute#run/execute",
-    "execute#drill/collect",
-    "execute#drill/busy"
+    "execute#drill/trace-collect",
+    "execute#drill/execute-during-drag"
    ]
   }
  ]

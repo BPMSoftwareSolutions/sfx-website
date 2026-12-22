@@ -63,7 +63,6 @@
    "beats": [
     {
      "id": "execute",
-     "say": "The published features run as circuits now. The engineer executes Save on the drawing as it stands.",
      "serves": {
       "scenario": "execute",
       "subjects": [
@@ -77,10 +76,9 @@
      ]
     },
     {
-     "id": "ran",
-     "say": "The page kernel captures the drawing, and the file providers run through Node.",
+     "id": "execute-providers",
      "serves": {
-      "scenario": "execute",
+      "scenario": "execute-providers",
       "subjects": [
        "ide.save-drawing",
        "drawing.capture-drawing",
@@ -105,8 +103,7 @@
      }
     },
     {
-     "id": "wire",
-     "say": "Readback hands Save the bytes it compares. The earlier file check uses the same reader for another reason.",
+     "id": "flow",
      "serves": {
       "scenario": "flow",
       "subjects": [
@@ -127,10 +124,9 @@
    "title": "Follow it down",
    "beats": [
     {
-     "id": "chip",
-     "say": "Save owes the engineer the drawing as it appeared. Open its Event to see how it checks the file.",
+     "id": "inspect-save",
      "serves": {
-      "scenario": "flow",
+      "scenario": "inspect-save",
       "subjects": [
        "ide.save-drawing"
       ]
@@ -142,10 +138,9 @@
      ]
     },
     {
-     "id": "capture",
-     "say": "Capture hands Save the drawing’s rows in order. It declines while a drag is active.",
+     "id": "inspect-capture",
      "serves": {
-      "scenario": "flow",
+      "scenario": "inspect-capture",
       "subjects": [
        "drawing.capture-drawing"
       ]
@@ -157,10 +152,9 @@
      ]
     },
     {
-     "id": "collect",
-     "say": "The steps the page kernel ran are lit on the project’s own code.",
+     "id": "trace-collect",
      "serves": {
-      "scenario": "execute",
+      "scenario": "trace-collect",
       "subjects": [
        "drawing.capture-drawing"
       ]
@@ -172,10 +166,9 @@
      ]
     },
     {
-     "id": "step",
-     "say": "Each step shows the kernel that ran it, beside its expression and provider.",
+     "id": "inspect-kernel",
      "serves": {
-      "scenario": "execute",
+      "scenario": "inspect-kernel",
       "subjects": [
        "drawing.capture-drawing"
       ]
@@ -187,10 +180,9 @@
      ]
     },
     {
-     "id": "busy",
-     "say": "A drag was active, so Capture declined. The file operations never ran.",
+     "id": "execute-during-drag",
      "serves": {
-      "scenario": "execute",
+      "scenario": "execute-during-drag",
       "subjects": [
        "ide.save-drawing",
        "drawing.capture-drawing"
@@ -206,8 +198,7 @@
      ]
     },
     {
-     "id": "saves",
-     "say": "Every count here comes from the recorded run, set beside the same work by hand.",
+     "id": "saved",
      "serves": {
       "scenario": "saved",
       "subjects": []

@@ -59,7 +59,6 @@
    "beats": [
     {
      "id": "publish",
-     "say": "The engineer publishes once. That approves every feature the agent verified.",
      "serves": {
       "scenario": "publish",
       "subjects": []
@@ -71,10 +70,9 @@
      ]
     },
     {
-     "id": "stored",
-     "say": "The catalogue declares each feature. Its circuits are kept in cloud storage, each by its digest.",
+     "id": "persist-features",
      "serves": {
-      "scenario": "publish",
+      "scenario": "persist-features",
       "subjects": []
      },
      "do": [
@@ -94,10 +92,9 @@
      }
     },
     {
-     "id": "record",
-     "say": "Pressing Published shows every stored circuit, with its digest and where it’s kept.",
+     "id": "inspect-publication",
      "serves": {
-      "scenario": "publish",
+      "scenario": "inspect-publication",
       "subjects": []
      },
      "do": [
@@ -107,10 +104,9 @@
      ]
     },
     {
-     "id": "spec",
-     "say": "Features the agent inferred are declared now. Each one’s spec is written in Gherkin.",
+     "id": "inspect-spec",
      "serves": {
-      "scenario": "publish",
+      "scenario": "inspect-spec",
       "subjects": [
        "drawing.drag-item"
       ]
@@ -131,8 +127,7 @@
    "title": "The code moves",
    "beats": [
     {
-     "id": "landed",
-     "say": "A new revision moves code without changing behavior. The agent transforms and verifies it again.",
+     "id": "moved",
      "serves": {
       "scenario": "moved",
       "subjects": [
@@ -166,10 +161,9 @@
      }
     },
     {
-     "id": "binding",
-     "say": "The binding’s digest moved with the code. Its meaning’s digest didn’t.",
+     "id": "compare-bindings",
      "serves": {
-      "scenario": "moved",
+      "scenario": "compare-bindings",
       "subjects": []
      },
      "do": [
@@ -179,10 +173,9 @@
      ]
     },
     {
-     "id": "follow",
-     "say": "Apply still runs the same steps, now in their new place.",
+     "id": "follow-apply",
      "serves": {
-      "scenario": "moved",
+      "scenario": "follow-apply",
       "subjects": [
        "drawing.restyle-selected-item"
       ]
@@ -197,10 +190,9 @@
      ]
     },
     {
-     "id": "again",
-     "say": "Publishing again stores only the new binding. Every feature keeps its published meaning.",
+     "id": "publish-binding",
      "serves": {
-      "scenario": "moved",
+      "scenario": "publish-binding",
       "subjects": []
      },
      "do": [
@@ -210,10 +202,9 @@
      ]
     },
     {
-     "id": "saves",
-     "say": "Here’s what publishing and following the code saved, from recorded runs.",
+     "id": "publish-savings",
      "serves": {
-      "scenario": "saved",
+      "scenario": "publish-savings",
       "subjects": []
      },
      "do": [

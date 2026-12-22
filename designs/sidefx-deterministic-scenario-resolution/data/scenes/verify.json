@@ -55,7 +55,6 @@
    "beats": [
     {
      "id": "verify",
-     "say": "The engineer asks for verification. Every fixture of every feature runs through its kernel.",
      "serves": {
       "scenario": "verify",
       "subjects": []
@@ -67,10 +66,9 @@
      ]
     },
     {
-     "id": "held",
-     "say": "Each fixture must reach its expected outcome, even when the expected outcome is a failure.",
+     "id": "check-outcomes",
      "serves": {
-      "scenario": "verify",
+      "scenario": "check-outcomes",
       "subjects": []
      },
      "do": [
@@ -96,10 +94,9 @@
    "title": "See each case",
    "beats": [
     {
-     "id": "drag",
-     "say": "Each case runs on the feature’s own circuit, through the page kernel.",
+     "id": "verify-drag",
      "serves": {
-      "scenario": "verify",
+      "scenario": "verify-drag",
       "subjects": [
        "drawing.drag-item"
       ]
@@ -111,10 +108,9 @@
      ]
     },
     {
-     "id": "group",
-     "say": "Dropped on a group, the item ends inside it. That’s the outcome this case declares.",
+     "id": "drop-in-group",
      "serves": {
-      "scenario": "verify",
+      "scenario": "drop-in-group",
       "subjects": [
        "drawing.drag-item"
       ]
@@ -126,10 +122,9 @@
      ]
     },
     {
-     "id": "mismatch",
-     "say": "The write was acknowledged, but the readback differs. That case expects a failure, and it’s reached.",
+     "id": "verify-mismatch",
      "serves": {
-      "scenario": "verify",
+      "scenario": "verify-mismatch",
       "subjects": [
        "ide.save-drawing"
       ]
@@ -150,8 +145,7 @@
    "title": "Prove the rule",
    "beats": [
     {
-     "id": "rule",
-     "say": "The deciding rule is proven the same way. Reversing the declarations gives the same answer.",
+     "id": "rules",
      "serves": {
       "scenario": "rules",
       "subjects": []
@@ -166,10 +160,9 @@
      ]
     },
     {
-     "id": "saves",
-     "say": "Every count here comes from a recorded run, set beside the same work by hand.",
+     "id": "verify-savings",
      "serves": {
-      "scenario": "saved",
+      "scenario": "verify-savings",
       "subjects": []
      },
      "do": [

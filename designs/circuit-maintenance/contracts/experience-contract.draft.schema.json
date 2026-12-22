@@ -8,6 +8,12 @@
   "required": ["about", "service", "feature", "consumers"],
   "properties": {
     "$schema": { "type": "string" },
+    "providerNames": {
+      "type": "object",
+      "description": "Spoken names for providers of subject features. A provider of the service uses the name on its consumer contract. Each name must occur in the scenario’s event or outcome.",
+      "propertyNames": { "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
     "about": { "type": "string", "minLength": 1, "maxLength": 1500 },
     "service": {
       "type": "object",
@@ -45,6 +51,7 @@
         "scenarios": {
           "minItems": 1,
           "items": {
+            "required": ["providers"],
             "properties": {
               "given": { "minItems": 1, "items": { "minLength": 1 } },
               "when": { "minItems": 1, "items": { "minLength": 1 } },

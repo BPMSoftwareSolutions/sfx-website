@@ -202,7 +202,6 @@
        "additionalProperties": false,
        "required": [
         "id",
-        "say",
         "serves",
         "do"
        ],
@@ -217,11 +216,6 @@
           "agent"
          ]
         },
-        "say": {
-         "type": "string",
-         "minLength": 1,
-         "maxLength": 500
-        },
         "serves": {
          "type": "object",
          "additionalProperties": false,
@@ -229,7 +223,7 @@
           "scenario",
           "subjects"
          ],
-         "description": "What the beat demonstrates, upstream first: the scenario of the experience contract's feature (data/experience-contract.json) its caption speaks for, and the subject obligations it touches (data/obligations.json), none where it is about the reviewer alone. The caption says it in plain words; the reference is shown on inspection, never read out.",
+         "description": "One step demonstrates exactly one scenario of the canonical .feature file. The step id and scenario id agree. The bundle supplies the caption from its Given, When and Then and resolves its named providers through the service and subject contracts. Scenes cannot supply caption text.",
          "properties": {
           "scenario": {
            "type": "string",
