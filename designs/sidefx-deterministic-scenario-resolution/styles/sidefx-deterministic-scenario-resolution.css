@@ -66,6 +66,42 @@ body { overflow: hidden; }
   .sr-series.sr-table > div { padding: 1px 0; }
 }
 
+.ed-manifest .ed-entry { padding: 0 16px; }
+.ed-entry code { text-align: right; width: auto; flex: none; }
+.ed-manifest .ed-entry:has(+ .ed-entry[data-t*=".feature"]) { border-bottom: 1px solid var(--line); }
+@container (min-width: 415px) and (max-width: 540px) {
+  .ed-actions .ed-action:is([data-t="ide:run"],[data-t="ide:debug"],[data-t="ide:resume"]) span { display: inline; }
+}
+
+.ed-crumb a { color: var(--blue); }
+.ed-path { flex: none; }
+.ed-main { container-type: inline-size; }
+@container (max-width: 660px) {
+  .ed-actions .ed-action kbd { display: none; }
+  .ed-actions .ed-action { padding: 0 6px; gap: 4px; }
+  .ed-actions select { max-width: 130px; }
+}
+@container (max-width: 540px) {
+  .ed-actions .ed-action:has(.ic) span { display: none; }
+  .ed-actions .ed-action:has(.ic) .ic { width: 17px; }
+  .ed-flow .ed-button { padding: 0 3px; }
+  .ed-flow { gap: 0; }
+  .ed-main > footer { gap: 9px; }
+  .ed-text textarea, .ed-paint { font-size: 13px; }
+  .ed-code { grid-template-columns: 42px minmax(0,1fr); }
+  .ed-gutter span { padding-right: 10px; }
+}
+@media (max-height: 700px) {
+  .ed-layout.debugging .ed-history, .ed-main .ed-crumb:has(+ .ed-code[data-position]:not([data-position=""])):not(:has(a)) { display: none; }
+  .ed-inspect { padding: 3px 8px; font-size: 11px; line-height: 17px; }
+  .ed-inspect code { font-size: 11px; line-height: 16px; }
+  .ed-main .sr-diagnostic { max-height: 26%; }
+  .ed-layout.debugging .ed-inspect { grid-template-columns: 45% minmax(0,1fr); }
+  .ed-main .ed-result { padding: 4px 8px; }
+
+  .ed-main .ed-gutter, .ed-main .ed-paint, .ed-main textarea { padding-top: 4px; }
+}
+
 /* An icon that guides: the shared chip, its words its name, its popup what it indicates. */
 .sr-g { display: inline-flex; flex-wrap: nowrap; max-width: 100%; }
 .sr-g .chip { cursor: default; max-width: 100%; }
@@ -328,6 +364,7 @@ body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .ed-layout .ed-button.on, .ed-layout .picked { background: var(--ed-selected); color: var(--ink); box-shadow: none; }
 .ed-layout .ed-button:focus-visible, .ed-actions select:focus-visible { outline: 1px solid var(--blue); outline-offset: -1px; }
 .ed-explorer .ed-button, .ed-entry { width: 100%; overflow: hidden; }
+.ed-explorer .ed-button { min-height: 25px; }
 .ed-explorer .ed-folder { color: var(--ink); font-weight: 500; padding-left: 11px; }
 .ed-folder small { margin-left: auto; color: var(--ink3); font: 11px var(--ed-font); }
 .ed-folder.expanded .ic { transform: rotate(90deg); }

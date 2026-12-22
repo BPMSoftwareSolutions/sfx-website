@@ -238,6 +238,54 @@
       ]
      },
      {
+      "id": "track-circuit",
+      "title": "Find the selected circuit in the project",
+      "given": [
+       "the explorer is visible beside the assembly"
+      ],
+      "when": [
+       "the engineer selects a circuit"
+      ],
+      "then": [
+       "the project editor highlights its SEJ file and keeps the circuit in view"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "hide-explorer",
+      "title": "Make more room for the circuit",
+      "given": [
+       "a circuit is selected"
+      ],
+      "when": [
+       "the engineer hides the explorer"
+      ],
+      "then": [
+       "the project editor gives the same circuit more room"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "restore-explorer",
+      "title": "Return to the selected file",
+      "given": [
+       "the explorer is hidden"
+      ],
+      "when": [
+       "the engineer restores the sidebar"
+      ],
+      "then": [
+       "the project editor reveals the current circuit’s SEJ file"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
       "id": "decompose",
       "title": "Separate responsibilities",
       "given": [
@@ -418,7 +466,7 @@
     ],
     "levels": [],
     "outcomeContract": "repository-transformation-result.v1",
-    "purpose": "The SideFX agent reads the code by rule, finds every public behavior and observes it, and separates the responsibilities it finds into scenarios of canonical features. A behavior no declaration explains goes to inference, which must propose alternatives and justify a default the resolver confirms. Each scenario runs forward from its input through its providers to one declared outcome, and every step is accounted for by the feature it serves. Only a choice no case can decide comes back to the engineer, once. The canonical feature defines the behavior. Start with the original repository in a file explorer. Keep it read-only for comparison. After transformation, the SEJ files are the executable source of truth. Give each scenario circuit one addressable SEJ file. Show the transformed project beside the import, with canonical feature files, fixture data, bindings and declared calls. A caller and all its consumers refer to the same file. Internal implementation sources remain subordinate to their scenario."
+    "purpose": "The SideFX agent reads the code by rule, finds every public behavior and observes it, and separates the responsibilities it finds into scenarios of canonical features. A behavior no declaration explains goes to inference, which must propose alternatives and justify a default the resolver confirms. Each scenario runs forward from its input through its providers to one declared outcome, and every step is accounted for by the feature it serves. Only a choice no case can decide comes back to the engineer, once. The canonical feature defines the behavior. Start with the original repository in a file explorer. Keep it read-only for comparison. After transformation, the SEJ files are the executable source of truth. Give each scenario circuit one addressable SEJ file. Show the transformed project beside the import, with canonical feature files, fixture data, bindings and declared calls. A caller and all its consumers refer to the same file. Internal implementation sources remain subordinate to their scenario. Keep the file explorer available as a collapsible sidebar across the editor, assembly, rules, verification, execution and debugging. Show it by default. Selecting a circuit reveals and highlights its SEJ file without replacing the assembly or taking focus from it. Track changes while the sidebar is hidden. Restore the current selection on reopening. Preserve open tabs, edits, the active run and paused frames."
    }
   },
   {
@@ -713,7 +761,7 @@
     ],
     "levels": [],
     "outcomeContract": "repository-transformation-result.v1",
-    "purpose": "Each scenario’s fixtures run through the kernel its bindings name, with every provider’s answer mocked and held to its contract. A fixture holds only by reaching the outcome it declares, and the handoff to each downstream consumer is checked too. The resolver’s own fixtures run in either declaration order. A fixture that misses is shown on its circuit, and nothing is published until it holds. Selecting a component opens the original code beside the circuit and the fixture result. Each review link identifies the source repository, immutable commit, file and line range. When several functions contribute, the team can inspect every location. A missing or changed source is identified without guessing a link. Validate the exact SEJ file contents and declared links for the working revision. Keep the imported source immutable and available for comparison. Changing an executable file invalidates the affected verification evidence."
+    "purpose": "Each scenario’s fixtures run through the kernel its bindings name, with every provider’s answer mocked and held to its contract. A fixture holds only by reaching the outcome it declares, and the handoff to each downstream consumer is checked too. The resolver’s own fixtures run in either declaration order. A fixture that misses is shown on its circuit, and nothing is published until it holds. Selecting a component opens the original code beside the circuit and the fixture result. Each review link identifies the source repository, immutable commit, file and line range. When several functions contribute, the team can inspect every location. A missing or changed source is identified without guessing a link. Validate the exact SEJ file contents and declared links for the working revision. Keep the imported source immutable and available for comparison. Changing an executable file invalidates the affected verification evidence. Keep the file explorer beside the assembly and the rules. Selecting a circuit or one of its components reveals its SEJ file in the sidebar. Comparing sources keeps the sidebar available."
    }
   },
   {
@@ -976,7 +1024,7 @@
     ],
     "levels": [],
     "outcomeContract": "repository-transformation-result.v1",
-    "purpose": "One approval, given once by pattern, publishes every verified feature. The catalogue declares each feature through its authoring, and the features and their circuits are stored in cloud storage by digest. When a later revision moves the same code, the binding follows it, the verifier checks it again, and only the new binding is stored. Preview the exact project that will be stored. Each canonical feature refers to its scenario circuits by identity. Store every SEJ file and its declared dependencies by digest, together with the fixture and binding references needed to reproduce the project. Preserve the import by reference. Reject stale verification and unverified edits."
+    "purpose": "One approval, given once by pattern, publishes every verified feature. The catalogue declares each feature through its authoring, and the features and their circuits are stored in cloud storage by digest. When a later revision moves the same code, the binding follows it, the verifier checks it again, and only the new binding is stored. Preview the exact project that will be stored. Each canonical feature refers to its scenario circuits by identity. Store every SEJ file and its declared dependencies by digest, together with the fixture and binding references needed to reproduce the project. Preserve the import by reference. Reject stale verification and unverified edits. Keep the file explorer alongside the manifest and highlight the selected circuit’s SEJ file during inspection."
    }
   },
   {
@@ -1360,7 +1408,7 @@
     ],
     "levels": [],
     "outcomeContract": "repository-transformation-result.v1",
-    "purpose": "Choose current project input, a computational fixture or the full fixture set for the integrated circuit. For each fixture, start with an isolated working copy of its inputs and declared provider answers. Run every reached operation through its bound kernel. Carry real results across internal calls and isolate external effects. Compare the observed result with the original expectation, including expected refusals and prevented effects. Each valid edit starts a fresh run immediately. Invalid data clears obsolete results and identifies the field. Discarding edits restores the original fixture. Trials never change verification evidence, published data or the project. Follow the application as each event happens. Animate the project’s own interface alongside the active circuit path or stream the terminal as output arrives. Keep each event tied to its case, input revision, invocation and provider. Only the latest run may update its display. Retain each case’s expected and actual outcome for inspection. A mismatch in one case must remain visible as the others run. The transformed project determines the interface. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed. The engineer can also run the exact working SEJ buffer in fixture isolation before publishing. Validate the edited source first. Bind results to its content digest and selected fixture. Never run an older version in place of invalid edits."
+    "purpose": "Choose current project input, a computational fixture or the full fixture set for the integrated circuit. For each fixture, start with an isolated working copy of its inputs and declared provider answers. Run every reached operation through its bound kernel. Carry real results across internal calls and isolate external effects. Compare the observed result with the original expectation, including expected refusals and prevented effects. Each valid edit starts a fresh run immediately. Invalid data clears obsolete results and identifies the field. Discarding edits restores the original fixture. Trials never change verification evidence, published data or the project. Follow the application as each event happens. Animate the project’s own interface alongside the active circuit path or stream the terminal as output arrives. Keep each event tied to its case, input revision, invocation and provider. Only the latest run may update its display. Retain each case’s expected and actual outcome for inspection. A mismatch in one case must remain visible as the others run. The transformed project determines the interface. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed. The engineer can also run the exact working SEJ buffer in fixture isolation before publishing. Validate the edited source first. Bind results to its content digest and selected fixture. Never run an older version in place of invalid edits. Keep the file explorer beside the running assembly and its output. Highlight the SEJ file of the selected circuit. Opening a file from the sidebar preserves the current case."
    }
   },
   {
@@ -1705,7 +1753,7 @@
     ],
     "levels": [],
     "outcomeContract": "repository-transformation-result.v1",
-    "purpose": "Start from a failed check or an unexpected execution. Keep its revision, circuit, inputs, provider responses, expected outcome and observed effects. Reproduce it in isolation before changing anything. Trace the first divergence through the responsible operation, provider, binding and original source. If the issue cannot be reproduced or localized, report the missing evidence and keep the issue open. Show the proposed change, its reason and affected consumers. Apply a reviewed fix to a separate working revision. Preserve the original expectation, failing evidence and published revision. Rerun the same fixture and affected consumers through their bound kernels. Show the before and after results. Any missed check keeps the issue open and blocks publication. A verified fix returns to the ordinary publication process. Work directly in the transformed SEJ project. Keep the canonical feature and imported code available for comparison. Offer context-aware IntelliSense, diagnostics and editable SEJ. Save the reviewed change in a working revision and run those exact contents. During debugging, step into a declared call, step over a local operation and step out to the caller. Keep the active file, line, input, provider, returned values, call stack and circuit position synchronized. A later visit to the same provider remains distinct."
+    "purpose": "Start from a failed check or an unexpected execution. Keep its revision, circuit, inputs, provider responses, expected outcome and observed effects. Reproduce it in isolation before changing anything. Trace the first divergence through the responsible operation, provider, binding and original source. If the issue cannot be reproduced or localized, report the missing evidence and keep the issue open. Show the proposed change, its reason and affected consumers. Apply a reviewed fix to a separate working revision. Preserve the original expectation, failing evidence and published revision. Rerun the same fixture and affected consumers through their bound kernels. Show the before and after results. Any missed check keeps the issue open and blocks publication. A verified fix returns to the ordinary publication process. Work directly in the transformed SEJ project. Keep the canonical feature and imported code available for comparison. Offer context-aware IntelliSense, diagnostics and editable SEJ. Save the reviewed change in a working revision and run those exact contents. During debugging, step into a declared call, step over a local operation and step out to the caller. Keep the active file, line, input, provider, returned values, call stack and circuit position synchronized. A later visit to the same provider remains distinct. Keep the file explorer alongside the debugger. Each step highlights the active circuit file, including calls and returns across files. Hiding or restoring the sidebar must preserve the paused frame and working edits."
    }
   }
  ],

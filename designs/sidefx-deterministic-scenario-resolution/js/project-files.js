@@ -61,7 +61,12 @@ export function projectFiles(D, api) {
     for (const [id, value] of Object.entries(api.world.sources)) {
       entry(P.bindings + '/' + id + P.sej, { kind: 'binding', value, editable: true });
     }
-    const digests = Object.values(files).filter(f => f.kind !== 'import').sort((a,b) => a.path.localeCompare(b.path))
+    // Keep the feature, its circuit and fixtures adjacent. Append shared
+    // bindings only once, even when several circuits call the same provider.
+    const ordered = Object.values(files).filter(f=>f.sc).sort((a,b)=>a.feature.localeCompare(b.feature))
+      .flatMap(f=>[files[f.feature], f, files[f.tests]]);
+    const bindings = Object.values(files).filter(f=>f.kind==='binding').sort((a,b)=>a.path.localeCompare(b.path));
+    const digests = [...new Set([...ordered, ...bindings])]
       .map(f => ({ path: f.path, digest: f.digest, ...(f.sc ? { feature: f.feature, fixtures: f.tests, calls: f.calls } : {}) }));
     entry(P.manifest, { kind: 'manifest', value: { project: D.project.name, revision: api.world.digest, files: digests } });
   }
@@ -143,8 +148,9 @@ export function completions(D, s, api, file, pos) {
   if (spec && file.value?.id === spec.source) {
     const target = file.value.steps?.find?.((/** @type {any} */ x) => x?.name === spec.step);
     const value = target && fact(target, spec.value), issue = api.issue;
-    const from = text.indexOf('"name": "' + spec.step + '"'), start = text.indexOf(String(value), from);
-    if (from >= 0 && start >= from && value === issue.bad && (pos == null || s.ide.focus === spec.step)) {
+    const from = text.indexOf('"name": "' + spec.step + '"');
+    const start = from>=0 ? text.indexOf(String(value),from) : -1;
+    if (from >= 0 && start >= from && value === issue.bad && (pos == null || (pos>=start && pos<=start+String(value).length))) {
       suggestions.push({ value: issue.good, from: issue.path + ' L' + issue.line, start, end: start + String(value).length, insert: String(issue.good) });
     }
   }
@@ -153,7 +159,8 @@ export function completions(D, s, api, file, pos) {
   const left = text.slice(0, cursor), prefix = left.match(/[a-zA-Z0-9_.-]*$/)?.[0] ?? '';
   const start = cursor - prefix.length, end = cursor + (text.slice(cursor).match(/^[a-zA-Z0-9_.-]*/)?.[0].length ?? 0);
   const provider = /"provider"\s*:\s*"$/.test(text.slice(0,start));
-  const keys = provider ? [...new Set(file.value?.steps?.map?.((/** @type {any} */ x) => x?.provider).filter(Boolean) ?? [])] : D.surface.workspace.keys;
+  const declared = projectFiles(D,api)[file.path].value.steps;
+  const keys = provider ? [...new Set(declared.map((/** @type {any} */ x) => x.provider).filter(Boolean))] : D.surface.workspace.keys;
   for (const key of keys) if (key.startsWith(prefix)) suggestions.push({ value:key, from:provider ? W.why : W.key,
     insert:text[start-1] === '"' ? key : JSON.stringify(key), start, end });
   return suggestions.slice(0, 8);
@@ -185,8 +192,8 @@ function frameFor(D, api, ide, file, id, visit = null) {
     return { name: step.name, provider: step.provider ?? run.kernel, input: call?.request,
       value: child?.outcome ?? answer?.change ?? JSON.stringify(answer ?? null), child };
   });
-  const holds = run.holds && [...nested].every(([op, child]) => events.some((/** @type {any} */ e) => e.name === op)
-    && child.outcome === child.expected);
+  const holds = (here ? run.outcome===here.variant.outcome : run.holds) && [...nested].every(([op, child]) => events.some((/** @type {any} */ e) => e.name === op)
+    && child.holds && child.outcome === child.expected);
   return { path:file.path, id, fixture:fixture.label, input:fixture.given, kernel:run.kernel, index:0, events,
     digest:file.digest.slice(7,19), expected:here?.variant.outcome ?? run.expect?.outcome, outcome:run.outcome, holds };
 }
@@ -194,7 +201,7 @@ function frameFor(D, api, ide, file, id, visit = null) {
 /** @param {any} ide @param {any[]} frames @param {any} last */
 function pausedAt(ide, frames, last) {
   const top = frames.at(-1);
-  if (!top) return { ...ide, frames, last, result:ide.frames[0], focus: '', file:ide.frames[0].path };
+  if (!top) return { ...ide, frames, last, result:ide.frames[0], focus: ide.frames[0].events.at(-1)?.name ?? '', file:ide.frames[0].path };
   return { ...ide, frames, last, focus:top.events[top.index].name, file:top.path,
     tabs:[...new Set([...ide.tabs,top.path])], result:null, compare:false, suggestions:[], message:'' };
 }
@@ -244,7 +251,7 @@ export function workspaceAction(D, s, api, target) {
       const spec = s.issue.spec;
       return change(selectFile(ide,files[P.bindings+'/'+spec.source+P.sej],spec.step));
     }
-    case 'suggest': return change({suggestions:completions(D,s,api,file,arg ? Number(arg) : undefined),pick:0});
+    case 'suggest': return change({suggestions:ide.suggestions.length && !arg ? [] : completions(D,s,api,file,arg ? Number(arg) : undefined),pick:0});
     case 'dismiss': return change({suggestions:[]});
     case 'next': case 'previous': return change({pick:(ide.pick+(command==='next'?1:-1)+ide.suggestions.length)%ide.suggestions.length});
     case 'accept': {
@@ -257,11 +264,11 @@ export function workspaceAction(D, s, api, target) {
     case 'revert': {
       const edits={...ide.edits},saved={...ide.saved};
       delete edits[file.path];delete saved[file.path];
-      return change({edits,saved,result:null,frames:[],message:'',suggestions:[]});
+      return change({edits,saved,highlight:null,result:null,frames:[],message:'',suggestions:[]});
     }
     case 'save': return change({saved:{...ide.saved,[file.path]:file.digest},message:W.stored});
-    case 'fixture': return change({fixture:arg,result:null,frames:[],focus:'',last:null});
-    case 'line': return change({focus:arg,compare:false,span:null,suggestions:[],frames:[],last:null});
+    case 'fixture': return change({fixture:arg,compare:false,suggestions:[],highlight:null,result:null,frames:[],focus:'',last:null});
+    case 'line': return change({focus:arg,highlight:null,compare:false,span:null,suggestions:[],frames:[],last:null});
     case 'run':
     case 'debug': {
       const id=ide.fixture ?? file.cases[0].id;
@@ -273,7 +280,7 @@ export function workspaceAction(D, s, api, target) {
         }
         const frame=frameFor(D,api,ide,file,id);
         return change(command === 'debug' ? pausedAt(ide,[frame],null) :
-          {result:frame,frames:[],last:null,message:'',suggestions:[],compare:false,focus:frame.events.at(-1)?.name});
+          {result:frame,runNumber:(ide.runNumber??0)+1,frames:[],last:null,message:'',suggestions:[],compare:false,focus:frame.events.at(-1)?.name});
       } catch (err) { return change({result:null,frames:[],message:String(err)}); }
     }
     case 'into': case 'over': case 'out': return change(advance(ide,command));

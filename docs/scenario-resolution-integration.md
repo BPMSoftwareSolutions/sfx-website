@@ -88,12 +88,12 @@ Today, Project code draws a converted project as a circuit for each function of 
 4. **Execute** (decision 20). Run the entire published circuit on current input or isolated fixtures. Edit a working copy and see the new result immediately, or run every case and inspect the application or terminal as each effect arrives.
 5. **Debug** (decision 20, repair). From a failure in Verify or Execute, follow the first incorrect effect to source, compare the proposed repair and prove the fix on the unchanged case and its consumers.
 
-The next verb stands as the one primary button wherever the engineer is, on the assembly or a scenario circuit. Project code has a view bar with <!--fact:views-->two<!--/fact--> views (<!--fact:view-ids-->`assembly` and `rules`<!--/fact-->):
+Files opens the project in the editor. The next command follows the revision across Files and the <!--fact:views-->two<!--/fact--> circuit views (<!--fact:view-ids-->`assembly` and `rules`<!--/fact-->):
 
 1. **Assembly.** It opens at OA2, the circuit assembly: every scenario the resolution writes, and every member the assembly declares, is the ontology's canonical chip, the one `wideView` draws, laid out on the estate grid. Every call one chip makes to another is a typed connection out of a pin over the calling operation. Anything left for the engineer stands on one band beneath, never as an edge. After Transform the band says nothing is left unresolved. A run lights the paths it took, with counts and outcomes, and the topology doesn't move. Selecting a component keeps the scenario visible as decision 3 describes.
 2. **Rules.** The deciding rule's own circuit, run on its fixtures, each reaching the disposition it declares.
 
-Both share the IDE's bar, the camera, the agent's dock and the player's controls. Every circuit is the shared engine's, with the kernel that runs each provider above it.
+The two circuit views share the IDE's bar, the camera, the agent's dock and the player's controls. Every circuit is the shared engine's, with the kernel that runs each provider above it.
 
 Both are views of one service, <!--fact:service-->`repository-transformation`<!--/fact-->, declared by the design's experience contract: an engineer's AI agent transforms a repository into canonical features and scenario circuits, and the engineer verifies, publishes and executes them. Its canonical feature's scenarios are what every scene demonstrates, beat by beat (decision 18), and every consumer downstream of it, the agent and its models included, holds a consumer contract (decision 21).
 
@@ -426,7 +426,7 @@ On a verified circuit, any input, provider, outcome or operation pressed opens t
 
 <!--bound-->**Bound upstream:** [Transform](../designs/sidefx-deterministic-scenario-resolution/data/features/transform-repository.v1.feature) every scenario; [Verify](../designs/sidefx-deterministic-scenario-resolution/data/features/verify-repository.v1.feature) every scenario; [Publish](../designs/sidefx-deterministic-scenario-resolution/data/features/publish-repository.v1.feature) every scenario; [Execute](../designs/sidefx-deterministic-scenario-resolution/data/features/execute-scenario-circuit.v1.feature) every scenario; [Debug](../designs/sidefx-deterministic-scenario-resolution/data/features/debug-scenario-circuit.v1.feature) every scenario · contracts `scene`, `uses`, `taken`<!--/bound-->
 
-The state for the two views is the design's `js/view.js`: `initial`, `begin` (the agent's turn, its words filled from the facts the data gives), `apply` (each target pressed, the five verbs among them), `seek` and `targets`. The engine under it is the design's `js/resolve.js`, which gives the facts, the run, the resolution, the record, the document, the assembly and the held trace. Take both as sfx-platform's own modules (see [Files in sfx-platform](#files-in-sfx-platform)).
+Files, Assembly and Rules share state through `js/view.js` with `initial`, `begin` (the agent's turn, its words filled from the facts the data gives), `apply` (each target pressed, the five verbs among them), `seek` and `targets`. The engine under it is the design's `js/resolve.js`, which gives the facts, the run, the resolution, the record, the document, the assembly and the held trace. Take both as sfx-platform's own modules (see [Files in sfx-platform](#files-in-sfx-platform)).
 
 The design's simulated data are the replay's kept evidence at `docs/frontend-kernel/design/resolution.json.gz`, never served. That covers its obligations and members, the inferences, evidence sets, recorded runs, wording, the resolver's fixtures, the first revision as taken, the revisions after it as SEJ edits, the source review's ranges (`data/source-review.json` `parts`, with the original files they point into), and the qualification's measurements. The reading's rules (`data/project.json` `reading`) are served, as `data/resolution/reading.json`. The source review's words (`data/source-review.json` `words`) are served, as `data/resolution/source-review.json`. `agent/frontend/resolution.test.mjs` replays every scene beat by beat from it. It holds each target a beat names to be drawn on the screen the state before it, and each beat's caption and the fields each clause shows as decision 18 says. It holds each scene's ending to its `ends`: the revision, the dispositions, the scenarios, no step unassigned, verified, published and executed where declared, and the meaning's and binding's digests same or moved as declared. Every action it resolved must stand for a feature, and the document and the record held to their contracts.
 
@@ -436,7 +436,7 @@ The design's simulated data are the replay's kept evidence at `docs/frontend-ker
 
 <!--bound-->**Bound upstream:** [Transform](../designs/sidefx-deterministic-scenario-resolution/data/features/transform-repository.v1.feature) every scenario; [Verify](../designs/sidefx-deterministic-scenario-resolution/data/features/verify-repository.v1.feature) every scenario; [Publish](../designs/sidefx-deterministic-scenario-resolution/data/features/publish-repository.v1.feature) every scenario; [Execute](../designs/sidefx-deterministic-scenario-resolution/data/features/execute-scenario-circuit.v1.feature) every scenario; [Debug](../designs/sidefx-deterministic-scenario-resolution/data/features/debug-scenario-circuit.v1.feature) every scenario · contracts `look`, `fit`<!--/bound-->
 
-The two views declare their panels in `data/look.json` `panels`:
+The two circuit views declare their panels in `data/look.json` `panels`:
 
 - the dock (`--sr-dock`, edge `left`), the IDE's one dock;
 - the dock's evidence above the agent's turns (`--sr-ev`, edge `bottom`);
@@ -664,7 +664,9 @@ live-circuit/circuit/agent/
                                     selected component's original lines at the imported commit (decision 22)
   js/resolution.js                  the design's js/resolve.js: facts, the run, the resolution, the record, the document,
                                     the assembly and the held trace
-  js/resolution-view.js             the design's js/view.js: the state, the five verbs and the two views (decision 13)
+  js/resolution-view.js             the design's js/view.js: the state, the five verbs and Files, Assembly and Rules (decision 13)
+  js/project-files.js               the editor’s paths, working files, manifest and invocation frames
+  js/editor.js                      the Explorer, editor, comparison and debug console
   js/resolution-camera.js           the design's js/camera.js
   frontend.css                      the design's styles/sidefx-deterministic-scenario-resolution.css, under the board's scope
   frontend/
@@ -758,7 +760,7 @@ This plan's coverage map names every scene of the design, with every chapter, be
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/scenario-resolution.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:e447fdb5f3aef76e34a054854627ab13e48083605eabfa8e5b9004391037ce33`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:71fcb22c404a6d085592bc2d4c755879ec42bcee51d276f77360bae64ee4717b`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|

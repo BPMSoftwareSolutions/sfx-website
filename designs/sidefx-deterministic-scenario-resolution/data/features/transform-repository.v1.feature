@@ -4,7 +4,7 @@ Feature: Transform a repository into canonical features and monotonic scenario c
   I want my AI agent to transform an entire repository of code into canonical features and monotonic scenario circuits
   So that every behavior and every step of the code is accounted for, with very little friction, and I never see unresolved steps or meaningless circuits.
 
-  The SideFX agent reads the code by rule, finds every public behavior and observes it, and separates the responsibilities it finds into scenarios of canonical features. A behavior no declaration explains goes to inference, which must propose alternatives and justify a default the resolver confirms. Each scenario runs forward from its input through its providers to one declared outcome, and every step is accounted for by the feature it serves. Only a choice no case can decide comes back to the engineer, once. The canonical feature defines the behavior. Start with the original repository in a file explorer. Keep it read-only for comparison. After transformation, the SEJ files are the executable source of truth. Give each scenario circuit one addressable SEJ file. Show the transformed project beside the import, with canonical feature files, fixture data, bindings and declared calls. A caller and all its consumers refer to the same file. Internal implementation sources remain subordinate to their scenario.
+  The SideFX agent reads the code by rule, finds every public behavior and observes it, and separates the responsibilities it finds into scenarios of canonical features. A behavior no declaration explains goes to inference, which must propose alternatives and justify a default the resolver confirms. Each scenario runs forward from its input through its providers to one declared outcome, and every step is accounted for by the feature it serves. Only a choice no case can decide comes back to the engineer, once. The canonical feature defines the behavior. Start with the original repository in a file explorer. Keep it read-only for comparison. After transformation, the SEJ files are the executable source of truth. Give each scenario circuit one addressable SEJ file. Show the transformed project beside the import, with canonical feature files, fixture data, bindings and declared calls. A caller and all its consumers refer to the same file. Internal implementation sources remain subordinate to their scenario. Keep the file explorer available as a collapsible sidebar across the editor, assembly, rules, verification, execution and debugging. Show it by default. Selecting a circuit reveals and highlights its SEJ file without replacing the assembly or taking focus from it. Track changes while the sidebar is hidden. Restore the current selection on reopening. Preserve open tabs, edits, the active run and paused frames.
 
   Background:
     Given the input repository-transformation-request.v1
@@ -57,6 +57,24 @@ Feature: Transform a repository into canonical features and monotonic scenario c
     Given a repository revision is ready
     When the code reader finds each public behavior
     Then the bound kernel records its effects
+
+  @scenario:track-circuit @providers:sej-editor
+  Scenario: Find the selected circuit in the project
+    Given the explorer is visible beside the assembly
+    When the engineer selects a circuit
+    Then the project editor highlights its SEJ file and keeps the circuit in view
+
+  @scenario:hide-explorer @providers:sej-editor
+  Scenario: Make more room for the circuit
+    Given a circuit is selected
+    When the engineer hides the explorer
+    Then the project editor gives the same circuit more room
+
+  @scenario:restore-explorer @providers:sej-editor
+  Scenario: Return to the selected file
+    Given the explorer is hidden
+    When the engineer restores the sidebar
+    Then the project editor reveals the current circuit’s SEJ file
 
   @scenario:decompose @providers:propose-project-scenarios
   Scenario: Separate responsibilities

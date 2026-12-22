@@ -168,7 +168,13 @@ function press(D, s, t) {
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
   const R = ctx(D);
   switch (kind) {
-    case 'ide': return workspaceAction(D,s,workspaceApi(D,s),id);
+    case 'ide': {
+      const y = workspaceAction(D,s,workspaceApi(D,s),id);
+      if (id==='run' && y.ide.result && s.executed.includes(s.rev) && y.ide.file===D.surface.workspace.entry) {
+        return {...y,run:y.ide.result.id,trial:null,batch:null,playback:null,outputView:null};
+      }
+      return y;
+    }
     case 'agent': return { ...s, dock: !s.dock };
     case 'ask': return { ...s, said: [...s.said, { you: true, says: s.form.ask ?? '' }], form: { ...s.form, ask: '' } };
     case 'view': return { ...s, ...SHUT, ide: { ...s.ide, enabled:false }, view: id, trigger: null, quiet: false };
@@ -381,8 +387,14 @@ function publicationOf(D, s) {
   const R = ctx(D), doc = R.document(s), P = D.surface.publish, at = (/** @type {string} */ kind, /** @type {string} */ digest) => fill(P.at, { project: D.project.id, kind, digest: short(digest) });
   // A revision whose meaning was published before stores only its binding: the features and circuits are already kept by their digests.
   const before = s.published.filter((/** @type {string} */ r) => r !== s.rev).find((/** @type {string} */ r) => R.document({ ...s, rev: r }).digests.semantic === doc.digests.semantic) ?? null;
-  const features = doc.scenarios.map((/** @type {any} */ sc) => { const d = declOf(D, sc.obligation), c = sha256(canonical(scenarioSej(D, sc))); return { feature: d.identity.feature, scenario: sc.id, circuit: c, at: at(sc.id, c) }; });
+  const paths = D.surface.workspace.paths, files = projectFiles(D,workspaceApi(D,s));
+  const project = files[paths.manifest];
+  const features = doc.scenarios.map((/** @type {any} */ sc) => {
+    const file = files[paths.circuits+'/'+sc.id+paths.sej];
+    return { feature: declOf(D,sc.obligation).identity.feature, scenario: sc.id, circuit: file.digest, at: at(sc.id,file.digest) };
+  });
   return {
+    manifest: { path:project.path, digest:project.digest, count:project.value.files.length },
     store: P.store, revision: doc.revision, document: { semantic: doc.digests.semantic, binding: doc.digests.binding, at: at(D.ruleset.document, doc.digests.binding) },
     ...(before ? { unchanged: fill(P.same, { revision: R.world(before).label }), stored: [at(D.ruleset.document, doc.digests.binding)] } : { features, stored: [...features.map((/** @type {any} */ x) => x.at), at(D.ruleset.document, doc.digests.binding)] }),
   };
@@ -932,7 +944,7 @@ function pathOf(D, s, sc) {
 function prepareTrial(D, s, id, values) {
   const version = (s.version ?? 0) + 1;
   const trial = runCopy(D, ctx(D), s, id, values, version, (x, sc, c, visit) => caseRunOf(D, x, sc, c, visit));
-  return { ...s, ...SHUT, trial, version, run: id, batch: null, playback: null, outputView: null, showing: false, review: null };
+  return { ...s, ...SHUT, ide:{...s.ide,enabled:false}, trial, version, run: id, batch: null, playback: null, outputView: null, showing: false, review: null };
 }
 
 /** @param {any} D @param {any} s @param {string} key @param {string} value */
@@ -1544,7 +1556,7 @@ function matchesRepair(D, s) {
 export function shellHtml(D, s) {
   const editing = s.ide.enabled;
   const output = editing && s.executed.includes(s.rev) && s.run && !Object.keys(s.ide.edits).length &&
-    s.ide.file === D.surface.workspace.entry && !s.ide.frames.length && !s.ide.message;
+    s.ide.file === D.surface.workspace.entry && (!s.ide.fixture || s.ide.fixture===s.run) && !s.ide.frames.length && !s.ide.message;
   const editor = editing ? editorHtml(D,s,workspaceApi(D,s),diagnosticHtml(D,s)) : '';
   const main = editing ? (output ? besideOutput(D,s,editor) : editor) : page(D,s);
   return `<div id="sr" class="app sr-app${editing?' sr-editing':''}">${top(D,s)}${viewbar(D,s)}<main class="stage sr-stage${s.dock?' has-dock':''}">${main}${s.dock ? dock(D,s) : ''}</main></div>`;

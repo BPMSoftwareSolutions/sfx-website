@@ -51,7 +51,8 @@ function code(D,f,ide,span=null) {
   const text=f.text, first=f.origin?.origin?.first ?? 1;
   const lines=linesOf(D,f.language,text), source=text.split('\n');
   const start=source.findIndex((/** @type {string} */ l)=>/^\s*"steps"\s*:/.test(l));
-  const line=span ? span.lines[0]-first : ide.focus && start!==-1 ? source.findIndex((/** @type {string} */ l,/** @type {number} */ i)=>i>start && l.includes('"name": "'+ide.focus+'"')) : -1;
+  const step = ide.focus || (f.sc && !f.error ? f.value.steps[0]?.name : '');
+  const line=span ? span.lines[0]-first : step && start!==-1 ? source.findIndex((/** @type {string} */ l,/** @type {number} */ i)=>i>start && l.includes('"name": "'+step+'"')) : -1;
   const selected=ide.suggestions[0], point=selected? text.slice(0,selected.start).split('\n').length-1 : -1;
   const pos=point>=0 ? point : ide.highlight ?? line;
   const active=(/** @type {number} */ i)=>span ? i+first>=span.lines[0] && i+first<=span.lines[1] : pos===i;
@@ -74,10 +75,10 @@ function flow(D,ide,f,api) {
   const frame=ide.frames.at(-1);
   const parts=f.value.steps.map((/** @type {any} */ step)=>{
     const t=step.name, op=f.sc?.operations.find((/** @type {any} */ x)=>x.id===t);
-    const part=op && api.issue && api.spec.obligation===f.sc.obligation;
+    const part=!ide.frames.length && op && api.issue && api.spec.obligation===f.sc.obligation;
     const reached=frame?.events.slice(0,frame.index).some((/** @type {any} */ e)=>e.name===t);
     const label=op?.label??t;
-    const cls=t===ide.focus?' on seg-b':reached?' done':'';
+    const cls=t===(ide.focus || (f.sc && f.value.steps[0]?.name))?' on seg-b':reached?' done':'';
     return `<button class="ed-button${cls}" data-t="${part?'part:operation:':'ide:line:'}${esc(t)}" title="${esc(t)} · ${esc(step.provider??'')}">${esc(label)}</button>`;
   });
   return `<nav class="ed-flow" aria-label="${esc(W.position)}">${parts.join(icon(GL.trail))}</nav>`;
@@ -94,9 +95,10 @@ function consoleHtml(D,ide,file) {
   if (frame) return `<section class="ed-inspect"><div><strong>${esc(W.stack)}</strong>
     ${[...ide.frames].reverse().map((/** @type {any} */ x)=>row(basename(x.path),x.events[x.index].name)).join('')}</div>
     <div><strong>${esc(frame.fixture)} · ${esc(frame.kernel)}</strong>
-    ${row(W.request,ev.input ? JSON.stringify(ev.input) : frame.input)}
-    ${row(W.provider,ev.provider)}${last?row(W.returned,last.name+' → '+last.value):''}</div></section>`;
-  return `<section class="ed-result" role="status"><strong>${esc(W.scope)} · ${esc(result.fixture)}</strong>
+    ${last?row(W.returned,last.name+' → '+last.value):''}
+    ${row(W.provider,ev.provider)}
+    ${row(W.request,ev.input ? JSON.stringify(ev.input) : frame.input)}</div></section>`;
+  return `<section class="ed-result" role="status"><strong>${esc(W.scope)} ${ide.runNumber??1} · ${esc(result.fixture)}</strong>
     <b class="${result.holds?'ed-pass':'ed-fail'}">${esc(result.holds ? W.match : W.different)} · ${esc(result.outcome)}</b>
     <code>${esc(result.kernel)} · ${esc(result.digest)}</code></section>`;
 }
@@ -109,12 +111,12 @@ export function editorHtml(D,s,api,diagnostic) {
   const tabs=ide.tabs.filter((/** @type {string} */ p)=>files[p]).map((/** @type {string} */ p)=>
     `<span class="ed-tab${p===f.path?' active':''}">${button('open:'+p,badge(files[p])+esc(basename(p))+(ide.edits[p]!=null && ide.saved[p]!==bufferOf(D,files,ide,p).digest?' ●':''),p===f.path?'seg-b on':'',p)}
      ${ide.tabs.length>1?button('close:'+p,icon(GL.close),'ed-x',W.close):''}</span>`).join('');
-  const handle=(/** @type {string} */ cmd,/** @type {string} */ text, key='', glyph='')=>button(cmd,(glyph?icon(glyph):'')+esc(text)+(key?'<kbd>'+esc(key)+'</kbd>':''),'ed-action',text);
+  const handle=(/** @type {string} */ cmd,/** @type {string} */ text, key='', glyph='')=>button(cmd,(glyph?icon(glyph):'')+'<span>'+esc(text)+'</span>'+(key?'<kbd>'+esc(key)+'</kbd>':''),'ed-action',text);
   let actions='';
   if (frame) actions=handle('resume',W.resume,'F5',GL.run)+handle('over',W.over,'F10')+handle('into',W.into,'F11')+
     (ide.frames.length>1?handle('out',W.out,'⇧F11'):'')+handle('stop',W.stop,'',GL.close);
   else if(f.editable){
-    actions=handle('suggest',W.suggest,'',GL.agent);
+    actions=handle('suggest',W.suggest,W.help,GL.agent);
     if(dirty)actions+=(!f.error && ide.saved[f.path]!==f.digest?handle('save',W.save,'',GL.saveFile):'')+handle('revert',W.revert);
     if(f.sc && !f.error){
       const id=ide.fixture??f.cases[0]?.id;
@@ -124,25 +126,25 @@ export function editorHtml(D,s,api,diagnostic) {
     }
     if(api.issue?.proposed && !api.issue.applied && f.sc)actions+=handle('binding',W.binding,'',GL.call);
   }
-  const compact = frame || f.kind==='binding' || api.issue?.applied;
+  const compact = frame || (f.kind==='binding' && !api.issue?.applied) || api.issue?.checked;
   const history = diagnostic && compact ? '<details class="ed-history"><summary>'+esc(api.issue.status)+' · '+esc(api.issue.operation)+' · '+esc(api.issue.path)+' L'+esc(api.issue.line)+'</summary>'+diagnostic+'</details>' : diagnostic;
   const filePane = (/** @type {any} */ file, /** @type {any} */ range=null) => `<div class="ed-pane">
-    <div class="ed-crumb">${esc(file.path.split('/').join('  /  '))}<small>${range?esc(range.lines.join('–')):esc(file.digest.slice(7,19))}</small></div>
+    <div class="ed-crumb">${range?'<a title="'+esc(range.link)+'" target="_blank" rel="noopener" href="'+esc(range.link)+'">'+esc(file.path.split('/').join('  /  '))+'</a>':esc(file.path.split('/').join('  /  '))}<small>${range?esc(range.lines.join('–')):esc(file.digest.slice(7,19))}</small></div>
     ${code(D,file,ide,range)}</div>`;
   const span=ide.compare && ide.span;
   const comparison=span?filePane(files[P.repository+'/'+span.path],span):'';
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>
-    ${f.value.files.map((/** @type {any} */ v)=>button('open:'+v.path,badge(files[v.path])+'<span>'+esc(v.path)+'</span><code>'+esc(v.digest)+'</code>','ed-entry',v.digest)).join('')}</div>`:'';
-  return `<div class="ed-layout">${explorer(D,ide,files)}
+    ${f.value.files.map((/** @type {any} */ v)=>button('open:'+v.path,badge(files[v.path])+'<span>'+esc(v.path)+'</span><code>'+esc(v.digest.slice(7,19))+'</code>','ed-entry',v.digest)).join('')}</div>`:'';
+  return `<div class="ed-layout${frame?' debugging':''}">${explorer(D,ide,files)}
     <div class="ed-main"><div class="ed-tabs">${tabs}</div>
       ${actions?'<div class="ed-actions">'+actions+'</div>':''}
       ${history}
-      ${flow(D,ide,f,api)}
+      <div class="ed-path">${flow(D,ide,f,api)}</div>
       <div class="ed-panes">${manifest||filePane(f)}${comparison}</div>
       ${consoleHtml(D,ide,f)}
       <footer><span>${esc(frame?W.paused:dirty?W.working:f.editable?W.editable:W.readOnly)}</span>
        ${ide.caller?'<span>'+esc(W.caller)+' '+esc(basename(ide.caller))+' · '+esc(ide.via)+'</span>':''}
        <span>${esc(api.world.label)} · ${esc(f.digest.slice(7,19))}</span>
-       <span data-editor-line>${esc(W.line)} 1</span><span>${esc(f.language.toUpperCase())}</span></footer>
+       ${manifest?'':'<span data-editor-line>'+esc(W.line)+' 1</span>'}<span>${esc(f.language.toUpperCase())}</span></footer>
     </div></div>`;
 }

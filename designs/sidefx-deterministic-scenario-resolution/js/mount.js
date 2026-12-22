@@ -46,7 +46,7 @@ function alignCode(input) {
   if (menu) {
     const line = pane.querySelector('.ed-line.ed-here');
     const top = line ? line.getBoundingClientRect().bottom - input.getBoundingClientRect().top : 0;
-    menu.style.top = Math.max(0,Math.min(top, input.clientHeight - menu.offsetHeight))+'px';
+    menu.style.top = Math.max(0,Math.min(top+menu.offsetHeight>input.clientHeight && top>menu.offsetHeight+24 ? top-menu.offsetHeight-24 : top, input.clientHeight - menu.offsetHeight))+'px';
     menu.querySelector('.picked')?.scrollIntoView({block:'nearest'});
   }
 }
@@ -57,15 +57,17 @@ function statusLine(input) {
   if (label) label.textContent = D.surface.workspace.words.line+' '+(first + input.value.slice(0,input.selectionStart).split('\n').length-1);
 }
 let activeFile = '';
+let updateEditor = 0;
 function syncEditors() {
   for (const el of app.querySelectorAll('.ed-code textarea')) {
     const input = /** @type {HTMLTextAreaElement} */ (el);
     const pane = /** @type {HTMLElement} */ (el.closest('.ed-code'));
-    const key = [pane.dataset.path,pane.dataset.position,pane.dataset.line].join('|');
+    const key = [pane.dataset.path,pane.dataset.position,pane.dataset.line,pane.clientHeight].join('|');
     if (positions.get(el)!==key) {
       const n = Number(pane.dataset.line), height = parseFloat(getComputedStyle(el).lineHeight);
-      if (document.activeElement!==el || n>=0) {
-        input.scrollTop = n<0 ? 0 : Math.max(0,n*height-Math.floor(input.clientHeight/height/3)*height);
+      if (document.activeElement!==el || S.ide.frames.length || S.ide.suggestions.length || input.readOnly) {
+        const context = Math.min(3, Math.floor(input.clientHeight/height/3));
+        input.scrollTop = n<0 ? 0 : Math.max(0,(n-context)*height+parseFloat(getComputedStyle(el).paddingTop));
         input.scrollLeft = 0;
         const highlighted = pane.querySelector('.ed-here.ed-line');
         if (highlighted && highlighted.scrollWidth>input.clientWidth && pane.querySelector('.ed-complete')) {
@@ -77,7 +79,7 @@ function syncEditors() {
     }
     alignCode(input);
   }
-  const path = app.querySelector('.ed-tab.active button')?.getAttribute('title') ?? '';
+  const path = (app.querySelector('.ed-tree')?.clientHeight ?? '') + (app.querySelector('.ed-tab.active button')?.getAttribute('title') ?? '');
   if (path!==activeFile) {
     for (const selector of ['.ed-tab.active','.ed-file.on','.ed-file.on + .ed-links']) {
       app.querySelector(selector)?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -100,6 +102,7 @@ app.addEventListener('change',ev=>{
 });
 let shownStep = '';
 function render() {
+  cancelAnimationFrame(updateEditor);
   app.querySelectorAll('.split-handle').forEach((h) => h.remove());
   morph(app, shellHtml(D, S));
   resizable(document.body, D.look.panels, { key: 'sr-panels', words: D.surface.panels });
@@ -172,13 +175,34 @@ app.addEventListener('click', async (ev) => {
   if (t.startsWith('cam:')) { cam.command(t.slice(4), el); return; }
   if (cam.dragged()) return;
   if (hooks.guard && !hooks.guard(t)) return;
+  if (t === 'ide:suggest' && !S.issue) {
+    const editor=/** @type {HTMLTextAreaElement|null} */ (app.querySelector('.ed-code textarea'));
+    if (editor && !S.ide.suggestions.length && editor.selectionStart>0) {
+      dispatch('ide:suggest:'+editor.selectionStart);
+      return;
+    }
+  }
   if (t === 'theme' || targets(D, S).has(t)) dispatch(t, el);
 });
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
   if (el instanceof HTMLTextAreaElement && !el.readOnly && el.closest('.ed-code')) {
+    // A paste can send many input events within a single frame. Update
+    // the working copy immediately and paint the final text once.
     S = typeIn(S,'input:sej',el.value,D);
-    render();
+    cancelAnimationFrame(updateEditor);
+    updateEditor = requestAnimationFrame(() => {
+      const pos=el.selectionStart, y=el.scrollTop, x=el.scrollLeft;
+      render();
+      const current = /** @type {HTMLTextAreaElement|null} */ (app.querySelector('.ed-code textarea'));
+      if (current && current!==el) {
+        current.focus({preventScroll:true});
+        current.setSelectionRange(pos,pos);
+        current.scrollTop=y;
+        current.scrollLeft=x;
+        alignCode(current);
+      }
+    });
     return;
   }
   if (el.dataset.form) {
@@ -193,7 +217,7 @@ document.addEventListener('keydown', (ev) => {
     const input = /** @type {HTMLTextAreaElement|null} */ (app.querySelector('.ed-code textarea'));
     const ctrl = ev.ctrlKey || ev.metaKey;
     const suggest = S.ide.suggestions.length;
-    const shortcut = ctrl && ev.code==='Space' && input && !input.readOnly ? 'suggest:'+input.selectionStart :
+    const shortcut = ctrl && (ev.code==='Space' || ev.key===' ') && input && !input.readOnly ? 'suggest:'+input.selectionStart :
       ctrl && ev.key.toLowerCase()==='s' ? 'save' : ev.key==='F5' ? (S.ide.frames.length?'resume':'debug') :
       ev.key==='F10' ? 'over' : ev.key==='F11' ? (ev.shiftKey?'out':'into') :
       suggest && ev.key==='Escape' ? 'dismiss' : suggest && ev.key==='ArrowDown' ? 'next' :

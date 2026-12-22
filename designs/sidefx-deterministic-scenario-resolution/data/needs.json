@@ -186,7 +186,7 @@
     "execute#trials/compare-fixtures",
     "debug#diagnose/locate-divergence",
     "debug#fix/apply-fix",
-    "debug#regression/review-debugging"
+    "debug#stepping/review-debugging"
    ]
   },
   {

@@ -36,7 +36,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
-import { beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
+import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
+import { bufferOf, projectFiles } from '../js/project-files.js';
+import { sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { visualFindings } from '../js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
@@ -273,6 +275,51 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
     new Set(live.batch.map((/** @type {any} */ c) => c.record.run)).size === suite.cases.length, 'a difference must survive the remaining isolated cases');
   ok(baseline === JSON.stringify([D.assembly.runs, D.output.records, D.obligations.cases]) && proofOf(D, state) === proofOf(D, live),
     'fixture edits and integrated runs must leave the baseline and proof intact');
+}
+
+// Follow the declarations into the file workspace. Change a real executable
+// expression, rerun its fixture, and check the stale revision stays isolated.
+{
+  const state = initial(D, 'publish'), api = workspaceApi(D,state);
+  const files = projectFiles(D,api), paths = D.surface.workspace.paths;
+  const scenarios = Object.values(files).filter(f=>f.sc);
+  const items = files[paths.manifest].value.files;
+  ok(scenarios.length === api.doc.scenarios.length && items.length === Object.values(files).filter(f=>!['manifest','import'].includes(f.kind)).length,
+    'every scenario has its own file and all transformed files appear in the manifest');
+  for (const item of items) {
+    const file = files[item.path];
+    ok(file && file.kind!=='import' && sha256(file.text)===item.digest, 'wrong working project path or digest '+item.path);
+    if (!file.sc) continue;
+    const selected = apply(D,state,'ide:open:'+file.path);
+    for (const c of file.cases) {
+      const visit = apply(D,apply(D,selected,'ide:fixture:'+c.id),'ide:run').ide.result;
+      ok(visit?.holds && visit.digest===item.digest.slice(7,19) && visit.id===c.id,
+        'wrong case or source in the file run '+file.path+' '+c.id);
+    }
+    ok(files[item.feature]?.kind==='feature' && files[item.fixtures]?.kind==='cases' && item.calls.every((/** @type {any} */ c) =>
+      files[c.target]?.sc.obligation===file.sc.operations.find((/** @type {any} */ op)=>op.id===c.operation)?.invokes),
+      'feature, fixture or call missing from '+file.path);
+  }
+  const published = visualData(D,apply(D,state,'publish')).published;
+  ok(published.manifest.digest === files[paths.manifest].digest &&
+    published.features.every((/** @type {any} */ entry)=>files[paths.circuits+'/'+entry.scenario+paths.sej].digest===entry.circuit),
+    'the published project must match the reviewed manifest and SEJ file digests');
+  const file = files[D.surface.workspace.entry];
+  const opened = apply(D,state,'ide:open:'+file.path);
+  const baseline = apply(D,opened,'ide:run');
+  const changed = JSON.parse(file.text), original = baseline.ide.result;
+  const other = changed.outcomes.find((/** @type {any} */ o)=>o.id!==original.outcome);
+  changed.steps.at(-1).expression.fields[D.ruleset.scenario.change] = {op:'literal',value:other.id};
+  const draft = typeIn(baseline,'input:sej',JSON.stringify(changed),D);
+  ok(original.holds && !draft.ide.result && !targets(D,draft).has('publish'), 'editing must invalidate old results and block publication');
+  const next = apply(D,draft,'ide:run'), working = bufferOf(D,files,next.ide,paths.manifest);
+  const digest = working.value.files.find((/** @type {any} */ x)=>x.path===file.path).digest;
+  ok(next.ide.result?.outcome===other.id && !next.ide.result.holds && next.ide.result.digest===digest.slice(7,19) &&
+    file.digest!==digest && sha256(file.text)===file.digest, 'a changed SEJ expression must reach the new outcome under its own digest');
+  const invalid = typeIn(next,'input:sej','{',D);
+  ok(!invalid.ide.result && !targets(D,invalid).has('ide:run') && !targets(D,invalid).has('publish'), 'an incomplete edit must clear the run and block execution');
+  const restored = apply(D,invalid,'ide:revert');
+  ok(apply(D,restored,'ide:run').ide.result.digest===original.digest && targets(D,restored).has('publish'), 'reverting must restore the verified contents');
 }
 
 // A CLI uses the same output contract. Verify literal streams, empty output and non-zero status independently of the UI recording.
