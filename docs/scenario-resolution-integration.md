@@ -205,6 +205,7 @@ Each bound is a consumer contract's own, written from the design's `data/experie
   - admit a run when a view opens or a part is pressed
   - draw a step that isn’t a scenario of its scene’s feature, a caption the feature doesn’t write, or a clause the screen doesn’t show
   - serve the design’s simulated data, or draw what the backend can’t serve yet as a refusal
+  - open a project’s own address on any screen but this experience, draw Transform disabled or call it unavailable, or keep the experience behind a replay or capture host
   - alter a verified fixture, its expectation or the published circuit through a working copy
 - **run overlay** (`invocation-join`) never:
   - move the topology for a run
@@ -229,6 +230,8 @@ Assembly and Rules are views of Project code (`/circuit/agent?frontend=project&p
 
 Project code opens on the repository with Explorer visible with Transform as its primary command. When the agent returns the SEJ project, both trees remain available. Assembly at OA2 shows the same project's connected scenarios. The next command follows the revision in the editor, Assembly and the selected circuit.
 
+The address is this experience for every project. A project opened at `/circuit/agent?frontend=project&project=<id>` is drawn by the same views the replay plays (`resolution-view.js`), from the project's own reads: its imported files in Explorer, its source and Transform ready to press. The earlier IDE leaves the address in the same step (order of work, step 2). Remove its Files and GitHub tree, its board, and the board's notes that a revision has no saved assembly or that Transform is unavailable. Nothing reaches those views only through a replay or a capture host. Transform is never drawn disabled or called unavailable. If the engineer presses it before the agent's turn is served (step 3), the message names the need `agent`, as every need is drawn.
+
 - Transform, until the revision is transformed;
 - none, while a choice is left for the engineer;
 - Verify, once every action stands for a feature;
@@ -237,7 +240,7 @@ Project code opens on the repository with Explorer visible with Transform as its
 
 The assembly is drawn by `console-layout.js`. Each chip is `wideView` of the scenario's circuit, sized to its blueprint and placed by `estateGrid`. Each call is an arrow from a pin over the calling operation, along the lane above, into the callee's side, labelled by the operation and typed by the callee's request and product (need `assembly`). A call drawn dashed is declared but hasn't been run. A call a run went through is solid, with its count. A drafted chip says so on its line (`data/surface.json` `assembly.drafted`) until Publish declares it. Beneath stands one band (`assembly.band`): what is left for the engineer to decide, each a guide pressed to open it, or, when nothing is, that every step is accounted for and nothing is left unresolved (`assembly.bandNone`). The files, source and preview panes, and the panes under the board (Checks, SEJ, Change, Path, Receipt), stay where they are and do what they do. The board's own Expand (`wide`) gives a view the whole width, the bar above and the dock beside it. Every capture is taken that way.
 
-**Reason:** the owner, 2026-12-22: “I shouldn't see all these unresolved steps and meaningless circuits.” The review: “The integrated circuit assembly should be the default reveal when converting a project to SEJ.” And: “implementation granularity never determines architectural granularity.”
+**Reason:** the owner, 2026-12-22: “I shouldn't see all these unresolved steps and meaningless circuits.” The review: “The integrated circuit assembly should be the default reveal when converting a project to SEJ.” And: “implementation granularity never determines architectural granularity.” And, later the same day, on Project code opening the drawing project on the earlier IDE, its Transform disabled while the coverage gate held every beat from replays of the kept evidence: “There's no way I should be seeing this screen in project code (sfx-platform). Did it not integrate the experience contracts correctly??”
 
 ### 2. Every scenario is the canonical chip
 
@@ -763,7 +766,7 @@ This plan's coverage map names every scene of the design, with every chapter, be
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/scenario-resolution.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:f392d11e807d257149c8a5d4cf15c904e7737c25c54357015ed57cd1d0b72494`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:27ecaa6170f81b47545329e3ec408c1c90ed214b11ddb7aabcbbe9b2b25d942e`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -780,7 +783,7 @@ This plan's coverage map names every scene of the design, with every chapter, be
 | `sidefx-deterministic-scenario-resolution/transform`: Transform the project into scenario circuits | `ask` · `decide` · `see` | 19 | 0 | 5 |
 | `sidefx-deterministic-scenario-resolution/verify`: Verify circuits against fixtures and the original code | `verify` · `cases` · `rule` | 12 | 0 | 1 |
 
-**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` serves `repository-transformation` at `sha256:2ef3866b34b37e8b62eeb761314c28479ec59aa9a0d71e04cab2850859fb1b10`. Each of its 72 steps demonstrates a scenario in its scene’s feature. `transform` reads `data/features/transform-repository.v1.feature`, `verify` reads `data/features/verify-repository.v1.feature`, `publish` reads `data/features/publish-repository.v1.feature`, `execute` reads `data/features/execute-scenario-circuit.v1.feature`, `debug` reads `data/features/debug-scenario-circuit.v1.feature`. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` serves `repository-transformation` at `sha256:a4814b56637601ee7bcb966412da689ac20ebfbe7a91d9a0d0c77f1a5eed8424`. Each of its 72 steps demonstrates a scenario in its scene’s feature. `transform` reads `data/features/transform-repository.v1.feature`, `verify` reads `data/features/verify-repository.v1.feature`, `publish` reads `data/features/publish-repository.v1.feature`, `execute` reads `data/features/execute-scenario-circuit.v1.feature`, `debug` reads `data/features/debug-scenario-circuit.v1.feature`. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 
@@ -835,6 +838,8 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 1. **The governing documents** (step 1).
 2. **The contracts and the views, from the kept evidence.** The view bar, the contracts, the data, the assembly in `console-layout.js`, the canonical chip and its drill-down in `ide.js`, `resolution.js`, `resolution-view.js`, the camera and the stylesheet. Tests 1, 2, 4 and 5 pass.
 
+   In the same step the views take over Project code's own address for every project, from the project's own reads, and the earlier IDE leaves it (decision 1). Only the kept evidence stays behind the replay. The address never does.
+
    **This is the first thing the owner sees.** Answer everything from the kept evidence inside an inspection browser only, as sfx-platform's live-app inspection skill describes. Tell the owner as soon as it can be seen, with the address to open in both apps, and carry on. What they see first is `transform`, from the imported source to the executable files, their links and the assembly with every step accounted for. After that comes `verify`, every case run through its kernel.
 3. **The agent and its commands.** The transformation agent's turn for each verb, the models it binds, `propose-project-scenarios` as decision 4 says with `question.json` without its cap and its twin republished, and `publish-project-scenarios`. Test 3 passes.
 4. **The scenario reader and the page kernel.** Declared calls, binding by content, the unassigned kinds, the evidence by digest, each run's visits recorded with their parents, `run-scenario-circuit`, and each component's original lines (decisions 6, 8, 9, 10, 20 and 22).
@@ -858,6 +863,7 @@ The transformation runs on inference in two places: the competing responsibiliti
 
 **What failure looks like:**
 
+- Project code at a project's own address drawing anything but this experience: the earlier Files and GitHub tree, a board saying the revision has no saved assembly, or Transform disabled or called unavailable;
 - a step left unassigned after Transform, or a circuit drawn that isn't a named scenario of a feature or a member;
 - a press the engineer must make that the agent could: a binding, an admission, an acceptance one by one;
 - a choice brought back that a case could decide, or the same choice brought back twice;
@@ -882,7 +888,7 @@ The transformation runs on inference in two places: the competing responsibiliti
 
 Each is mended where it arose (the agent's loop, a rule, a contract, a reader, the layout) and the step run again.
 
-**Who:** the owner. You admit no run. Your walks use the kept evidence only.
+**Who:** the owner. You admit no run. Your walks play the scenes from the kept evidence, and they also open Project code at a real project's own address, as a person does, to see the experience there with Transform ready to press. Opening a view admits no run.
 
 ## Done
 
@@ -891,6 +897,7 @@ Each is mended where it arose (the agent's loop, a rule, a contract, a reader, t
 Every item below holds:
 
 - Everything in [Everything the design draws](#everything-the-design-draws) is drawn, in both apps and both themes, from real reads.
+- Every project opened at Project code's own address opens on this experience, with Transform ready to press. The earlier IDE is gone from that address. A replay or capture drawn from the kept evidence proves the views. It never proves the address.
 - The coverage gate (`node tools/coverage/coverage.mjs scenario-resolution`) finds every item of this plan's map evidenced: every beat of every scene held with its hooks found, every capture shot with its console clean and nothing admitted, every panel, every provider under its kernel, every contract and the stylesheet.
 - The shared IDE still works and its tests cover the new workflow.
 - Tests 1 to 5 pass.
