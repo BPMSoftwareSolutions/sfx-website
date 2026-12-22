@@ -203,7 +203,9 @@
    "replaces": [],
    "beats": [
     "execute#run/execute",
-    "execute#run/execute-providers"
+    "execute#run/execute-providers",
+    "execute#run/reopen-drawing",
+    "execute#drill/execute-during-drag"
    ]
   },
   {
@@ -248,13 +250,14 @@
   },
   {
    "id": "execute",
-   "title": "Executing a published feature runs its scenario circuit through the kernel each provider’s binding names (Node, the page kernel or another) with nothing mocked: every call through a declared connection, every visit kept with the call it came through and what it answered, and the steps each kernel ran",
+   "title": "Execute the published scenario through the kernels its bindings name with nothing mocked. Capture the application state or the command, standard output, standard error and exit code for that invocation. Match it to the revision, circuit, input and responsible visits. Display it beside the circuit. If the output cannot be confirmed, say so and withhold success.",
    "for": "sfx-platform",
    "by": [
     "run-scenario-circuit"
    ],
    "beats": [
     "execute#run/execute",
+    "execute#run/reopen-drawing",
     "execute#drill/trace-collect",
     "execute#drill/execute-during-drag"
    ]

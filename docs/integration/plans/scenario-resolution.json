@@ -54,6 +54,7 @@
     "acts",
     "inference",
     "taken",
+    "source-review",
     "scene",
     "surface",
     "look",
@@ -313,12 +314,30 @@
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
    "count": "/features",
-   "form": "code"
+   "form": "word"
   },
   "transform-scenarios": {
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
    "count": "/features/0/feature/scenarios",
+   "form": "word"
+  },
+  "verify-scenarios": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "count": "/features/1/feature/scenarios",
+   "form": "word"
+  },
+  "publish-scenarios": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "count": "/features/2/feature/scenarios",
+   "form": "word"
+  },
+  "execute-scenarios": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "count": "/features/3/feature/scenarios",
    "form": "word"
   },
   "consumers": {

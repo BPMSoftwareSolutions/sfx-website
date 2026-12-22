@@ -22,8 +22,8 @@
   },
   {
    "id": "execute",
-   "title": "Execute the scenario circuits through their kernels",
-   "intent": "A published feature runs as its circuit: every provider is realized by the kernel its binding names, with nothing mocked, every call goes through a declared connection, and the run is followed from what starts it to the features it consumes, down to the steps each kernel ran.",
+   "title": "Execute and inspect the application or terminal",
+   "intent": "Run the published scenario through its bound kernels on the engineer’s input. Keep the resulting application or terminal beside the circuit, with the same input, output and provider visits. The engineer can see what the user received, including a refusal or failure.",
    "scene": "execute"
   }
  ]

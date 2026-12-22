@@ -91,6 +91,21 @@ export function bundle() {
   // The assembly's members, and the runs the assembly review kept for it, read where the review keeps them, by their bytes.
   const asm = doc('assembly', 'data/assembly.json'), traces = pinned(asm.runs.file, asm.runs.bytes).traces;
   hold(ajv, `${ID('assembly')}#/$defs/traces`, traces, asm.runs.file);
+  const output = doc('run-output', 'data/run-output.json');
+  const digest = (/** @type {string} */ value) => 'sha256:' + crypto.createHash('sha256').update(value).digest('hex');
+  for (const t of traces) {
+    const matches = output.records.filter((/** @type {any} */ r) => r.run === t.test && r.revision === t.revision);
+    const r = matches[0], root = t.visits.find((/** @type {any} */ v) => !v.parent);
+    if (matches.length !== 1 || r.root !== root.id || r.circuit !== root.chip || r.outcome !== root.result ||
+        r.trace !== digest(JSON.stringify(t))) throw Error(`No unique output for ${t.test} and its recorded visits`);
+    if (r.kind === 'ui' && digest(r.ui.svg) !== r.input.drawing) throw Error(`Wrong drawing for ${t.test}`);
+    if (r.file && (!t.visits.some((/** @type {any} */ v) => v.id === r.file.visit && v.digest === r.file.digest) ||
+        digest(r.file.text) !== r.file.digest)) throw Error(`Wrong readback for ${t.test}`);
+    if (r.reopened && (!r.file || !t.visits.some((/** @type {any} */ v) => v.id !== r.file.visit && v.digest === r.file.digest) ||
+        r.ui.selection !== r.reopened.selection || JSON.stringify(r.ui.items) !== JSON.stringify(r.reopened.items)))
+      throw Error(`The restored application does not match the verified file for ${t.test}`);
+  }
+  if (output.records.length !== traces.length) throw Error('Unmatched invocation output');
   for (const t of traces) if (!obligations.cases.some((/** @type {any} */ c) => c.id === t.test)) throw new Error(`${asm.runs.file} runs ${t.test}, which no case declares`);
   for (const m of asm.members) if (!obligations.obligations.some((/** @type {any} */ o) => o.id === m)) throw new Error(`data/assembly.json names ${m}, which no obligation declares`);
   /** @type {Record<string, any>} */ const taken = {}, edits = {};
@@ -154,7 +169,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, review: { ...review, origins }, featureFiles: sources, ...views,
+    cm, languages, code, output, review: { ...review, origins }, featureFiles: sources, ...views,
   };
 }
 

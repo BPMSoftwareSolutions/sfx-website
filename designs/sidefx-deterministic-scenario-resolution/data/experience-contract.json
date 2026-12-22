@@ -5,12 +5,12 @@
   "id": "repository-transformation",
   "title": "Transform, verify, publish and execute a repository’s canonical features",
   "consumer": "An engineer",
-  "goal": "My AI agent transforms an entire repository of code into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures; I publish them to cloud storage, and they execute through the kernels, with very little friction: no unresolved steps and no meaningless circuits.",
+  "goal": "My AI agent transforms an entire repository of code into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures; I publish them to cloud storage, and they execute through the kernels with the application or terminal output of that exact run beside the circuit, with very little friction: no unresolved steps and no meaningless circuits.",
   "surface": "Project code, the coding agent’s IDE for a project: its Assembly and Rules views, with the agent beside them",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "Project code opens on the transformed project: its canonical features as chips, each scenario a monotonic circuit traced to the consumers of its outcome, each fixture’s result on it, every step accounted for, and nothing unresolved or meaningless drawn. The next verb is one press away.",
+    "says": "Project code opens on the transformed project: its canonical features as chips, each scenario a monotonic circuit traced to the consumers of its outcome, each fixture’s result on it, every step accounted for, and nothing unresolved or meaningless drawn. The next verb is one press away. During execution the engineer sees the application or terminal output beside the circuit and can follow it back to its provider.",
     "by": [
      "console-layout-js",
      "ide-js",
@@ -883,11 +883,11 @@
    "scene": "execute",
    "feature": {
     "id": "execute-scenario-circuit.v1",
-    "title": "Execute a published scenario circuit through its kernels",
+    "title": "Execute a published scenario circuit and inspect the result in the project’s own interface",
     "story": {
      "as": "an engineer",
-     "want": "to execute a published scenario circuit on my own input through its kernels",
-     "soThat": "I see the actual outcome and effects of that run, never an earlier replay standing in for it."
+     "want": "to run a published circuit through its kernels on my input and inspect what the user sees beside the circuit",
+     "soThat": "I can compare the promised outcome with the application’s actual response and follow it back to the responsible provider."
     },
     "input": {
      "contract": "scenario-run-request.v1",
@@ -912,18 +912,18 @@
     },
     "event": {
      "id": "scenario-run-requested",
-     "responsibility": "Run the published circuit on the engineer’s input through the kernel each provider’s binding names, and keep every visit."
+     "responsibility": "Run the published circuit on the engineer’s input through the bound kernels and show the resulting application or terminal beside the circuit."
     },
     "outcomes": [
      {
       "id": "EXECUTED",
       "classification": "success",
-      "says": "The circuit ran on the engineer’s input through the kernels its bindings name and reached one of its declared outcomes, with every visit kept."
+      "says": "The declared outcome reached the consumer and the engineer can inspect what this invocation displayed in the application or terminal."
      },
      {
       "id": "UNEXECUTED",
       "classification": "failure",
-      "says": "No kernel a binding names could run a provider: nothing runs, and nothing stands in for the run."
+      "says": "The circuit could not run or its user-facing output could not be confirmed. Show the reason and withhold confirmation."
      }
     ],
     "providers": [
@@ -932,24 +932,32 @@
       "id": "run-scenario-circuit",
       "kind": "platform",
       "spec": null,
-      "says": "Run a published scenario circuit through the kernel each provider’s binding names, and keep every visit."
+      "says": "Run every provider through its bound kernel and retain each visit and the application or terminal output from this invocation."
+     },
+     {
+      "step": "display",
+      "id": "invocation-join",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show the user-facing output beside its circuit, linked to the run, revision, input and responsible visits."
      }
     ],
     "scenarios": [
      {
       "id": "execute",
-      "title": "Execute Save",
+      "title": "Inspect what the editor saved",
       "given": [
-       "the drawing is ready to save"
+       "the editor shows four items with the rectangle selected"
       ],
       "when": [
-       "the engineer executes Save"
+       "the scenario runner executes Save"
       ],
       "then": [
-       "the scenario runner invokes the published circuit on the current drawing"
+       "the run overlay shows the saved drawing beside its circuit"
       ],
       "providers": [
-       "run-scenario-circuit"
+       "run-scenario-circuit",
+       "invocation-join"
       ]
      },
      {
@@ -985,6 +993,23 @@
       "providers": [
        "read-project-file",
        "harness"
+      ]
+     },
+     {
+      "id": "reopen-drawing",
+      "title": "Inspect the drawing restored from the saved file",
+      "given": [
+       "the saved file is ready to inspect"
+      ],
+      "when": [
+       "the file reader returns the saved bytes"
+      ],
+      "then": [
+       "the page provider restores all four items and the selection"
+      ],
+      "providers": [
+       "read-project-file",
+       "embody"
       ]
      },
      {
@@ -1058,16 +1083,17 @@
       "id": "execute-during-drag",
       "title": "Refuse a save during a drag",
       "given": [
-       "a drag is still active"
+       "the engineer is dragging the rectangle"
       ],
       "when": [
        "the engineer executes Save"
       ],
       "then": [
-       "Capture declines before any file operation runs"
+       "Capture refuses and the run overlay shows the active drag with no file access"
       ],
       "providers": [
-       "capture-drawing"
+       "capture-drawing",
+       "invocation-join"
       ]
      },
      {
@@ -1089,7 +1115,7 @@
     ],
     "levels": [],
     "outcomeContract": "repository-transformation-result.v1",
-    "purpose": "The engineer selects a published circuit, supplies its input and executes it. The SEJ runs through the kernel each provider’s binding names, every visit is kept, and the results reach the consumers of the outcome. A case that must fail ends at the failure outcome the circuit declares."
+    "purpose": "The transformed project determines the interface. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed."
    }
   }
  ],
@@ -1568,12 +1594,14 @@
     "sej-source"
    ],
    "produces": [
-    "scenario-run.v1"
+    "scenario-run.v1",
+    "run-output.v1"
    ],
    "serves": [
     "execute",
     "execute-providers",
     "flow",
+    "reopen-drawing",
     "trace-collect",
     "inspect-kernel",
     "execute-during-drag"
@@ -1586,13 +1614,16 @@
    ],
    "then": [
     "each provider is realized by the kernel its binding names: Node, the page kernel or another",
-    "every visit is kept with the call it came through and what it answered, beside the steps each kernel ran"
+    "every visit is kept with the call it came through and what it answered, beside the steps each kernel ran",
+    "the run carries the project’s user-facing response with the revision, circuit, supplied input, root visit and invocation identity",
+    "a UI run supplies the rendered application state and any returned artifact, a CLI run supplies the actual command, standard output, standard error and exit status"
    ],
    "never": [
     "mock a provider in an execution",
     "run a step on a kernel its binding doesn’t name",
     "let a fixture’s verdict, a replayed run or a publication record stand in for the new run",
-    "report a missing binding, an unanswered call or a stopped run as success"
+    "report a missing binding, an unanswered call or a stopped run as success",
+    "substitute a successful trace for evidence of what the user received"
    ],
    "proven": {
     "by": "fixtures",
@@ -1775,7 +1806,8 @@
    "side": "micro-frontend",
    "consumes": [
     "scenario-run.v1",
-    "project-assembly.v1"
+    "project-assembly.v1",
+    "run-output.v1"
    ],
    "produces": [
     "repository-transformation-result.v1"
@@ -1784,6 +1816,7 @@
     "execute",
     "execute-providers",
     "flow",
+    "reopen-drawing",
     "inspect-save",
     "inspect-capture",
     "trace-collect",
@@ -1792,21 +1825,25 @@
     "saved"
    ],
    "given": [
-    "a feature’s run, executed through its kernels"
+    "a feature’s run, executed through its kernels",
+    "the output produced by the same invocation at the transformed project’s interface"
    ],
    "when": [
     "the engineer follows it"
    ],
    "then": [
     "each visit lights the chip it reached, on the same topology",
-    "each visit is held to the call it came through"
+    "each visit is held to the call it came through",
+    "the application state or terminal response remains beside its circuit as the engineer follows calls",
+    "a refusal or error shows the user-visible state and preserves the reason, including any effect that did not occur"
    ],
    "never": [
-    "move the topology for a run"
+    "move the topology for a run",
+    "keep an earlier output when the active run changes or present a missing output as confirmed"
    ],
    "proven": {
     "by": "render",
-    "says": "Its data-driven test overlays each recorded run and holds every visit to a declared call."
+    "says": "Match the rendered UI or terminal response to the selected run and original input. Follow the result back to the supplying visit. Reopen verified output and check the state the user gets."
    }
   }
  ],
