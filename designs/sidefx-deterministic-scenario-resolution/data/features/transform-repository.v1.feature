@@ -49,8 +49,8 @@ Feature: Transform, verify, publish and execute a repository’s canonical featu
   @scenario:infer @providers:inference-model,resolve-scenario-obligation
   Scenario: Explain a new behavior
     Given no feature explains a behavior
-    When the inference model proposes alternatives
-    Then the resolver keeps the one the cases support
+    When the inference model proposes alternatives and justifies a default
+    Then the resolver confirms the choice against every case
 
   @scenario:account-for-steps @providers:bind-feature-obligation
   Scenario: Account for every step
@@ -91,7 +91,7 @@ Feature: Transform, verify, publish and execute a repository’s canonical featu
   @scenario:inspect-move @providers:resolve-scenario-obligation
   Scenario: Explain Move right
     Given the agent has proposed two explanations
-    When the resolver tests both explanations for Move right
+    When the resolver tests the recommended nudge against alignment
     Then only a single step fits the evidence
 
   @scenario:distinguish-move @providers:resolve-scenario-obligation

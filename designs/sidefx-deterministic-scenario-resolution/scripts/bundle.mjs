@@ -84,6 +84,10 @@ export function bundle() {
   // The first upstream contract: the service every scene is a view of, and the canonical feature its captions speak for.
   const { experience, source } = readExperience(DESIGN);
   hold(ajv, CM('experience-contract'), experience, 'data/experience-contract.json');
+  const model = experience.consumers.find((/** @type {any} */ c) => c.id === inference.by);
+  if (model?.kind !== 'model' || !model.produces.includes(inference.contract)) throw new Error(`${inference.by} must produce ${inference.contract}`);
+  if (new Set(inference.inferences.map((/** @type {any} */ x) => x.action)).size !== inference.inferences.length) throw new Error('Expected one recommendation per action');
+  for (const x of inference.inferences) if (!x.candidates.includes(x.default)) throw new Error(`${x.action}: the proposed default must be a candidate`);
   // The assembly's members, and the runs the assembly review kept for it, read where the review keeps them, by their bytes.
   const asm = doc('assembly', 'data/assembly.json'), traces = pinned(asm.runs.file, asm.runs.bytes).traces;
   hold(ajv, `${ID('assembly')}#/$defs/traces`, traces, asm.runs.file);

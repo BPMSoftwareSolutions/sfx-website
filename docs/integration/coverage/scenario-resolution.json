@@ -14,11 +14,12 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 4,
-      "digest": "sha256:0ebe8b6c4b02a601886115a0ce94931de6614f9faafd6847b293b69d62bd01fb",
+      "digest": "sha256:9acc2dc4eee6b0c28fb5ea1e5f712385ec3802118ce0b63939d87e29c7e9427b",
       "experience": {
         "service": "repository-transformation",
         "feature": "transform-repository.v1",
-        "digest": "sha256:3ce8a15e57a8216f6c0c224255e2034afc08ced7603c4fe463f6c63beb7e798b",
+        "source": "data/features/transform-repository.v1.feature",
+        "digest": "sha256:6539416f270a240ca537372a043f7c502e29719d1b892ac68015ace5d534a952",
         "scenarios": [
           "transform",
           "read-behavior",
@@ -137,6 +138,10 @@
                 "scenario": "execute",
                 "subjects": [
                   "ide.save-drawing"
+                ],
+                "caption": "Given the drawing is ready to save\nWhen the engineer executes Save\nThen the scenario runner invokes the published circuit on the current drawing",
+                "providers": [
+                  "run-scenario-circuit"
                 ]
               }
             },
@@ -153,6 +158,12 @@
                   "drawing.capture-drawing",
                   "project.read-file",
                   "project.write-file"
+                ],
+                "caption": "Given Save needs the current drawing\nWhen Capture returns the drawing from the page kernel\nThen the file reader and file writer run on Node",
+                "providers": [
+                  "capture-drawing",
+                  "read-project-file",
+                  "write-project-file"
                 ]
               }
             },
@@ -168,6 +179,11 @@
                 "subjects": [
                   "ide.save-drawing",
                   "project.read-file"
+                ],
+                "caption": "Given Save has written the drawing\nWhen the file reader returns the stored bytes\nThen Save’s comparison confirms that they match the original",
+                "providers": [
+                  "read-project-file",
+                  "harness"
                 ]
               }
             }
@@ -189,6 +205,11 @@
                 "scenario": "inspect-save",
                 "subjects": [
                   "ide.save-drawing"
+                ],
+                "caption": "Given the drawing has been saved\nWhen the engineer opens the Save circuit\nThen the file reader runs before and after the file writer",
+                "providers": [
+                  "read-project-file",
+                  "write-project-file"
                 ]
               }
             },
@@ -204,6 +225,10 @@
                 "subjects": [
                   "ide.save-drawing",
                   "drawing.capture-drawing"
+                ],
+                "caption": "Given the drawing contains several items\nWhen the engineer follows the call to Capture\nThen the result shows the drawing’s rows in order",
+                "providers": [
+                  "capture-drawing"
                 ]
               }
             },
@@ -218,6 +243,10 @@
                 "scenario": "trace-collect",
                 "subjects": [
                   "drawing.capture-drawing"
+                ],
+                "caption": "Given Capture needs the drawing’s rows\nWhen the page provider collects the rows\nThen the steps it ran light up in the project code",
+                "providers": [
+                  "embody"
                 ]
               }
             },
@@ -232,6 +261,10 @@
                 "scenario": "inspect-kernel",
                 "subjects": [
                   "drawing.capture-drawing"
+                ],
+                "caption": "Given the page kernel ran a step in Collect\nWhen the engineer inspects its expression\nThen the page provider appears beside the kernel that ran it",
+                "providers": [
+                  "embody"
                 ]
               }
             },
@@ -248,6 +281,10 @@
                 "subjects": [
                   "ide.save-drawing",
                   "drawing.capture-drawing"
+                ],
+                "caption": "Given a drag is still active\nWhen the engineer executes Save\nThen Capture declines before any file operation runs",
+                "providers": [
+                  "capture-drawing"
                 ]
               }
             },
@@ -260,7 +297,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "saved",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given the run has recorded each call\nWhen the engineer opens the comparison\nThen the run overlay shows how many visits the engineer avoided tracing",
+                "providers": [
+                  "invocation-join"
+                ]
               }
             }
           ]
@@ -289,7 +330,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "publish",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given every required fixture has passed\nWhen the engineer approves the pattern once\nThen the publisher includes every verified feature",
+                "providers": [
+                  "publish-project-scenarios"
+                ]
               }
             },
             {
@@ -300,7 +345,12 @@
               "sej": 0,
               "serves": {
                 "scenario": "persist-features",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given the engineer has approved publication\nWhen the catalogue declares the features\nThen the publisher stores them and their circuits in cloud storage by digest",
+                "providers": [
+                  "declare-feature-obligation",
+                  "publish-project-scenarios"
+                ]
               }
             },
             {
@@ -312,7 +362,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "inspect-publication",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given the revision has been published\nWhen the engineer opens the publisher’s record\nThen each circuit shows its digest and storage location",
+                "providers": [
+                  "publish-project-scenarios"
+                ]
               }
             },
             {
@@ -327,6 +381,10 @@
                 "scenario": "inspect-spec",
                 "subjects": [
                   "drawing.drag-item"
+                ],
+                "caption": "Given an inferred drag feature is now declared\nWhen the engineer opens its catalogue entry\nThen the specification shows the drag scenario in Gherkin",
+                "providers": [
+                  "declare-feature-obligation"
                 ]
               }
             }
@@ -348,6 +406,11 @@
                 "subjects": [
                   "drawing.restyle-selected-item",
                   "editor.start-editor"
+                ],
+                "caption": "Given a new revision moves the same code\nWhen the binding service follows the code\nThen the verifier checks the new revision again",
+                "providers": [
+                  "bind-feature-obligation",
+                  "verify-scenario"
                 ]
               }
             },
@@ -360,7 +423,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "compare-bindings",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given the same code has moved\nWhen the scenario reader compares the digests\nThen only the binding digest has changed",
+                "providers": [
+                  "scenarios-js"
+                ]
               }
             },
             {
@@ -375,6 +442,10 @@
                 "scenario": "follow-apply",
                 "subjects": [
                   "drawing.restyle-selected-item"
+                ],
+                "caption": "Given the steps behind Apply have moved\nWhen the engineer opens that operation\nThen the scenario reader locates those steps in their new location",
+                "providers": [
+                  "scenarios-js"
                 ]
               }
             },
@@ -387,7 +458,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "publish-binding",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given all verified circuits remain unchanged\nWhen the engineer publishes the new revision\nThen the publisher stores only the new binding",
+                "providers": [
+                  "publish-project-scenarios"
+                ]
               }
             },
             {
@@ -399,7 +474,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "publish-savings",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given the new binding has been published\nWhen the engineer opens the comparison\nThen the publisher’s record shows how much work the agent handled",
+                "providers": [
+                  "publish-project-scenarios"
+                ]
               }
             }
           ]
@@ -412,7 +491,7 @@
       "title": "Transform the project into scenario circuits",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:b2a7863f3671992d9d1d846a8557dce4f89173d482d543e4f1260c7e700bcf52",
+      "digest": "sha256:e4a49b9ae1df92135438697d979323df2440f038a9cdf1769f3340a83bef6b98",
       "chapters": [
         {
           "id": "ask",
@@ -428,7 +507,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "transform",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given the engineer has selected a repository revision\nWhen the engineer asks for a transformation\nThen the SideFX agent starts with the entire repository",
+                "providers": [
+                  "transformation-agent"
+                ]
               }
             },
             {
@@ -439,7 +522,12 @@
               "sej": 0,
               "serves": {
                 "scenario": "read-behavior",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given the selected revision is ready\nWhen the code reader finds each public behavior\nThen the page kernel records what it does",
+                "providers": [
+                  "read-code-into-circuit",
+                  "node-page"
+                ]
               }
             },
             {
@@ -450,7 +538,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "decompose",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given several behaviors share a function\nWhen scenario discovery separates the responsibilities\nThen each circuit runs forward to one outcome",
+                "providers": [
+                  "propose-project-scenarios"
+                ]
               }
             },
             {
@@ -467,6 +559,11 @@
                   "drawing.drag-item",
                   "drawing.open-drawing",
                   "editor.start-editor"
+                ],
+                "caption": "Given no feature explains a behavior\nWhen the inference model proposes alternatives and justifies a default\nThen the resolver confirms the choice against every case",
+                "providers": [
+                  "inference-model",
+                  "resolve-scenario-obligation"
                 ]
               }
             },
@@ -482,6 +579,10 @@
                   "drawing.drag-item",
                   "drawing.open-drawing",
                   "editor.start-editor"
+                ],
+                "caption": "Given each responsibility has a name\nWhen the binding service connects operations to code\nThen every step belongs to a feature",
+                "providers": [
+                  "bind-feature-obligation"
                 ]
               }
             },
@@ -496,6 +597,11 @@
                 "subjects": [
                   "drawing.add-one-selected-item",
                   "drawing.add-one-container"
+                ],
+                "caption": "Given two features fit the same behavior\nWhen the resolver finds no case that distinguishes them\nThen the SideFX agent asks the engineer to decide",
+                "providers": [
+                  "resolve-scenario-obligation",
+                  "transformation-agent"
                 ]
               }
             }
@@ -518,6 +624,10 @@
                 "subjects": [
                   "drawing.add-one-selected-item",
                   "drawing.add-one-container"
+                ],
+                "caption": "Given the Container button fits two features\nWhen the resolver compares the evidence\nThen adding an item and making a group both fit",
+                "providers": [
+                  "resolve-scenario-obligation"
                 ]
               }
             },
@@ -532,6 +642,10 @@
                 "scenario": "choose-container",
                 "subjects": [
                   "drawing.add-one-container"
+                ],
+                "caption": "Given the evidence supports either choice\nWhen the engineer chooses to make a group\nThen the identity service keeps that choice while the evidence holds",
+                "providers": [
+                  "retain-scenario-identity"
                 ]
               }
             }
@@ -551,7 +665,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "inspect-assembly",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given every behavior has a feature\nWhen the engineer opens the assembly\nThen each call connects a provider to its consumer",
+                "providers": [
+                  "console-layout-js"
+                ]
               }
             },
             {
@@ -565,6 +683,10 @@
                 "scenario": "inspect-drag",
                 "subjects": [
                   "drawing.drag-item"
+                ],
+                "caption": "Given a drag spans five functions\nWhen the engineer opens the circuit view\nThen one feature connects all five functions",
+                "providers": [
+                  "ide-js"
                 ]
               }
             },
@@ -580,6 +702,10 @@
                 "scenario": "inspect-move",
                 "subjects": [
                   "drawing.move-selected-item"
+                ],
+                "caption": "Given the agent has proposed two explanations\nWhen the resolver tests the recommended nudge against alignment\nThen only a single step fits the evidence",
+                "providers": [
+                  "resolve-scenario-obligation"
                 ]
               }
             },
@@ -596,6 +722,10 @@
                 "subjects": [
                   "drawing.move-selected-item",
                   "drawing.align-selected-right"
+                ],
+                "caption": "Given the item has room on its right\nWhen the resolver checks the observed move\nThen the item stops one step closer to the edge",
+                "providers": [
+                  "resolve-scenario-obligation"
                 ]
               }
             },
@@ -608,7 +738,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "transform-savings",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given every step now serves a feature\nWhen the engineer opens the comparison\nThen the assembly shows how many decisions the agent handled",
+                "providers": [
+                  "console-layout-js"
+                ]
               }
             }
           ]
@@ -637,7 +771,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "verify",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given the whole repository has been transformed\nWhen the engineer requests verification\nThen the verifier runs each fixture through its bound kernel",
+                "providers": [
+                  "verify-scenario"
+                ]
               }
             },
             {
@@ -648,7 +786,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "check-outcomes",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given all fixtures have finished running\nWhen the verifier checks the results\nThen only cases that reached their declared outcome pass",
+                "providers": [
+                  "verify-scenario"
+                ]
               }
             }
           ]
@@ -669,6 +811,11 @@
                 "scenario": "verify-drag",
                 "subjects": [
                   "drawing.drag-item"
+                ],
+                "caption": "Given the drag feature has several cases\nWhen the verifier runs them through the page kernel\nThen each result appears on the drag circuit",
+                "providers": [
+                  "verify-scenario",
+                  "node-page"
                 ]
               }
             },
@@ -683,6 +830,10 @@
                 "scenario": "drop-in-group",
                 "subjects": [
                   "drawing.drag-item"
+                ],
+                "caption": "Given an item is being dragged\nWhen the page provider drops it on a group\nThen the item ends up inside that group",
+                "providers": [
+                  "embody"
                 ]
               }
             },
@@ -698,6 +849,11 @@
                 "scenario": "verify-mismatch",
                 "subjects": [
                   "ide.save-drawing"
+                ],
+                "caption": "Given the file store acknowledged the write\nWhen the file reader returns different bytes\nThen Save’s comparison reports an unverified file",
+                "providers": [
+                  "read-project-file",
+                  "harness"
                 ]
               }
             }
@@ -718,7 +874,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "rules",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given one candidate still lacks evidence\nWhen the resolver reverses the declaration order\nThen the missing evidence still prevents a unique match",
+                "providers": [
+                  "resolve-scenario-obligation"
+                ]
               }
             },
             {
@@ -730,7 +890,11 @@
               "sej": 0,
               "serves": {
                 "scenario": "verify-savings",
-                "subjects": []
+                "subjects": [],
+                "caption": "Given the agent has run the fixtures\nWhen the engineer opens the comparison\nThen the verifier’s recorded checks show the manual work avoided",
+                "providers": [
+                  "verify-scenario"
+                ]
               }
             }
           ]
@@ -1334,7 +1498,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "inference",
-        "digest": "sha256:5a6b7ae3136382bccc273e17c9119e29f736a189b3d23e7ea2da96ae776decba"
+        "digest": "sha256:17b0a015f5b871e2a56b7d8401150e54e8981cef5528343094253e10320f2a18"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -1439,7 +1603,9 @@
       "carried"
     ],
     "served": [
-      "reference"
+      "reference",
+      "caption",
+      "providers"
     ],
     "kernels": [
       "recorded",

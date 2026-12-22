@@ -49,7 +49,6 @@
    "want": "my AI agent to transform an entire repository of code into canonical features and monotonic scenario circuits, verify them with computational fixtures, publish them to cloud storage and execute them through the kernels",
    "soThat": "the whole repository is understood, proven and kept, with very little friction, and I never see unresolved steps or meaningless circuits."
   },
-  "purpose": "The SideFX agent accounts for every behavior and code step. Each scenario runs forward from its input through its providers to one declared outcome. Computational fixtures verify the results and the handoffs to downstream consumers. One approval publishes the canonical features and their circuits to cloud storage. Each execution runs the published circuit on a new input through the kernels named by its bindings.",
   "input": {
    "contract": "repository-transformation-request.v1",
    "fields": [
@@ -83,7 +82,6 @@
    "id": "repository-transformation-requested",
    "responsibility": "Transform every behavior of the repository into scenarios of canonical features, verify each through its kernel on its fixtures, publish them on the engineer’s approval, and execute them through their kernels."
   },
-  "outcomeContract": "repository-transformation-result.v1",
   "outcomes": [
    {
     "id": "PUBLISHED",
@@ -103,46 +101,53 @@
   ],
   "providers": [
    {
-    "id": "read-code-into-circuit",
     "step": "read",
-    "says": "Read the code into SEJ by rule: every circuit, step and public behavior.",
-    "kind": "capability"
+    "id": "read-code-into-circuit",
+    "kind": "capability",
+    "spec": null,
+    "says": "Read the code into SEJ by rule: every circuit, step and public behavior."
    },
    {
-    "id": "propose-project-scenarios",
     "step": "decompose",
-    "says": "Write the scenarios document from the rule’s answers, every step accounted for, and send what no declaration explains to inference.",
-    "kind": "capability"
+    "id": "propose-project-scenarios",
+    "kind": "capability",
+    "spec": null,
+    "says": "Write the scenarios document from the rule’s answers, every step accounted for, and send what no declaration explains to inference."
    },
    {
-    "id": "resolve-scenario-obligation",
     "step": "decide",
-    "says": "Decide by rule which declared or inferred feature each behavior serves.",
-    "kind": "capability"
+    "id": "resolve-scenario-obligation",
+    "kind": "capability",
+    "spec": null,
+    "says": "Decide by rule which declared or inferred feature each behavior serves."
    },
    {
-    "id": "verify-scenario",
     "step": "verify",
-    "says": "Run each scenario’s fixtures through its kernel to the outcome it declares.",
-    "kind": "platform"
+    "id": "verify-scenario",
+    "kind": "platform",
+    "spec": null,
+    "says": "Run each scenario’s fixtures through its kernel to the outcome it declares."
    },
    {
-    "id": "declare-feature-obligation",
     "step": "declare",
-    "says": "Declare each feature the engineer publishes, through the catalogue’s authoring.",
-    "kind": "capability"
+    "id": "declare-feature-obligation",
+    "kind": "capability",
+    "spec": null,
+    "says": "Declare each feature the engineer publishes, through the catalogue’s authoring."
    },
    {
-    "id": "publish-project-scenarios",
     "step": "publish",
-    "says": "Persist the canonical features and their scenario circuits in cloud storage, each by its digest.",
-    "kind": "capability"
+    "id": "publish-project-scenarios",
+    "kind": "capability",
+    "spec": null,
+    "says": "Persist the canonical features and their scenario circuits in cloud storage, each by its digest."
    },
    {
-    "id": "run-scenario-circuit",
     "step": "execute",
-    "says": "Run a published scenario circuit through the kernel each provider’s binding names, and keep every visit.",
-    "kind": "platform"
+    "id": "run-scenario-circuit",
+    "kind": "platform",
+    "spec": null,
+    "says": "Run a published scenario circuit through the kernel each provider’s binding names, and keep every visit."
    }
   ],
   "scenarios": [
@@ -202,10 +207,10 @@
      "no feature explains a behavior"
     ],
     "when": [
-     "the inference model proposes alternatives"
+     "the inference model proposes alternatives and justifies a default"
     ],
     "then": [
-     "the resolver keeps the one the cases support"
+     "the resolver confirms the choice against every case"
     ],
     "providers": [
      "inference-model",
@@ -316,7 +321,7 @@
      "the agent has proposed two explanations"
     ],
     "when": [
-     "the resolver tests both explanations for Move right"
+     "the resolver tests the recommended nudge against alignment"
     ],
     "then": [
      "only a single step fits the evidence"
@@ -766,7 +771,9 @@
     ]
    }
   ],
-  "levels": []
+  "levels": [],
+  "outcomeContract": "repository-transformation-result.v1",
+  "purpose": "The SideFX agent accounts for every behavior and code step. Each scenario runs forward from its input through its providers to one declared outcome. Computational fixtures verify the results and the handoffs to downstream consumers. One approval publishes the canonical features and their circuits to cloud storage. Each execution runs the published circuit on a new input through the kernels named by its bindings."
  },
  "consumers": [
   {
@@ -802,7 +809,8 @@
    ],
    "then": [
     "it calls the catalogue’s capabilities in order and hands back every behavior as a verified scenario of a canonical feature",
-    "only a choice no case can decide comes back to the engineer"
+    "only a choice no case can decide comes back to the engineer",
+    "check each proposed default against the evidence and the resolver’s independent result before drafting it"
    ],
    "never": [
     "publish or declare anything without the engineer’s approval of the pattern",
@@ -835,24 +843,26 @@
     "distinguish-move"
    ],
    "given": [
-    "a behavior no declared feature explains, with its observed effects and its source"
+    "a behavior no declared feature explains, its source circuit and the current revision’s observations"
    ],
    "when": [
-    "the agent asks what responsibilities it could be fulfilling"
+    "the agent asks for competing responsibilities and a recommended default"
    ],
    "then": [
-    "each candidate is a feature obligation in six facets, with the case that tells the candidates apart",
-    "every candidate is held to the obligation contract in the agent loop before the rule sees it"
+    "propose at least two distinct candidate obligations in six facets with distinguishing computational fixtures",
+    "choose one candidate as the default and give a short explanation grounded in the code and observed effects",
+    "state every candidate’s predicted effect for each case beside the observed effect, including cases that cannot distinguish the candidates",
+    "show a case for each alternative where the default predicts the observation and the alternative does not"
    ],
    "never": [
-    "decide which candidate holds: the rule decides",
+    "leave the default to the resolver, use candidate order or confidence as evidence, or authorize its own choice",
     "declare, admit or publish anything",
     "see a classified value before it’s redacted",
     "cap the candidates or the scenarios"
    ],
    "proven": {
     "by": "loop",
-    "says": "Each candidate is held to the obligation contract and declined with why when it can’t be held; the rule tries the ones that hold."
+    "says": "The agent checks scenario-inference.v1 against the source, revision and observed cases. The resolver independently tests every candidate in either order. An unsupported recommendation returns to the model for correction and cannot be drafted."
    }
   },
   {
@@ -989,7 +999,8 @@
    ],
    "then": [
     "the scenarios document is written from the rule’s answers, every step accounted for by the operation it serves",
-    "a behavior no declaration explains goes to inference, and is never left unresolved"
+    "a behavior no declaration explains goes to inference, and is never left unresolved",
+    "a default becomes a draft only after independent confirmation on all cases"
    ],
    "never": [
     "decide a disposition itself: the rule decides",

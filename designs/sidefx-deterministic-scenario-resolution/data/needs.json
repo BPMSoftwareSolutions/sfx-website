@@ -4,7 +4,7 @@
  "needs": [
   {
    "id": "resolve-by-rule",
-   "title": "Propose project scenarios runs within conversion and resolves by rule: it runs the resolver on every public action through the kernel and answers each disposition with its evidence. For an action no declaration explains, it infers candidate responsibilities tried by rule on the cases that tell them apart; for a behavior no action starts, it infers the feature it serves. The agent drafts what the rule keeps, and only publishing declares it. With every model off, the semantic answer is the same.",
+   "title": "During Transform, the agent runs the resolver through the kernel for each public action. The inference model recommends a default among the competing explanations for unexplained behavior. The agent checks the recommendation against the observations and independent resolver verdicts before drafting. Only Publish declares a draft. Wording never changes the meaning.",
    "for": "sfx-platform",
    "by": [
     "propose-project-scenarios"
@@ -214,7 +214,7 @@
   },
   {
    "id": "models",
-   "title": "The agent loop binds a model for each role under its consumer contract: one infers candidate responsibilities with the cases that tell them apart, each held to the obligation contract before the rule tries it; one words a settled scenario’s label, the meaning’s digest unchanged. Models are variable metadata; neither decides, admits or publishes.",
+   "title": "The inference model must propose competing obligations, choose one default and justify it with predicted and observed effects for each case. The agent checks the response against the current revision. The resolver tests the candidates independently. The wording model only labels settled results.",
    "for": "sfx-platform",
    "by": [
     "inference-model",

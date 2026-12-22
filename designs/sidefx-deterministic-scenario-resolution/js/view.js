@@ -24,7 +24,7 @@
  *
  *   initial(D, id) · begin(D, s, k) · apply(D, s, t) · seek(D, id, k) · targets(D, s) · viaOf(D, s, t) · shellHtml(D, s) · factsOf(D, s) · gainOf(D, s)
  */
-import { contextOf } from './resolve.js';
+import { checkedDefault, contextOf } from './resolve.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
@@ -116,6 +116,7 @@ export function factsOf(D, s) {
     action: x?.trigger.action ?? null, disposition: x?.disposition ?? null, obligation: x?.ids[0] ? declOf(D, x.ids[0]).title : null, candidates: x?.ids.length ?? 0,
     semantic: doc ? short(doc.digests.semantic) : null, binding: doc ? short(doc.digests.binding) : null, declarations: s.inScope.length,
     inferred: x ? s.inferred[x.trigger.action]?.length ?? 0 : 0, unexplained: D.inference.inferences.length + D.inference.accounts.length,
+    recommendations: D.inference.inferences.map((/** @type {any} */ i) => `${declOf(D, i.default).title}. ${i.rationale}`).join(' '),
     drafted: s.drafted.length, held: p?.held ?? 0, cases: p?.cases ?? 0, failing: p ? p.cases - p.held : 0,
     rules: D.fixtures.fixtures.filter((/** @type {any} */ f) => fixtureRun(D, f).holds).length, followed: followedOf(D, s).length,
     fixtures: D.fixtures.fixtures.length, ...counts,
@@ -156,11 +157,12 @@ export function apply(D, s, t) {
       return { ...x, runs: [...x.runs, ...R.resolution(x).map((/** @type {any} */ r) => `${x.rev}|${r.trigger.action}|${r.disposition}${same ? '' : '|observed'}`)] };
     }
     case 'infer': {
-      // The agent's candidates for an action no declaration explains (data/inference.json), tried by the rule; the chip opens on the one it proposes.
+      // The model names its default. Only the candidates go into the independent trial.
       const inf = D.inference.inferences.find((/** @type {any} */ x) => x.action === id);
       if (!inf) throw new Error(`no inference for ${id}`);
       const x = { ...s, inferred: { ...s.inferred, [id]: inf.candidates }, tie: null, facet: null }, r = resAt(D, x, id);
-      return { ...x, chip: x.trigger === id ? r?.ids[0] ?? x.chip : x.chip, runs: [...x.runs, `${x.rev}|${id}|${r?.tried ?? r?.disposition}|tried`] };
+      const choice = checkedDefault(inf, r, D.ruleset);
+      return { ...x, chip: x.trigger === id ? choice : x.chip, runs: [...x.runs, `${x.rev}|${id}|${r.tried}|tried`] };
     }
     case 'supply': { const x = { ...s, supplied: [...new Set([...s.supplied, id])], tie: null }; return { ...x, runs: [...x.runs, ...rerun(D, x)] }; }
     case 'declare': { const x = { ...s, inScope: [...new Set([...s.inScope, id])], tie: null, focus: null }; return { ...x, runs: [...x.runs, ...rerun(D, x)], chip: id }; }
@@ -173,8 +175,7 @@ export function apply(D, s, t) {
       for (const b of D.obligations.supplied) if (x.inScope.includes(b.obligation)) x = apply(D, x, `supply:${b.id}`);
       for (const i of D.inference.inferences) {
         x = apply(D, x, `infer:${i.action}`);
-        const r = resAt(D, x, i.action), keep = r?.tried === D.ruleset.proposes ? r.ids : [];
-        x = { ...x, inScope: [...new Set([...x.inScope, ...keep])], drafted: [...new Set([...x.drafted, ...keep])] };
+        x = { ...x, inScope: [...new Set([...x.inScope, i.default])], drafted: [...new Set([...x.drafted, i.default])] };
       }
       const acc = D.inference.accounts.map((/** @type {any} */ a) => a.obligation);
       x = { ...x, members: [...new Set([...x.members, ...acc])], drafted: [...new Set([...x.drafted, ...acc])] };
@@ -900,7 +901,7 @@ function turnEvidence(D, s, e) {
   else if (e.kind === 'declaration') { const d = declOf(D, e.of); v = d ? { identity: d.identity, intent: d.intent, policies: d.policies, evidence: d.evidence } : null; }
   else if (e.kind === 'binding') v = D.obligations.supplied.find((/** @type {any} */ x) => x.id === e.of)?.binding ?? null;
   else if (e.kind === 'followed') v = followedOf(D, s);
-  else if (e.kind === 'inferred') v = { actions: Object.fromEntries(D.inference.inferences.map((/** @type {any} */ i) => { const x = resAt(D, s, i.action); return [i.action, { candidates: i.candidates, tells: i.tells, verdicts: Object.fromEntries((x?.verdicts ?? []).map((/** @type {any} */ y) => [y.id, y.verdict])), kept: x?.ids ?? [] }]; })), behaviors: Object.fromEntries(D.inference.accounts.map((/** @type {any} */ a) => [`${a.trigger.kind}:${a.trigger.action}`, a.obligation])), drafted: s.drafted };
+  else if (e.kind === 'inferred') v = { actions: Object.fromEntries(D.inference.inferences.map((/** @type {any} */ i) => { const x = resAt(D, s, i.action); return [i.action, { ...i, verdicts: Object.fromEntries((x?.verdicts ?? []).map((/** @type {any} */ y) => [y.id, y.verdict])), kept: x?.ids ?? [] }]; })), behaviors: Object.fromEntries(D.inference.accounts.map((/** @type {any} */ a) => [`${a.trigger.kind}:${a.trigger.action}`, a.obligation])), drafted: s.drafted };
   else if (e.kind === 'proof') { const p = s.verified.includes(s.rev) ? proofOf(D, s) : null; v = p ? { revision: p.revision, held: p.held, cases: p.cases, runs: Object.fromEntries(p.runs.map((/** @type {any} */ r) => [`${r.scenario} · ${r.case}`, { expect: r.expect, outcome: r.outcome, holds: r.holds, kernel: r.kernel }])), rules: Object.fromEntries(p.rules.map((/** @type {any} */ r) => [r.fixture, r.holds])) } : null; }
   else if (e.kind === 'published') v = publicationOf(D, s);
   else if (e.kind === 'fixtures') v = Object.fromEntries(D.fixtures.fixtures.map((/** @type {any} */ f) => [f.id, { expects: f.expect, reached: fixtureRun(D, f).outcome }]));

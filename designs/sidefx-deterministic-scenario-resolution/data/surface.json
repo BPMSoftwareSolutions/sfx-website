@@ -413,7 +413,7 @@
    },
    {
     "title": "The agent explains and repairs gaps.",
-    "says": "The inference model proposes competing responsibilities and cases that distinguish them. The rule decides from evidence. The engineer settles only a business choice that evidence cannot decide."
+    "says": "The inference model selects a default and explains which observations distinguish it from each alternative. The resolver checks every case independently. Only a business decision that evidence cannot settle goes to the engineer."
    },
    {
     "title": "Inspect the work on the circuit.",

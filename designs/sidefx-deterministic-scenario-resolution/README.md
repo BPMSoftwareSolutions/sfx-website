@@ -35,7 +35,7 @@ The agent reads the code into SEJ and inventories public behavior and effects. I
 
 A **monotonic scenario circuit** moves forward from its input through one event and its provider calls. Each invocation reaches exactly one of the scenario’s declared outcomes. Each connection shows who supplies a value, which operation consumes it and under what condition. The path ends at a downstream consumer, a declared external boundary or a terminal effect.
 
-The result opens on the connected features. The agent works out the bindings, including behavior that starts without a button press. If several explanations fit, the agent looks for a fixture that distinguishes them. A versioned rule evaluates the evidence. The agent drafts the feature the evidence supports. Only a business choice that the evidence cannot settle comes back to the engineer, once, with both consequences. The agent keeps the choice while the evidence holds.
+The result opens on the connected features. The agent works out the bindings, including behavior that starts without a button press. When a declaration is missing, the [inference model must select and justify a default](#how-the-model-selects-a-default). Only a business choice that evidence cannot settle comes back to the engineer, once, with both consequences. The agent keeps that choice while the evidence holds.
 
 **Transform is complete when every behavior and every step has a traceable responsibility and every resulting circuit can run through its bound kernels.** A diagram without executable SEJ or a provider without a kernel leaves the work incomplete. The same holds for sampled code, hidden gaps and unclaimed steps.
 
@@ -112,6 +112,47 @@ Here `refused` is a declared result of the editor’s Save operation. Its fixtur
 
 Publish stores the **Save** feature and its circuits alongside the rest of the verified transformation. In Execute, the drawing session and file name supply the input. The Node kernel coordinates Save. The page kernel captures the drawing. Save checks the file, writes it and reads it back through the file providers on Node. It compares the returned bytes before reporting success. During a drag, capture declines and neither file provider should run.
 
+## How the model selects a default
+
+The [inference model’s consumer contract](data/experience-contract.json) requires a [`scenario-inference.v1` response](contracts/inference.draft.schema.json) for each unexplained action. The model owns the recommendation. The resolver independently determines whether the proposed behavior holds. Neither can publish a declaration.
+
+1. The model identifies the action, source circuit and revision. It proposes competing responsibilities as feature obligations with distinguishing computational fixtures.
+2. It selects **one default** from the proposed alternatives. It explains why the observed effects favor it, with each candidate’s prediction and the actual observation for every case. Include cases where the candidates agree.
+3. The agent checks the claims against that revision’s code, obligations and observations. Each rival must disagree with at least one observed result that the default explains. An omitted case, a stale observation, a confidence score or list position cannot establish the choice.
+4. The resolver runs on the facts and candidates without seeing the recommendation. Only a unique match agreeing with the default permits a draft. The agent returns deficient responses to the model with the failed check and seeks further evidence. It never silently chooses the first candidate. A genuine business tie between equally supported obligations follows the single-choice path in Transform.
+
+For [Move right](data/inference.json), the model recommends **Move the selected item**.
+
+| Fixture | Nudge one step | Align right | Observation |
+|---|---|---|---|
+| Room on the right | Advance one step | Move to the edge | The item advances one step. This favors the nudge. |
+| Already at the edge | Stay in place | Stay in place | The item stays in place. This case alone cannot decide. |
+
+The [resolver check](scripts/check.mjs) repeats the trial in both candidate orders. The [agent’s evidence](js/view.js) keeps its default, rationale, predictions and observed effects beside the independent verdicts. The prototype uses a recorded example of the contract with simulated evidence. It does not exercise live inference.
+
+## How each step gets its caption
+
+[The canonical feature file](data/features/transform-repository.v1.feature) owns the wording. Each of the four scenes groups several scenarios. **One player step is exactly one tagged scenario.** The four Gherkin summaries above describe the goals of the scenes. The player reads the individual steps from the feature file.
+
+```gherkin
+@scenario:infer @providers:inference-model,resolve-scenario-obligation
+Scenario: Explain a new behavior
+  Given no feature explains a behavior
+  When the inference model proposes alternatives and justifies a default
+  Then the resolver confirms the choice against every case
+```
+
+The [scene contract](contracts/scene.draft.schema.json) binds the step’s ID and `serves.scenario` to the same `@scenario`. The caption shows the exact Given, When and Then. The provider names in the event and outcome are highlighted. Their `@providers` identities must resolve to consumers serving that scenario or providers declared on the step’s subject features. In a refused Save, only Capture runs. Neither the file reader nor the writer gets credit for an effect.
+
+The [shared reader](../circuit-maintenance/scripts/experience.mjs) checks the JSON projection, the one-to-one mapping, provider names and the order of the callouts. The [integration map](../../docs/integration/coverage/scenario-resolution.json) records the expected caption and provider identities. The sfx-platform replay must read the scenario reference, visible text and highlighted provider IDs from each rendered step. A difference in any of them fails validation.
+
+Edit the `.feature` file first. Refresh the projection and integration map from the repository root, then run the design check below.
+
+```sh
+node designs/circuit-maintenance/scripts/experience.mjs designs/sidefx-deterministic-scenario-resolution --write
+node docs/integration/scripts/coverage.mjs
+```
+
 ## What it holds to
 
 The [experience contract](data/experience-contract.json) names the service, its canonical feature and its downstream consumers. Follow an input to the work it starts, then follow each result to the next consumer. Use the same identities to trace the evidence back to the engineer. A scene may demonstrate several scenarios. The four scene names describe the engineer’s goals. They place no limit on the number of scenarios, features, providers or fixtures.
@@ -121,9 +162,9 @@ The [experience contract](data/experience-contract.json) names the service, its 
 | Every step serves a purpose | Compare discovered triggers with observed triggers, observed behaviors with settled behaviors, and all code steps with steps bound to responsibilities. Include controls, gestures, entry points and startup. Inspect the operation behind any count. |
 | Every connection has a reason | The caller names the operation, input source, condition and result it consumes. Trace each visit to that call. Layout, source order and scene order cannot establish a dependency. |
 | Every consumer has a contract | Each participant, including the transformation agent and the models it calls, declares the contracts it consumes and produces, the scenarios it serves, its Given, When and Then, the limits of its authority and how its work is checked. |
-| The agent works within its authority | The agent loop checks each response against its contract. The inference model proposes responsibilities and distinguishing cases. The rule decides from evidence. The wording model can label a settled scenario. Neither model can admit or publish a declaration. |
+| The agent works within its authority | The model selects and justifies one default. The agent validates the evidence and the resolver checks the alternatives independently. Only the wording model is limited to labeling settled scenarios. |
 | The engineer can inspect the result | Follow a feature’s circuit to its specification, SEJ, operations, providers and kernels. A run lights the calls it took on the same topology. Keep the order and count of repeated calls, including both reads in Save. Show time or work saved only when the underlying measurements support the comparison. |
-| Every scene is accountable | Each [beat](contracts/scene.draft.schema.json) names the feature scenario and obligations it demonstrates in `serves`. Every scenario and obligation has a beat. Captions speak the feature’s language. The player shows the Gherkin reference on inspection. Each visible status requires its own evidence. |
+| Every scene is accountable | Every [beat](contracts/scene.draft.schema.json) shows its own feature scenario, names the providers driving the effects and identifies the obligations it touches. Every obligation has a beat. Each visible status requires its own evidence. |
 
 **Assembly and Rules are views within Project code.** After Transform, Assembly shows each scenario as the [canonical chip](data/surface.json) with its input, event, operations, providers, kernels and outcomes. Open a part to see the work behind it and the evidence in the dock. During Verify, Rules shows how the resolver performs on its own fixtures. Neither view adds a scene or requires an extra action to complete the transformation.
 

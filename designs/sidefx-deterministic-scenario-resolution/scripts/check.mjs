@@ -37,6 +37,9 @@ import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
 import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
+import { captionHtml } from '../../language-foundry/js/player.js';
+import { captionOf } from '../../circuit-maintenance/js/feature.js';
+import { checkedDefault } from '../js/resolve.js';
 
 const ROOT = path.resolve(DESIGNS, '..');
 let n = 0;
@@ -160,6 +163,12 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
   const served = new Set(), touched = new Set();
   for (const [id, scene] of Object.entries(D.scenes)) for (const b of beatsOf(scene)) {
     ok(scenarios.has(b.serves.scenario), `${id} ${b.id} serves ${b.serves.scenario}, which ${F.id} has no scenario for`);
+    const sc = F.scenarios.find((/** @type {any} */ x) => x.id === b.serves.scenario);
+    const html = captionHtml(b);
+    const visible = html.replace(/<[^>]+>/g, '').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+    const marked = [...html.matchAll(/data-provider="([^"]+)"/g)].map(m => m[1]);
+    ok(b.id === sc.id && !served.has(sc.id) && visible === captionOf(sc), `${id} ${b.id} must show its own canonical Given, When and Then`);
+    ok(JSON.stringify(marked) === JSON.stringify(sc.providers), `${id} ${b.id} must highlight the providers of its effects`);
     for (const o of b.serves.subjects) ok(subjects.has(o), `${id} ${b.id} touches ${o}, which no obligation declares`);
     served.add(b.serves.scenario); b.serves.subjects.forEach((/** @type {string} */ o) => touched.add(o));
   }
@@ -171,6 +180,21 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
   for (const pr of F.providers) ok(met.has(pr.id), `${F.id} consumes ${pr.id}, which no need is met by`);
 }
 ok(Object.keys(D.scenes).every((id) => D.uses.some((/** @type {any} */ u) => u.scene === id)), 'every scene plays a use case');
+
+// The model selects the default before the resolver sees the alternatives. Neither
+// the response nor its order is part of the facts the kernel is allowed to test.
+for (const rec of D.inference.inferences) {
+  const rev = D.project.revisions.find((/** @type {any} */ r) => R.world(r.id).digest === rec.revision)?.id;
+  if (!rev) throw new Error(`${rec.action} has no revision for its recommendation`);
+  const state = { rev, observed: [rev], inScope: rec.candidates, supplied: [], accepted: {} };
+  const trigger = R.reading(rev).triggers.find((/** @type {any} */ t) => t.action === rec.action);
+  const facts = R.factsOf(state, trigger), declarations = R.declarations(state);
+  for (const order of [declarations, [...declarations].reverse()]) {
+    const result = R.run(facts, order);
+    const selected = checkedDefault(rec, { ...result, tried: result.disposition, trigger, facts }, D.ruleset);
+    ok(selected === rec.default, `${rec.action} default must agree with the resolver in either order`);
+  }
+}
 
 // ---------------------------------------------------------------- every consumer downstream holds a consumer contract
 {

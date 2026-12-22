@@ -33,7 +33,7 @@
             "description": "The design's experience contract (data/experience-contract.json), the first upstream contract its scenes are views of, or owed where it holds none (docs/scenario-driven-architecture.md).",
             "oneOf": [
               { "const": "owed" },
-              { "type": "object", "additionalProperties": false, "required": ["service", "feature", "digest", "scenarios"], "properties": { "service": { "$ref": "#/$defs/slug" }, "feature": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 120 }, "digest": { "$ref": "#/$defs/digest" }, "scenarios": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } } } }
+              { "type": "object", "additionalProperties": false, "required": ["service", "feature", "source", "digest", "scenarios"], "properties": { "source": { "type": "string", "pattern": "^data/features/[a-z0-9.-]+[.]feature$" }, "service": { "$ref": "#/$defs/slug" }, "feature": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 120 }, "digest": { "$ref": "#/$defs/digest" }, "scenarios": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } } } }
             ]
           }
         }
@@ -96,7 +96,7 @@
                       "by": { "type": "string", "pattern": "^[a-z][a-z-]*$", "description": "Who acts when it is not the person: repair is the repair agent, with its own cursor." },
                       "hooks": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 300 }, "description": "Every data-t target the beat presses, hovers, types into, selects in, chooses from or opens a menu on, in order. Each is found on the screen the state before it draws." },
                       "keys": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "description": "The keys it presses." },
-                      "serves": { "type": "object", "additionalProperties": false, "required": ["scenario", "subjects"], "description": "What the beat demonstrates: a scenario of its design's experience contract, and the obligations it touches. The caption speaks it; the reference beside the caption shows it on inspection.", "properties": { "scenario": { "$ref": "#/$defs/slug" }, "subjects": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$", "maxLength": 120 } } } },
+                      "serves": { "type": "object", "additionalProperties": false, "required": ["scenario", "subjects", "caption", "providers"], "description": "What the beat demonstrates: a scenario of its design's experience contract, and the obligations it touches. The caption shows the canonical clauses and highlights each provider.", "properties": { "caption": { "type": "string", "minLength": 1, "description": "The exact Gherkin text with line breaks between clauses." }, "providers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "Provider identities in the order highlighted in the caption." }, "scenario": { "$ref": "#/$defs/slug" }, "subjects": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$", "maxLength": 120 } } } },
                       "sej": { "type": "integer", "minimum": 0, "description": "How many SEJ edits it carries, each applied and shown in the strip; where the design's SEJ is written by rule, how many of the writer's parts it picks (write) and the mend it lands, each computed into its edits." }
                     }
                   }
@@ -229,7 +229,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "enum": ["replay", "hooks", "screenshot", "console", "nothing-admitted", "handle", "variable", "held", "carried", "recorded", "wired", "rule", "seen", "reference"] }
+      "items": { "enum": ["replay", "hooks", "screenshot", "console", "nothing-admitted", "handle", "variable", "held", "carried", "recorded", "wired", "rule", "seen", "reference", "caption", "providers"] }
     },
     "panel": {
       "type": "object",

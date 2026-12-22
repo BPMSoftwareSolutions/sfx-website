@@ -28,6 +28,38 @@ const literalOf = (a) => { const v = a?.fields?.item; return typeof v === 'strin
 /** The step an argument reads the value of (`<step>.value.item`), else null. @param {any} a */
 const readsStep = (a) => { const p = a?.fields?.item?.path; return a?.fields?.item?.op === 'path' && typeof p === 'string' && p.endsWith('.value.item') ? p.slice(0, -'.value.item'.length) : null; };
 
+/**
+ * The model owes a recommendation. The resolver sees facts and obligations only.
+ * Compare the model's predictions with the independently executed cases before drafting.
+ * @param {any} proposal @param {any} trial @param {any} rules
+ */
+export function checkedDefault(proposal, trial, rules) {
+  const fail = (/** @type {string} */ why) => { throw new Error(`${proposal.action}: invalid inference — ${why}`); };
+  const ids = /** @type {string[]} */ (proposal.candidates);
+  const chosen = proposal.default;
+  if (!ids.includes(chosen)) fail('the default is outside the proposed alternatives');
+  if (!trial || trial.facts.action !== proposal.action || !trial.trigger.roots.includes(proposal.source)) fail('source does not drive this action');
+  if (trial.facts.revision !== proposal.revision || trial.facts.evidenceRevision !== proposal.revision) fail('source and observations must belong to this revision');
+  const comparisons = new Map(proposal.cases.map((/** @type {any} */ c) => [c.case, c]));
+  if (comparisons.size !== proposal.cases.length || !comparisons.has(proposal.tells)) fail('missing or repeated fixture');
+  const candidates = ids.map(id => trial.candidates.find((/** @type {any} */ c) => c.id === id));
+  const different = new Set();
+  for (const [key, row] of comparisons) {
+    if (row.observed !== trial.facts.observations[key]?.change) fail(`unsupported observation for ${key}`);
+    if (Object.keys(row.predictions).length !== ids.length) fail(`expected a prediction per alternative for ${key}`);
+    for (const candidate of candidates) {
+      const result = candidate?.cases.find((/** @type {any} */ c) => c.case === key);
+      if (!result || result.observed !== row.observed || result.expected !== row.predictions[candidate.id]) fail(`prediction differs from the obligation or observation for ${key}`);
+      if (result.expected !== row.observed) different.add(candidate.id);
+    }
+    if (key === proposal.tells && new Set(Object.values(row.predictions)).size === 1) fail('the cited case cannot distinguish the candidates');
+  }
+  if (candidates.some(c => c.cases.some((/** @type {any} */ k) => !comparisons.has(k.case)))) fail('missing fixture comparison');
+  if (different.has(chosen) || ids.some(id => id !== chosen && !different.has(id))) fail('evidence does not uniquely support the default');
+  if (trial.tried !== rules.proposes || trial.ids.length !== 1 || trial.ids[0] !== chosen) fail('the independent resolver did not confirm the default');
+  return chosen;
+}
+
 /** @param {any} D the bundle */
 export function contextOf(D) {
   const cache = new Map();

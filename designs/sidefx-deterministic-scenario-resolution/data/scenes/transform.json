@@ -95,7 +95,7 @@
      "by": "agent",
      "agent": {
       "glyph": "contract",
-      "says": "No feature explained {unexplained} behaviors. I inferred a feature for each, and the rule kept only what its cases support.",
+      "says": "I recommend {recommendations} The resolver confirmed the default.",
       "evidence": [
        {
         "kind": "inferred"

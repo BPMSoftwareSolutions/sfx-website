@@ -1,8 +1,8 @@
 {
  "$schema": "../contracts/inference.draft.schema.json",
- "about": "The design’s simulation of what the agent infers within conversion. For an action no declaration in scope explains, each candidate is a responsibility its observed effects could be fulfilling, drafted as an obligation in six facets, and the case named tells them apart; the resolver tries each by rule and the agent drafts the one it keeps. For a behavior no action starts (a gesture, an entry the page offers, the page starting), the agent drafts the feature it serves, bound to the circuits it reaches, so every step is accounted for. Nothing here is a decision: the rule decides, and publishing declares.",
+ "about": "Simulated model responses during Transform. The model must choose and justify a default from the competing obligations. The agent checks the source and the case comparisons, then asks the resolver to test every candidate without revealing the recommendation. Only their agreement yields a draft. The accounts bind behaviors that start without a button.",
  "simulated": true,
- "by": "propose-project-scenarios",
+ "by": "inference-model",
  "inferences": [
   {
    "action": "Move right",
@@ -11,7 +11,29 @@
     "drawing.move-selected-item",
     "drawing.align-selected-right"
    ],
-   "tells": "selected"
+   "tells": "selected",
+   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "source": "src-main-nudge",
+   "default": "drawing.move-selected-item",
+   "rationale": "With room to move, the item advances one step. Alignment would take it to the edge. Both alternatives leave an item at the edge in place, so that case alone cannot decide.",
+   "cases": [
+    {
+     "case": "selected",
+     "observed": "move-selected",
+     "predictions": {
+      "drawing.move-selected-item": "move-selected",
+      "drawing.align-selected-right": "align-to-edge"
+     }
+    },
+    {
+     "case": "edge",
+     "observed": "preserve-at-edge",
+     "predictions": {
+      "drawing.move-selected-item": "preserve-at-edge",
+      "drawing.align-selected-right": "preserve-at-edge"
+     }
+    }
+   ]
   }
  ],
  "accounts": [
@@ -39,5 +61,6 @@
    "obligation": "editor.start-editor",
    "from": "The modules’ starts: the library’s, and the page’s, which builds the board and makes and binds each control."
   }
- ]
+ ],
+ "contract": "scenario-inference.v1"
 }
