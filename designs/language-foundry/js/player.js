@@ -23,6 +23,18 @@ import GL from '../data/glyphs.json' with { type: 'json' };
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 class Cancel extends Error {}
 
+/** The caption's visible text is exactly the .feature clauses, including the line breaks.
+ * @param {{caption: string, providers: {id:string,from:number,to:number}[]}} beat */
+export function captionHtml(beat) {
+  const { caption, providers } = beat;
+  let html = '', i = 0;
+  for (const { id, from, to } of providers) {
+    html += esc(caption.slice(i, from)) + `<strong data-provider="${esc(id)}">${esc(caption.slice(from, to))}</strong>`;
+    i = to;
+  }
+  return (html + esc(caption.slice(i))).replace(/^(Given|When|Then|And) /gm, '<b>$1</b> ');
+}
+
 /**
  * @param {any} lc the shell (js/mount.js): words, look, scene, beats, el, frameOf, reveal, cover, via, covered, begin,
  *   dispatch, setState, left, hooks
@@ -77,14 +89,18 @@ export function mount(lc, start) {
 
   function draw() {
     const b = cur >= 0 ? beats[cur] : null;
-    const shown = busy >= 0 ? beats[busy] : b;
+    const shown = busy >= 0 ? beats[busy] : b ?? (beats[0]?.caption ? beats[0] : null);
     const ch = shown ? chapterOf(shown) : null;
     const ended = cur === beats.length - 1 && busy < 0;
     const say = shown ? shown.say : scene.about;
+    const canonical = !!shown?.caption;
+    const words = canonical ? captionHtml(shown) : esc(ended && !playing ? `${say} ${W.ended}` : say);
+    const step = shown ? fill(W.step, { n: Math.max(1, (busy >= 0 ? busy : cur) + 1), of: beats.length }) : W.scenes;
+    const legend = canonical && captions ? `<span class="pl-providers">${esc(W.providers)}</span>` : '';
     const serves = shown && lc.serves ? lc.serves(shown) : '';
     let i = 0;
     const scrub = scene.chapters.map((/** @type {any} */ c, /** @type {number} */ ci) => {
-      const ticks = c.beats.map((/** @type {any} */ x) => { const k = i++; const cls = k === (busy >= 0 ? busy : cur) ? 'now' : k <= cur ? 'done' : ''; return `<button type="button" class="pl-tick ${cls}" data-pl="jump" data-k="${k}" aria-label="${esc(fill(W.step, { n: k + 1, of: beats.length }))}: ${esc(x.say)}" title="${esc(`${k + 1}. ${x.say}`)}"></button>`; }).join('');
+      const ticks = c.beats.map((/** @type {any} */ x) => { const k = i++; const cls = k === (busy >= 0 ? busy : cur) ? 'now' : k <= cur ? 'done' : ''; return `<button type="button" class="pl-tick ${cls}" data-pl="jump" data-k="${k}" aria-label="${esc(fill(W.step, { n: k + 1, of: beats.length }))}: ${esc(x.caption ?? x.say)}" title="${esc(`${k + 1}. ${x.caption ?? x.say}`)}"></button>`; }).join('');
       return `<div class="pl-ch${ch === c ? ' here' : ''}" style="--n:${c.beats.length}"><div class="pl-ticks">${ticks}</div><span class="pl-ch-t">${esc(`${ci + 1}. ${c.title}`)}</span></div>`;
     }).join('');
     // Where the scene stands, on the bar itself: the beats done, and whether a beat is playing.
@@ -95,7 +111,8 @@ export function mount(lc, start) {
     const grip = bar.querySelector(':scope > .split-handle');
     grip?.remove();
     morph(bar, `<div class="pl-scrub">${scrub}</div>`
-      + `<div class="pl-say"><div class="pl-badge"><b>${esc(ch ? ch.title : scene.title)}</b><small>${esc(shown ? fill(W.step, { n: (busy >= 0 ? busy : cur) + 1, of: beats.length }) : W.scenes)}</small></div><p class="${captions ? '' : 'is-off'}${ended ? ' pl-end' : ''}" aria-live="polite">${esc(ended && !playing ? `${say} ${W.ended}` : say)}</p>${serves}</div>`
+      + `<div class="pl-say"><div class="pl-badge"><b>${esc(ch ? ch.title : scene.title)}</b><small>${esc(step)}</small>${legend}</div>`
+      + `<p class="${captions ? '' : 'is-off'}${ended ? ' pl-end' : ''}${canonical ? ' pl-gherkin' : ''}" aria-live="polite"${canonical ? ` data-scenario="${esc(shown.serves.scenario)}"` : ''}>${words}</p>${serves}</div>`
       + `<div class="pl-bar"><span class="pl-title">${icon(GL.walkthrough)} ${esc(scene.title)}</span>`
       + btn('restart', GL.restart, W.restart) + btn('prev', GL.prev, W.prev)
       + btn('play', playing ? GL.pause : GL.play, playing ? W.pause : W.play, 'big')

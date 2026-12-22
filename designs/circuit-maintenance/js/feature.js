@@ -113,16 +113,11 @@ export function gherkinOf(spec) {
     L.push('      ' + rowOf(['step', 'provider', 'kind', 'takes', 'spec', 'what it is asked for']));
     for (const p of spec.providers) L.push('      ' + rowOf([p.step, p.id, p.kind ?? '', (p.takes ?? []).join(', '), p.spec ?? '', p.says ?? '']));
   }
-  // A feature that groups its scenarios by Rule writes each rule, then the scenarios it holds; one that doesn't writes them in order.
-  const ruled = (spec.rules ?? []).length ? [...(spec.scenarios ?? []).filter((/** @type {any} */ x) => !x.rule), ...spec.rules.flatMap((/** @type {any} */ r) => [{ rule: r }, ...spec.scenarios.filter((/** @type {any} */ x) => x.rule === r.id)])] : spec.scenarios ?? [];
-  for (const sc of ruled) {
-    if (sc.rule && typeof sc.rule === 'object') { L.push('', '  @rule:' + sc.rule.id, '  Rule: ' + sc.rule.title, ...(sc.rule.says ? ['', '  ' + sc.rule.says] : [])); continue; }
+  for (const sc of spec.scenarios ?? []) {
     L.push('');
     L.push('  ' + ['@scenario:' + sc.id, ...(sc.status ? ['@status:' + sc.status] : []), ...(sc.providers?.length ? ['@providers:' + sc.providers.join(',')] : [])].join(' '));
     L.push('  Scenario: ' + sc.title);
-    sc.given.forEach((/** @type {string} */ g, /** @type {number} */ k) => L.push('    ' + (k ? 'And ' : 'Given ') + g));
-    sc.when.forEach((/** @type {string} */ g, /** @type {number} */ k) => L.push('    ' + (k ? 'And ' : 'When ') + g));
-    sc.then.forEach((/** @type {string} */ g, /** @type {number} */ k) => L.push('    ' + (k ? 'And ' : 'Then ') + g));
+    for (const line of scenarioLines(sc)) L.push('    ' + line);
     if (sc.fixtures?.length) {
       L.push('', '    Examples: the fixtures that prove it', '      ' + rowOf(['fixture']));
       for (const f of sc.fixtures) L.push('      ' + rowOf([f]));
@@ -135,14 +130,38 @@ export function gherkinOf(spec) {
 }
 
 /**
- * A scenario said as a caption, written from the feature file and never typed: Given its input, when its event, then its outcome, as one
- * sentence, and each further outcome a sentence of its own that opens with And. A design's scene beat is a scenario, so its caption is this.
+ * The feature file and the visible caption use the same Gherkin clauses in the same order.
  * The owner, 2026-12-22: “Each step in the scene is a scenario (give x, when y happens, then z is the outcome).” And: “.feature files
  * essentially drive the captions.”
  * @param {{ given: string[], when: string[], then: string[] }} sc
  */
+function scenarioLines(sc) {
+  /** @param {string} keyword @param {string[]} clauses */
+  const lines = (keyword, clauses) => clauses.map((clause, i) => (i ? 'And' : keyword) + ' ' + clause);
+  return [...lines('Given', sc.given), ...lines('When', sc.when), ...lines('Then', sc.then)];
+}
+
+/** @param {{ given: string[], when: string[], then: string[] }} sc */
 export function captionOf(sc) {
-  return [`Given ${sc.given.join(' and ')}, when ${sc.when.join(' and ')}, then ${sc.then[0]}.`, ...sc.then.slice(1).map((t) => `And ${t}.`)].join(' ');
+  return scenarioLines(sc).join('\n');
+}
+
+/**
+ * Locate provider names only in the event and its effects. Keep their exact spelling
+ * from the feature and the contract identity behind each highlighted name.
+ * @param {string} caption @param {{id:string,name:string}[]} providers
+ */
+export function providerSpans(caption, providers) {
+  const start = caption.indexOf('\nWhen ');
+  const spans = providers.map(({ id, name }) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp('(?<![\\p{L}\\p{N}])' + escaped + '(?![\\p{L}\\p{N}])', 'iu').exec(caption.slice(start));
+    if (!match) throw new Error(`Provider ${id} must be named as ${name} in When or Then`);
+    const from = start + match.index;
+    return { id, from, to: from + match[0].length };
+  });
+  for (let i = 1; i < spans.length; i++) if (spans[i].from < spans[i - 1].to) throw new Error('List distinct @providers in caption order');
+  return spans;
 }
 
 /**
@@ -156,7 +175,7 @@ export function featureOfGherkin(text) {
   /** @type {any} */
   const spec = { id: '', title: '', story: { as: '', want: '', soThat: '' }, input: { contract: '', fields: [] }, event: { id: '', responsibility: '' }, outcomes: [], providers: [], scenarios: [], levels: [] };
   /** @type {string|null} */ let table = null;
-  /** @type {any} */ let sc = null, tags = /** @type {Record<string, string>} */ ({}), part = 'head', last = '', rows = false, rule = null;
+  /** @type {any} */ let sc = null, tags = /** @type {Record<string, string>} */ ({}), part = 'head', last = '', rows = false;
   const purpose = /** @type {string[]} */ ([]);
   for (let n = 0; n < lines.length; n++) {
     const l = lines[n], t = l.trim();
@@ -184,12 +203,9 @@ export function featureOfGherkin(text) {
     if (part === 'story' && t.startsWith('So that ')) { spec.story.soThat = t.slice(8); part = 'purpose'; continue; }
     if (t === 'Background:') { part = 'background'; continue; }
     if (part === 'purpose') { purpose.push(t); continue; }
-    // A Rule groups the scenarios after it, until the next: its words, if any, stand under its title.
-    if (t.startsWith('Rule: ')) { rule = { id: tags.rule ?? 'rule-' + ((spec.rules ?? []).length + 1), title: t.slice(6) }; (spec.rules ??= []).push(rule); part = 'rule'; tags = {}; continue; }
-    if (part === 'rule' && !/^(Given|When|Then|And|But) |^Scenario: |^Examples:/.test(t)) { rule.says = rule.says ? rule.says + ' ' + t : t; continue; }
     if (t.startsWith('Scenario: ')) {
       if (tags.slo) { part = 'level'; sc = null; continue; }
-      sc = { id: tags.scenario ?? 'scenario-' + (spec.scenarios.length + 1), title: t.slice(10), ...(rule ? { rule: rule.id } : {}), ...(tags.status ? { status: tags.status } : {}), given: [], when: [], then: [] };
+      sc = { id: tags.scenario ?? 'scenario-' + (spec.scenarios.length + 1), title: t.slice(10), ...(tags.status ? { status: tags.status } : {}), given: [], when: [], then: [] };
       if (tags.providers) sc.providers = tags.providers.split(',');
       spec.scenarios.push(sc); part = 'scenario'; tags = {}; continue;
     }

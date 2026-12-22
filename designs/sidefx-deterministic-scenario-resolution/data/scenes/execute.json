@@ -142,6 +142,7 @@
      "serves": {
       "scenario": "inspect-capture",
       "subjects": [
+       "ide.save-drawing",
        "drawing.capture-drawing"
       ]
      },

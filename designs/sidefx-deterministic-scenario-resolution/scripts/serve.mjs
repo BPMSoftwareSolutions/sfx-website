@@ -19,7 +19,7 @@ const ROOT = path.resolve(DESIGNS, '..');
 const base = '/designs/sidefx-deterministic-scenario-resolution/';
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 /** @type {Record<string, string>} */
-const types = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', md: 'text/plain', png: 'image/png', woff2: 'font/woff2', webp: 'image/webp' };
+const types = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', md: 'text/plain', feature: 'text/plain', png: 'image/png', woff2: 'font/woff2', webp: 'image/webp' };
 /** What the pages may read: the designs, and the app's own fonts, stylesheets and modules the shared shell links. */
 const served = [['/designs/', DESIGNS], ['/fonts/', path.join(ROOT, 'public/fonts')], ['/css/', path.join(ROOT, 'public/css')], ['/src/', path.join(ROOT, 'src')]];
 

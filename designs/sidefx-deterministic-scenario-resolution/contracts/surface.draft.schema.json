@@ -127,7 +127,11 @@
    }
   },
   "player": {
-   "type": "object"
+   "type": "object",
+   "required": ["providers"],
+   "properties": {
+    "providers": { "type": "string", "minLength": 1 }
+   }
   },
   "panels": {
    "type": "object",

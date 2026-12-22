@@ -156,7 +156,10 @@
      "the engineer asks for a transformation"
     ],
     "then": [
-     "the agent starts with the entire repository"
+     "the SideFX agent starts with the entire repository"
+    ],
+    "providers": [
+     "transformation-agent"
     ]
    },
    {
@@ -166,10 +169,14 @@
      "the selected revision is ready"
     ],
     "when": [
-     "the agent reads the code by rule"
+     "the code reader finds each public behavior"
     ],
     "then": [
-     "it finds and observes each public behavior"
+     "the page kernel records what it does"
+    ],
+    "providers": [
+     "read-code-into-circuit",
+     "node-page"
     ]
    },
    {
@@ -179,10 +186,13 @@
      "several behaviors share a function"
     ],
     "when": [
-     "the agent separates their responsibilities"
+     "scenario discovery separates the responsibilities"
     ],
     "then": [
-     "each scenario runs forward to one outcome"
+     "each circuit runs forward to one outcome"
+    ],
+    "providers": [
+     "propose-project-scenarios"
     ]
    },
    {
@@ -192,10 +202,14 @@
      "no feature explains a behavior"
     ],
     "when": [
-     "the agent tests competing explanations"
+     "the inference model proposes alternatives"
     ],
     "then": [
-     "the rule keeps the one the cases support"
+     "the resolver keeps the one the cases support"
+    ],
+    "providers": [
+     "inference-model",
+     "resolve-scenario-obligation"
     ]
    },
    {
@@ -205,10 +219,13 @@
      "each responsibility has a name"
     ],
     "when": [
-     "it binds each operation to the code"
+     "the binding service connects operations to code"
     ],
     "then": [
      "every step belongs to a feature"
+    ],
+    "providers": [
+     "bind-feature-obligation"
     ]
    },
    {
@@ -218,10 +235,14 @@
      "two features fit the same behavior"
     ],
     "when": [
-     "every case supports both features"
+     "the resolver finds no case that distinguishes them"
     ],
     "then": [
-     "the agent asks the engineer to decide"
+     "the SideFX agent asks the engineer to decide"
+    ],
+    "providers": [
+     "resolve-scenario-obligation",
+     "transformation-agent"
     ]
    },
    {
@@ -231,10 +252,13 @@
      "the Container button fits two features"
     ],
     "when": [
-     "the engineer compares the evidence"
+     "the resolver compares the evidence"
     ],
     "then": [
-     "both adding an item and making a group fit"
+     "adding an item and making a group both fit"
+    ],
+    "providers": [
+     "resolve-scenario-obligation"
     ]
    },
    {
@@ -247,7 +271,10 @@
      "the engineer chooses to make a group"
     ],
     "then": [
-     "the agent keeps that choice while the evidence holds"
+     "the identity service keeps that choice while the evidence holds"
+    ],
+    "providers": [
+     "retain-scenario-identity"
     ]
    },
    {
@@ -260,7 +287,10 @@
      "the engineer opens the assembly"
     ],
     "then": [
-     "each call links its provider to its consumer"
+     "each call connects a provider to its consumer"
+    ],
+    "providers": [
+     "console-layout-js"
     ]
    },
    {
@@ -270,10 +300,13 @@
      "a drag spans five functions"
     ],
     "when": [
-     "the engineer opens the drag circuit"
+     "the engineer opens the circuit view"
     ],
     "then": [
      "one feature connects all five functions"
+    ],
+    "providers": [
+     "ide-js"
     ]
    },
    {
@@ -283,10 +316,13 @@
      "the agent has proposed two explanations"
     ],
     "when": [
-     "the engineer opens Move right"
+     "the resolver tests both explanations for Move right"
     ],
     "then": [
-     "the circuit shows which explanation the rule kept"
+     "only a single step fits the evidence"
+    ],
+    "providers": [
+     "resolve-scenario-obligation"
     ]
    },
    {
@@ -296,10 +332,13 @@
      "the item has room on its right"
     ],
     "when": [
-     "the engineer checks the observed move"
+     "the resolver checks the observed move"
     ],
     "then": [
-     "the item moves one step toward the edge"
+     "the item stops one step closer to the edge"
+    ],
+    "providers": [
+     "resolve-scenario-obligation"
     ]
    },
    {
@@ -312,7 +351,10 @@
      "the engineer opens the comparison"
     ],
     "then": [
-     "the recorded work shows which decisions the agent handled"
+     "the assembly shows how many decisions the agent handled"
+    ],
+    "providers": [
+     "console-layout-js"
     ]
    },
    {
@@ -325,7 +367,10 @@
      "the engineer requests verification"
     ],
     "then": [
-     "each fixture runs through its bound kernel"
+     "the verifier runs each fixture through its bound kernel"
+    ],
+    "providers": [
+     "verify-scenario"
     ]
    },
    {
@@ -335,10 +380,13 @@
      "all fixtures have finished running"
     ],
     "when": [
-     "the agent checks each expected outcome"
+     "the verifier checks the results"
     ],
     "then": [
-     "only fixtures that reach their declared outcome pass"
+     "only cases that reached their declared outcome pass"
+    ],
+    "providers": [
+     "verify-scenario"
     ]
    },
    {
@@ -348,10 +396,14 @@
      "the drag feature has several cases"
     ],
     "when": [
-     "the engineer opens its circuit"
+     "the verifier runs them through the page kernel"
     ],
     "then": [
-     "each case shows the result from the page kernel"
+     "each result appears on the drag circuit"
+    ],
+    "providers": [
+     "verify-scenario",
+     "node-page"
     ]
    },
    {
@@ -361,10 +413,13 @@
      "an item is being dragged"
     ],
     "when": [
-     "the engineer drops it on a group"
+     "the page provider drops it on a group"
     ],
     "then": [
      "the item ends up inside that group"
+    ],
+    "providers": [
+     "embody"
     ]
    },
    {
@@ -374,10 +429,14 @@
      "the file store acknowledged the write"
     ],
     "when": [
-     "the bytes read back differ"
+     "the file reader returns different bytes"
     ],
     "then": [
-     "Save reports the file as unverified"
+     "Save’s comparison reports an unverified file"
+    ],
+    "providers": [
+     "read-project-file",
+     "harness"
     ]
    },
    {
@@ -391,6 +450,9 @@
     ],
     "then": [
      "the missing evidence still prevents a unique match"
+    ],
+    "providers": [
+     "resolve-scenario-obligation"
     ]
    },
    {
@@ -403,7 +465,10 @@
      "the engineer opens the comparison"
     ],
     "then": [
-     "the recorded checks show the manual work avoided"
+     "the verifier’s recorded checks show the manual work avoided"
+    ],
+    "providers": [
+     "verify-scenario"
     ]
    },
    {
@@ -416,7 +481,10 @@
      "the engineer approves the pattern once"
     ],
     "then": [
-     "that approval covers all the verified features"
+     "the publisher includes every verified feature"
+    ],
+    "providers": [
+     "publish-project-scenarios"
     ]
    },
    {
@@ -429,7 +497,11 @@
      "the catalogue declares the features"
     ],
     "then": [
-     "cloud storage keeps the features and circuits by digest"
+     "the publisher stores them and their circuits in cloud storage by digest"
+    ],
+    "providers": [
+     "declare-feature-obligation",
+     "publish-project-scenarios"
     ]
    },
    {
@@ -439,10 +511,13 @@
      "the revision has been published"
     ],
     "when": [
-     "the engineer opens the publication record"
+     "the engineer opens the publisher’s record"
     ],
     "then": [
      "each circuit shows its digest and storage location"
+    ],
+    "providers": [
+     "publish-project-scenarios"
     ]
    },
    {
@@ -452,10 +527,13 @@
      "an inferred drag feature is now declared"
     ],
     "when": [
-     "the engineer opens its declaration"
+     "the engineer opens its catalogue entry"
     ],
     "then": [
-     "the specification shows its scenarios in Gherkin"
+     "the specification shows the drag scenario in Gherkin"
+    ],
+    "providers": [
+     "declare-feature-obligation"
     ]
    },
    {
@@ -465,10 +543,14 @@
      "a new revision moves the same code"
     ],
     "when": [
-     "the agent follows each binding by content"
+     "the binding service follows the code"
     ],
     "then": [
-     "the circuits pass their fixtures again"
+     "the verifier checks the new revision again"
+    ],
+    "providers": [
+     "bind-feature-obligation",
+     "verify-scenario"
     ]
    },
    {
@@ -478,10 +560,13 @@
      "the same code has moved"
     ],
     "when": [
-     "the engineer compares the digests"
+     "the scenario reader compares the digests"
     ],
     "then": [
      "only the binding digest has changed"
+    ],
+    "providers": [
+     "scenarios-js"
     ]
    },
    {
@@ -494,7 +579,10 @@
      "the engineer opens that operation"
     ],
     "then": [
-     "the binding points to those steps in their new location"
+     "the scenario reader locates those steps in their new location"
+    ],
+    "providers": [
+     "scenarios-js"
     ]
    },
    {
@@ -507,7 +595,10 @@
      "the engineer publishes the new revision"
     ],
     "then": [
-     "only the new binding needs storage"
+     "the publisher stores only the new binding"
+    ],
+    "providers": [
+     "publish-project-scenarios"
     ]
    },
    {
@@ -520,7 +611,10 @@
      "the engineer opens the comparison"
     ],
     "then": [
-     "the record shows how much work the agent handled"
+     "the publisher’s record shows how much work the agent handled"
+    ],
+    "providers": [
+     "publish-project-scenarios"
     ]
    },
    {
@@ -530,10 +624,13 @@
      "the drawing is ready to save"
     ],
     "when": [
-     "the engineer executes the published circuit"
+     "the engineer executes Save"
     ],
     "then": [
-     "Save runs on the current drawing through its bound kernels"
+     "the scenario runner invokes the published circuit on the current drawing"
+    ],
+    "providers": [
+     "run-scenario-circuit"
     ]
    },
    {
@@ -543,10 +640,15 @@
      "Save needs the current drawing"
     ],
     "when": [
-     "the page kernel captures it"
+     "Capture returns the drawing from the page kernel"
     ],
     "then": [
-     "the file providers run through Node"
+     "the file reader and file writer run on Node"
+    ],
+    "providers": [
+     "capture-drawing",
+     "read-project-file",
+     "write-project-file"
     ]
    },
    {
@@ -559,7 +661,11 @@
      "the file reader returns the stored bytes"
     ],
     "then": [
-     "Save compares them with the bytes it wrote"
+     "Save’s comparison confirms that they match the original"
+    ],
+    "providers": [
+     "read-project-file",
+     "harness"
     ]
    },
    {
@@ -572,7 +678,11 @@
      "the engineer opens the Save circuit"
     ],
     "then": [
-     "both the initial check and the readback appear"
+     "the file reader runs before and after the file writer"
+    ],
+    "providers": [
+     "read-project-file",
+     "write-project-file"
     ]
    },
    {
@@ -586,19 +696,25 @@
     ],
     "then": [
      "the result shows the drawing’s rows in order"
+    ],
+    "providers": [
+     "capture-drawing"
     ]
    },
    {
     "id": "trace-collect",
     "title": "Find the steps that ran",
     "given": [
-     "Capture has collected the rows"
+     "Capture needs the drawing’s rows"
     ],
     "when": [
-     "the engineer opens Collect"
+     "the page provider collects the rows"
     ],
     "then": [
-     "the steps that ran light up in the code"
+     "the steps it ran light up in the project code"
+    ],
+    "providers": [
+     "embody"
     ]
    },
    {
@@ -611,7 +727,10 @@
      "the engineer inspects its expression"
     ],
     "then": [
-     "the provider and the kernel that ran it appear together"
+     "the page provider appears beside the kernel that ran it"
+    ],
+    "providers": [
+     "embody"
     ]
    },
    {
@@ -624,7 +743,10 @@
      "the engineer executes Save"
     ],
     "then": [
-     "Capture declines and the file stays untouched"
+     "Capture declines before any file operation runs"
+    ],
+    "providers": [
+     "capture-drawing"
     ]
    },
    {
@@ -637,7 +759,10 @@
      "the engineer opens the comparison"
     ],
     "then": [
-     "the visits show how much tracing the engineer avoided"
+     "the run overlay shows how many visits the engineer avoided tracing"
+    ],
+    "providers": [
+     "invocation-join"
     ]
    }
   ],
@@ -646,7 +771,7 @@
  "consumers": [
   {
    "id": "transformation-agent",
-   "word": "The engineer’s agent",
+   "word": "SideFX agent",
    "kind": "agent",
    "side": "backend",
    "consumes": [
@@ -694,7 +819,7 @@
   },
   {
    "id": "inference-model",
-   "word": "The model that infers",
+   "word": "inference model",
    "kind": "model",
    "side": "backend",
    "consumes": [
@@ -766,7 +891,7 @@
   },
   {
    "id": "read-code-into-circuit",
-   "word": "The reader",
+   "word": "code reader",
    "kind": "capability",
    "side": "backend",
    "consumes": [
@@ -799,7 +924,7 @@
   },
   {
    "id": "node-page",
-   "word": "The page kernel",
+   "word": "page kernel",
    "kind": "platform",
    "side": "backend",
    "consumes": [
@@ -837,7 +962,7 @@
   },
   {
    "id": "propose-project-scenarios",
-   "word": "Discovery",
+   "word": "scenario discovery",
    "kind": "capability",
    "side": "backend",
    "consumes": [
@@ -877,7 +1002,7 @@
   },
   {
    "id": "resolve-scenario-obligation",
-   "word": "The deciding rule",
+   "word": "resolver",
    "kind": "capability",
    "side": "backend",
    "consumes": [
@@ -918,7 +1043,7 @@
   },
   {
    "id": "bind-feature-obligation",
-   "word": "Binding",
+   "word": "binding service",
    "kind": "capability",
    "side": "backend",
    "consumes": [
@@ -952,7 +1077,7 @@
   },
   {
    "id": "verify-scenario",
-   "word": "Verification",
+   "word": "verifier",
    "kind": "platform",
    "side": "backend",
    "consumes": [
@@ -993,7 +1118,7 @@
   },
   {
    "id": "retain-scenario-identity",
-   "word": "Identity",
+   "word": "identity service",
    "kind": "capability",
    "side": "backend",
    "consumes": [
@@ -1027,7 +1152,7 @@
   },
   {
    "id": "declare-feature-obligation",
-   "word": "Declaring",
+   "word": "catalogue",
    "kind": "capability",
    "side": "backend",
    "consumes": [
@@ -1064,7 +1189,7 @@
   },
   {
    "id": "publish-project-scenarios",
-   "word": "Publishing",
+   "word": "publisher",
    "kind": "capability",
    "side": "backend",
    "consumes": [
@@ -1103,7 +1228,7 @@
   },
   {
    "id": "run-scenario-circuit",
-   "word": "Execution",
+   "word": "scenario runner",
    "kind": "platform",
    "side": "backend",
    "consumes": [
@@ -1144,7 +1269,7 @@
   },
   {
    "id": "scenarios-js",
-   "word": "The scenario reader",
+   "word": "scenario reader",
    "kind": "module",
    "side": "micro-frontend",
    "consumes": [
@@ -1215,7 +1340,7 @@
   },
   {
    "id": "console-layout-js",
-   "word": "The assembly",
+   "word": "assembly",
    "kind": "module",
    "side": "micro-frontend",
    "consumes": [
@@ -1254,7 +1379,7 @@
   },
   {
    "id": "ide-js",
-   "word": "The chip",
+   "word": "circuit view",
    "kind": "module",
    "side": "micro-frontend",
    "consumes": [
@@ -1299,7 +1424,7 @@
   },
   {
    "id": "invocation-join",
-   "word": "The run overlay",
+   "word": "run overlay",
    "kind": "module",
    "side": "micro-frontend",
    "consumes": [
@@ -1338,5 +1463,12 @@
     "says": "Its data-driven test overlays each recorded run and holds every visit to a declared call."
    }
   }
- ]
+ ],
+ "providerNames": {
+  "capture-drawing": "Capture",
+  "read-project-file": "file reader",
+  "write-project-file": "file writer",
+  "harness": "Save’s comparison",
+  "embody": "page provider"
+ }
 }

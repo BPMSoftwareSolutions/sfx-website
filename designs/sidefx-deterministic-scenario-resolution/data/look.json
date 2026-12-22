@@ -16,7 +16,7 @@
    2,
    0.5
   ],
-  "height": 140,
+  "height": 166,
   "frameLoad": 8000
  },
  "camera": {
@@ -94,7 +94,7 @@
    "variable": "--player-h",
    "min": 60,
    "max": 600,
-   "size": 140
+   "size": 166
   }
  ],
  "assembly": {

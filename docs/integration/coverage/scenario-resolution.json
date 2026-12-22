@@ -14,22 +14,49 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 4,
-      "digest": "sha256:c43ce8b5ab9cc5d840f4147b66ad164d1ec32ce36b04c1a06056d08df8dfec1f",
+      "digest": "sha256:0ebe8b6c4b02a601886115a0ce94931de6614f9faafd6847b293b69d62bd01fb",
       "experience": {
         "service": "repository-transformation",
         "feature": "transform-repository.v1",
-        "digest": "sha256:d529760add7094c98c530dd66130e23501727530f4e836ff80c1e42ddd1f7e4d",
+        "digest": "sha256:3ce8a15e57a8216f6c0c224255e2034afc08ced7603c4fe463f6c63beb7e798b",
         "scenarios": [
           "transform",
+          "read-behavior",
           "decompose",
           "infer",
+          "account-for-steps",
           "exception",
+          "compare-container",
+          "choose-container",
+          "inspect-assembly",
+          "inspect-drag",
+          "inspect-move",
+          "distinguish-move",
+          "transform-savings",
           "verify",
-          "flow",
+          "check-outcomes",
+          "verify-drag",
+          "drop-in-group",
+          "verify-mismatch",
           "rules",
+          "verify-savings",
           "publish",
+          "persist-features",
+          "inspect-publication",
+          "inspect-spec",
           "moved",
+          "compare-bindings",
+          "follow-apply",
+          "publish-binding",
+          "publish-savings",
           "execute",
+          "execute-providers",
+          "flow",
+          "inspect-save",
+          "inspect-capture",
+          "trace-collect",
+          "inspect-kernel",
+          "execute-during-drag",
           "saved"
         ]
       }
@@ -92,7 +119,7 @@
       "title": "Execute the scenario circuits through their kernels",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:36b8d7021bbd4d102844ec6b2806255514ec70fcbc9176784aad2c78d584b6d8",
+      "digest": "sha256:3dfda7932506de10816b020119564ab0598415f55ada7db0f8a41a9942f46fbd",
       "chapters": [
         {
           "id": "run",
@@ -114,13 +141,13 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/run/ran",
+              "id": "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
               "by": "agent",
               "hooks": [],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "execute",
+                "scenario": "execute-providers",
                 "subjects": [
                   "ide.save-drawing",
                   "drawing.capture-drawing",
@@ -130,7 +157,7 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/run/wire",
+              "id": "sidefx-deterministic-scenario-resolution/execute/run/flow",
               "hooks": [
                 "wire:ide.save-drawing|readback"
               ],
@@ -152,71 +179,28 @@
           "screen": "sidefx-deterministic-scenario-resolution/execute/drill",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/chip",
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-save",
               "hooks": [
                 "chip:ide.save-drawing"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "flow",
+                "scenario": "inspect-save",
                 "subjects": [
                   "ide.save-drawing"
                 ]
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/capture",
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-capture",
               "hooks": [
                 "part:operation:capture"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "flow",
-                "subjects": [
-                  "drawing.capture-drawing"
-                ]
-              }
-            },
-            {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/collect",
-              "hooks": [
-                "part:operation:collect"
-              ],
-              "keys": [],
-              "sej": 0,
-              "serves": {
-                "scenario": "execute",
-                "subjects": [
-                  "drawing.capture-drawing"
-                ]
-              }
-            },
-            {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/step",
-              "hooks": [
-                "mech:src-main-each-line-192|operation:read-1"
-              ],
-              "keys": [],
-              "sej": 0,
-              "serves": {
-                "scenario": "execute",
-                "subjects": [
-                  "drawing.capture-drawing"
-                ]
-              }
-            },
-            {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/busy",
-              "hooks": [
-                "up:0",
-                "run:busy"
-              ],
-              "keys": [],
-              "sej": 0,
-              "serves": {
-                "scenario": "execute",
+                "scenario": "inspect-capture",
                 "subjects": [
                   "ide.save-drawing",
                   "drawing.capture-drawing"
@@ -224,7 +208,51 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/saves",
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/trace-collect",
+              "hooks": [
+                "part:operation:collect"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "trace-collect",
+                "subjects": [
+                  "drawing.capture-drawing"
+                ]
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+              "hooks": [
+                "mech:src-main-each-line-192|operation:read-1"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "inspect-kernel",
+                "subjects": [
+                  "drawing.capture-drawing"
+                ]
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/execute-during-drag",
+              "hooks": [
+                "up:0",
+                "run:busy"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "execute-during-drag",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing"
+                ]
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/saved",
               "hooks": [
                 "gain"
               ],
@@ -245,7 +273,7 @@
       "title": "Publish the canonical features to cloud storage",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:ddcfdbbd4933ca8348ed5291354a2a5d4063e936826f4136948fa9ba698bbd9c",
+      "digest": "sha256:36bfb860083b1a1372045fc68ead8c87db878be6c2045ef1f4f2dd257e5f832f",
       "chapters": [
         {
           "id": "publish",
@@ -265,30 +293,30 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/publish/publish/stored",
+              "id": "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
               "by": "agent",
               "hooks": [],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "publish",
+                "scenario": "persist-features",
                 "subjects": []
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/publish/publish/record",
+              "id": "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
               "hooks": [
                 "tile:published"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "publish",
+                "scenario": "inspect-publication",
                 "subjects": []
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/publish/publish/spec",
+              "id": "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
               "hooks": [
                 "chip:drawing.drag-item",
                 "decl:drawing.drag-item"
@@ -296,7 +324,7 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "publish",
+                "scenario": "inspect-spec",
                 "subjects": [
                   "drawing.drag-item"
                 ]
@@ -310,7 +338,7 @@
           "screen": "sidefx-deterministic-scenario-resolution/publish/moved",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/publish/moved/landed",
+              "id": "sidefx-deterministic-scenario-resolution/publish/moved/moved",
               "by": "agent",
               "hooks": [],
               "keys": [],
@@ -324,19 +352,19 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/publish/moved/binding",
+              "id": "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
               "hooks": [
                 "tile:binding"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "moved",
+                "scenario": "compare-bindings",
                 "subjects": []
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/publish/moved/follow",
+              "id": "sidefx-deterministic-scenario-resolution/publish/moved/follow-apply",
               "hooks": [
                 "chip:drawing.restyle-selected-item",
                 "part:operation:apply"
@@ -344,33 +372,33 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "moved",
+                "scenario": "follow-apply",
                 "subjects": [
                   "drawing.restyle-selected-item"
                 ]
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/publish/moved/again",
+              "id": "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
               "hooks": [
                 "publish"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "moved",
+                "scenario": "publish-binding",
                 "subjects": []
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/publish/moved/saves",
+              "id": "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
               "hooks": [
                 "gain"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "saved",
+                "scenario": "publish-savings",
                 "subjects": []
               }
             }
@@ -384,7 +412,7 @@
       "title": "Transform the project into scenario circuits",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:4e234ad3f89ef6b04599369fe4d6749015ecc70e8a0aa2c8539274ccadc7b32d",
+      "digest": "sha256:b2a7863f3671992d9d1d846a8557dce4f89173d482d543e4f1260c7e700bcf52",
       "chapters": [
         {
           "id": "ask",
@@ -392,7 +420,7 @@
           "screen": "sidefx-deterministic-scenario-resolution/transform/ask",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/ask/ask",
+              "id": "sidefx-deterministic-scenario-resolution/transform/ask/transform",
               "hooks": [
                 "transform"
               ],
@@ -404,13 +432,13 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/ask/read",
+              "id": "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
               "by": "agent",
               "hooks": [],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "transform",
+                "scenario": "read-behavior",
                 "subjects": []
               }
             },
@@ -443,13 +471,13 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/ask/account",
+              "id": "sidefx-deterministic-scenario-resolution/transform/ask/account-for-steps",
               "by": "agent",
               "hooks": [],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "transform",
+                "scenario": "account-for-steps",
                 "subjects": [
                   "drawing.drag-item",
                   "drawing.open-drawing",
@@ -479,14 +507,14 @@
           "screen": "sidefx-deterministic-scenario-resolution/transform/decide",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/decide/compare",
+              "id": "sidefx-deterministic-scenario-resolution/transform/decide/compare-container",
               "hooks": [
                 "cand:drawing.add-one-container"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "exception",
+                "scenario": "compare-container",
                 "subjects": [
                   "drawing.add-one-selected-item",
                   "drawing.add-one-container"
@@ -494,14 +522,14 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/decide/choose",
+              "id": "sidefx-deterministic-scenario-resolution/transform/decide/choose-container",
               "hooks": [
                 "choose:+ Container|drawing.add-one-container"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "exception",
+                "scenario": "choose-container",
                 "subjects": [
                   "drawing.add-one-container"
                 ]
@@ -515,33 +543,33 @@
           "screen": "sidefx-deterministic-scenario-resolution/transform/see",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/see/assembly",
+              "id": "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
               "hooks": [
                 "top"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "flow",
+                "scenario": "inspect-assembly",
                 "subjects": []
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/see/drag",
+              "id": "sidefx-deterministic-scenario-resolution/transform/see/inspect-drag",
               "hooks": [
                 "chip:drawing.drag-item"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "decompose",
+                "scenario": "inspect-drag",
                 "subjects": [
                   "drawing.drag-item"
                 ]
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/see/move",
+              "id": "sidefx-deterministic-scenario-resolution/transform/see/inspect-move",
               "hooks": [
                 "chip:drawing.move-selected-item",
                 "trigger:Move right"
@@ -549,14 +577,14 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "infer",
+                "scenario": "inspect-move",
                 "subjects": [
                   "drawing.move-selected-item"
                 ]
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/see/tell",
+              "id": "sidefx-deterministic-scenario-resolution/transform/see/distinguish-move",
               "hooks": [
                 "cand:drawing.align-selected-right",
                 "tie:4"
@@ -564,7 +592,7 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "infer",
+                "scenario": "distinguish-move",
                 "subjects": [
                   "drawing.move-selected-item",
                   "drawing.align-selected-right"
@@ -572,14 +600,14 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/see/saves",
+              "id": "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
               "hooks": [
                 "gain"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "saved",
+                "scenario": "transform-savings",
                 "subjects": []
               }
             }
@@ -593,7 +621,7 @@
       "title": "Verify every scenario with computational fixtures",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:882419bc77ce7498c2615a5bce0eefb1b942a1cb2c24326138ec21f774a40c80",
+      "digest": "sha256:fae5c9d46d054843fec85f045d77125a9e214a80142d956d6a71b78d470a5fe2",
       "chapters": [
         {
           "id": "verify",
@@ -613,13 +641,13 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/verify/verify/held",
+              "id": "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
               "by": "agent",
               "hooks": [],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "verify",
+                "scenario": "check-outcomes",
                 "subjects": []
               }
             }
@@ -631,35 +659,35 @@
           "screen": "sidefx-deterministic-scenario-resolution/verify/cases",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/verify/cases/drag",
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/verify-drag",
               "hooks": [
                 "chip:drawing.drag-item"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "verify",
+                "scenario": "verify-drag",
                 "subjects": [
                   "drawing.drag-item"
                 ]
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/verify/cases/group",
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/drop-in-group",
               "hooks": [
                 "run:drop-group"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "verify",
+                "scenario": "drop-in-group",
                 "subjects": [
                   "drawing.drag-item"
                 ]
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/verify/cases/mismatch",
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/verify-mismatch",
               "hooks": [
                 "chip:ide.save-drawing",
                 "run:mismatch"
@@ -667,7 +695,7 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "verify",
+                "scenario": "verify-mismatch",
                 "subjects": [
                   "ide.save-drawing"
                 ]
@@ -681,7 +709,7 @@
           "screen": "sidefx-deterministic-scenario-resolution/verify/rule",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/verify/rule/rule",
+              "id": "sidefx-deterministic-scenario-resolution/verify/rule/rules",
               "hooks": [
                 "view:rules",
                 "fixture:open-competitor-reversed"
@@ -694,14 +722,14 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/verify/rule/saves",
+              "id": "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings",
               "hooks": [
                 "gain"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "saved",
+                "scenario": "verify-savings",
                 "subjects": []
               }
             }
@@ -717,7 +745,7 @@
       "title": "Execute the scenario circuits through their kernels: Execute",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/execute",
-      "beat": "sidefx-deterministic-scenario-resolution/execute/run/wire",
+      "beat": "sidefx-deterministic-scenario-resolution/execute/run/flow",
       "captures": [
         "sidefx-deterministic-scenario-resolution/execute/run@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/execute/run@web-light-1600",
@@ -731,7 +759,7 @@
       "title": "Execute the scenario circuits through their kernels: Follow it down",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/execute",
-      "beat": "sidefx-deterministic-scenario-resolution/execute/drill/saves",
+      "beat": "sidefx-deterministic-scenario-resolution/execute/drill/saved",
       "captures": [
         "sidefx-deterministic-scenario-resolution/execute/drill@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/execute/drill@web-light-1600",
@@ -747,7 +775,7 @@
       "title": "Publish the canonical features to cloud storage: Publish",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/publish",
-      "beat": "sidefx-deterministic-scenario-resolution/publish/publish/spec",
+      "beat": "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
       "captures": [
         "sidefx-deterministic-scenario-resolution/publish/publish@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/publish/publish@web-light-1600",
@@ -761,7 +789,7 @@
       "title": "Publish the canonical features to cloud storage: The code moves",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/publish",
-      "beat": "sidefx-deterministic-scenario-resolution/publish/moved/saves",
+      "beat": "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
       "captures": [
         "sidefx-deterministic-scenario-resolution/publish/moved@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/publish/moved@web-light-1600",
@@ -791,7 +819,7 @@
       "title": "Transform the project into scenario circuits: Decide the one exception",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/transform",
-      "beat": "sidefx-deterministic-scenario-resolution/transform/decide/choose",
+      "beat": "sidefx-deterministic-scenario-resolution/transform/decide/choose-container",
       "captures": [
         "sidefx-deterministic-scenario-resolution/transform/decide@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/transform/decide@web-light-1600",
@@ -805,7 +833,7 @@
       "title": "Transform the project into scenario circuits: See what it made",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/transform",
-      "beat": "sidefx-deterministic-scenario-resolution/transform/see/saves",
+      "beat": "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
       "captures": [
         "sidefx-deterministic-scenario-resolution/transform/see@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/transform/see@web-light-1600",
@@ -821,7 +849,7 @@
       "title": "Verify every scenario with computational fixtures: Verify",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/verify",
-      "beat": "sidefx-deterministic-scenario-resolution/verify/verify/held",
+      "beat": "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
       "captures": [
         "sidefx-deterministic-scenario-resolution/verify/verify@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/verify/verify@web-light-1600",
@@ -835,7 +863,7 @@
       "title": "Verify every scenario with computational fixtures: See each case",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/verify",
-      "beat": "sidefx-deterministic-scenario-resolution/verify/cases/mismatch",
+      "beat": "sidefx-deterministic-scenario-resolution/verify/cases/verify-mismatch",
       "captures": [
         "sidefx-deterministic-scenario-resolution/verify/cases@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/verify/cases@web-light-1600",
@@ -849,7 +877,7 @@
       "title": "Verify every scenario with computational fixtures: Prove the rule",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/verify",
-      "beat": "sidefx-deterministic-scenario-resolution/verify/rule/saves",
+      "beat": "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings",
       "captures": [
         "sidefx-deterministic-scenario-resolution/verify/rule@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/verify/rule@web-light-1600",
@@ -1316,12 +1344,12 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "scene",
-        "digest": "sha256:3ac8acd1495dcf84d1fc39dfb869968beffafe001c27562732062c7ec4a8f3e3"
+        "digest": "sha256:6d80175670030d618ccd39240983049cf8c5728c1ccb38c4a9b92134030f9611"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "surface",
-        "digest": "sha256:11c03e6494aecc768a4bb713dafa8bb83f1eadf2674737293122e2e85e05707d"
+        "digest": "sha256:1d6b4c6287e63ae96047d3fde7d9306399f903236305f2ecd10cff999b7e0bcb"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",

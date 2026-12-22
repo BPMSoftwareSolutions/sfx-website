@@ -32,7 +32,7 @@ import { drawCircuit, cut } from '../../circuit-maintenance/js/draw.js';
 import { lightsOf } from '../../circuit-maintenance/js/lights.js';
 import { fixtureRunOf, circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
-import { gherkinOf } from '../../circuit-maintenance/js/feature.js';
+import { captionOf, gherkinOf } from '../../circuit-maintenance/js/feature.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
@@ -370,8 +370,8 @@ export function servesHtml(D, b) {
  * @param {any} D @param {any} x a scenario of D.experience.feature
  */
 export function gherkinHtml(D, x) {
-  const G = D.surface.player.gherkin, lines = (/** @type {string} */ k, /** @type {string[]} */ xs) => xs.map((line, i) => fill(i ? G.and : G[k], { line }));
-  return `<pre class="sej-out">${paintOf(D, 'gherkin', [fill(G.scenario, { title: x.title }), ...lines('given', x.given), ...lines('when', x.when), ...lines('then', x.then)].join('\n'))}</pre>`;
+  const title = fill(D.surface.player.gherkin.scenario, { title: x.title });
+  return `<pre class="sej-out">${paintOf(D, 'gherkin', title + '\n  ' + captionOf(x).replaceAll('\n', '\n  '))}</pre>`;
 }
 /** The feature's scenarios a scene demonstrates, in the order its beats first serve them. @param {any} D @param {any} scene */
 export const scenariosOf = (D, scene) => [...new Set(beatsOf(scene).map((/** @type {any} */ b) => b.serves?.scenario).filter(Boolean))].map((id) => D.experience.feature.scenarios.find((/** @type {any} */ x) => x.id === id));

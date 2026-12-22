@@ -373,6 +373,18 @@ pre > code.ca-paint { font: inherit; color: var(--text); tab-size: var(--wb-ls-t
 .pl-say { display: flex; align-items: center; gap: 14px; padding: 4px 20px; min-height: 0; }
 .pl-say p { margin: 0; font-size: 16px; line-height: 1.45; max-width: 1100px; }
 .pl-say p.is-off { visibility: hidden; }
+.pl-say .pl-gherkin { white-space: pre-line; color: var(--ink); font-size: 15px; line-height: 1.45; min-width: 0; }
+.pl-gherkin b { display: inline-block; min-width: 3.6em; font-weight: 650; color: var(--ink2); }
+.pl-gherkin strong, .pl-providers { color: var(--blue); font-weight: 650; }
+.pl-providers { font-size: 12px; }
+.pl-providers::before { content: '●'; margin-right: .42em; }
+.player:has(.pl-gherkin) { grid-template-rows: auto minmax(min-content, 1fr) auto; }
+@media (max-width: 1000px) {
+  .pl-say:has(.pl-gherkin) { flex-wrap: wrap; gap: 3px 10px; padding: 5px 12px; }
+  .pl-say:has(.pl-gherkin) .pl-badge { display: flex; gap: 10px; align-items: center; }
+  .pl-say:has(.pl-gherkin) .pl-gherkin { order: 3; flex: 1 0 100%; font-size: 14px; }
+  .pl-say:has(.pl-gherkin) .chips { max-width: 48%; }
+}
 .pl-badge { flex: none; display: grid; gap: 1px; min-width: 130px; }
 /* What the caption speaks for: the scenario of the design's experience contract the beat demonstrates, on inspection (lc.serves). */
 .pl-say > .chips { flex: none; margin-left: auto; }

@@ -26,6 +26,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
+import { readExperience, stepCaptions } from '../../circuit-maintenance/scripts/experience.mjs';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -81,7 +82,7 @@ export function bundle() {
     if (!o.evidence.cases.some((/** @type {any} */ k) => k.case === x.tells)) throw new Error(`data/inference.json tells ${x.action}'s candidates apart on ${x.tells}, which ${c} declares no case for`);
   }
   // The first upstream contract: the service every scene is a view of, and the canonical feature its captions speak for.
-  const experience = mine('data/experience-contract.json');
+  const { experience, source } = readExperience(DESIGN);
   hold(ajv, CM('experience-contract'), experience, 'data/experience-contract.json');
   // The assembly's members, and the runs the assembly review kept for it, read where the review keeps them, by their bytes.
   const asm = doc('assembly', 'data/assembly.json'), traces = pinned(asm.runs.file, asm.runs.bytes).traces;
@@ -109,11 +110,17 @@ export function bundle() {
   const L = read('coding-agent/data/languages.json').languages, policy = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/learning-source.json'), 'utf8')).languages;
   const languages = { json: L.json, javascript: L.javascript, gherkin: policy.gherkin };
 
+  const views = viewData(ajv);
+  const scenes = Object.values(views.scenes ?? {});
+  const captions = stepCaptions(experience, scenes, obligations.obligations);
+  for (const scene of scenes) for (const chapter of scene.chapters) for (const beat of chapter.beats) {
+    Object.assign(beat, captions.get(beat.serves.scenario));
+  }
   return {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, ...viewData(ajv),
+    cm, languages, featureFile: source, ...views,
   };
 }
 
