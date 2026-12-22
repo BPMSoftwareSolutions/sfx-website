@@ -45,5 +45,6 @@
  "next": "chev-right",
  "back": "arrow-up",
  "saveFile": "file",
- "pause": "pause"
+ "pause": "pause",
+ "explorer": "sidebar"
 }

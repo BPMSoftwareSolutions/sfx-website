@@ -293,7 +293,7 @@
   },
   {
    "id": "project-files",
-   "title": "Expose the repository and executable SEJ project as distinct file trees. Resolve canonical features, fixtures, provider links and original source. Supply contextual IntelliSense, working edits, diagnostics, execution by content digest and a debugger with synchronized call frames. Show the manifest before publication.",
+   "title": "Expose the repository and executable SEJ project as distinct file trees. Resolve canonical features, fixtures, provider links and original source. Supply contextual IntelliSense, working edits, diagnostics, execution by content digest and a debugger with synchronized call frames. Show the manifest before publication. Keep the collapsible Explorer available beside all views and reveal the selected circuit file.",
    "for": "sfx-platform",
    "by": [
     "sej-editor"
@@ -302,6 +302,9 @@
     "transform#ask/browse-projects",
     "transform#ask/open-circuit-file",
     "transform#ask/follow-file-call",
+    "transform#ask/track-circuit",
+    "transform#ask/hide-explorer",
+    "transform#ask/restore-explorer",
     "verify#verify/compare-source-files",
     "publish#publish/inspect-project-files",
     "execute#run/run-file",

@@ -228,6 +228,120 @@
      }
     },
     {
+     "id": "track-circuit",
+     "serves": {
+      "scenario": "track-circuit",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "chip:ide.save-drawing"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "assembly",
+       "label": "Assembly",
+       "value": "{chips} circuit files"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Selected circuit",
+       "value": "{chip}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Revealed in Explorer",
+       "value": "{explorer.file}"
+      },
+      "require": {
+       "state.chip": "ide.save-drawing",
+       "state.ide.enabled": false,
+       "explorer.file": "save-drawing.sej.json",
+       "explorer.visible": true
+      },
+      "source": "f79d78860a54528cfd974868b65f5d27b105da12aeec81d6349d1754b6812166"
+     }
+    },
+    {
+     "id": "hide-explorer",
+     "serves": {
+      "scenario": "hide-explorer",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "explorer"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "assembly",
+       "label": "Selected circuit",
+       "value": "{chip}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Explorer",
+       "value": "{explorer.state}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Active in Assembly",
+       "value": "{explorer.file}"
+      },
+      "require": {
+       "state.chip": "ide.save-drawing",
+       "state.ide.enabled": false,
+       "explorer.file": "save-drawing.sej.json",
+       "explorer.visible": false
+      },
+      "source": "645542076c0d39b693f26c615f55f3cb88b8d748057fddd3e350685ecbb2dcc3"
+     }
+    },
+    {
+     "id": "restore-explorer",
+     "serves": {
+      "scenario": "restore-explorer",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "explorer"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "assembly",
+       "label": "Tracked circuit",
+       "value": "{chip}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Explorer",
+       "value": "{explorer.state}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Revealed in Explorer",
+       "value": "{explorer.file}"
+      },
+      "require": {
+       "state.chip": "ide.save-drawing",
+       "state.ide.enabled": false,
+       "explorer.file": "save-drawing.sej.json",
+       "explorer.visible": true
+      },
+      "source": "caade5b8f341e41820464c435e499528b20218a8394afeb51f61f2910e15714b"
+     }
+    },
+    {
      "id": "decompose",
      "serves": {
       "scenario": "decompose",

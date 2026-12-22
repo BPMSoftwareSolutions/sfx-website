@@ -932,7 +932,12 @@
       "published",
       "invalidEdit",
       "retry",
-      "incomplete"
+      "incomplete",
+      "collapseExplorer",
+      "expandExplorer",
+      "sidebarKey",
+      "visible",
+      "hidden"
      ],
      "properties": {
       "explorer": {
@@ -1224,6 +1229,26 @@
        "minLength": 1
       },
       "incomplete": {
+       "type": "string",
+       "minLength": 1
+      },
+      "collapseExplorer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "expandExplorer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "sidebarKey": {
+       "type": "string",
+       "minLength": 1
+      },
+      "visible": {
+       "type": "string",
+       "minLength": 1
+      },
+      "hidden": {
        "type": "string",
        "minLength": 1
       }

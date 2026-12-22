@@ -139,6 +139,9 @@ for (const [id, scene] of Object.entries(D.scenes)) {
     // (The tab already open is the one press allowed to change nothing; the camera and the theme act on the page, not the state.)
     const html = shellHtml(D, s);
     const data = visualData(D, s), problems = visualFindings(b, data);
+    ok(data.explorer.visible === html.includes('id="project-explorer"') && (!data.explorer.visible ||
+      html.includes('ed-file'+(s.ide.enabled?' seg-b':'')+' on" title="'+data.explorer.path+'"')),
+      `${id} ${b.id}: Explorer must reveal the selected project path, including during execution`);
     if (s.trial?.invalid) {
       ok(!data.output && !data.visits && !html.includes('data-output=') && html.includes('aria-invalid="true"') && html.includes('role="alert"'),
         `${id} ${b.id}: invalid data must clear the run and identify the field`);
@@ -306,11 +309,39 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
     'the published project must match the reviewed manifest and SEJ file digests');
   const file = files[D.surface.workspace.entry];
   const opened = apply(D,state,'ide:open:'+file.path);
+  const assembly = apply(D,opened,'view:'+D.surface.views[0].id);
+  const initialTree = shellHtml(D,assembly);
+  ok(initialTree.includes('id="project-explorer"') && !initialTree.includes('data-t="ide:files"') &&
+    visualData(D,assembly).explorer.path===paths.manifest, 'the assembly must keep Explorer and reveal the project manifest');
+  const collapsed = apply(D,assembly,'ide:folder:'+paths.circuits);
+  for (const f of scenarios) {
+    const selected = apply(D,collapsed,'chip:'+f.sc.obligation);
+    const shown = shellHtml(D,selected);
+    ok(!selected.ide.enabled && selected.chip===f.sc.obligation && selected.ide.expanded.includes(paths.circuits) &&
+      shown.includes('ed-file on" title="'+f.path+'"') && shown.includes('class="sr-canvas"'), 'cannot follow the selection in Explorer for '+f.path);
+  }
+  const root = apply(D,assembly,'chip:'+file.sc.obligation);
+  const hidden = apply(D,root,'explorer');
+  const edge = file.calls.find((/** @type {any} */ c)=>c.target);
+  const nested = apply(D,hidden,'call:'+edge.operation);
+  const restoredSidebar = apply(D,nested,'explorer');
+  ok(!shellHtml(D,nested).includes('id="project-explorer"') && nested.chip===files[edge.target].sc.obligation &&
+    visualData(D,restoredSidebar).explorer.path===edge.target && !restoredSidebar.ide.enabled &&
+    restoredSidebar.trail.length===1, 'restoring Explorer must reveal the current callee without navigating away');
+  const rules = apply(D,restoredSidebar,'view:'+D.surface.views[1].id);
+  ok(shellHtml(D,rules).includes('ed-file on" title="'+edge.target+'"'), 'Rules must retain the tracked file');
+  const paused = apply(D,opened,'ide:debug');
+  const enter = apply(D,apply(D,paused,'explorer'),'ide:into');
+  const back = apply(D,enter,'explorer');
+  ok(enter.ide.frames.length===2 && back.ide.frames===enter.ide.frames && back.ide.file===edge.target &&
+    !back.ide.hidden && back.ide.tabs.includes(file.path), 'Explorer must retain tabs and the exact paused frame across a call');
   const baseline = apply(D,opened,'ide:run');
   const changed = JSON.parse(file.text), original = baseline.ide.result;
   const other = changed.outcomes.find((/** @type {any} */ o)=>o.id!==original.outcome);
   changed.steps.at(-1).expression.fields[D.ruleset.scenario.change] = {op:'literal',value:other.id};
   const draft = typeIn(baseline,'input:sej',JSON.stringify(changed),D);
+  const redisplayed = apply(D,apply(D,draft,'explorer'),'explorer');
+  ok(redisplayed.ide.edits===draft.ide.edits && redisplayed.ide.file===draft.ide.file, 'collapsing Explorer must preserve unsaved edits');
   ok(original.holds && !draft.ide.result && !targets(D,draft).has('publish'), 'editing must invalidate old results and block publication');
   const next = apply(D,draft,'ide:run'), working = bufferOf(D,files,next.ide,paths.manifest);
   const digest = working.value.files.find((/** @type {any} */ x)=>x.path===file.path).digest;

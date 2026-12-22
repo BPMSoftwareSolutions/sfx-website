@@ -28,7 +28,7 @@ The agent reads the code into SEJ and inventories public behavior and effects. I
 
 A **monotonic scenario circuit** moves forward from its input through one event and its provider calls. Each invocation reaches exactly one of the scenario’s declared outcomes. Each connection shows who supplies a value, which operation consumes it and under what condition. The path ends at a downstream consumer, a declared external boundary or a terminal effect.
 
-Files opens the executable project and keeps the imported code beside it. Assembly shows how the same scenarios connect. The agent works out the bindings, including behavior that starts without a button press. When a declaration is missing, the [inference model must select and justify a default](#how-the-model-selects-a-default). Only a business choice that evidence cannot settle comes back to the engineer, once, with both consequences. The agent keeps that choice while the evidence holds.
+The editor opens the executable project. The Explorer sidebar keeps the imported code and transformed files together. Assembly shows how the same scenarios connect. The agent works out the bindings, including behavior that starts without a button press. When a declaration is missing, the [inference model must select and justify a default](#how-the-model-selects-a-default). Only a business choice that evidence cannot settle comes back to the engineer, once, with both consequences. The agent keeps that choice while the evidence holds.
 
 **Transform is complete when every behavior and every step has a traceable responsibility and every resulting circuit can run through its bound kernels.** A diagram without executable SEJ or a provider without a kernel leaves the work incomplete. The same holds for sampled code, hidden gaps and unclaimed steps.
 
@@ -113,7 +113,11 @@ The [Debug feature](data/features/debug-scenario-circuit.v1.feature) owns reprod
 
 Start every change in the [canonical feature files](data/features). They define the observable behavior, the providers responsible for it and the captions. Change the scenarios first, then update the contract projection, scene actions, visible evidence and checks together. A caption alone cannot establish that a scenario works.
 
-**Files** opens the original repository at its imported commit. After Transform, the Explorer keeps that code read-only alongside the project that will be published. **SEJ is the executable source of truth after transformation.** The feature still defines the required behavior. The original implementation remains available as evidence.
+**Explorer is a collapsible sidebar.** It opens with the original repository at its imported commit. After Transform, the Explorer keeps that code read-only alongside the project that will be published. **SEJ is the executable source of truth after transformation.** The feature still defines the required behavior. The original implementation remains available as evidence.
+
+Keep Explorer visible beside the active file, source comparison, Assembly, Rules, application output and debugger. Selecting a circuit in Assembly expands its folder and highlights its SEJ file without opening an editor over the diagram. The assembly root points to `project.json`. Calls and returns follow the corresponding files. Selecting a file in the tree opens its editor tab. Rules keeps the project selection.
+
+Use the sidebar icon at the top left or Ctrl+B to hide or restore Explorer. The circuit gets the available width. Continue navigating while the sidebar is hidden. Opening it again reveals the current selection. Hiding a folder or the entire sidebar preserves the open tabs, working edits, active fixture and paused stack.
 
 | In the Explorer | What the engineer can inspect |
 | --- | --- |
@@ -226,7 +230,7 @@ The [experience contract](data/experience-contract.json) names the service, its 
 | The engineer can inspect the result | Follow a feature’s circuit to its specification, SEJ, operations, providers and kernels. A run lights the calls it took on the same topology. Keep the order and count of repeated calls, including both reads in Save. Show time or work saved only when the underlying measurements support the comparison. |
 | Every scene is accountable | Every [beat](contracts/scene.draft.schema.json) shows its own feature scenario, names the providers driving the effects and identifies the obligations it touches. Every obligation has a beat. Each visible status requires its own evidence. |
 
-**Files, Assembly and Rules share Project code.** Files opens the working project. After Transform, Assembly shows each scenario as the [canonical chip](data/surface.json) with its input, event, operations, providers, kernels and outcomes. Open a part to see the work behind it and the evidence in the dock. During Verify, Rules shows how the resolver performs on its own fixtures. No view adds a scene or requires an extra action to complete the transformation.
+**Assembly and Rules share the editor’s Explorer sidebar.** After Transform, Assembly shows each scenario as the [canonical chip](data/surface.json) with its input, event, operations, providers, kernels and outcomes. Open a part to see the work behind it and the evidence in the dock. During Verify, Rules shows how the resolver performs on its own fixtures. No view adds a scene or requires an extra action to complete the transformation.
 
 **A function alone cannot establish a scenario.** Each circuit must identify the experience it serves, the input and event, the responsibility, the promised outcome and the consumer that needs it. The engineer can follow a declared call to another canonical scenario. A selected operation, its implementation, original lines, provider and kernel all stay on the owning circuit. Never open a separate mechanic circuit (OA7). A list of instructions cannot establish that a consumer received the promised result.
 

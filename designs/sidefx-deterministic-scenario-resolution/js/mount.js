@@ -79,7 +79,7 @@ function syncEditors() {
     }
     alignCode(input);
   }
-  const path = (app.querySelector('.ed-tree')?.clientHeight ?? '') + (app.querySelector('.ed-tab.active button')?.getAttribute('title') ?? '');
+  const path = [app.querySelector('.ed-tree')?.clientHeight,app.querySelector('.ed-tree .ed-file.on')?.getAttribute('title'),app.querySelector('.ed-tab.active button')?.getAttribute('title')].join('|');
   if (path!==activeFile) {
     for (const selector of ['.ed-tab.active','.ed-file.on','.ed-file.on + .ed-links']) {
       app.querySelector(selector)?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -212,6 +212,11 @@ app.addEventListener('input', (ev) => {
 });
 document.addEventListener('keydown', (ev) => {
   const tag = /** @type {HTMLElement} */ (ev.target).tagName;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase()==='b' && !ev.altKey && !ev.shiftKey) {
+    ev.preventDefault();
+    dispatch('explorer');
+    return;
+  }
   if (tag === 'SELECT') return;
   if (S.ide.enabled && tag !== 'INPUT' && (tag !== 'TEXTAREA' || /** @type {Element} */ (ev.target).closest('.ed-code'))) {
     const input = /** @type {HTMLTextAreaElement|null} */ (app.querySelector('.ed-code textarea'));

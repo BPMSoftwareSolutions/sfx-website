@@ -120,7 +120,7 @@
      },
      "do": [
       {
-       "click": "ide:files"
+       "click": "ide:open:circuits/save-drawing.sej.json"
       },
       {
        "click": "ide:run"

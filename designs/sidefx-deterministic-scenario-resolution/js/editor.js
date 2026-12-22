@@ -15,13 +15,15 @@ function badge(f) {
 }
 
 /** @param {any} D @param {any} ide @param {any} files */
-function explorer(D, ide, files) {
+export function explorerHtml(D, ide, files) {
+  if (ide.hidden) return '';
+  if (!ide.enabled) ide = {...ide, file:ide.tracked};
   const {words:W,paths:P}=D.surface.workspace;
   const active=files[ide.file];
   const item=(/** @type {any} */ f)=>{
     const on=f.path===ide.file;
     const label=f.kind === 'import' ? f.name : basename(f.path);
-    const line=button('open:'+f.path, badge(f)+'<span>'+esc(label)+'</span>'+(ide.edits[f.path]!=null?' ●':''),'ed-file'+(on?' seg-b on':''),f.path);
+    const line=button('open:'+f.path, badge(f)+'<span>'+esc(label)+'</span>'+(ide.edits[f.path]!=null?' ●':''),'ed-file'+(on?(ide.enabled?' seg-b on':' on'):''),f.path);
     const links=on && f.calls?.length ? f.calls.map((/** @type {any} */ e)=>e.target ?
       button('follow:'+e.operation, icon(GL.trail)+esc(e.operation)+' → '+esc(basename(e.target).replace(P.sej,'')), 'ed-link',e.target) : '').join('') : '';
     const callers=on && f.sc ? Object.values(files).filter(k=>k.calls?.some((/** @type {any} */ e)=>e.target===f.path)).map(k=>
@@ -33,8 +35,8 @@ function explorer(D, ide, files) {
     return button('folder:'+dir,icon(GL.trail)+esc(title)+'<small>'+entries.length+'</small>','ed-folder'+(expanded?' expanded':''))+
       (expanded?entries.map((f,i)=>(f.origin?.origin && !entries[i-1]?.origin?.origin?'<div class="ed-sub">'+esc(W.runtime)+'</div>':'')+item(f)).join(''):'');
   };
-  return `<aside class="ed-explorer" aria-label="${esc(W.explorer)}">
-    <header>${esc(W.explorer)}</header>
+  return `<aside id="project-explorer" class="ed-layout ed-explorer" aria-label="${esc(W.explorer)}">
+    <header><span>${esc(W.explorer)}</span><button class="ed-button" data-t="explorer" type="button" title="${esc(W.collapseExplorer)} · ${esc(W.sidebarKey)}" aria-label="${esc(W.collapseExplorer)}">${icon(GL.close)}</button></header>
     <div class="ed-tree">${group(P.repository,W.imported)}
       <h3>${esc(W.project)}</h3>
       ${files[P.manifest]? item(files[P.manifest])+[P.features,P.circuits,P.fixtures,P.bindings].map(x=>group(x)).join(''):'<p>'+esc(W.pending)+'</p>'}
@@ -135,7 +137,7 @@ export function editorHtml(D,s,api,diagnostic) {
   const comparison=span?filePane(files[P.repository+'/'+span.path],span):'';
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>
     ${f.value.files.map((/** @type {any} */ v)=>button('open:'+v.path,badge(files[v.path])+'<span>'+esc(v.path)+'</span><code>'+esc(v.digest.slice(7,19))+'</code>','ed-entry',v.digest)).join('')}</div>`:'';
-  return `<div class="ed-layout${frame?' debugging':''}">${explorer(D,ide,files)}
+  return `<div class="ed-layout${frame?' debugging':''}">
     <div class="ed-main"><div class="ed-tabs">${tabs}</div>
       ${actions?'<div class="ed-actions">'+actions+'</div>':''}
       ${history}

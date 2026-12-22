@@ -763,7 +763,12 @@
    "published": "Published",
    "invalidEdit": "Resolve the diagnostics before running.",
    "retry": "Edit the highlighted value before applying the change.",
-   "incomplete": "The run did not reach the required calls."
+   "incomplete": "The run did not reach the required calls.",
+   "collapseExplorer": "Hide Explorer",
+   "expandExplorer": "Show Explorer",
+   "sidebarKey": "Ctrl+B",
+   "visible": "Visible",
+   "hidden": "Hidden"
   },
   "keys": [
    "id",

@@ -27,7 +27,7 @@ const numberAt = (text, index) => text.slice(0,index).split('\n').length - 1;
 
 /** @param {any} D @param {string} file */
 export function openWorkspace(D, file) {
-  return { file, enabled: !!file, tabs: file ? [file] : [], expanded: [...D.surface.workspace.expanded],
+  return { file, hidden:false, tracked:file, enabled: !!file, tabs: file ? [file] : [], expanded: [...D.surface.workspace.expanded],
     edits: {}, saved: {}, compare: false, suggestions: [], frames: [], points: {}, focus: '', fixture: null };
 }
 
@@ -226,13 +226,18 @@ function advance(ide, command) {
 export function workspaceAction(D, s, api, target) {
   const [command,...items] = target.split(':'), arg = items.join(':'), files = projectFiles(D, api);
   const P = D.surface.workspace.paths, W = D.surface.workspace.words;
-  const ide = s.ide, file = bufferOf(D, files, ide, ide.file);
+  const ide = s.ide, file = bufferOf(D, files, ide, ide.enabled ? ide.file : ide.tracked);
   const change = (/** @type {any} */ part) => ({ ...s, ide: { ...ide, enabled:true, ...part } });
   const toggle = (/** @type {string[]} */ list, /** @type {string} */ x) => list.includes(x) ? list.filter(k=>k!==x) : [...list,x];
   switch(command) {
-    case 'files': return change({});
-    case 'open': return change(selectFile(ide, files[arg]));
-    case 'folder': return change({expanded:toggle(ide.expanded,arg)});
+    case 'explorer': {
+      const dir=(ide.enabled ? ide.file : ide.tracked).split('/')[0];
+      const expanded=ide.hidden && dir && files[ide.enabled ? ide.file : ide.tracked]?.kind!=='manifest'
+        ? [...new Set([...ide.expanded,dir])] : ide.expanded;
+      return {...s,ide:{...ide,hidden:!ide.hidden,expanded}};
+    }
+    case 'open': return change(arg===ide.file && !ide.enabled ? {compare:false} : selectFile(ide, files[arg]));
+    case 'folder': return {...s,ide:{...ide,expanded:toggle(ide.expanded,arg)}};
     case 'close': {
       const tabs = ide.tabs.filter((/** @type {string} */ t)=>t!==arg);
       if (arg !== ide.file) return change({tabs});

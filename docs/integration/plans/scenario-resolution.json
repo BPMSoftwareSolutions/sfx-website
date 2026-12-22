@@ -21,7 +21,7 @@
    "circuits": true,
    "page": "live-circuit/circuit/agent/js/ide.js",
    "stylesheet": "live-circuit/circuit/agent/frontend.css",
-   "reach": "Open Project code from the coding agent. Files shows the imported source and the transformed SEJ project. Assembly and Rules share the view bar. Each scene opens its declared file or view and revision.",
+   "reach": "Open Project code from the coding agent. The collapsible Explorer tracks the selected circuit beside open files, Assembly and Rules. Each scene opens its declared file or view and revision.",
    "panels": [
     {
      "design": "sidefx-deterministic-scenario-resolution",
@@ -598,6 +598,9 @@
      "transform/browse-projects",
      "transform/open-circuit-file",
      "transform/follow-file-call",
+     "transform/track-circuit",
+     "transform/hide-explorer",
+     "transform/restore-explorer",
      "verify/compare-source-files",
      "publish/inspect-project-files",
      "execute/run-file",

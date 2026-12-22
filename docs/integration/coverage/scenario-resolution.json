@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 5,
-      "digest": "sha256:779df7c2fd3b49deee340989784fb425c43dd8eef010c8eb105a6794d2857f0a",
+      "digest": "sha256:3604cc24e6b728145255d1f4fb76846e364ff4d5aad4c7d1f93708ac952232a0",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -28,6 +28,9 @@
               "open-circuit-file",
               "follow-file-call",
               "read-behavior",
+              "track-circuit",
+              "hide-explorer",
+              "restore-explorer",
               "decompose",
               "infer",
               "exception",
@@ -123,7 +126,7 @@
             ]
           }
         ],
-        "digest": "sha256:f401e8101eb5eb406879e3451a8864f18c4a16b53a21b65d30cb1d98d7c583de"
+        "digest": "sha256:2ef3866b34b37e8b62eeb761314c28479ec59aa9a0d71e04cab2850859fb1b10"
       }
     }
   ],
@@ -134,7 +137,7 @@
       "address": "/circuit/agent?frontend=project&project=<id>",
       "page": "live-circuit/circuit/agent/js/ide.js",
       "stylesheet": "live-circuit/circuit/agent/frontend.css",
-      "reach": "Open Project code from the coding agent. Files shows the imported source and the transformed SEJ project. Assembly and Rules share the view bar. Each scene opens its declared file or view and revision.",
+      "reach": "Open Project code from the coding agent. The collapsible Explorer tracks the selected circuit beside open files, Assembly and Rules. Each scene opens its declared file or view and revision.",
       "circuits": true,
       "panels": [
         {
@@ -716,7 +719,7 @@
       "title": "Execute the integrated circuit and watch the application respond",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:6afa51afc25db15cd07b1267372dec252c275860da5ce633cd58f590f471bf44",
+      "digest": "sha256:63c447303bb815122561cf6a4fdb45b9ec04e654a0f41032c75bfc9b1223036f",
       "chapters": [
         {
           "id": "run",
@@ -761,7 +764,7 @@
             {
               "id": "sidefx-deterministic-scenario-resolution/execute/run/run-file",
               "hooks": [
-                "ide:files",
+                "ide:open:circuits/save-drawing.sej.json",
                 "ide:run"
               ],
               "keys": [],
@@ -1688,7 +1691,7 @@
       "title": "Transform the project into scenario circuits",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:2a086a927d3bdd4f34d04e568e652fd7d1e18852e8c79aaf6275978f638163d0",
+      "digest": "sha256:b7e6f4fb0743f15344d8cbbaec72f86a788547c616db8913d0b38cd4b0642ac3",
       "chapters": [
         {
           "id": "ask",
@@ -1854,6 +1857,93 @@
                   "then": [
                     "observed",
                     "found"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+              "hooks": [
+                "chip:ide.save-drawing"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "track-circuit",
+                "subjects": [
+                  "ide.save-drawing"
+                ],
+                "caption": "Given the explorer is visible beside the assembly\nWhen the engineer selects a circuit\nThen the project editor highlights its SEJ file and keeps the circuit in view",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "chips"
+                  ],
+                  "when": [
+                    "chip"
+                  ],
+                  "then": [
+                    "explorer.file"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+              "hooks": [
+                "explorer"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "hide-explorer",
+                "subjects": [
+                  "ide.save-drawing"
+                ],
+                "caption": "Given a circuit is selected\nWhen the engineer hides the explorer\nThen the project editor gives the same circuit more room",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "chip"
+                  ],
+                  "when": [
+                    "explorer.state"
+                  ],
+                  "then": [
+                    "explorer.file"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
+              "hooks": [
+                "explorer"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "restore-explorer",
+                "subjects": [
+                  "ide.save-drawing"
+                ],
+                "caption": "Given the explorer is hidden\nWhen the engineer restores the sidebar\nThen the project editor reveals the current circuit’s SEJ file",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "chip"
+                  ],
+                  "when": [
+                    "explorer.state"
+                  ],
+                  "then": [
+                    "explorer.file"
                   ]
                 }
               }
@@ -3504,7 +3594,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "surface",
-        "digest": "sha256:5ca18cf6ea481616f9d57d9ed29e8bfca1a7782375c360acc7694d04100a445a"
+        "digest": "sha256:8a389eccbbef38bf274ea7a92b6a88ba7c7586a70d6ec7d2a69530e05ea6e11f"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3536,7 +3626,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:6c4fe6288cf5dad9a00a63acb4ed81dc298852684deaf6475de96e1893a14c64"
+        "digest": "sha256:40cff0ff1bcc3f8b5047197d87317dff0ed91eedc8682c04dbbd740386131cb5"
       }
     ]
   },
@@ -3588,6 +3678,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -3702,6 +3795,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -3788,6 +3884,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -3902,6 +4001,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -3936,6 +4038,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -4050,6 +4155,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -4318,6 +4426,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -4434,6 +4545,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -4498,6 +4612,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -4616,6 +4733,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -4650,6 +4770,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -4767,6 +4890,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -4867,6 +4993,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -4983,6 +5112,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -5092,6 +5224,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -5225,6 +5360,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -5285,6 +5423,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -5399,6 +5540,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -5433,6 +5577,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -5547,6 +5694,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -5581,6 +5731,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -5698,6 +5851,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -5732,6 +5888,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -5848,6 +6007,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -5882,6 +6044,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -5996,6 +6161,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -6030,6 +6198,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -6144,6 +6315,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -6178,6 +6352,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -6295,6 +6472,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -6329,6 +6509,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -6443,6 +6626,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -6477,6 +6663,9 @@
         "transform/open-circuit-file",
         "transform/follow-file-call",
         "transform/read-behavior",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "transform/decompose",
         "transform/infer",
         "transform/exception",
@@ -6603,6 +6792,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -6669,6 +6861,9 @@
         "transform/browse-projects",
         "transform/open-circuit-file",
         "transform/follow-file-call",
+        "transform/track-circuit",
+        "transform/hide-explorer",
+        "transform/restore-explorer",
         "verify/compare-source-files",
         "publish/inspect-project-files",
         "execute/run-file",
@@ -6706,6 +6901,9 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
         "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
         "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
+        "sidefx-deterministic-scenario-resolution/transform/ask/track-circuit",
+        "sidefx-deterministic-scenario-resolution/transform/ask/hide-explorer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/restore-explorer",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files"
       ]
@@ -6747,9 +6945,9 @@
   "totals": {
     "scenes": 5,
     "chapters": 15,
-    "beats": 69,
+    "beats": 72,
     "sej": 0,
-    "served": 69,
+    "served": 72,
     "owed": 0,
     "agent": 9,
     "hooks": 59,

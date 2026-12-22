@@ -6,7 +6,7 @@
   "title": "Transform, verify, publish, execute and debug a repository’s canonical features",
   "consumer": "An engineer",
   "goal": "My agent transforms my repository into canonical features and monotonic scenario circuits. I browse the original files and the new SEJ project, verify the flow with fixtures, publish the verified files and watch the integrated circuit run. I edit SEJ with IntelliSense, step across calls and verify a fix against the same case.",
-  "surface": "Project code in the SideFX IDE. Start with the repository explorer. Work in the transformed SEJ files, with the circuit, agent, fixture output and debugger available in context.",
+  "surface": "Project code in the SideFX IDE. Keep the collapsible Explorer beside the editor, Assembly and Rules. Track the selected circuit without leaving the active view.",
   "sides": [
    {
     "side": "micro-frontend",
@@ -1408,7 +1408,7 @@
     ],
     "levels": [],
     "outcomeContract": "repository-transformation-result.v1",
-    "purpose": "Choose current project input, a computational fixture or the full fixture set for the integrated circuit. For each fixture, start with an isolated working copy of its inputs and declared provider answers. Run every reached operation through its bound kernel. Carry real results across internal calls and isolate external effects. Compare the observed result with the original expectation, including expected refusals and prevented effects. Each valid edit starts a fresh run immediately. Invalid data clears obsolete results and identifies the field. Discarding edits restores the original fixture. Trials never change verification evidence, published data or the project. Follow the application as each event happens. Animate the project’s own interface alongside the active circuit path or stream the terminal as output arrives. Keep each event tied to its case, input revision, invocation and provider. Only the latest run may update its display. Retain each case’s expected and actual outcome for inspection. A mismatch in one case must remain visible as the others run. The transformed project determines the interface. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed. The engineer can also run the exact working SEJ buffer in fixture isolation before publishing. Validate the edited source first. Bind results to its content digest and selected fixture. Never run an older version in place of invalid edits. Keep the file explorer beside the running assembly and its output. Highlight the SEJ file of the selected circuit. Opening a file from the sidebar preserves the current case."
+    "purpose": "Choose current project input, a computational fixture or the full fixture set for the integrated circuit. For each fixture, start with an isolated working copy of its inputs and declared provider answers. Run every reached operation through its bound kernel. Carry real results across internal calls and isolate external effects. Compare the observed result with the original expectation, including expected refusals and prevented effects. Each valid edit starts a fresh run immediately. Invalid data clears obsolete results and identifies the field. Discarding edits restores the original fixture. Trials never change verification evidence, published data or the project. Animate the project’s own interface alongside the active circuit path or stream the terminal as output arrives. Keep each event tied to its case, input revision, invocation and provider. Only the latest run may update its display. Retain each case’s expected and actual outcome for inspection. A mismatch in one case must remain visible as the others run. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed. Run the exact SEJ buffer against isolated fixtures before publishing. Validate the edited source first. Bind results to its content digest and selected fixture. Never run an older version in place of invalid edits. Keep the Explorer beside the assembly and output. Highlight the selected circuit file. Opening it preserves the case."
    }
   },
   {
@@ -2602,7 +2602,10 @@
     "pause-file",
     "step-into",
     "step-over",
-    "step-out"
+    "step-out",
+    "track-circuit",
+    "hide-explorer",
+    "restore-explorer"
    ],
    "given": [
     "the imported project, canonical features, transformed SEJ sources, declared calls and original bindings"
@@ -2613,15 +2616,17 @@
    "then": [
     "keep the original tree read-only. The transformed project owns one SEJ file per circuit, with references to features, fixtures and called files",
     "validate edits, offer contextual completions and associate every run with the actual working content digest",
-    "synchronize the line, request, response, stack and circuit position on step into, over, out and return. Show the exact verified file manifest before publication"
+    "synchronize the line, request, response, stack and circuit position on step into, over, out and return. Show the exact verified file manifest before publication",
+    "keep the Explorer as a collapsible sidebar beside every view. Reveal the selected circuit file without replacing the assembly. Restore the current selection and preserve edits and paused frames."
    ],
    "never": [
     "substitute an imported file or the last successful parse for invalid working SEJ",
-    "publish an unverified buffer, duplicate a shared circuit at each call site or persist an editor decoration as source"
+    "publish an unverified buffer, duplicate a shared circuit at each call site or persist an editor decoration as source",
+    "put the file explorer in a competing view or open an editor just to highlight a file"
    ],
    "proven": {
     "by": "render",
-    "says": "Follow a repeated call through two SEJ files, edit a value, run the same fixture and compare both project trees with the manifest."
+    "says": "Follow a repeated call through two SEJ files, edit a value, run the same fixture and compare both project trees with the manifest. Hide the sidebar, navigate to another circuit, then restore it and check the selection."
    }
   }
  ]
