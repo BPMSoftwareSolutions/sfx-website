@@ -28,7 +28,7 @@
  *     glyph) is written in the design's code;
  *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
  *     design's say (circuit maintenance's js/fit.js), read from the sheets with no browser;
- *   - the integration plans written for sfx-platform still hold (docs/integration).
+ *   - the integration plans hold and the coverage map includes the kernels and profiles the design draws.
  *
  *   node designs/sidefx-deterministic-scenario-resolution/scripts/check.mjs
  */
@@ -489,7 +489,21 @@ for (const rec of D.inference.inferences) {
 
 // ---------------------------------------------------------------- the integration plans hold
 const coverage = path.join(ROOT, 'docs/integration/scripts/coverage.mjs');
-if (fs.existsSync(coverage)) { const { integrationHolds } = await import(pathToFileURL(coverage).href); ok(integrationHolds(), 'the integration plans written for sfx-platform hold (node docs/integration/scripts/coverage.mjs)'); }
+if (fs.existsSync(coverage)) {
+  const { integrationHolds } = await import(pathToFileURL(coverage).href);
+  ok(integrationHolds(), 'the integration plans written for sfx-platform hold (node docs/integration/scripts/coverage.mjs)');
+  const { kernels } = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/integration/coverage/scenario-resolution.json'), 'utf8'));
+  const { kernel, provider } = D.ruleset.scenario;
+  ok(kernels.run === D.ruleset.kernel, 'coverage must default to the resolver kernel');
+  ok(kernels.profiles[provider] === kernel, `coverage must bind ${provider} to the scenario kernel ${kernel}`);
+  for (const drawn of D.cm.kernels.kernels) {
+    ok(kernels.kernels.some((/** @type {any} */ k) => k.id === drawn.id && k.runtime === drawn.runtime),
+      `coverage must include the runtime drawn for ${drawn.id}`);
+  }
+  for (const [id, profile] of Object.entries(D.cm.kernels.profiles)) {
+    ok(kernels.profiles[id] === profile.kernel, `coverage must match the drawing's profile for ${id}`);
+  }
+}
 
 if (failed.length) { console.error(`${failed.length} checks fail:\n- ${failed.join('\n- ')}`); process.exit(1); }
 console.log(`${n} checks hold (${((Date.now() - t0) / 1000).toFixed(1)} s)`);

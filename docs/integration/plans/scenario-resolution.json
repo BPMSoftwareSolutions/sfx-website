@@ -10,7 +10,7 @@
  ],
  "about": "The agent transforms the entire repository into canonical features and monotonic circuits. Verify checks computational fixtures, downstream handoffs and source. Publish stores the verified features and circuits in cloud storage. Execute runs current inputs or editable fixtures and streams UI or terminal effects. Debug reproduces failures, traces the cause to source and verifies isolated repairs. The canonical features govern a file workspace with editable SEJ, source comparison, context-aware completion and stepping through integrated calls.",
  "kernels": {
-  "design": "circuit-maintenance",
+  "design": "frontend-kernel",
   "file": "data/kernels.json"
  },
  "surfaces": [
