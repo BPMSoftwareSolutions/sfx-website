@@ -1,0 +1,14 @@
+export async function saveDrawing({ name, rows, known, read, write, current }) {
+  const file = drawingPath(name);
+  const line = JSON.stringify({ version: 1, rows: checkedRows(rows) });
+  const before = await read(file);
+  if (!current()) throw Error('stale');
+  if (before !== known) throw Error('changed');
+  if (before !== undefined) readDrawing(before);
+  const result = await write({ file, write: [line] });
+  if (result?.status !== 'KEPT') throw Error('failed');
+  const kept = await read(file);
+  if (!current()) throw Error('stale');
+  if (kept !== line + '\n') throw Error('unverified');
+  return kept;
+}

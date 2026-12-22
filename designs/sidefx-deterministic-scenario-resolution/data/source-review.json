@@ -1,0 +1,501 @@
+{
+ "$schema": "../contracts/source-review.draft.schema.json",
+ "words": {
+  "heading": "Original source",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "manual": "Select and copy the link",
+  "open": "Open on GitHub",
+  "more": "All source locations",
+  "context": "Contributing code",
+  "exact": "Source range",
+  "baseline": "Original revision",
+  "unavailable": "No verified source range for this component at this revision."
+ },
+ "parts": {
+  "drag-item": {
+   "field:item": [
+    {
+     "source": "src-main-start",
+     "line": 93,
+     "end": 95
+    }
+   ],
+   "field:pointer": [
+    {
+     "source": "src-main-start",
+     "line": 98,
+     "end": 103
+    }
+   ],
+   "field:target": [
+    {
+     "source": "src-main-drag",
+     "line": 142,
+     "end": 144
+    }
+   ],
+   "variant:dragged": [
+    {
+     "source": "src-main-drag",
+     "line": 135,
+     "end": 141
+    },
+    {
+     "source": "src-main-finish",
+     "line": 163,
+     "end": 169
+    }
+   ],
+   "variant:grouped": [
+    {
+     "source": "src-main-finish",
+     "line": 160,
+     "end": 162
+    }
+   ]
+  },
+  "add-item": {
+   "field:drawing": [
+    {
+     "source": "src-main-full",
+     "line": 59,
+     "end": 63
+    }
+   ],
+   "field:kind": [
+    {
+     "source": "src-main-on-line-224",
+     "line": 224,
+     "end": 224
+    },
+    {
+     "source": "src-main-on-line-225",
+     "line": 225,
+     "end": 225
+    },
+    {
+     "source": "src-main-on-line-226",
+     "line": 226,
+     "end": 226
+    },
+    {
+     "source": "src-main-on-line-227",
+     "line": 227,
+     "end": 227
+    }
+   ],
+   "field:dragActive": [
+    {
+     "source": "src-main-shape",
+     "line": 66,
+     "end": 66
+    }
+   ],
+   "variant:added": [
+    {
+     "source": "src-main-shape",
+     "line": 67,
+     "end": 70
+    }
+   ],
+   "variant:at_capacity": [
+    {
+     "source": "src-main-full",
+     "line": 60,
+     "end": 62
+    }
+   ],
+   "variant:drag_active": [
+    {
+     "source": "src-main-shape",
+     "line": 66,
+     "end": 66
+    }
+   ]
+  },
+  "add-container": {
+   "field:drawing": [
+    {
+     "source": "src-main-full",
+     "line": 59,
+     "end": 63
+    }
+   ],
+   "field:kind": [
+    {
+     "source": "src-main-on-line-228",
+     "line": 228,
+     "end": 228
+    }
+   ],
+   "field:dragActive": [
+    {
+     "source": "src-main-container",
+     "line": 84,
+     "end": 84
+    }
+   ],
+   "variant:added": [
+    {
+     "source": "src-main-container",
+     "line": 85,
+     "end": 88
+    }
+   ],
+   "variant:at_capacity": [
+    {
+     "source": "src-main-full",
+     "line": 60,
+     "end": 62
+    }
+   ],
+   "variant:drag_active": [
+    {
+     "source": "src-main-container",
+     "line": 84,
+     "end": 84
+    }
+   ]
+  },
+  "restyle-item": {
+   "field:drawing": [
+    {
+     "source": "src-main-on-line-229",
+     "line": 229,
+     "end": 229
+    }
+   ],
+   "field:fill": [
+    {
+     "source": "src-main-on-line-229",
+     "line": 229,
+     "end": 229
+    }
+   ],
+   "variant:restyled": [
+    {
+     "source": "src-main-on-line-229",
+     "line": 229,
+     "end": 229
+    },
+    {
+     "source": "src-index-set-attrs",
+     "line": 20,
+     "end": 20
+    }
+   ]
+  },
+  "move-item": {
+   "field:drawing": [
+    {
+     "source": "src-main-nudge",
+     "line": 180,
+     "end": 184
+    }
+   ],
+   "field:direction": [
+    {
+     "source": "src-main-nudge",
+     "line": 185,
+     "end": 185
+    }
+   ],
+   "variant:moved": [
+    {
+     "source": "src-main-nudge",
+     "line": 185,
+     "end": 185
+    },
+    {
+     "source": "src-index-translate",
+     "line": 34,
+     "end": 36
+    }
+   ],
+   "variant:at_edge": [
+    {
+     "source": "src-main-nudge",
+     "line": 182,
+     "end": 185
+    }
+   ],
+   "operation:receive": [
+    {
+     "source": "src-main-nudge",
+     "line": 179,
+     "end": 180
+    }
+   ],
+   "operation:measure": [
+    {
+     "source": "src-main-nudge",
+     "line": 182,
+     "end": 184
+    }
+   ],
+   "operation:move": [
+    {
+     "source": "src-main-nudge",
+     "line": 185,
+     "end": 185
+    }
+   ]
+  },
+  "capture-drawing": {
+   "field:drawing": [
+    {
+     "source": "src-main-save-drawing",
+     "line": 191,
+     "end": 192
+    }
+   ],
+   "field:selection": [
+    {
+     "source": "src-main-save-drawing",
+     "line": 197,
+     "end": 199
+    }
+   ],
+   "field:pointerState": [
+    {
+     "source": "src-main-save-drawing",
+     "line": 190,
+     "end": 190
+    }
+   ],
+   "variant:captured": [
+    {
+     "source": "src-main-save-drawing",
+     "line": 201,
+     "end": 201
+    }
+   ],
+   "variant:drag_active": [
+    {
+     "source": "src-main-save-drawing",
+     "line": 190,
+     "end": 190
+    }
+   ],
+   "operation:guard": [
+    {
+     "source": "src-main-save-drawing",
+     "line": 190,
+     "end": 190
+    }
+   ],
+   "operation:collect": [
+    {
+     "source": "src-main-save-drawing",
+     "line": 192,
+     "end": 200
+    }
+   ],
+   "operation:return": [
+    {
+     "source": "src-main-save-drawing",
+     "line": 201,
+     "end": 201
+    }
+   ]
+  },
+  "open-drawing": {
+   "field:rows": [
+    {
+     "source": "src-main-open-drawing",
+     "line": 205,
+     "end": 212
+    }
+   ],
+   "variant:opened": [
+    {
+     "source": "src-main-open-drawing",
+     "line": 216,
+     "end": 221
+    }
+   ]
+  },
+  "start-editor": {
+   "field:page": [
+    {
+     "source": "src-main-initialize",
+     "line": 2,
+     "end": 4
+    }
+   ],
+   "variant:ready": [
+    {
+     "source": "src-main-initialize",
+     "line": 235,
+     "end": 240
+    }
+   ],
+   "operation:controls": [
+    {
+     "source": "src-main-initialize",
+     "line": 224,
+     "end": 234
+    }
+   ]
+  },
+  "save-drawing": {
+   "field:name": [
+    {
+     "source": "agent/js/drawings.js",
+     "line": 59,
+     "end": 60
+    }
+   ],
+   "field:session": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1442,
+     "end": 1447
+    }
+   ],
+   "variant:saved": [
+    {
+     "source": "agent/js/drawings.js",
+     "line": 68,
+     "end": 71
+    }
+   ],
+   "variant:unverified": [
+    {
+     "source": "agent/js/drawings.js",
+     "line": 68,
+     "end": 70
+    }
+   ],
+   "variant:refused": [
+    {
+     "source": "src-main-save-drawing",
+     "line": 190,
+     "end": 190
+    }
+   ],
+   "operation:capture": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1444,
+     "end": 1444
+    },
+    {
+     "source": "src-main-save-drawing",
+     "line": 189,
+     "end": 201
+    }
+   ],
+   "operation:check": [
+    {
+     "source": "agent/js/drawings.js",
+     "line": 62,
+     "end": 65
+    }
+   ],
+   "operation:write": [
+    {
+     "source": "agent/js/drawings.js",
+     "line": 66,
+     "end": 67
+    }
+   ],
+   "operation:readback": [
+    {
+     "source": "agent/js/drawings.js",
+     "line": 68,
+     "end": 68
+    }
+   ],
+   "operation:verify": [
+    {
+     "source": "agent/js/drawings.js",
+     "line": 69,
+     "end": 71
+    }
+   ]
+  },
+  "read-project-file": {
+   "field:path": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1425,
+     "end": 1426
+    }
+   ],
+   "variant:read": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1430,
+     "end": 1430
+    }
+   ],
+   "variant:absent": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1430,
+     "end": 1430
+    },
+    {
+     "source": "agent/js/drawings.js",
+     "line": 65,
+     "end": 65
+    }
+   ],
+   "operation:lookup": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1425,
+     "end": 1429
+    }
+   ],
+   "operation:answer": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1430,
+     "end": 1430
+    }
+   ]
+  },
+  "write-project-file": {
+   "field:path": [
+    {
+     "source": "agent/js/drawings.js",
+     "line": 60,
+     "end": 60
+    }
+   ],
+   "field:content": [
+    {
+     "source": "agent/js/drawings.js",
+     "line": 61,
+     "end": 61
+    }
+   ],
+   "variant:kept": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1436,
+     "end": 1439
+    }
+   ],
+   "operation:store": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1432,
+     "end": 1436
+    }
+   ],
+   "operation:reply": [
+    {
+     "source": "agent/js/page.js",
+     "line": 1437,
+     "end": 1439
+    }
+   ]
+  }
+ },
+ "revision": "r1",
+ "sej": "sha256:0ce13583475907bbc226217622d174b35814bdc02997517a614fc2c364eb6d12"
+}

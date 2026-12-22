@@ -3,7 +3,7 @@
  "id": "verify",
  "use": "verify",
  "title": "Verify every scenario with computational fixtures",
- "about": "The project is transformed. The engineer asks the agent to verify it, and every case of every scenario runs through its kernel to the outcome it declares, with the deciding rule on its own fixtures. Then the engineer opens a feature’s cases on its own circuit, sees a declared failure reached, and sees the rule give the same answer in either order of declarations.",
+ "about": "The engineer verifies each scenario through its kernels and follows components to the exact original code with the team. The same circuit retains the fixture result while the engineer inspects the source.",
  "start": {
   "view": "assembly",
   "rev": "r1",
@@ -238,6 +238,170 @@
      }
     },
     {
+     "id": "review-input",
+     "serves": {
+      "scenario": "review-input",
+      "subjects": [
+       "drawing.drag-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "part:field:pointer"
+      }
+     ],
+     "shows": {
+      "source": "98292f72d5ced6832b0c2461c309eded74aa5ddb8384fbf75297164b5967c5e8",
+      "given": {
+       "glyph": "fixture",
+       "label": "Verified case",
+       "value": "{title} · {selected}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Pointer input",
+       "value": "{review.component}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Original source",
+       "value": "{review.path} · {review.range} · {review.shortCommit}"
+      },
+      "require": {
+       "selected": "grouped",
+       "review.component": "field:pointer",
+       "review.path": "src/main.js",
+       "review.from": 98,
+       "review.to": 103,
+       "review.count": 1,
+       "review.linked": true
+      }
+     }
+    },
+    {
+     "id": "review-provider",
+     "serves": {
+      "scenario": "review-provider",
+      "subjects": [
+       "drawing.drag-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "part:provider:embody"
+      }
+     ],
+     "shows": {
+      "source": "35888ed26ca9e96c37c21f695a3e869d2e1ef485ac5ccda599af0ab86c35df82",
+      "given": {
+       "glyph": "fixture",
+       "label": "Verified case",
+       "value": "{title} · {selected}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Page provider",
+       "value": "{review.component}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Original source",
+       "value": "{review.count} functions · {review.path}"
+      },
+      "require": {
+       "selected": "grouped",
+       "review.component": "provider:embody",
+       "review.path": "src/main.js",
+       "review.from": 91,
+       "review.to": 105,
+       "review.count": 5,
+       "review.linked": true
+      }
+     }
+    },
+    {
+     "id": "review-outcome",
+     "serves": {
+      "scenario": "review-outcome",
+      "subjects": [
+       "drawing.drag-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "part:variant:grouped"
+      }
+     ],
+     "shows": {
+      "source": "9f2bbe59243c6edb1ab9b572b19c42045b32a99ccac3f2befc3699c3103e6462",
+      "given": {
+       "glyph": "fixture",
+       "label": "Verified case",
+       "value": "{title} · {selected}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Grouped outcome",
+       "value": "{review.component}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Original source",
+       "value": "{review.path} · {review.range} · {review.shortCommit}"
+      },
+      "require": {
+       "selected": "grouped",
+       "review.component": "variant:grouped",
+       "review.path": "src/main.js",
+       "review.from": 160,
+       "review.to": 162,
+       "review.count": 1,
+       "review.linked": true
+      }
+     }
+    },
+    {
+     "id": "review-operation",
+     "serves": {
+      "scenario": "review-operation",
+      "subjects": [
+       "drawing.drag-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "part:operation:drop"
+      }
+     ],
+     "shows": {
+      "source": "c9a0facc188364633c4a75237042ded16711a0ed5b3033d9950433e0f7aab86e",
+      "given": {
+       "glyph": "fixture",
+       "label": "Verified case",
+       "value": "{title} · {selected}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Drop operation",
+       "value": "{review.component}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Original source",
+       "value": "{review.path} · {review.range} · {review.shortCommit}"
+      },
+      "require": {
+       "selected": "grouped",
+       "review.component": "operation:drop",
+       "review.path": "src/main.js",
+       "review.from": 147,
+       "review.to": 170,
+       "review.count": 1,
+       "review.linked": true
+      }
+     }
+    },
+    {
      "id": "verify-mismatch",
      "serves": {
       "scenario": "verify-mismatch",
@@ -275,6 +439,61 @@
        "result": "unverified",
        "answers.3": "kept",
        "answers.4": "read"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "code",
+   "title": "Check against the code",
+   "beats": [
+    {
+     "id": "trace-source",
+     "serves": {
+      "scenario": "trace-source",
+      "subjects": [
+       "drawing.move-selected-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "chip:drawing.move-selected-item"
+      },
+      {
+       "click": "part:operation:move"
+      }
+     ],
+     "shows": {
+      "source": "45cc41fefedd89d08c2ed246d5f9beee581c14d9ed7acbacd97ac12728384daf",
+      "given": {
+       "glyph": "shield",
+       "label": "Fixtures passed",
+       "value": "{title} · {proves.length} cases held"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Part opened",
+       "value": "{spans.0.2}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Original code at {commit}",
+       "value": "{spanCount} places · {linked} with a review link",
+       "list": "spans",
+       "style": "table",
+       "columns": [
+        "File",
+        "Lines",
+        "Operation"
+       ]
+      },
+      "require": {
+       "state.chip": "drawing.move-selected-item",
+       "state.sel": "part:operation:move",
+       "misses": 0,
+       "spanCount": 2,
+       "linked": 1
       }
      }
     }

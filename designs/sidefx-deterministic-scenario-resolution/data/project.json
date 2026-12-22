@@ -8,7 +8,52 @@
   "repo": "BPMSoftwareSolutions/tiny-svg-editor",
   "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
   "entry": "src/main.js",
-  "library": "src/index.ts"
+  "library": "src/index.ts",
+  "link": "https://github.com/{repo}/blob/{commit}/{path}#L{from}-L{to}",
+  "files": [
+   {
+    "path": "src/index.ts",
+    "file": "data/source/src/index.ts",
+    "bytes": "sha256:eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539",
+    "language": "typescript"
+   },
+   {
+    "path": "src/main.js",
+    "file": "data/source/src/main.js.txt",
+    "bytes": "sha256:1ecd57380240e67aaddd5f2b671f7fe3c885547c5113eab2c5172f704b59ddcf",
+    "language": "javascript",
+    "origin": {
+     "repo": "BPMSoftwareSolutions/sfx-platform",
+     "commit": "4e23e6bed700d413c0bd775aa30cd29b5aa0f4d6",
+     "path": "tools/frontend-kernel/page/editor/main.js",
+     "first": 1
+    }
+   },
+   {
+    "path": "agent/js/drawings.js",
+    "file": "data/source/agent/js/drawings.js.txt",
+    "bytes": "sha256:5ec7d75949e1de3bca7adf87c3fa3275786c666acb31ce32fde3f42f23ef4ef1",
+    "language": "javascript",
+    "origin": {
+     "repo": "BPMSoftwareSolutions/sfx-platform",
+     "commit": "4e23e6bed700d413c0bd775aa30cd29b5aa0f4d6",
+     "path": "live-circuit/circuit/agent/js/drawings.js",
+     "first": 59
+    }
+   },
+   {
+    "path": "agent/js/page.js",
+    "file": "data/source/agent/js/page.js.txt",
+    "bytes": "sha256:f85d48ac3dc0f0e9f6909189f91d10eee6d5bcd9e9b673b315cba406fed71068",
+    "language": "javascript",
+    "origin": {
+     "repo": "BPMSoftwareSolutions/sfx-platform",
+     "commit": "4e23e6bed700d413c0bd775aa30cd29b5aa0f4d6",
+     "path": "live-circuit/circuit/agent/js/page.js",
+     "first": 1425
+    }
+   }
+  ]
  },
  "environment": {
   "about": "What the project's admission says of every request its page makes: the namespace it is governed in, its scope, the policy its effects run under and how a person invokes a control. The resolver reads them as facts beside what the reading and the kernel observed.",

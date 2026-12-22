@@ -10,8 +10,8 @@
   },
   {
    "id": "verify",
-   "title": "Verify every scenario with computational fixtures",
-   "intent": "The engineer asks the agent to verify. Every case of every scenario runs through its kernel to the outcome it declares, failures included, and the deciding rule runs on its own fixtures, in either order of declarations.",
+   "title": "Verify the circuits against fixtures and original code",
+   "intent": "The engineer asks the agent to verify. Every case of every scenario runs through its kernel to the outcome it declares, failures included, and the deciding rule runs on its own fixtures, in either order of declarations. The engineer selects any circuit component to review its original implementation and share the exact lines with the team.",
    "scene": "verify"
   },
   {

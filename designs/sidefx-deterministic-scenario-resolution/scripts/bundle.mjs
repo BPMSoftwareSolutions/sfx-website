@@ -107,12 +107,42 @@ export function bundle() {
   const fromRules = bytesOf(ruleset.from.file), fromTests = bytesOf(F.from.file);
   if (fromRules !== ruleset.from.bytes) throw new Error(`${ruleset.from.file} is ${fromRules}, not ${ruleset.from.bytes}`);
   if (fromTests !== F.from.bytes) throw new Error(`${F.from.file} is ${fromTests}, not ${F.from.bytes}`);
+  // The original code the project holds from its commit, each file held to its bytes: a part's lines are shown from it beside its circuit.
+  const code = Object.fromEntries(project.from.files.map((/** @type {any} */ x) => { const got = bytesOf(x.file); if (got !== x.bytes) throw new Error(`${x.file} is ${got}, not the ${x.bytes} it is named with`); return [x.path, fs.readFileSync(path.join(DESIGN, x.file), 'utf8')]; }));
+  // The import already records each port's function range. A component may point
+  // at a smaller interval within it, or at a checked excerpt from a host adapter.
+  const review = doc('source-review', 'data/source-review.json');
+  const base = project.revisions.find((/** @type {any} */ r) => r.id === review.revision)?.taken;
+  if (!base || base.bytes !== review.sej) throw new Error('Source ranges must belong to the imported revision');
+  const origins = /** @type {Record<string, any>} */ ({});
+  for (const f of project.from.files) {
+    const first = f.origin?.first ?? 1;
+    origins[f.path] = { path: f.path, from: first, to: first + code[f.path].split('\n').length - 1 };
+  }
+  for (const m of taken[base.file].modules) {
+    for (const binding of m.written.controller.bindings) {
+      const file = project.from.files.find((/** @type {any} */ f) => f.path === binding.path);
+      if (file && file.bytes !== binding.digest) throw new Error(`Different library bytes for ${binding.path}`);
+    }
+    for (const [name, port] of Object.entries(m.written.app.ports)) {
+      const loc = m.written.controller.entries[name], file = origins[m.path];
+      if (!file || loc.line < file.from || loc.end > file.to) throw new Error(`Original function missing for ${m.path} / ${name}`);
+      origins[/** @type {any} */ (port).source] = { path: m.path, from: loc.line, to: loc.end };
+    }
+  }
+  for (const [scenario, parts] of Object.entries(review.parts)) for (const [part, spans] of Object.entries(parts)) {
+    for (const a of spans) {
+      const w = origins[a.source];
+      if (!w || a.line < w.from || a.end > w.to || a.line > a.end) throw new Error(`${scenario} ${part}: outside ${a.source}`);
+    }
+  }
 
   // The drawing every circuit is drawn with: circuit maintenance's, with the page kernel among its kernels (the frontend kernel's).
   const K = read('frontend-kernel/data/kernels.json'), cm = { ...cmDrawing(), kernels: { kernels: K.kernels, profiles: K.profiles } };
   // Code in colour: the app's language profiles, where the coding agent design and the app keep them (rule 6).
   const L = read('coding-agent/data/languages.json').languages, policy = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/learning-source.json'), 'utf8')).languages;
-  const languages = { json: L.json, javascript: L.javascript, gherkin: policy.gherkin };
+  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: policy.gherkin };
+  for (const x of project.from.files) if (!languages[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
 
   const views = viewData(ajv);
   const scenes = Object.values(views.scenes ?? {});
@@ -124,7 +154,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, featureFiles: sources, ...views,
+    cm, languages, code, review: { ...review, origins }, featureFiles: sources, ...views,
   };
 }
 

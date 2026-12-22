@@ -369,11 +369,11 @@
    "scene": "verify",
    "feature": {
     "id": "verify-repository.v1",
-    "title": "Verify the transformed circuits with computational fixtures",
+    "title": "Verify the transformed circuits against the original code and computational fixtures",
     "story": {
      "as": "an engineer",
-     "want": "every transformed scenario circuit verified with computational fixtures, from its input through its providers to its outcome and the consumers downstream",
-     "soThat": "I know each circuit does what its feature says before anything is published."
+     "want": "to verify every transformed circuit with computational fixtures and trace any component back to the original code with my team",
+     "soThat": "we can compare the inputs, operations, providers and outcomes with the exact implementation before publishing."
     },
     "input": {
      "contract": "scenario-verification-request.v1",
@@ -398,7 +398,7 @@
     },
     "event": {
      "id": "scenario-verification-requested",
-     "responsibility": "Run each scenario’s fixtures through its kernel to the outcome it declares and to the consumers of that outcome."
+     "responsibility": "Run each fixture through its bound kernel, check downstream handoffs and trace the selected circuit component to its original source for team review."
     },
     "outcomes": [
      {
@@ -433,6 +433,20 @@
       "kind": "capability",
       "spec": null,
       "says": "Run the rule’s own fixtures in either declaration order."
+     },
+     {
+      "step": "inspect",
+      "id": "ide-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Keep the selected component, fixture outcome and original source in view together."
+     },
+     {
+      "step": "locate",
+      "id": "scenarios-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Resolve every contributing source range and link to its file and lines at the original commit."
      }
     ],
     "scenarios": [
@@ -502,6 +516,75 @@
       ]
      },
      {
+      "id": "review-input",
+      "title": "Trace the pointer input",
+      "given": [
+       "the drag circuit has a pointer input"
+      ],
+      "when": [
+       "the engineer selects that input in the circuit view"
+      ],
+      "then": [
+       "the scenario reader shows where the original code captures the pointer"
+      ],
+      "providers": [
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "review-provider",
+      "title": "Review the provider’s source locations",
+      "given": [
+       "the drag circuit uses five functions"
+      ],
+      "when": [
+       "the engineer selects the page provider in the circuit view"
+      ],
+      "then": [
+       "the scenario reader links each function to its original lines"
+      ],
+      "providers": [
+       "embody",
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "review-outcome",
+      "title": "Check the grouped outcome against the code",
+      "given": [
+       "the fixture placed the item inside a group"
+      ],
+      "when": [
+       "the engineer selects the grouped outcome in the circuit view"
+      ],
+      "then": [
+       "the scenario reader highlights the line that adds the item to the group"
+      ],
+      "providers": [
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "review-operation",
+      "title": "Share the original Drop operation in code review",
+      "given": [
+       "the team is reviewing the drag circuit"
+      ],
+      "when": [
+       "the engineer selects Drop in the circuit view"
+      ],
+      "then": [
+       "the scenario reader gives the team a link to the exact file and lines at the original commit"
+      ],
+      "providers": [
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
       "id": "verify-mismatch",
       "title": "Reject a mismatched readback",
       "given": [
@@ -516,6 +599,23 @@
       "providers": [
        "read-project-file",
        "harness"
+      ]
+     },
+     {
+      "id": "trace-source",
+      "title": "Check a part against the original code",
+      "given": [
+       "Move right’s circuit has passed its fixtures"
+      ],
+      "when": [
+       "the engineer opens Move it right in the circuit view"
+      ],
+      "then": [
+       "the code reader’s recorded lines locate its original code for review"
+      ],
+      "providers": [
+       "ide-js",
+       "read-code-into-circuit"
       ]
      },
      {
@@ -553,7 +653,7 @@
     ],
     "levels": [],
     "outcomeContract": "repository-transformation-result.v1",
-    "purpose": "Each scenario’s fixtures run through the kernel its bindings name, with every provider’s answer mocked and held to its contract. A fixture holds only by reaching the outcome it declares, and the handoff to each downstream consumer is checked too. The resolver’s own fixtures run in either declaration order. A fixture that misses is shown on its circuit, and nothing is published until it holds."
+    "purpose": "Each scenario’s fixtures run through the kernel its bindings name, with every provider’s answer mocked and held to its contract. A fixture holds only by reaching the outcome it declares, and the handoff to each downstream consumer is checked too. The resolver’s own fixtures run in either declaration order. A fixture that misses is shown on its circuit, and nothing is published until it holds. Selecting a component opens the original code beside the circuit and the fixture result. Each review link identifies the source repository, immutable commit, file and line range. When several functions contribute, the team can inspect every location. A missing or changed source is identified without guessing a link."
    }
   },
   {
@@ -1147,7 +1247,8 @@
     "project-facts.v1"
    ],
    "serves": [
-    "read-behavior"
+    "read-behavior",
+    "trace-source"
    ],
    "given": [
     "a repository at an exact revision"
@@ -1157,7 +1258,8 @@
    ],
    "then": [
     "every file is SEJ, written by rule from its syntax tree",
-    "every public behavior’s trigger, reach and effects are answered by rule"
+    "every public behavior’s trigger, reach and effects are answered by rule",
+    "each function’s lines in its file at the revision’s commit are kept beside its SEJ, so every part of a circuit traces back to its original code"
    ],
    "never": [
     "ask a model to read code"
@@ -1524,12 +1626,17 @@
     "sej-source"
    ],
    "produces": [
-    "project-assembly.v1"
+    "project-assembly.v1",
+    "component-source.v1"
    ],
    "serves": [
     "account-for-steps",
     "compare-bindings",
-    "follow-apply"
+    "follow-apply",
+    "review-input",
+    "review-provider",
+    "review-outcome",
+    "review-operation"
    ],
    "given": [
     "the scenarios document and the revision’s SEJ"
@@ -1539,10 +1646,12 @@
    ],
    "then": [
     "each bound range is checked by its content and followed where it moved",
-    "every step is assigned to the operation it serves"
+    "every step is assigned to the operation it serves",
+    "join the selected part to its contributing source ranges and return the original repository, commit, path and exact lines for each"
    ],
    "never": [
-    "resolve a range by its name"
+    "resolve a range by its name",
+    "invent locations for unbound parts or substitute a moving branch for the reviewed commit"
    ],
    "proven": {
     "by": "render",
@@ -1633,7 +1742,8 @@
     "project-scenarios.v1",
     "sej-source",
     "feature-spec",
-    "scenario-verification.v1"
+    "scenario-verification.v1",
+    "component-source.v1"
    ],
    "produces": [
     "repository-transformation-result.v1"
@@ -1649,7 +1759,12 @@
     "follow-apply",
     "execute",
     "inspect-save",
-    "inspect-kernel"
+    "inspect-kernel",
+    "review-input",
+    "review-provider",
+    "review-outcome",
+    "review-operation",
+    "trace-source"
    ],
    "given": [
     "a scenario of the document"
@@ -1659,7 +1774,9 @@
    ],
    "then": [
     "it drills down on the chip itself, to its cases, its operations, the code they’re bound to and the kernel that runs a step",
-    "each part shows its SEJ and its piece of the spec"
+    "each part shows its SEJ and its piece of the spec",
+    "display the original code with highlighted lines and a permanent link for team review, preserving the circuit, selected component and fixture result",
+    "pressing any part of a circuit (an operation, a provider, an input or an outcome) shows the original lines it came from, with a review link for each file the repository holds"
    ],
    "never": [
     "list granular circuits beside the chip"

@@ -1,0 +1,24 @@
+  const read = async (/** @type {string} */ file) => {
+    const r = await call('/workspace/agent-projects/' + encodeURIComponent(id));
+    if (r.status !== 200 || !held('contracts/project-code.schema.json', r.body).ok || r.body.projectId !== id)
+      throw Error('unavailable');
+    if (current()) page.D.editsIn = r.body.conversationId;
+    return foldEdits({}, r.body.changes.filter((/** @type {any} */ change) => change.file === file))[file];
+  };
+  const write = async (/** @type {any} */ edit) => {
+    const into = page.D.editsIn ?? null;
+    const request = { conversationId: into, messageId: crypto.randomUUID(), text: fill(page.D.ide.tree.kept.wrote, { file: edit.file }),
+      attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit };
+    const r = await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request));
+    if (!r.runId || r.output?.command !== 'send-agent-message' || (r.output.projectId && r.output.projectId !== id)) throw Error('failed');
+    if (current() && r.output.status === 'KEPT') page.D.editsIn ??= r.output.conversationId;
+    return r.output;
+  };
+  try {
+    const path = drawingPath(name), timeout = page.D.look.live.frameLoad;
+    if (saving) {
+      const rows = await askDrawing(port, action, undefined, timeout);
+      if (!current()) return;
+      d.afterSnapshot = false;
+      const kept = await saveDrawing({ name, rows, known: files.get(name), read, write, current });
+      files.set(name, kept);

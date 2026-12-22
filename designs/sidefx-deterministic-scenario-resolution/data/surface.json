@@ -279,7 +279,8 @@
    "mech": "The revision's SEJ, as sfx-platform's reader wrote it",
    "proof": "js/view.js proofOf: every case of every scenario run by fixtureRunOf through its kernel",
    "published": "js/view.js publicationOf: the catalogue’s declarations and the circuits’ digests, as cloud storage keeps them",
-   "inferred": "data/inference.json, the agent’s inference, each candidate tried by rule"
+   "inferred": "data/inference.json, the agent’s inference, each candidate tried by rule",
+   "source": "js/view.js spansOf: the part’s bound ranges, at the lines the taken reading recorded for each function, in the files data/project.json holds from its commit"
   },
   "kinds": {
    "reading": {
@@ -368,7 +369,15 @@
   "kind": "The circuits no scenario claims",
   "trace": "The run, visit by visit",
   "mech": "The step",
-  "realized": "Realized by"
+  "realized": "Realized by",
+  "source": {
+   "title": "Where it came from in the original code",
+   "at": "{path} · lines {from} to {to} · {commit}",
+   "steps": "{circuit}, steps {from} to {to}",
+   "whole": "{circuit}, the whole function",
+   "review": "Open these lines in review",
+   "missing": "{repo} holds no {path} at {commit}, so these lines have no link yet"
+  }
  },
  "gain": {
   "word": "Saves",

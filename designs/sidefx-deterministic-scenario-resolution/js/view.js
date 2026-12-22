@@ -474,6 +474,53 @@ export function scenarioSej(D, sc) {
   }
   return scenarioSources.get(key);
 }
+
+/**
+ * Where a part of a chip came from in the original code: the bound ranges of the operations it stands for (an operation its own, a provider
+ * the operations it serves, an input field the operation that receives it, an outcome or any other part every operation), each at the lines
+ * the taken reading recorded for its function, in its file at the commit the project was taken from. A file the project holds from that
+ * commit (data/project.json from.files) carries its lines and the review link; any other carries neither. A revision the reading didn't take
+ * has no recorded lines, and gives none. @param {any} D @param {any} s @param {any} sc @param {string} part
+ */
+export function spansOf(D, s, sc, part) {
+  const taken = D.taken[revOf(D, s.rev)?.taken?.file ?? ''];
+  if (!taken || !sc) return [];
+  const src = scenarioSej(D, sc), [kind, ...rest] = part.split(':'), key = rest.join(':');
+  const ops = src.steps.filter((/** @type {any} */ st) => Array.isArray(st.expression.fields.at?.value));
+  const receives = bindingOf(D, declOf(D, sc.obligation))?.operations.find((/** @type {any} */ o) => o.receives)?.id;
+  const pick = kind === 'operation' ? ops.filter((/** @type {any} */ st) => st.name === key || `${st.name}-request` === key)
+    : kind === 'provider' ? ops.filter((/** @type {any} */ st) => st.provider === key)
+    : kind === 'field' ? ops.filter((/** @type {any} */ st) => st.name === receives)
+    : ops;
+  /** @type {Map<string, any>} */ const lines = new Map();
+  for (const m of taken.modules) for (const [port, p] of Object.entries(m.written.app.ports)) {
+    const e = m.written.controller.entries[port];
+    if (e) lines.set(/** @type {any} */ (p).source, { path: m.path, from: e.line, to: e.end });
+  }
+  const F = D.project.from, held = new Set(F.files.map((/** @type {any} */ x) => x.path)), seen = new Set();
+  return pick.flatMap((/** @type {any} */ st) => st.expression.fields.at.value.map((/** @type {any} */ a) => ({ st, a, w: lines.get(a.circuit) })))
+    .filter((x) => x.w && !seen.has(`${x.a.circuit}|${x.a.from ?? ''}|${x.a.to ?? ''}`) && seen.add(`${x.a.circuit}|${x.a.from ?? ''}|${x.a.to ?? ''}`))
+    .map(({ st, a, w }) => ({
+      operation: st.expression.fields.operation, circuit: a.circuit, steps: a.from || a.to ? [a.from, a.to] : null, path: w.path, lines: [w.from, w.to], commit: F.commit,
+      held: held.has(w.path), link: held.has(w.path) ? fill(F.link, { repo: F.repo, commit: F.commit, path: w.path, from: w.from, to: w.to }) : null,
+    }));
+}
+
+/** A part's original lines, each span its file, lines and commit, in colour with its review link where the project holds the file. @param {any} D @param {any[]} spans */
+function sourceHtml(D, spans) {
+  if (!spans.length) return '';
+  const E = D.surface.evidence.source, F = D.project.from;
+  const one = (/** @type {any} */ x) => {
+    const at = fill(E.at, { path: x.path, from: x.lines[0], to: x.lines[1], commit: short(x.commit) });
+    const range = x.steps ? fill(E.steps, { circuit: x.circuit, from: x.steps[0], to: x.steps[1] }) : fill(E.whole, { circuit: x.circuit });
+    const file = F.files.find((/** @type {any} */ f) => f.path === x.path);
+    const body = file
+      ? `<pre class="sej-out">${paintOf(D, file.language, D.code[x.path].split('\n').slice(x.lines[0] - 1, x.lines[1]).join('\n'))}</pre><a class="sr-review" href="${esc(x.link)}" target="_blank" rel="noopener">${icon(GL.trail)}<span>${esc(E.review)}</span></a>`
+      : `<p class="sr-q">${esc(fill(E.missing, { repo: F.repo, path: x.path, commit: short(x.commit) }))}</p>`;
+    return `<div class="sr-ev sr-src" data-path="${esc(x.path)}"><p class="sr-q">${icon(GL.code)}<b>${esc(at)}</b> <code>${esc(range)}</code></p>${body}</div>`;
+  };
+  return `<div class="sr-ev"><p class="sr-q">${esc(E.title)}</p></div>${spans.map(one).join('')}`;
+}
 /**
  * A case run on a chip's circuit through its kernel. Where the assembly review recorded the case, every call answers what the run recorded
  * for it (a called capability its visit's result, an adapter and the probe the chip's own result, its last visit's); elsewhere each step
@@ -914,8 +961,13 @@ export function visualData(D, s) {
   const kernelIds = [...new Set(runs.map((/** @type {any} */ k) => k.kernel))];
   const shared = Object.fromEntries(rd.triggers.flatMap((/** @type {any} */ t) => t.sources.map((/** @type {string} */ src) =>
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
+  const spans = s.sel?.startsWith('part:') ? spansOf(D, s, sc, s.sel.slice(5)) : [];
   return {
     ...factsOf(D, s), gain: gainOf(D, s), state: s, shared,
+    part: s.sel?.startsWith('part:') ? s.sel.slice(5).split(':').slice(1).join(':') : undefined,
+    commit: short(D.project.from.commit), repo: D.project.from.repo,
+    spans: spans.map((x) => [x.path, `${x.lines[0]}–${x.lines[1]}`, x.operation]), spanCount: spans.length,
+    linked: spans.filter((x) => x.link).length, unlinked: spans.filter((x) => !x.link).length,
     boundSource: sc?.operations.find((/** @type {any} */ op) => op.id === s.op)?.at[0]?.circuit,
     pathName: example?.actions[0], pathSteps: outcome && [...example.operations.map((/** @type {any} */ o) => o.label), outcome?.outcome],
     comparedCases: results.length, differences: results.filter((/** @type {any} */ k) => matching.some((/** @type {any} */ c) => c.cases.find((/** @type {any} */ x) => x.case === k.case)?.expected !== k.expected)).length,
@@ -1108,7 +1160,8 @@ function evidenceHtml(D, s) {
     const p = c.lay.parts.find((/** @type {any} */ x) => x.t === part), realized = p?.kind === 'provider' || p?.kind === 'kernel' ? { [p.kind]: p.key, kernel: p.kernel ?? p.key, through: p.through ?? null } : null;
     const bound = st?.expression?.fields?.at?.value ?? null;
     const check = bound ? bound.map((/** @type {any} */ a) => { const b = R.boundOf(s.rev, s.rev, a); return { ...a, content: b.content, holds: b.holds }; }) : null;
-    return wrap(`${head(GL.edit, key || kind, `${levelAt(D, levelOf(D, s)).code} · ${src.id} · ${part}`)}${block(E.sej, sej, `${src.id}${st ? ` /steps/${st.name}` : ''}`)}${realized ? block(E.realized, realized) : ''}${check ? block(E.bound, check) : ''}${proc(E.processes.projection)}`);
+    const spans = spansOf(D, s, sc, part);
+    return wrap(`${head(GL.edit, key || kind, `${levelAt(D, levelOf(D, s)).code} · ${src.id} · ${part}`)}${block(E.sej, sej, `${src.id}${st ? ` /steps/${st.name}` : ''}`)}${realized ? block(E.realized, realized) : ''}${check ? block(E.bound, check) : ''}${sourceHtml(D, spans)}${proc(E.processes.projection)}${spans.length ? proc(E.processes.source) : ''}`);
   }
   if ((s.op || s.exec) && sc) {
     const src = scenarioSej(D, sc), ops = src.steps.filter((/** @type {any} */ x) => sc.operations.some((/** @type {any} */ o) => o.id === x.name && o.at.length && (s.exec || o.id === s.op)));

@@ -97,7 +97,7 @@
   },
   {
    "id": "binding-content",
-   "title": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule",
+   "title": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule. Keep the input revision’s repository, commit, file digest and line ranges for every component and its contributing functions.",
    "for": "sfx-platform",
    "by": [
     "scenarios-js"
@@ -107,7 +107,11 @@
    ],
    "beats": [
     "publish#moved/follow-apply",
-    "publish#moved/compare-bindings"
+    "publish#moved/compare-bindings",
+    "verify#cases/review-input",
+    "verify#cases/review-provider",
+    "verify#cases/review-outcome",
+    "verify#cases/review-operation"
    ]
   },
   {
@@ -156,7 +160,7 @@
   },
   {
    "id": "canonical-chip",
-   "title": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern.",
+   "title": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern.. Show the original source at the selected component alongside the SEJ and fixture result, with a permanent team review link for each contributing range.",
    "for": "sfx-platform",
    "by": [
     "ide-js"
@@ -167,7 +171,11 @@
    "beats": [
     "transform#see/inspect-drag",
     "execute#drill/inspect-save",
-    "execute#drill/inspect-kernel"
+    "execute#drill/inspect-kernel",
+    "verify#cases/review-input",
+    "verify#cases/review-provider",
+    "verify#cases/review-outcome",
+    "verify#cases/review-operation"
    ]
   },
   {
