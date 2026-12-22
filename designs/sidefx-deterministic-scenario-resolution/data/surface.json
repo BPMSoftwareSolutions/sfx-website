@@ -124,8 +124,8 @@
  },
  "dock": {
   "title": "Project code agent",
-  "mode": "Transforms, verifies and publishes with you",
-  "about": "Ask the agent to transform the project. It reads, decomposes, infers and accounts for every step, verifies every scenario through its kernel, and brings back only what no evidence can decide. You publish.",
+  "mode": "Transform, verify, publish and execute",
+  "about": "Ask the agent to transform the repository. It accounts for every step, verifies the scenarios and brings back only decisions the evidence cannot settle. Publish the verified features and execute their circuits through the bound kernels.",
   "ask": "Ask the agent…",
   "send": "Send",
   "you": "You"
@@ -387,8 +387,8 @@
   "stored": "{n} features you don’t declare and store by hand"
  },
  "review": {
-  "lede": "Deterministic scenario resolution replaces the model that groups a project's events into scenarios. A converted project opens on its circuit assembly: every scenario is the canonical chip the ontology draws, every call between chips is typed by contract, and what is still unresolved stands on a boundary, never as an edge. Each public action is resolved against the declared obligations by a versioned rule set written as SEJ and run by the kernel, and the answer is explicit, never a score. Granularity is reached by drilling down on the chip itself, from the assembly to a step's provider, and the runs the kernel recorded light paths over the same topology.",
-  "counts": "{obligations} obligations declared, {fixtures} fixtures of the resolver, {scenes} scenes of {beats} steps. The drawing project is the qualification's own, taken from tiny-svg-editor; what each case observed is the qualification's measurement where it took one and simulated elsewhere, marked as such. No model is called and no run is admitted.",
+  "lede": "Start with a repository in Project code. Ask the SideFX agent to transform it into canonical features and executable scenario circuits. Verify the flow to downstream consumers with computational fixtures, publish the features and circuits to cloud storage, then execute them through their bound kernels.",
+  "counts": "This design demonstrates {scenes} scenes in {beats} steps, using {obligations} declared obligations and {fixtures} resolver fixtures. It uses simulated data and recorded runs from the drawing project. It makes no live model calls, cloud writes or estate runs.",
   "scenes": "The scenes",
   "scenesHead": [
    "Scene",
@@ -400,59 +400,39 @@
   "uses": "Use cases",
   "usesHead": [
    "Use case",
-   "From the research",
+   "Engineer’s goal",
    "Scene",
    "The feature's scenarios it demonstrates"
   ],
   "holds": "What it holds to",
   "rules": [
    {
-    "title": "A converted project opens on its assembly.",
-    "says": "Every scenario the resolution writes is one chip, the same canonical chip the ontology draws: its boundary, Given, the Event with its operations inline, the providers with a kernel over each, Then with its variants, and the observation band. The 31 function circuits Project code draws today stay one toggle away, as read."
+    "title": "Transform starts with the repository.",
+    "says": "The agent reads the entire revision. Every behavior belongs to a named feature and every step serves a responsibility. Each scenario runs forward from its input through its providers to one declared outcome."
    },
    {
-    "title": "Granularity is a drill-down on the chip, never a side list.",
-    "says": "An operation that calls another capability opens that chip in its place; one bound to the project's own circuits opens them at full size; a step opens to its provider and kernel. The six facets govern parts of the one chip and are never a level of their own."
+    "title": "The agent explains and repairs gaps.",
+    "says": "The inference model proposes competing responsibilities and cases that distinguish them. The rule decides from evidence. The engineer settles only a business choice that evidence cannot decide."
    },
    {
-    "title": "Nothing reads an operation's position.",
-    "says": "What an operation depends on is declared: the capability it invokes, the adapter that discharges it, or the change it waits on. No dependency is made from the order operations happen to be written in, and no model is asked to propose or cap the scenarios."
+    "title": "Inspect the work on the circuit.",
+    "says": "Open a feature to see its scenarios. Follow an operation to its source, SEJ, provider and kernel. Each connection shows the call and the result its consumer uses."
    },
    {
-    "title": "Runs light the topology, they never redraw it.",
-    "says": "The runs the assembly review recorded through the page kernel are pinned by their bytes, held visit by visit to a declared call, and drawn as an overlay: the calls a run went through turn solid with their counts, and the variant each chip reached is lit."
+    "title": "Verify every outcome.",
+    "says": "Each fixture must reach the outcome it declares, including declared failures. A stopped run or unanswered call fails verification. The agent repairs the gap and checks the affected consumers again."
    },
    {
-    "title": "An action resolves by rule, never by a model.",
-    "says": "The resolver is one capability of the catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json) and run through the kernel on each action's facts and the declarations in scope. Declaration order and names weigh nothing; the fixtures run every inventory case in both orders."
+    "title": "Publish once for the pattern.",
+    "says": "With the engineer’s approval, the API capability catalogue declares the verified features. The estate stores declarations as given. The features and circuits persist in cloud storage by digest."
    },
    {
-    "title": "Every answer is explicit.",
-    "says": "One complete match is proposed, never accepted, until the person accepts it. Two complete matches are ambiguous, and the person settles it once. A facet nobody observed is incomplete, and nothing in scope is no match. Evidence of another revision is stale."
+    "title": "Execute the published circuit.",
+    "says": "A new request runs the published SEJ through the kernel each provider’s binding names. The actual calls and results light the path. Fixture answers and earlier runs cannot supply the outcome."
    },
    {
-    "title": "An accepted identity is kept until evidence contradicts it.",
-    "says": "A revision whose action now contradicts its accepted obligation is a conflict, with the case that contradicts it drawn as a counterexample on the scenario's circuit. Nothing is replaced silently."
-   },
-   {
-    "title": "Evidence belongs to a digest.",
-    "says": "What each case observed is kept by the revision's SEJ digest. A revision with the same digest reuses it; any other is stale until it's observed."
-   },
-   {
-    "title": "A binding is checked by its content.",
-    "says": "Each operation is bound to ranges of the project's circuits, each with its content. Code that moves keeps its binding; code that changes doesn't."
-   },
-   {
-    "title": "Every step is accounted for.",
-    "says": "Every step of the revision is claimed by an operation of a resolved scenario or assigned a reason by rule. Discovery and resolution are counted apart, so an action nobody found can't inflate resolution."
-   },
-   {
-    "title": "A model only words.",
-    "says": "With the model's wording off, every label is the declaration's own and the meaning's digest is the same."
-   },
-   {
-    "title": "Every scene ends on what it saves.",
-    "says": "The facets the resolver compared, the steps it placed and the bindings it checked, beside the presses it took, worked out from the runs the scene kept."
+    "title": "Keep evidence with the revision.",
+    "says": "When code moves, follow each binding by content and verify the new revision. Keep each earlier run with the revision it exercised. Show a counterexample when behavior changes."
    }
   ],
   "dispositions": "The dispositions",
@@ -493,7 +473,7 @@
    "id": "assembly",
    "code": "OA2",
    "label": "Circuit assembly",
-   "about": "Every chip the project resolves to and the declared members beside them, their typed calls, and what is still unresolved, drawn as a boundary and never as an edge."
+   "about": "The transformed features and their scenario circuits, connected by the calls they declare. Each run lights the path it took."
   },
   {
    "id": "capability",
@@ -616,8 +596,8 @@
   "call": "{op} · {input} → {product}",
   "outsideCall": "{op} calls {to}, which the assembly doesn't hold",
   "broken": "{op}: its range no longer stands",
-  "runs": "Runs",
-  "runAbout": "A run the assembly review recorded through the page kernel, read visit by visit, each held to the call it came through.",
+  "runs": "Executed",
+  "runAbout": "A feature executed through its kernels: the run sfx-platform’s page kernel recorded at this revision’s SEJ, read visit by visit, each visit held to the declared call it came through.",
   "noRun": "No run is kept at this revision's SEJ.",
   "cases": "{n} scenario cells",
   "case": "{case} → {outcome}",
@@ -659,7 +639,11 @@
   },
   "empty": "{project} at {revision} hasn’t been transformed yet. Ask the agent, and it comes back as canonical features and scenario circuits, with every step accounted for.",
   "emptyLine": "{project} · {revision} · not transformed yet",
-  "suggest": "Suggested"
+  "suggest": "Suggested",
+  "execute": {
+   "label": "Execute",
+   "about": "Run a published feature’s circuit through its kernels, with nothing mocked: every provider realized by the kernel its binding names, every call through a declared connection, the steps each kernel ran lit on the project’s own code."
+  }
  },
  "publish": {
   "store": "Cloud storage",

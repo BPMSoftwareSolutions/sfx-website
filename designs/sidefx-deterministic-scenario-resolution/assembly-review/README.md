@@ -1,6 +1,6 @@
 # Recorded save flows in the drawing project
 
-This offline example records an assembly review against `BPMSoftwareSolutions/sfx-platform` revision `ccb347f12bfd83134bc6240513cf97087fa61486`. It supplies evidence for the [Save example](../README.md#one-example-through-all-three-scenes). The [engineer’s experience contract](../README.md#the-scenes) governs the product. The board, proposed patch and local checks here describe the earlier experiment only.
+This offline example records an assembly review against `BPMSoftwareSolutions/sfx-platform` revision `ccb347f12bfd83134bc6240513cf97087fa61486`. It supplies evidence for the [Save example](../README.md#one-example-through-all-four-scenes). The [engineer’s experience contract](../README.md#the-scenes) governs the product. The board, proposed patch and local checks here describe the earlier experiment only.
 
 ## What to try
 
@@ -27,7 +27,7 @@ The two save attempts with five visits have identical call topology and differen
 
 The board separates the declared calls from the visits recorded in one run. The save feature declares two reads, one before the write and one to verify it. Both reads belong on the drawing even when an active drag prevents either from running. Each recorded visit identifies its parent, the operation that called it and the result it returned. Replaying a trace lights those calls without changing the topology.
 
-The manually assigned membership in this fixture cannot establish that the agent accounted for an entire repository. The [current design](../README.md#the-scenes) requires the agent to transform the code, verify each responsibility and publish the verified features and circuits on the engineer’s approval. The API capability catalogue authors declarations. The estate only stores them.
+The manually assigned membership in this fixture cannot establish that the agent accounted for an entire repository. The [current design](../README.md#the-scenes) requires the agent to transform the code, verify each responsibility, publish the verified features and circuits on the engineer’s approval and execute them through their bound kernels on request. The API capability catalogue authors declarations. The estate only stores them.
 
 The [original patch](sfx-platform-contract.patch) records the proposal at the pinned revision. Its suggested workflow and ownership rules are superseded by the [experience contract](../data/experience-contract.json) and the [authoring decision](../../../docs/authoring-flight-foundation.md#the-api-capability-catalogue-authors-the-estate-only-stores).
 

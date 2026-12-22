@@ -1,0 +1,252 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "execute",
+ "use": "execute",
+ "title": "Execute the scenario circuits through their kernels",
+ "about": "The engineer executes Save on the current drawing. Each provider runs through its bound kernel. Follow the calls into the page kernel and back to the file readback. The prototype uses recorded visits to show both a successful save and a drag that prevents file access.",
+ "start": {
+  "view": "assembly",
+  "rev": "r1",
+  "observed": [
+   "r1"
+  ],
+  "resolved": [
+   "r1"
+  ],
+  "inScope": [
+   "drawing.add-one-selected-item",
+   "drawing.add-one-container",
+   "drawing.restyle-selected-item",
+   "drawing.move-selected-item"
+  ],
+  "supplied": [
+   "restyle-binding"
+  ],
+  "accepted": {
+   "+ Rectangle": "drawing.add-one-selected-item",
+   "+ Circle": "drawing.add-one-selected-item",
+   "+ Triangle": "drawing.add-one-selected-item",
+   "+ Diamond": "drawing.add-one-selected-item",
+   "+ Container": "drawing.add-one-container",
+   "Paint it red": "drawing.restyle-selected-item",
+   "Move right": "drawing.move-selected-item"
+  },
+  "members": [
+   "ide.save-drawing",
+   "drawing.capture-drawing",
+   "project.read-file",
+   "project.write-file",
+   "drawing.drag-item",
+   "drawing.open-drawing",
+   "editor.start-editor"
+  ],
+  "drafted": [],
+  "inferred": {
+   "Move right": [
+    "drawing.move-selected-item",
+    "drawing.align-selected-right"
+   ]
+  },
+  "dock": true,
+  "verified": [
+   "r1"
+  ],
+  "ranFixtures": true,
+  "published": [
+   "r1"
+  ]
+ },
+ "chapters": [
+  {
+   "id": "run",
+   "title": "Execute",
+   "beats": [
+    {
+     "id": "execute",
+     "say": "The published features run as circuits now. The engineer executes Save on the drawing as it stands.",
+     "serves": {
+      "scenario": "execute",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "execute"
+      }
+     ]
+    },
+    {
+     "id": "ran",
+     "say": "The page kernel captures the drawing, and the file providers run through Node.",
+     "serves": {
+      "scenario": "execute",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "play",
+      "says": "Save ran through {kernels} kernels and made {visits} visits, each through a declared call.",
+      "evidence": [
+       {
+        "kind": "trace"
+       }
+      ]
+     }
+    },
+    {
+     "id": "wire",
+     "say": "Readback hands Save the bytes it compares. The earlier file check uses the same reader for another reason.",
+     "serves": {
+      "scenario": "flow",
+      "subjects": [
+       "ide.save-drawing",
+       "project.read-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "wire:ide.save-drawing|readback"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drill",
+   "title": "Follow it down",
+   "beats": [
+    {
+     "id": "chip",
+     "say": "Save owes the engineer the drawing as it appeared. Open its Event to see how it checks the file.",
+     "serves": {
+      "scenario": "flow",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "chip:ide.save-drawing"
+      }
+     ]
+    },
+    {
+     "id": "capture",
+     "say": "Capture hands Save the drawing’s rows in order. It declines while a drag is active.",
+     "serves": {
+      "scenario": "flow",
+      "subjects": [
+       "drawing.capture-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "part:operation:capture"
+      }
+     ]
+    },
+    {
+     "id": "collect",
+     "say": "The steps the page kernel ran are lit on the project’s own code.",
+     "serves": {
+      "scenario": "execute",
+      "subjects": [
+       "drawing.capture-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "part:operation:collect"
+      }
+     ]
+    },
+    {
+     "id": "step",
+     "say": "Each step shows the kernel that ran it, beside its expression and provider.",
+     "serves": {
+      "scenario": "execute",
+      "subjects": [
+       "drawing.capture-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "mech:src-main-each-line-192|operation:read-1"
+      }
+     ]
+    },
+    {
+     "id": "busy",
+     "say": "A drag was active, so Capture declined. The file operations never ran.",
+     "serves": {
+      "scenario": "execute",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "up:0"
+      },
+      {
+       "click": "run:busy"
+      }
+     ]
+    },
+    {
+     "id": "saves",
+     "say": "Every count here comes from the recorded run, set beside the same work by hand.",
+     "serves": {
+      "scenario": "saved",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "rev": "r1",
+  "dispositions": {
+   "+ Rectangle": "RETAINED",
+   "+ Circle": "RETAINED",
+   "+ Triangle": "RETAINED",
+   "+ Diamond": "RETAINED",
+   "+ Container": "RETAINED",
+   "Paint it red": "RETAINED",
+   "Move right": "RETAINED"
+  },
+  "scenarios": [
+   "add-container",
+   "add-item",
+   "capture-drawing",
+   "drag-item",
+   "move-item",
+   "open-drawing",
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "start-editor",
+   "write-project-file"
+  ],
+  "unassigned": 0,
+  "published": true,
+  "executed": true
+ }
+}

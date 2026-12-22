@@ -499,9 +499,10 @@
     "publish",
     "empty",
     "emptyLine",
-    "suggest"
+    "suggest",
+    "execute"
    ],
-   "description": "The engineer’s three verbs, each pressed once while the agent does the work behind it: transform the code into canonical features and scenario circuits, verify them with computational fixtures, publish them to cloud storage. The experience contract (data/experience-contract.json) is what they fulfil.",
+   "description": "The engineer’s four verbs, each pressed once while the agent does the work behind it: transform the code into canonical features and scenario circuits, verify them with computational fixtures, publish them to cloud storage, execute them through their kernels. The experience contract (data/experience-contract.json) is what they fulfil.",
    "properties": {
     "transform": {
      "type": "object",
@@ -593,6 +594,31 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 40
+    },
+    "execute": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
     }
    }
   },

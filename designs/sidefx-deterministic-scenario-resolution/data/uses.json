@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/uses.draft.schema.json",
- "about": "What an engineer does with deterministic scenario resolution, from the experience contract (data/experience-contract.json): three verbs, each played as a scene of its own on the same two views.",
+ "about": "What an engineer does with deterministic scenario resolution, from the experience contract (data/experience-contract.json): four verbs, each played as a scene of its own on the same two views.",
  "uses": [
   {
    "id": "transform",
@@ -11,7 +11,7 @@
   {
    "id": "verify",
    "title": "Verify every scenario with computational fixtures",
-   "intent": "The engineer asks the agent to verify. Every case of every scenario runs through its kernel to the outcome it declares, failures included, and the deciding rule runs on its own fixtures; a recorded run is followed from upstream to its consumers on the same topology, down to the kernel that runs a step.",
+   "intent": "The engineer asks the agent to verify. Every case of every scenario runs through its kernel to the outcome it declares, failures included, and the deciding rule runs on its own fixtures, in either order of declarations.",
    "scene": "verify"
   },
   {
@@ -19,6 +19,12 @@
    "title": "Publish the canonical features to cloud storage",
    "intent": "The engineer publishes once, approving the pattern: the catalogue declares every feature the agent drafted and its scenario circuits are stored in cloud storage by digest. When a revision moves the code, the agent transforms and verifies it again, and publishing again stores only the new binding.",
    "scene": "publish"
+  },
+  {
+   "id": "execute",
+   "title": "Execute the scenario circuits through their kernels",
+   "intent": "A published feature runs as its circuit: every provider is realized by the kernel its binding names, with nothing mocked, every call goes through a declared connection, and the run is followed from what starts it to the features it consumes, down to the steps each kernel ran.",
+   "scene": "execute"
   }
  ]
 }

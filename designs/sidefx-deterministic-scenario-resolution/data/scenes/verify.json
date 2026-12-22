@@ -3,7 +3,7 @@
  "id": "verify",
  "use": "verify",
  "title": "Verify every scenario with computational fixtures",
- "about": "The project is transformed. The engineer asks the agent to verify it, and every case of every scenario runs through its kernel to the outcome it declares, with the deciding rule on its own fixtures. Then the engineer follows the save flow from what starts it to the features it consumes, drills from the chip down to a step and its kernel, and sees a declared failure reached.",
+ "about": "The project is transformed. The engineer asks the agent to verify it, and every case of every scenario runs through its kernel to the outcome it declares, with the deciding rule on its own fixtures. Then the engineer opens a feature’s cases on its own circuit, sees a declared failure reached, and sees the rule give the same answer in either order of declarations.",
  "start": {
   "view": "assembly",
   "rev": "r1",
@@ -68,7 +68,7 @@
     },
     {
      "id": "held",
-     "say": "A fixture holds only by reaching its declared outcome. A refusal never counts as a pass.",
+     "say": "Each fixture must reach its expected outcome, even when the expected outcome is a failure.",
      "serves": {
       "scenario": "verify",
       "subjects": []
@@ -92,125 +92,36 @@
    ]
   },
   {
-   "id": "follow",
-   "title": "Follow the flow",
+   "id": "cases",
+   "title": "See each case",
    "beats": [
     {
-     "id": "saved",
-     "say": "Follow the saved case from Save through every feature it calls.",
+     "id": "drag",
+     "say": "Each case runs on the feature’s own circuit, through the page kernel.",
      "serves": {
-      "scenario": "flow",
+      "scenario": "verify",
       "subjects": [
-       "ide.save-drawing"
+       "drawing.drag-item"
       ]
      },
      "do": [
       {
-       "click": "run:saved"
+       "click": "chip:drawing.drag-item"
       }
      ]
     },
     {
-     "id": "wire",
-     "say": "Readback hands Save the bytes it compares. The earlier file check uses the same reader for another reason.",
+     "id": "group",
+     "say": "Dropped on a group, the item ends inside it. That’s the outcome this case declares.",
      "serves": {
-      "scenario": "flow",
+      "scenario": "verify",
       "subjects": [
-       "ide.save-drawing",
-       "project.read-file"
+       "drawing.drag-item"
       ]
      },
      "do": [
       {
-       "click": "wire:ide.save-drawing|readback"
-      }
-     ]
-    },
-    {
-     "id": "visits",
-     "say": "Each visit is held to the call it came through. Nothing moves on the topology.",
-     "serves": {
-      "scenario": "flow",
-      "subjects": [
-       "ide.save-drawing",
-       "drawing.capture-drawing",
-       "project.read-file",
-       "project.write-file"
-      ]
-     },
-     "do": [
-      {
-       "turn": "agent"
-      }
-     ],
-     "by": "agent",
-     "agent": {
-      "glyph": "pointer",
-      "says": "The saved case made {visits} visits, and each one came through a declared call.",
-      "evidence": [
-       {
-        "kind": "trace"
-       }
-      ]
-     }
-    },
-    {
-     "id": "chip",
-     "say": "Save owes the engineer the drawing as it appeared. Open its Event to see how it checks the file.",
-     "serves": {
-      "scenario": "decompose",
-      "subjects": [
-       "ide.save-drawing"
-      ]
-     },
-     "do": [
-      {
-       "click": "chip:ide.save-drawing"
-      }
-     ]
-    },
-    {
-     "id": "capture",
-     "say": "Capture hands Save the drawing’s rows in order. It declines while a drag is active.",
-     "serves": {
-      "scenario": "decompose",
-      "subjects": [
-       "drawing.capture-drawing"
-      ]
-     },
-     "do": [
-      {
-       "click": "part:operation:capture"
-      }
-     ]
-    },
-    {
-     "id": "collect",
-     "say": "Collect is bound to the project’s own code. Its steps stay inside the capture responsibility.",
-     "serves": {
-      "scenario": "decompose",
-      "subjects": [
-       "drawing.capture-drawing"
-      ]
-     },
-     "do": [
-      {
-       "click": "part:operation:collect"
-      }
-     ]
-    },
-    {
-     "id": "step",
-     "say": "Each step shows the kernel that runs it, beside its expression and provider.",
-     "serves": {
-      "scenario": "decompose",
-      "subjects": [
-       "drawing.capture-drawing"
-      ]
-     },
-     "do": [
-      {
-       "click": "mech:src-main-each-line-192|operation:read-1"
+       "click": "run:drop-group"
       }
      ]
     },
@@ -225,7 +136,7 @@
      },
      "do": [
       {
-       "click": "up:0"
+       "click": "chip:ide.save-drawing"
       },
       {
        "click": "run:mismatch"

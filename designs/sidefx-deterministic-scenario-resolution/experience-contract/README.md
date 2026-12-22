@@ -2,7 +2,7 @@
 
 [Scenario-Driven Architecture](../../../docs/scenario-driven-architecture.md#the-law) governs this design. The owner adopted the principle on 22 December 2026. The [original statement](owner's%20original%20statement.md) puts the user’s experience first. The [service contract](../data/experience-contract.json) carries that goal into the design and each downstream consumer.
 
-The engineer starts with a repository of code and asks the SideFX agent to transform it. The [three scenes](../README.md#the-scenes) are **Transform**, **Verify** and **Publish**, in that order. The [original review](review.md) records the earlier design. Its six demonstrations, proposed patches and counts are historical evidence. Where any example or instruction conflicts with the engineer’s experience, correct the downstream work.
+The engineer starts with a repository of code and asks the SideFX agent to transform it. The [four scenes](../README.md#the-scenes) are **Transform**, **Verify**, **Publish** and **Execute**, in that order. The [original review](review.md) records the earlier design. Its six demonstrations, proposed patches and counts are historical evidence. Where any example or instruction conflicts with the engineer’s experience, correct the downstream work.
 
 ## Apply the same rule at every entry
 
@@ -22,6 +22,6 @@ The engineer starts with a repository of code and asks the SideFX agent to trans
 
 ## Limits of the original review
 
-The [earlier demonstrations](../README.md#where-the-six-earlier-scenes-belong) explain the resolver and assembly. They establish no claim that the complete repository was transformed, verified or published.
+The [earlier demonstrations](../README.md#where-the-six-earlier-scenes-belong) explain the resolver and assembly. They establish no claim that the complete repository was transformed, verified, published or executed on a new input.
 
 The separate [Foundry approval example](../../sidefx-foundry/data/boundary.json) explored two contenders, each with one conditional claim and one opportunity to send. Its six orderings establish the result only within those bounds. The negative control allowed both claims. The example makes no claim about database isolation, crash recovery, exact delivery or Java in general.

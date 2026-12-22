@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/needs.draft.schema.json",
- "about": "What the backend adds so an engineer transforms, verifies and publishes as the scenes show it, each need named by what meets it, by the id it is published and bound under. Most of the foundation is there at sfx-platform 6f74cd01 (research.md, section 6): the reader, the feature spec, the project scenarios document, the scenario reader and the verifier stay. The one dependency removed is the model that groups events into obligations; the resolver takes its place as a capability of the catalogue, the agent runs the three verbs, publishing stores by digest, and the platform shows the answers.",
+ "about": "Each backend need names the consumer responsible for it and the beats it supports. The agent transforms the whole repository and verifies its circuits. The catalogue declares approved features, publishing keeps the features and circuits by digest, and the platform executes a published circuit through the kernels named by its bindings.",
  "needs": [
   {
    "id": "resolve-by-rule",
@@ -127,7 +127,7 @@
   },
   {
    "id": "verify",
-   "title": "Each case on a scenario’s circuit run through the kernel its binding names, its operations answered by what the case observed or recorded, reaching the outcome the obligation expects or failing on the circuit: a refusal or an unanswered call is never a pass",
+   "title": "Every fixture runs through the bound kernel. Only provider answers may be mocked. A declared failure must reach the expected outcome. A refusal to run the fixture, an unanswered call or a missed outcome fails verification.",
    "for": "sfx-platform",
    "by": [
     "verify-scenario"
@@ -135,7 +135,8 @@
    "beats": [
     "verify#verify/verify",
     "verify#verify/held",
-    "verify#follow/mismatch"
+    "verify#cases/group",
+    "verify#cases/mismatch"
    ]
   },
   {
@@ -165,8 +166,8 @@
    ],
    "beats": [
     "transform#see/drag",
-    "verify#follow/chip",
-    "verify#follow/step"
+    "execute#drill/chip",
+    "execute#drill/step"
    ]
   },
   {
@@ -180,8 +181,8 @@
     "live-circuit/circuit/agent/js/scenarios.js (sequential dependencies between operations)"
    ],
    "beats": [
-    "verify#follow/wire",
-    "verify#follow/capture"
+    "execute#run/wire",
+    "execute#drill/capture"
    ]
   },
   {
@@ -193,8 +194,8 @@
    ],
    "replaces": [],
    "beats": [
-    "verify#follow/saved",
-    "verify#follow/visits"
+    "execute#run/execute",
+    "execute#run/ran"
    ]
   },
   {
@@ -235,6 +236,19 @@
     "publish#publish/publish",
     "publish#publish/stored",
     "publish#moved/again"
+   ]
+  },
+  {
+   "id": "execute",
+   "title": "Executing a published feature runs its scenario circuit through the kernel each provider’s binding names (Node, the page kernel or another) with nothing mocked: every call through a declared connection, every visit kept with the call it came through and what it answered, and the steps each kernel ran",
+   "for": "sfx-platform",
+   "by": [
+    "run-scenario-circuit"
+   ],
+   "beats": [
+    "execute#run/execute",
+    "execute#drill/collect",
+    "execute#drill/busy"
    ]
   }
  ]

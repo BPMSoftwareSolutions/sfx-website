@@ -1,6 +1,6 @@
 # Transform a repository into scenario circuits
 
-The SideFX agent transforms an entire repository into canonical features and monotonic scenario circuits. It verifies the flow to downstream consumers with computational fixtures. The engineer publishes the verified work to cloud storage.
+The SideFX agent transforms the whole repository into canonical features and executable scenario circuits. The engineer verifies the flow, publishes to cloud storage and executes the circuits through their bound kernels.
 
 ## The engineer’s experience contract
 
@@ -14,11 +14,11 @@ The SideFX agent transforms an entire repository into canonical features and mon
 
 The [owner’s original statement](experience-contract/owner's%20original%20statement.md) puts the engineer’s experience first. The [review](experience-contract/review.md#1-the-complete-contractual-hierarchy) traces it down to physical effects and back. The [adopted rules](experience-contract/README.md#apply-the-same-rule-at-every-entry) apply to the design, the agent and the code it modernizes.
 
-The three scenes describe one service. The canonical feature for **the engineer’s task** governs the conversation in Project code and the work behind it. The canonical features **discovered in the repository** each describe what their own consumers need.
+The four scenes describe one service. The canonical feature for **the engineer’s task** governs the conversation in Project code and the work behind it. The canonical features **discovered in the repository** each describe what their own consumers need.
 
 ## The scenes
 
-The only scenes are [Transform](#1-transform), [Verify](#2-verify) and [Publish](#3-publish), in that order. Each takes one request from the engineer. All three refer to the same repository revision and its evidence. The engineer can inspect the details at any point.
+The engineer’s four goals, in order, are [Transform](#1-transform), [Verify](#2-verify), [Publish](#3-publish) and [Execute](#4-execute). Each takes one request from the engineer. The feature, scenario, revision and circuit identities connect all four. The engineer can inspect the details at any point.
 
 ### 1. Transform
 
@@ -27,6 +27,7 @@ Given the entire repository at a specific revision
 When the engineer asks the SideFX agent to transform the code
 Then every behavior belongs to a named scenario of a canonical feature
 And every code step is accounted for by the responsibility it serves
+And each scenario has executable SEJ and bindings to the kernels that run its providers
 And the engineer can follow each scenario from its input to the consumer of its outcome
 ```
 
@@ -36,7 +37,7 @@ A **monotonic scenario circuit** runs forward from one input through one event a
 
 The first result shows named features and connected circuits. If several explanations fit, the agent looks for a fixture that distinguishes them. A versioned rule evaluates the evidence. Only a business choice that the evidence cannot settle comes back to the engineer, once, with both consequences. The agent keeps the choice while the evidence holds.
 
-**Transform is complete when every behavior and every step has a traceable responsibility.** Sampling the code, hiding gaps or assigning a reason to an unclaimed step leaves the transformation incomplete.
+**Transform is complete when every behavior and every step has a traceable responsibility and every resulting circuit can run through its bound kernels.** A diagram without executable SEJ or a provider without a kernel leaves the work incomplete. The same holds for sampled code, hidden gaps and unclaimed steps.
 
 ### 2. Verify
 
@@ -79,7 +80,23 @@ The engineer’s approval covers the pattern across the verified features. The [
 
 When code moves, the agent follows each binding by content, transforms the new revision and verifies it again. If the meaning and circuit content are unchanged, publication stores only the new binding. Changes to behavior reopen the affected claims through all their consumers. Prior evidence stays attached to its original revision.
 
-## One example through all three scenes
+### 4. Execute
+
+```gherkin
+Given a published scenario circuit at the verified revision and an input that meets its contract
+When the engineer selects the scenario, supplies the input and chooses Execute
+Then SideFX runs that circuit’s SEJ through the kernel or kernels its bindings specify
+And each provider’s result reaches the operation that consumes it
+And the engineer sees the actual outcome and effects on the circuit that ran
+```
+
+SideFX resolves the selected feature, scenario and circuit by identity and digest. The current project state can supply the input, as it does for Save. The run follows the declared calls across kernels. Each provider runs under its designated kernel with no mocked answers. The engineer can inspect the input, event, operations, provider calls, returned values and outcome along the path that lit up.
+
+**Execute is complete when a new run has delivered its declared outcome to the consumer and the evidence shows what happened.** Trace the run to the exact revision and circuit, including the calls made, their order and the observed effects. A declared failure must reach the consumer as a failure. A missing binding, an unanswered call or a stopped run cannot be reported as success.
+
+Verify answers whether the circuit meets its obligations on controlled cases. Execute answers what that same circuit did for the supplied input. A fixture verdict, a replay of an earlier trace or a publication record cannot stand in for a new invocation.
+
+## One example through all four scenes
 
 In the drawing project, the engineer asks the agent to transform the repository. One feature it finds is [Save a drawing to its project file](data/obligations.json). The editor consumes the result of capturing the drawing, writing the file and reading it back. The agent separates the three outcomes and verifies them against the [recorded runs](assembly-review/observations.json).
 
@@ -89,11 +106,13 @@ In the drawing project, the engineer asks the agent to transform the repository.
 | A drag is active | The engineer saves it | The editor reports `refused` | Capture reports the active drag and no write occurs. |
 | The write was acknowledged | The editor reads back different content | The editor reports `unverified` | The two digests differ, so the editor cannot claim success. |
 
-Here `refused` is a declared result of the editor’s Save operation. Its fixture must run to that result and establish that no write occurred. A refusal to execute the fixture proves nothing about Save and fails verification. Publishing stores the **Save** feature and its scenario circuits alongside the rest of the verified transformation. Saving a drawing exercises that feature.
+Here `refused` is a declared result of the editor’s Save operation. Its fixture must run to that result and establish that no write occurred. A refusal to execute the fixture proves nothing about Save and fails verification.
+
+Publish stores the **Save** feature and its circuits alongside the rest of the verified transformation. In Execute, the drawing session and file name supply the input. The Node kernel coordinates Save. The page kernel captures the drawing. Save checks the file, writes it and reads it back through the file providers on Node. It compares the returned bytes before reporting success. During a drag, capture declines and neither file provider should run.
 
 ## What it holds to
 
-The [experience contract](data/experience-contract.json) names the service, its canonical feature and its downstream consumers. Follow an input to the work it starts, then follow each result to the next consumer. Use the same identities to trace the evidence back to the engineer. A scene may demonstrate several scenarios. The three scene names describe the engineer’s goals. They place no limit on the number of scenarios, features, providers or fixtures.
+The [experience contract](data/experience-contract.json) names the service, its canonical feature and its downstream consumers. Follow an input to the work it starts, then follow each result to the next consumer. Use the same identities to trace the evidence back to the engineer. A scene may demonstrate several scenarios. The four scene names describe the engineer’s goals. They place no limit on the number of scenarios, features, providers or fixtures.
 
 | What to check | Evidence that establishes it |
 |---|---|
@@ -113,17 +132,18 @@ The [consumer contracts](data/experience-contract.json) describe how the service
 | Transform | `read-code-into-circuit` supplies facts and SEJ. The agent and `propose-project-scenarios` use observations and candidate responsibilities. `resolve-scenario-obligation` applies the rule. `bind-feature-obligation` binds operations by content. Project code draws the resulting features and typed calls. |
 | Verify | `verify-scenario` runs the fixtures on the bound kernels. The page kernel separates setup, event and probes. Recorded invocations and results light the corresponding calls. The resolver also runs on its own [fixtures](data/fixtures.json) in both declaration orders. |
 | Publish | `declare-feature-obligation` declares the verified features under the approved pattern. `retain-scenario-identity` preserves each accepted choice. `publish-project-scenarios` persists the features and circuits by digest and returns the publication record. |
+| Execute | `run-scenario-circuit` consumes the published revision and SEJ. It runs the supplied input through the bound kernels. `invocation-join` links the resulting `scenario-run.v1` visits to the declared calls so the engineer can inspect the run. |
 
 The [scenarios document](contracts/document.draft.schema.json) and [resolution record](contracts/resolution.draft.schema.json) show what the agent derived and why. Verification requires the fixture results. Publication requires evidence of persistence. The [use cases](data/uses.json), [scenes](data/scenes), [backend needs](data/needs.json) and [integration plan](../../docs/scenario-resolution-integration.md) must follow the experience contract.
 
 ## Where the six earlier scenes belong
 
-The following IDs identify earlier prototype demonstrations. They have no authority over the three-scene experience.
+The following IDs identify earlier prototype demonstrations. They have no authority over the four-scene experience.
 
 | Earlier demonstration | Work the agent does within the experience |
 |---|---|
 | `resolve` | Discover and explain behavior during Transform. For [Move right](data/inference.json), a drawing with room to the right distinguishes a nudge from alignment to the edge. |
-| `assembly` | Show the connected features after Transform and replay their calls during Verify. |
+| `assembly` | Show the connected features after Transform, inspect fixture runs during Verify and show the new invocation during Execute. |
 | `ambiguous` | Ask once during Transform for a [business decision](data/acts.json) that evidence cannot settle. |
 | `counterexample` | Show the failed expectation, repair and rerun during Verify. |
 | `stale` | Follow moved code during Transform, verify the revision again and reuse unchanged content during Publish. |
@@ -134,12 +154,12 @@ The following IDs identify earlier prototype demonstrations. They have no author
 The [research](research.md), [resolution proposal](SideFX-Deterministic-Scenario-Resolution.md), [offline qualification](qualification/README.md) and [assembly review](assembly-review/README.md) record earlier experiments. Their scope, measurements, proposed interfaces and screen sequences describe those experiments only.
 
 - The [drawing project revision](data/taken/tiny-svg-editor.revision-1.sej.json) contained 31 source circuits and 778 steps. The [qualification](qualification/results/summary.json) matched five controls to the add-item obligation and accounted for 213 steps for that obligation. This is partial evidence for one responsibility. It establishes neither whole-repository coverage nor a target number of circuits.
-- The [save traces](assembly-review/observations.json) record one feature in a fixture environment. They establish the visits and results in the example above. They provide no evidence that a transformation was published.
+- The [Execute scene](data/scenes/execute.json) illustrates the required runtime behavior with [recorded Save visits](assembly-review/observations.json). The prototype replays the successful save and the active drag. These recordings establish the paths in the example. They cannot prove a fresh invocation on the engineer’s input, a live file write or cloud publication.
 - The [other revisions](data/edits), [additional observations](data/evidence.json), [inferred responsibilities](data/inference.json) and [wording](data/wording.json) illustrate design behavior. The [shared player](../language-foundry/js/player.js) and [surface data](data/surface.json) present that behavior. A simulation cannot establish a live run or durable storage.
 
 ## Run it
 
-The prototype uses recorded and simulated data. It calls no live model, admits no estate run and writes nothing to cloud storage. Start the local server from the repository root, then open [Transform](prototype.html?scene=transform), [Verify](prototype.html?scene=verify) or [Publish](prototype.html?scene=publish) at the address it prints.
+The prototype uses recorded and simulated data. It calls no live model, admits no estate run and writes nothing to cloud storage. Start the local server from the repository root, then open [Transform](prototype.html?scene=transform), [Verify](prototype.html?scene=verify), [Publish](prototype.html?scene=publish) or [Execute](prototype.html?scene=execute) at the address it prints.
 
 ```sh
 node designs/sidefx-deterministic-scenario-resolution/scripts/serve.mjs

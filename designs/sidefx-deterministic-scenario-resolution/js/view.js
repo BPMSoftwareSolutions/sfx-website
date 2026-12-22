@@ -6,12 +6,14 @@
  * lightsOf). Every disposition is the resolver's run (js/resolve.js): nothing here decides what an action serves. Every word is
  * data/surface.json's; every glyph a role of data/glyphs.json.
  *
- * The engineer's experience (data/experience-contract.json) is three verbs, each pressed once while the agent does the work behind it:
- * Transform, Verify, Publish. Before Transform, Project code draws the project and nothing else: no function circuit is ever drawn as if it
+ * The engineer's experience (data/experience-contract.json) has four scenes, each started by the engineer:
+ * Transform, Verify, Publish, Execute. Before Transform, Project code draws the project and nothing else: no function circuit is ever drawn as if it
  * were a scenario. Transform has the agent read the revision, resolve every action by rule, bind what a declaration lacks, infer what none
  * explains (the rule deciding among its candidates) and account for every behavior no action starts, so every step is accounted for; only
  * what no case can decide comes back. Verify runs every case of every scenario through its kernel, and the rule on its own fixtures.
  * Publish approves the pattern once: the catalogue declares every feature the agent drafted, and the circuits are stored by digest.
+ * Execute demonstrates how a published circuit must run through its bound kernels. This design replays the page kernel's recorded
+ * visits for the revision, checking the declared calls and lighting the steps the kernel ran.
  *
  * Two views. Assembly is the circuit assembly (OA2): one canonical chip for each scenario, the same chip the ontology draws, every call
  * between chips a typed connection from a pin over the calling operation, every run an overlay on the same topology, and what is left for
@@ -72,7 +74,7 @@ export function initial(D, id) {
     scene: id, at: 0, view: st0.view ?? D.surface.views[0].id, rev: st0.rev ?? D.project.revisions[0].id,
     landed: [...(st0.landed ?? [st0.rev ?? D.project.revisions[0].id])], observed: [...(st0.observed ?? [])], resolved: [...(st0.resolved ?? [])],
     inScope: [...(st0.inScope ?? [])], supplied: [...(st0.supplied ?? [])], accepted: { ...(st0.accepted ?? {}) }, worded: st0.worded ?? true,
-    members: [...(st0.members ?? D.assembly.members)], drafted: [...(st0.drafted ?? [])], verified: [...(st0.verified ?? [])], published: [...(st0.published ?? [])],
+    members: [...(st0.members ?? D.assembly.members)], drafted: [...(st0.drafted ?? [])], verified: [...(st0.verified ?? [])], published: [...(st0.published ?? [])], executed: [...(st0.executed ?? [])],
     chip: /** @type {string | null} */ (null), trail: /** @type {string[]} */ ([]), op: /** @type {string | null} */ (null), exec: false,
     run: /** @type {string | null} */ (null), facet: /** @type {string | null} */ (null),
     trigger: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null),
@@ -110,7 +112,7 @@ export function factsOf(D, s) {
     project: D.project.name, revision: w.label, digest: short(w.digest), circuits: rd.circuits, steps: rd.steps, found: cov.found, observed: cov.observed, resolved: cov.resolved,
     claimed: doc?.coverage.claimed ?? 0, unassigned: doc?.coverage.unassigned ?? rd.steps, scenarios: doc?.scenarios.length ?? 0,
     chips: A?.doc.scenarios.length ?? 0, calls: A?.edges.filter((/** @type {any} */ e) => e.held).length ?? 0, open: A ? A.open.length + A.calls.length + A.broken.length : 0,
-    members: s.members.length, visits: tr?.visits.length ?? 0, run: s.run ? caseOf(D, s.run)?.label ?? s.run : null, chip: sc ? chipName(D, s, sc) : null,
+    members: s.members.length, visits: tr?.visits.length ?? 0, kernels: tr ? new Set(tr.visits.filter((/** @type {any} */ v) => v.sc).map((/** @type {any} */ v) => kernelsOf(D, v.sc).kernel)).size : 0, run: s.run ? caseOf(D, s.run)?.label ?? s.run : null, chip: sc ? chipName(D, s, sc) : null,
     action: x?.trigger.action ?? null, disposition: x?.disposition ?? null, obligation: x?.ids[0] ? declOf(D, x.ids[0]).title : null, candidates: x?.ids.length ?? 0,
     semantic: doc ? short(doc.digests.semantic) : null, binding: doc ? short(doc.digests.binding) : null, declarations: s.inScope.length,
     inferred: x ? s.inferred[x.trigger.action]?.length ?? 0 : 0, unexplained: D.inference.inferences.length + D.inference.accounts.length,
@@ -132,7 +134,7 @@ export function begin(D, s, k) {
 }
 
 /** The presses that do the work. */
-const WORK = new Set(['transform', 'verify', 'publish', 'choose', 'fixtures', 'run']);
+const WORK = new Set(['transform', 'verify', 'publish', 'execute', 'choose', 'fixtures', 'run']);
 /** Nothing open beneath the assembly. */
 const SHUT = { chip: null, trail: [], op: null, exec: false, sel: null, tie: null, facet: null, focus: null };
 
@@ -182,6 +184,13 @@ export function apply(D, s, t) {
       // Every case of every scenario run through its kernel, and the deciding rule on its own fixtures.
       const p = proofOf(D, s);
       return { ...s, verified: [...new Set([...s.verified, s.rev])], ranFixtures: true, runs: [...s.runs, ...(p?.runs ?? []).map((/** @type {any} */ r) => `case|${s.rev}|${r.obligation}|${r.case}`), ...D.fixtures.fixtures.map((/** @type {any} */ f) => `fixture|${f.id}`)] };
+    }
+    case 'execute': {
+      // A published feature run through its kernels: the first run kept at this revision's SEJ, overlaid on the assembly.
+      const k = D.assembly.runs.traces.find((/** @type {any} */ x) => R.trace(s, x.test));
+      if (!k) return s;
+      const x = apply(D, { ...s, ...SHUT, view: D.surface.views[0].id, trigger: null, run: null, executed: [...new Set([...s.executed, s.rev])] }, `run:${k.test}`);
+      return { ...x, presses: s.presses + 1 };
     }
     case 'publish': {
       // Approval by pattern, once: every proposal kept as the action's identity, every draft declared, the circuits stored by digest.
@@ -273,7 +282,7 @@ export function viaOf(D, s, t) {
   // A fixture is opened from the Rules view, everything of the assembly from the Assembly view: the person presses its tab first.
   const kind = t.split(':')[0], rules = D.surface.views[1].id, asm = D.surface.views[0].id;
   if ((kind === 'fixture' || kind === 'fixtures') && s.view !== rules) return `view:${rules}`;
-  if (['chip', 'trigger', 'run', 'verify', 'publish'].includes(kind) && s.view !== asm) return `view:${asm}`;
+  if (['chip', 'trigger', 'run', 'verify', 'publish', 'execute'].includes(kind) && s.view !== asm) return `view:${asm}`;
   // A chip is pressed on the assembly: the person goes back to it first.
   if (kind === 'chip' && s.chip && s.chip !== t.slice(5)) return 'top';
   return null;
@@ -325,14 +334,15 @@ function publicationOf(D, s) {
 const followedOf = (D, s) => [...ctx(D).declarations(s), ...ctx(D).members(s)].flatMap((/** @type {any} */ d) => d.bindings.flatMap((/** @type {any} */ b) => b.operations.flatMap((/** @type {any} */ op) => (op.bound ?? []).filter((/** @type {any} */ a) => a.moved).map((/** @type {any} */ a) => ({ obligation: d.id, operation: op.id, from: a.moved, to: a.circuit, content: a.content })))));
 /**
  * The next of the engineer's verbs at the state: Transform before anything, Verify once every action stands for a feature, Publish once
- * every fixture holds; none while something is left for the engineer to decide. @param {any} D @param {any} s
+ * every fixture holds, Execute once published where a run is kept at the revision's SEJ; none while something is left to decide. @param {any} D @param {any} s
  */
 function verbOf(D, s) {
   if (!s.resolved.includes(s.rev)) return 'transform';
   if (resOf(D, s).some((/** @type {any} */ r) => !D.ruleset.resolved.includes(r.disposition))) return null;
   if (!s.verified.includes(s.rev)) return 'verify';
   const p = proofOf(D, s);
-  return p && p.held === p.cases && !s.published.includes(s.rev) ? 'publish' : null;
+  if (!s.published.includes(s.rev)) return p && p.held === p.cases ? 'publish' : null;
+  return !s.executed.includes(s.rev) && D.assembly.runs.traces.some((/** @type {any} */ x) => ctx(D).trace(s, x.test)) ? 'execute' : null;
 }
 /** The button for the next verb, where there is one. @param {any} D @param {any} s */
 const verbBtn = (D, s) => { const v = verbOf(D, s), V = v ? D.surface.verbs[v] : null; return V ? btn(v, `${icon(GL[v])}<span>${esc(V.label)}</span>`, 'act primary', V.about) : ''; };
@@ -787,7 +797,7 @@ function assemblyPage(D, s) {
     const b = mechBoard(D, s, sc);
     const back = btn(s.exec ? 'exec' : `op:${s.op}`, `${icon(GL.up)}<span>${esc(levelAt(D, OA.capability).label)}</span>`, 'act', levelAt(D, OA.capability).about);
     const body = `${pathOf(D, s, sc)}<div class="sr-runh">${runsRow(D, s)}${camBar(D)}</div>${canvas(`mech-${sc.obligation}-${s.op ?? s.exec}-${s.rev}-${s.run}`, b.w, b.h, b.svg, lv.label, s.sel ?? '')}`;
-    return `<div class="sr-page">${tiles(D, s)}${lens('info', GL.mechanic, `${lv.code} · ${lv.label}`, lv.about, body, 'sr-run sr-asml', back)}</div>`;
+    return `<div class="sr-page">${tiles(D, s)}${lens('info', GL.mechanic, `${lv.code} · ${lv.label}`, lv.about, body, 'sr-run sr-asml', `${back}${acts}`)}</div>`;
   }
   const c = chipDrawing(D, s, sc), r = resAt(D, s);
   // The open action is tied on this chip whenever the chip is one of its candidates, a scenario already in the document included.

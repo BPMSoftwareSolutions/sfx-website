@@ -69,6 +69,6 @@ The principle is held by contracts and checks, so prose alone never carries it:
 
 ## Where it stands
 
-- [Transform a repository into scenario circuits](../designs/sidefx-deterministic-scenario-resolution/README.md#the-scenes) applies the principle to three goals in SideFX. The engineer asks the agent to **Transform** the entire repository into canonical features and monotonic scenario circuits, **Verify** each outcome and its downstream use with computational fixtures, then **Publish** the verified features and circuits to cloud storage. Discovery and deterministic resolution are the agent’s work within that experience.
+- [Transform a repository into scenario circuits](../designs/sidefx-deterministic-scenario-resolution/README.md#the-scenes) applies the principle to four goals in SideFX. **Transform** turns the entire repository into canonical features and executable, monotonic scenario circuits. **Verify** checks each outcome and handoff with computational fixtures. **Publish** persists the verified features and circuits in cloud storage. **Execute** runs a published circuit through its bound kernels with the engineer’s input and traces the resulting effects back to the consumer.
 - [Foundry](../designs/sidefx-foundry/README.md)'s approval modernization decomposes `WorkbenchService.approve` into six responsibilities, each with what it requires and what it establishes, down to the approving engineer who consumes the result.
 - The coverage maps in [docs/integration/coverage](integration/coverage) count every other design plan by plan, as `owed`.

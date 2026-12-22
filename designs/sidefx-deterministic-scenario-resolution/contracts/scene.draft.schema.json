@@ -160,6 +160,15 @@
       "maxLength": 80
      },
      "description": "The revisions published."
+    },
+    "executed": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "description": "The revisions executed."
     }
    }
   },
@@ -400,6 +409,10 @@
     "published": {
      "type": "boolean",
      "description": "Whether the revision ends published."
+    },
+    "executed": {
+     "type": "boolean",
+     "description": "Whether the revision ends executed through its kernels."
     }
    }
   }

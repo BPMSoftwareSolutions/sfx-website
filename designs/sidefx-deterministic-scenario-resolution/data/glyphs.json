@@ -35,5 +35,6 @@
  "up": "chev-right",
  "transform": "wand",
  "verify": "shield",
- "publish": "cloud"
+ "publish": "cloud",
+ "execute": "play"
 }

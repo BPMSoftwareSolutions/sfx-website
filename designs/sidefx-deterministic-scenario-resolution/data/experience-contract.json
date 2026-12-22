@@ -1,11 +1,11 @@
 {
  "$schema": "../../circuit-maintenance/contracts/experience-contract.draft.schema.json",
- "about": "The engineer’s experience contract, stated by the owner on 2026-12-22 and the first upstream contract of this design: an engineer’s AI agent transforms an entire repository into canonical features and monotonic scenario circuits, verifies them with computational fixtures, and publishes them to cloud storage, with very little friction. The engineer presses three verbs, Transform, Verify and Publish, and the agent does the work behind each; only what no evidence can decide comes back. The design has a scene for each verb, each beat names the scenario it demonstrates (serves), and every consumer downstream holds a consumer contract, the agent and the models included. The rule is docs/scenario-driven-architecture.md.",
+ "about": "The engineer’s experience contract, stated by the owner on 2026-12-22 and the first upstream contract of this design: an engineer’s AI agent transforms an entire repository into canonical features and monotonic scenario circuits, verifies them with computational fixtures, publishes them to cloud storage and executes them through the kernels, with very little friction. The engineer presses four verbs, Transform, Verify, Publish and Execute, and the agent does the work behind each; only what no evidence can decide comes back. The design has a scene for each verb, each beat names the scenario it demonstrates (serves), and every consumer downstream holds a consumer contract, the agent and the models included. The rule is docs/scenario-driven-architecture.md.",
  "service": {
   "id": "repository-transformation",
-  "title": "Transform, verify and publish a repository’s canonical features",
+  "title": "Transform, verify, publish and execute a repository’s canonical features",
   "consumer": "An engineer",
-  "goal": "My AI agent transforms an entire repository of code into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures, and I publish them to cloud storage, with very little friction: no unresolved steps and no meaningless circuits.",
+  "goal": "My AI agent transforms an entire repository of code into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures; I publish them to cloud storage, and they execute through the kernels, with very little friction: no unresolved steps and no meaningless circuits.",
   "surface": "Project code, the coding agent’s IDE for a project: its Assembly and Rules views, with the agent beside them",
   "sides": [
    {
@@ -21,7 +21,7 @@
    },
    {
     "side": "backend",
-    "says": "The agent converts the code, resolves every behavior by rule, binds and infers what no declaration explains, accounts for every step, runs every fixture through its kernel, and on the engineer’s one approval the catalogue declares the features and their circuits are stored by digest.",
+    "says": "The agent converts the code, resolves every behavior by rule, binds and infers what no declaration explains, accounts for every step, runs every fixture through its kernel, and on the engineer’s one approval the catalogue declares the features and their circuits are stored by digest. A published feature executes through the kernel each provider’s binding names.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -34,7 +34,8 @@
      "verify-scenario",
      "retain-scenario-identity",
      "declare-feature-obligation",
-     "publish-project-scenarios"
+     "publish-project-scenarios",
+     "run-scenario-circuit"
     ]
    }
   ],
@@ -42,13 +43,13 @@
  },
  "feature": {
   "id": "transform-repository.v1",
-  "title": "Transform, verify and publish a repository’s canonical features",
+  "title": "Transform, verify, publish and execute a repository’s canonical features",
   "story": {
    "as": "an engineer",
-   "want": "my AI agent to transform an entire repository of code into canonical features and monotonic scenario circuits, verify them with computational fixtures, and publish them to cloud storage",
+   "want": "my AI agent to transform an entire repository of code into canonical features and monotonic scenario circuits, verify them with computational fixtures, publish them to cloud storage and execute them through the kernels",
    "soThat": "the whole repository is understood, proven and kept, with very little friction, and I never see unresolved steps or meaningless circuits."
   },
-  "purpose": "Three verbs, each pressed once while the agent does the work behind it. Transform: the agent converts the code, resolves every behavior by rule, decomposes it into the responsibilities it serves, infers what no declared feature explains and accounts for every step. Verify: every fixture of every scenario runs through its kernel to the outcome it declares. Publish: on the engineer’s one approval the catalogue declares the features and their scenario circuits are persisted in cloud storage by digest. A scenario circuit is monotonic: it runs forward from its input through its providers to exactly one of its declared outcomes, never back.",
+  "purpose": "Four verbs, each pressed once while the agent does the work behind it. Transform: the agent converts the code, resolves every behavior by rule, decomposes it into the responsibilities it serves, infers what no declared feature explains and accounts for every step. Verify: every fixture of every scenario runs through its kernel to the outcome it declares. Publish: on the engineer’s one approval the catalogue declares the features and their scenario circuits are persisted in cloud storage by digest. Execute: a published feature’s circuit runs through the kernel each provider’s binding names, with nothing mocked. A scenario circuit is monotonic: it runs forward from its input through its providers to exactly one of its declared outcomes, never back.",
   "input": {
    "contract": "repository-transformation-request.v1",
    "fields": [
@@ -80,14 +81,14 @@
   },
   "event": {
    "id": "repository-transformation-requested",
-   "responsibility": "Transform every behavior of the repository into scenarios of canonical features, verify each through its kernel on its fixtures, and publish them on the engineer’s approval."
+   "responsibility": "Transform every behavior of the repository into scenarios of canonical features, verify each through its kernel on its fixtures, publish them on the engineer’s approval, and execute them through their kernels."
   },
   "outcomeContract": "repository-transformation-result.v1",
   "outcomes": [
    {
     "id": "PUBLISHED",
     "classification": "success",
-    "says": "Every behavior of the revision is a verified scenario of a canonical feature, every step is accounted for, and the features and their circuits are stored in cloud storage by digest."
+    "says": "Every behavior of the revision is a verified scenario of a canonical feature, every step is accounted for, the features and their circuits are stored in cloud storage by digest, and each circuit executes through its kernels."
    },
    {
     "id": "EXCEPTION",
@@ -136,6 +137,12 @@
     "step": "publish",
     "says": "Persist the canonical features and their scenario circuits in cloud storage, each by its digest.",
     "kind": "capability"
+   },
+   {
+    "id": "run-scenario-circuit",
+    "step": "execute",
+    "says": "Run a published scenario circuit through the kernel each provider’s binding names, and keep every visit.",
+    "kind": "platform"
    }
   ],
   "scenarios": [
@@ -192,7 +199,7 @@
     ],
     "then": [
      "the agent brings the choice to the engineer once, with the evidence on both sides",
-     "the choice is kept for every later revision"
+     "the choice is kept across revisions while the evidence still supports it"
     ]
    },
    {
@@ -213,10 +220,10 @@
     "id": "flow",
     "title": "Follow the flow from upstream to its consumers",
     "given": [
-     "a verified project"
+     "an executed feature"
     ],
     "when": [
-     "the engineer follows a feature’s run"
+     "the engineer follows its run"
     ],
     "then": [
      "each call goes from the operation that makes it to the feature that consumes it",
@@ -262,6 +269,21 @@
     "then": [
      "the agent transforms and verifies it again, following each binding to its content",
      "the meaning’s digest is unchanged, and publishing again stores only the new binding"
+    ]
+   },
+   {
+    "id": "execute",
+    "title": "Execute the scenario circuits through their kernels",
+    "given": [
+     "a published scenario circuit at the verified revision, and an input that meets its contract"
+    ],
+    "when": [
+     "the engineer selects the scenario, supplies the input and executes it"
+    ],
+    "then": [
+     "its SEJ runs through the kernel each provider’s binding names, every call through a declared connection",
+     "each provider’s result reaches the operation that consumes it, and the run reaches one of its declared outcomes",
+     "the engineer sees that run’s actual outcome and effects lit on the circuit that ran"
     ]
    },
    {
@@ -315,7 +337,7 @@
    "never": [
     "publish or declare anything without the engineer’s approval of the pattern",
     "make a choice the evidence leaves open",
-    "count a refusal, an unanswered call or a missed outcome as a pass",
+    "count a refusal to run a fixture, an unanswered call or a missed outcome as a pass",
     "write SEJ by hand: the reader and the writer write it by rule",
     "see a secret’s value, or a classified value before it’s redacted",
     "cap, sample or skip a behavior of the repository"
@@ -605,7 +627,7 @@
     "only a provider’s answer is mocked, never the kernel"
    ],
    "never": [
-    "count a refusal or an unanswered call as a pass",
+    "count a refusal to run a fixture or an unanswered call as a pass",
     "mock the kernel"
    ],
    "proven": {
@@ -716,6 +738,43 @@
    "proven": {
     "by": "fixtures",
     "says": "What it stores is named by digest, and every digest is recomputed from what it names."
+   }
+  },
+  {
+   "id": "run-scenario-circuit",
+   "word": "Execution",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "published-scenarios.v1",
+    "sej-source"
+   ],
+   "produces": [
+    "scenario-run.v1"
+   ],
+   "serves": [
+    "execute",
+    "flow"
+   ],
+   "given": [
+    "a published scenario circuit, by identity and digest, and the engineer’s input"
+   ],
+   "when": [
+    "the engineer executes it"
+   ],
+   "then": [
+    "each provider is realized by the kernel its binding names: Node, the page kernel or another",
+    "every visit is kept with the call it came through and what it answered, beside the steps each kernel ran"
+   ],
+   "never": [
+    "mock a provider in an execution",
+    "run a step on a kernel its binding doesn’t name",
+    "let a fixture’s verdict, a replayed run or a publication record stand in for the new run",
+    "report a missing binding, an unanswered call or a stopped run as success"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each run is held to the run contract, and each visit to a declared call; the same circuits pass their fixtures first."
    }
   },
   {
@@ -838,7 +897,8 @@
    "serves": [
     "decompose",
     "verify",
-    "publish"
+    "publish",
+    "execute"
    ],
    "given": [
     "a scenario of the document"
@@ -864,7 +924,7 @@
    "kind": "module",
    "side": "micro-frontend",
    "consumes": [
-    "scenario-verification.v1",
+    "scenario-run.v1",
     "project-assembly.v1"
    ],
    "produces": [
@@ -872,10 +932,10 @@
    ],
    "serves": [
     "flow",
-    "verify"
+    "execute"
    ],
    "given": [
-    "a fixture’s recorded run"
+    "a feature’s run, executed through its kernels"
    ],
    "when": [
     "the engineer follows it"

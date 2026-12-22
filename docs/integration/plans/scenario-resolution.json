@@ -1,14 +1,14 @@
 {
  "$schema": "../contracts/plan.draft.schema.json",
  "id": "scenario-resolution",
- "title": "Deterministic scenario resolution",
+ "title": "Transform a repository into scenario circuits",
  "doc": "scenario-resolution-integration.md",
  "dependsOn": [
   "sej-engine",
   "coding-agent",
   "frontend-kernel"
  ],
- "about": "Deterministic scenario resolution in Project code: a converted project opens on its circuit assembly, every scenario and declared member the ontology's canonical chip with typed calls and an unresolved boundary, recorded runs overlaid on a stable topology, and granularity a drill-down on the chip from OA3 to OA8. Each action is answered by rule, never by a model; Rules runs the resolver on its fixtures. The design's scenes are its acceptance, replayed and captured in both clients and themes.",
+ "about": "An engineer asks the SideFX agent to transform a repository, in Project code: Transform comes back as canonical features and monotonic scenario circuits, every step accounted for and only a choice no case decides brought back once; Verify runs every case through its kernel and the deciding rule on its fixtures; Publish declares the features through the catalogue and stores their circuits in cloud storage by digest; Execute runs a published circuit on the engineer’s input through its bound kernels. The project opens on its circuit assembly, every scenario the ontology’s canonical chip, granularity a drill-down OA3 to OA8, runs an overlay on a stable topology. Every consumer of the experience contract, the agent and its models included, holds a consumer contract. The design’s scenes are its acceptance, replayed and captured in both clients and themes.",
  "kernels": {
   "design": "circuit-maintenance",
   "file": "data/kernels.json"
@@ -300,6 +300,30 @@
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "assembly-review/observations.json",
    "count": "/traces",
+   "form": "word"
+  },
+  "service": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "value": "/service/id",
+   "form": "code"
+  },
+  "feature": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "value": "/feature/id",
+   "form": "code"
+  },
+  "feature-scenarios": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "count": "/feature/scenarios",
+   "form": "word"
+  },
+  "consumers": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "count": "/consumers",
    "form": "word"
   }
  }

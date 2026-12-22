@@ -127,6 +127,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   for (const r of res) ok(D.ruleset.resolved.includes(r.disposition), `${id} ends with ${r.trigger.action} open at ${r.disposition}`);
   if (E.verified) { const p = proofOf(D, s); ok(s.verified.includes(s.rev) && p && p.held === p.cases, `${id} ends unverified: ${p ? `${p.held} of ${p.cases}` : 'never run'}`); }
   if (E.published) ok(s.published.includes(s.rev), `${id} ends unpublished at ${s.rev}`);
+  if (E.executed) ok(s.executed.includes(s.rev) && !!s.run, `${id} ends unexecuted at ${s.rev}`);
   const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
   if (doc) {
     // What sfx-platform keeps is held to the design's contracts: the scenarios document and the resolution beside it.
