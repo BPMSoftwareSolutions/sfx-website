@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 4,
-      "digest": "sha256:c718245d22d0ac796784d679e743aa7e57cfb7b243671a5f4a9e2aba12509ae4",
+      "digest": "sha256:c7f97c7bc8b897609d4a2d1df90d4714569927139bb7df52bc3a8ded5649f802",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -89,7 +89,7 @@
             ]
           }
         ],
-        "digest": "sha256:621ac27178cbfaaf9aa031851557f4d7658f3e28fe92365b4e2b27f3ae365197"
+        "digest": "sha256:3a3e55910fccea973a2f38aa2302a6b07dfdf8baea539f21c1976158e3a49efb"
       }
     }
   ],
@@ -150,7 +150,7 @@
       "title": "Execute the scenario circuits through their kernels",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:e04294e05f940576cb8181232ae83c74b61fb329de0433b60996b3ea80946918",
+      "digest": "sha256:f160bada80f8cbaba846952edc3526070e5bce619aecff1690bcc9d585717809",
       "chapters": [
         {
           "id": "run",
@@ -303,7 +303,8 @@
             {
               "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-capture",
               "hooks": [
-                "part:operation:capture"
+                "part:operation:capture",
+                "call:capture"
               ],
               "keys": [],
               "sej": 0,
@@ -343,24 +344,29 @@
               "serves": {
                 "scenario": "trace-collect",
                 "subjects": [
+                  "ide.save-drawing",
                   "drawing.capture-drawing"
                 ],
-                "caption": "Given Capture needs the drawing’s rows\nWhen the page provider collects the rows\nThen the steps it ran light up in the project code",
+                "caption": "Given Save requested a snapshot of the drawing\nWhen the page provider collects the items in order\nThen Capture returns one row per item to Save",
                 "providers": [
-                  "embody"
+                  "embody",
+                  "capture-drawing"
                 ],
                 "visuals": {
                   "given": [
-                    "rows"
+                    "handoff.caller",
+                    "handoff.supplier",
+                    "handoff.request"
                   ],
                   "when": [
-                    "state.op",
-                    "kernel"
+                    "operation",
+                    "rowVisits.length",
+                    "rowVisits"
                   ],
                   "then": [
-                    "sequence.length",
-                    "rowVisits.0.1",
-                    "sequence"
+                    "rowsReturned",
+                    "handoff.caller",
+                    "handoff.product"
                   ]
                 }
               }
@@ -368,31 +374,35 @@
             {
               "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
               "hooks": [
-                "mech:src-main-each-line-192|operation:read-1"
+                "part:provider:embody"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
                 "scenario": "inspect-kernel",
                 "subjects": [
+                  "ide.save-drawing",
                   "drawing.capture-drawing"
                 ],
-                "caption": "Given the page kernel ran a step in Collect\nWhen the engineer inspects its expression\nThen the page provider appears beside the kernel that ran it",
+                "caption": "Given Save received the drawing’s rows\nWhen the engineer selects the page provider\nThen the run overlay shows which kernel supplied those rows to Save",
                 "providers": [
-                  "embody"
+                  "embody",
+                  "invocation-join"
                 ],
                 "visuals": {
                   "given": [
-                    "step",
-                    "hits"
+                    "handoff.caller",
+                    "handoff.rows"
                   ],
                   "when": [
-                    "source",
-                    "step"
+                    "part",
+                    "handoff.supplier"
                   ],
                   "then": [
-                    "host",
-                    "kernel"
+                    "kernel",
+                    "handoff.supplier",
+                    "handoff.caller",
+                    "rowsReturned"
                   ]
                 }
               }
@@ -470,7 +480,7 @@
       "title": "Publish the canonical features to cloud storage",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:7ad900fc69788fe5934a10def3d3b6fc8457dfc29c3307c35fd4d4de0f86c34b",
+      "digest": "sha256:8f370bfc86515de861c75768c3ad7e7deb9ecace6d0835aa7140f30e1e5d3936",
       "chapters": [
         {
           "id": "publish",
@@ -682,7 +692,7 @@
                 "subjects": [
                   "drawing.restyle-selected-item"
                 ],
-                "caption": "Given the steps behind Apply have moved\nWhen the engineer opens that operation\nThen the scenario reader locates those steps in their new location",
+                "caption": "Given the code for Apply has moved\nWhen the engineer selects Apply on the circuit\nThen the scenario reader shows the same behavior bound to its new location",
                 "providers": [
                   "scenarios-js"
                 ],
@@ -692,7 +702,7 @@
                   ],
                   "when": [
                     "title",
-                    "state.op"
+                    "operation"
                   ],
                   "then": [
                     "moved.to",
@@ -772,7 +782,7 @@
       "title": "Transform the project into scenario circuits",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:6de58bde3af58537c01b22a0a668e5ea1a5d9eb07c4978a4ef4f09bc33a5b51b",
+      "digest": "sha256:4a25c2db4fe869d5fa3887ac429c9a754205475da7b734a6654cac4528b8fdf4",
       "chapters": [
         {
           "id": "ask",
@@ -1042,7 +1052,7 @@
                   ],
                   "when": [
                     "bindings.length",
-                    "state.op",
+                    "operation",
                     "boundSource"
                   ],
                   "then": [
@@ -1218,7 +1228,7 @@
       "title": "Verify circuits against fixtures and the original code",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:1b9f95d44e33b6d3d599b72b6fb62cad0834ba21dac86182ab2713afe62b678a",
+      "digest": "sha256:b35762ce84632cea5146f36fcd448ad6ed66525acef4eb35320a3c6ef6994ec1",
       "chapters": [
         {
           "id": "verify",
@@ -1399,7 +1409,7 @@
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given the drag circuit uses five functions\nWhen the engineer selects the page provider in the circuit view\nThen the scenario reader links each function to its original lines",
+                "caption": "Given five functions handle a drag\nWhen the engineer selects the page provider in the circuit view\nThen the scenario reader links each function to its original lines",
                 "providers": [
                   "embody",
                   "ide-js",
@@ -1465,7 +1475,7 @@
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given the team is reviewing the drag circuit\nWhen the engineer selects Drop in the circuit view\nThen the scenario reader gives the team a link to the exact file and lines at the original commit",
+                "caption": "Given a grouped result on the drag circuit\nWhen the engineer selects Drop in the circuit view\nThen the scenario reader links the original lines beside the result",
                 "providers": [
                   "ide-js",
                   "scenarios-js"
@@ -2200,17 +2210,17 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "scene",
-        "digest": "sha256:26d51155556bd4b6f673ddc167960642572ce41420df36f2637535e09f8c0c34"
+        "digest": "sha256:db3447b73268f83ef5b2bcbf428f3096b38225648a6a0b6f023191ff33b9bbd8"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "surface",
-        "digest": "sha256:1d6b4c6287e63ae96047d3fde7d9306399f903236305f2ecd10cff999b7e0bcb"
+        "digest": "sha256:0b771586ed617cdef3402b9bda2bc91eab134d9b440698470d840e85de046510"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "look",
-        "digest": "sha256:aafb8d797420c60add60b03762d095530d4512e323d2b2cfa368953bb6dc58ed"
+        "digest": "sha256:9c24b6624d2ec797f342760f97985d076e0931d85869ef50648af8ab124e8d8e"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -2232,7 +2242,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:21013df9d6e6c51c477c82337f89a45291ca313f5d931b88a61252eaa3134b8a"
+        "digest": "sha256:ca5b11659384509f7c894396e2ecca7fd04b8f14bb11d22d9aeab70337c2dd2a"
       }
     ]
   },

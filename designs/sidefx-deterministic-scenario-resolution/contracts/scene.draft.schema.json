@@ -44,10 +44,6 @@
     "$schema": {
      "type": "string"
     },
-    "reviewSource": {
-     "type": "boolean",
-     "description": "Keep the circuit and its fixture visible when selecting an operation. Following its call or steps is a separate action."
-    },
     "view": {
      "enum": [
       "assembly",

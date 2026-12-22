@@ -74,7 +74,7 @@ The [Verify feature](data/features/verify-repository.v1.feature) shows a team re
 | Pointer input | The code records the pointer ID and captures the pointer at lines 98–103. |
 | Page provider | Five functions support the drag. Each has its own source range and review link. |
 | Grouped outcome | Lines 160–162 show the item being added to the group. |
-| Drop operation | Lines 147–170 show the entire function. Selecting Drop keeps the fixture result visible. Opening the steps behind Drop is a separate choice. |
+| Drop operation | Lines 147–170 show the entire function beside the grouped result. |
 
 These examples use the imported page adapter. The [project record](data/project.json) distinguishes the project path `src/main.js` from its source in `sfx-platform`, `tools/frontend-kernel/page/editor/main.js`. The [source ranges](data/source-review.json) narrow the imported functions to the statements behind individual inputs and outcomes. Where several functions contribute, show all their locations. If the binding no longer identifies the original content, report that the source is unavailable. Never point at an unrelated line or the latest branch. A source link helps a reviewer inspect the implementation. The fixtures still determine the verification result.
 
@@ -199,6 +199,10 @@ The [experience contract](data/experience-contract.json) names the service, its 
 | Every scene is accountable | Every [beat](contracts/scene.draft.schema.json) shows its own feature scenario, names the providers driving the effects and identifies the obligations it touches. Every obligation has a beat. Each visible status requires its own evidence. |
 
 **Assembly and Rules are views within Project code.** After Transform, Assembly shows each scenario as the [canonical chip](data/surface.json) with its input, event, operations, providers, kernels and outcomes. Open a part to see the work behind it and the evidence in the dock. During Verify, Rules shows how the resolver performs on its own fixtures. Neither view adds a scene or requires an extra action to complete the transformation.
+
+**A function alone cannot establish a scenario.** Each circuit must identify the experience it serves, the input and event, the responsibility, the promised outcome and the consumer that needs it. The engineer can follow a declared call to another canonical scenario. A selected operation, its implementation, original lines, provider and kernel all stay on the owning circuit. Never open a separate mechanic circuit (OA7). A list of instructions cannot establish that a consumer received the promised result.
+
+In [Execute](data/features/execute-scenario-circuit.v1.feature), Save requests a snapshot through `capture-request.v1`. The page provider collects one row per item in drawing order. Capture returns `capture-result.v1` to the same Save invocation. The design matches the parent visit, calling operation, declared contract, recorded row count and returned rows. The engineer can select the provider to see the kernel that supplied the result. A drag in progress takes the refusal path before any file access.
 
 ## What the backend must add
 

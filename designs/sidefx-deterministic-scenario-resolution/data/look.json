@@ -148,31 +148,5 @@
    "most": 0,
    "font": 15
   }
- },
- "mech": {
-  "about": "An operation's mechanic circuits: each bound circuit at full size, its claimed steps lit.",
-  "pad": 40,
-  "title": 62,
-  "width": 4200,
-  "gutter": 96,
-  "lane": 0,
-  "lanes": 1,
-  "laneStep": 0,
-  "chip": {
-   "head": 36,
-   "foot": 44,
-   "body": 420,
-   "inset": 10,
-   "least": 520,
-   "most": 2400
-  },
-  "band": {
-   "title": 0,
-   "h": 0,
-   "gap": 0,
-   "least": 0,
-   "most": 0,
-   "font": 15
-  }
  }
 }

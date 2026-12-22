@@ -56,7 +56,7 @@ Feature: Verify the transformed circuits against the original code and computati
 
   @scenario:review-provider @providers:embody,ide-js,scenarios-js
   Scenario: Review the provider’s source locations
-    Given the drag circuit uses five functions
+    Given five functions handle a drag
     When the engineer selects the page provider in the circuit view
     Then the scenario reader links each function to its original lines
 
@@ -68,9 +68,9 @@ Feature: Verify the transformed circuits against the original code and computati
 
   @scenario:review-operation @providers:ide-js,scenarios-js
   Scenario: Share the original Drop operation in code review
-    Given the drag circuit shows the grouped result
+    Given a grouped result on the drag circuit
     When the engineer selects Drop in the circuit view
-    Then the scenario reader links the original lines beside the result for team review
+    Then the scenario reader links the original lines beside the result
 
   @scenario:verify-mismatch @providers:read-project-file,harness
   Scenario: Reject a mismatched readback

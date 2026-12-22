@@ -6,7 +6,6 @@
  "about": "The engineer verifies each scenario through its kernels and follows components to the exact original code with the team. The same circuit retains the fixture result while the engineer inspects the source.",
  "start": {
   "view": "assembly",
-  "reviewSource": true,
   "rev": "r1",
   "observed": [
    "r1"
@@ -293,7 +292,7 @@
       }
      ],
      "shows": {
-      "source": "35888ed26ca9e96c37c21f695a3e869d2e1ef485ac5ccda599af0ab86c35df82",
+      "source": "4b74871e7ab3ec1837b91d45e6919bc588206d1d760163a7f611dc1b0f3da128",
       "given": {
        "glyph": "fixture",
        "label": "Verified case",
@@ -310,7 +309,11 @@
        "value": "{review.count} functions",
        "list": "spans",
        "style": "table",
-       "columns": ["File", "Lines", "Operation"]
+       "columns": [
+        "File",
+        "Lines",
+        "Operation"
+       ]
       },
       "require": {
        "selected": "grouped",
@@ -378,7 +381,7 @@
       }
      ],
      "shows": {
-      "source": "c9a0facc188364633c4a75237042ded16711a0ed5b3033d9950433e0f7aab86e",
+      "source": "fbbae7264976f5cdb03821282c3ef75aeb10c72626138a72ddea5c5754468d6c",
       "given": {
        "glyph": "fixture",
        "label": "Verified case",

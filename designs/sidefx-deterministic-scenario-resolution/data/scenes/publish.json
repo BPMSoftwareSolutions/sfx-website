@@ -343,7 +343,7 @@
       }
      ],
      "shows": {
-      "source": "fe02fa3d9dfa0073588b70c70adc6de96b64f2740181a313198cca1dcf3a296e",
+      "source": "a044ab92bf0cd1bfa30b2b3f035ff6b96e020c767129baf9b346dd4baa821494",
       "given": {
        "glyph": "move",
        "label": "Previous source",
@@ -352,7 +352,7 @@
       "when": {
        "glyph": "braces",
        "label": "Operation",
-       "value": "{title} → {state.op}"
+       "value": "{title} → {operation}"
       },
       "then": {
        "glyph": "link",
@@ -360,9 +360,11 @@
        "value": "{moved.to} · {movedDigest}"
       },
       "require": {
-       "state.op": "apply",
-       "moved.operation": "@state.op",
-       "newBinding": true
+       "operation": "apply",
+       "moved.operation": "@operation",
+       "newBinding": true,
+       "sameMeaning": true,
+       "state.sel": "part:operation:apply"
       }
      }
     },

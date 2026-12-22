@@ -276,7 +276,6 @@
    "wire": "js/resolve.js assembly: a declared call, typed by the callee's input and product",
    "kind": "js/resolve.js document: the reading rules' kinds",
    "trace": "assembly-review/observations.json, recorded through sfx-platform's page kernel, held to its bytes; js/resolve.js trace",
-   "mech": "The revision's SEJ, as sfx-platform's reader wrote it",
    "proof": "js/view.js proofOf: every case of every scenario run by fixtureRunOf through its kernel",
    "published": "js/view.js publicationOf: the catalogue’s declarations and the circuits’ digests, as cloud storage keeps them",
    "inferred": "data/inference.json, the agent’s inference, each candidate tried by rule",
@@ -368,7 +367,6 @@
   "wire": "The typed call",
   "kind": "The circuits no scenario claims",
   "trace": "The run, visit by visit",
-  "mech": "The step",
   "realized": "Realized by",
   "source": {
    "title": "Where it came from in the original code",
@@ -510,16 +508,10 @@
    "about": "The Event's operations, inline on the chip, each with what it calls, the adapter that discharges it or the ranges it is bound to."
   },
   {
-   "id": "mechanic",
-   "code": "OA7",
-   "label": "Operation steps",
-   "about": "See the steps behind the operation in the project code. During a run, the steps the kernel ran light up."
-  },
-  {
    "id": "provider",
    "code": "OA8",
-   "label": "Provider realization",
-   "about": "One step as the kernel realizes it: its SEJ, its provider and the kernel that runs it."
+   "label": "Provider and kernel",
+   "about": "See which provider and kernel fulfilled the operation on this scenario and which result the caller received."
   }
  ],
  "facets": [
@@ -597,8 +589,6 @@
   "band": "For you to decide",
   "bandNone": "Every step serves a feature",
   "open": "Open circuit",
-  "exec": "Show all operation steps",
-  "execAbout": "See the project code steps behind every operation in this circuit.",
   "chipEnd": "{identity} · {actions}",
   "memberEnd": "Declared · {kind} {action}",
   "runEnd": "{result} · {n} visits",
@@ -619,9 +609,6 @@
   "candidateLine": "{action} · {disposition}",
   "inferred": "Inferred",
   "trialLine": "Inferred for {action} and tried by rule: {verdict}. Publishing declares it through the catalogue.",
-  "steps": "{circuit} · {from} → {to}",
-  "whole": "{circuit} · whole circuit",
-  "ran": "{n} of {of} steps ran",
   "wordingOn": "Model wording on",
   "wordingOff": "Model wording off",
   "wordingAbout": "A model may word a scenario once its identity, boundaries and bindings are settled. Turned off, every label is the declaration's own and the meaning's digest is the same.",
@@ -630,7 +617,6 @@
   "observedCall": "Observed in the run",
   "boundary": "Unresolved boundary",
   "facets": "Six facets govern this chip",
-  "stepsN": "{n} steps",
   "drafted": "Drafted by the agent"
  },
  "verbs": {

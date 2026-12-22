@@ -42,6 +42,7 @@ body { overflow: hidden; }
 /* The original file stays beside its circuit. Every range names its own commit. */
 .sr-original { min-width: 0; overflow-wrap: anywhere; }
 .sr-original h4 { margin: 6px 0 8px; color: var(--ink2); }
+.sr-purpose { font-size: 13px; line-height: 1.35; color: var(--ink2); margin-bottom: 6px; }
 .sr-src { margin: 4px 0; background: var(--panel); border: 1px solid var(--line2); border-radius: 8px; min-width: 0; }
 .sr-src[open] { border-color: color-mix(in srgb, var(--blue) 44%, var(--line)); }
 .sr-src summary { padding: 8px 10px; font-weight: 600; font-size: 12.5px; cursor: pointer; color: var(--ink); }
@@ -125,7 +126,7 @@ body { overflow: hidden; }
 body.sr-expanded .sr-over { position: fixed; z-index: 6; margin: 0; display: flex; flex-direction: column; gap: 10px; overflow: auto; border-radius: 0; background: var(--bg); box-shadow: 0 0 0 1px var(--line2); padding: 10px; }
 body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; }
 
-/* The assembly's lens: its height its splitter's, its drawing (the assembly, a chip open or its mechanic circuits) taking what is left. */
+/* The splitter sets the height shared by the assembly and the selected scenario. */
 .lens.sr-asml { flex: 0 0 var(--sr-asm, 560px); gap: 7px; padding-block: 8px; overflow: auto; }
 
 .lens.sr-rulesl { flex: 0 0 var(--sr-rules, 560px); gap: 7px; padding-block: 8px; overflow: auto; }

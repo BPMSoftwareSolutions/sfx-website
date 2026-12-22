@@ -536,7 +536,7 @@
       "id": "review-provider",
       "title": "Review the provider’s source locations",
       "given": [
-       "the drag circuit uses five functions"
+       "five functions handle a drag"
       ],
       "when": [
        "the engineer selects the page provider in the circuit view"
@@ -571,13 +571,13 @@
       "id": "review-operation",
       "title": "Share the original Drop operation in code review",
       "given": [
-       "the drag circuit shows the grouped result"
+       "a grouped result on the drag circuit"
       ],
       "when": [
        "the engineer selects Drop in the circuit view"
       ],
       "then": [
-       "the scenario reader links the original lines beside the result for team review"
+       "the scenario reader links the original lines beside the result"
       ],
       "providers": [
        "ide-js",

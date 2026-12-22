@@ -160,7 +160,7 @@
   },
   {
    "id": "canonical-chip",
-   "title": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern. Show the original source at the selected component alongside the SEJ and fixture result, with a permanent team review link for each contributing range.",
+   "title": "Keep each scenario’s input, operations, providers, kernels, outcomes and fixture results on its canonical circuit. Selecting any component shows its responsibility, SEJ and links to its original source ranges. Follow only declared calls to other scenarios. Join each result to the caller that consumed it. Implementation details stay on the owning circuit.",
    "for": "sfx-platform",
    "by": [
     "ide-js"

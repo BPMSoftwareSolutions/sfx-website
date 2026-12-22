@@ -245,6 +245,9 @@
      "do": [
       {
        "click": "part:operation:capture"
+      },
+      {
+       "click": "call:capture"
       }
      ],
      "shows": {
@@ -264,12 +267,18 @@
        "label": "Collection order",
        "value": "{rows} rows · {answers.1}",
        "list": "rowVisits",
-       "style": "table"
+       "style": "table",
+       "columns": [
+        "Row",
+        "Supplier",
+        "Result"
+       ]
       },
       "require": {
        "rowVisits.length": "@rows",
        "state.chip": "drawing.capture-drawing",
-       "rows": 4
+       "rows": 4,
+       "handoff.outcome": "captured"
       }
      }
     },
@@ -278,6 +287,7 @@
      "serves": {
       "scenario": "trace-collect",
       "subjects": [
+       "ide.save-drawing",
        "drawing.capture-drawing"
       ]
      },
@@ -287,28 +297,41 @@
       }
      ],
      "shows": {
-      "source": "22d2d3f1c3b5d3830d50bc4a62381d5c7ffa499ce89bec482178c73c3d72b938",
+      "source": "36f3ac9d00cf16214773f12f70abb369587c7ae5d0c1ffc5f6bffb9a389d31e7",
       "given": {
-       "glyph": "layers",
-       "label": "Capture",
-       "value": "{rows} rows"
+       "glyph": "link",
+       "label": "Snapshot request",
+       "value": "{handoff.caller} → {handoff.supplier} · {handoff.request}"
       },
       "when": {
-       "glyph": "braces",
-       "label": "Project code",
-       "value": "{state.op} · {kernel}"
+       "glyph": "layers",
+       "label": "Drawing order",
+       "value": "{operation} · {rowVisits.length} items",
+       "list": "rowVisits",
+       "style": "table",
+       "columns": [
+        "Row",
+        "Supplier",
+        "Result"
+       ]
       },
       "then": {
        "glyph": "route",
-       "label": "Executed steps",
-       "value": "{sequence.length} calls in {rowVisits.0.1}",
-       "list": "sequence",
-       "style": "tags"
+       "label": "Snapshot delivered",
+       "value": "{rowsReturned} rows → {handoff.caller} · {handoff.product}"
       },
       "require": {
-       "state.op": "collect",
+       "state.sel": "part:operation:collect",
+       "state.chip": "drawing.capture-drawing",
+       "handoff.request": "capture-request.v1",
+       "handoff.product": "capture-result.v1",
+       "handoff.outcome": "captured",
+       "handoff.rows": "@rows",
+       "rowsReturned": "@rows",
        "rowVisits.length": "@rows",
-       "recorded": true
+       "recorded": true,
+       "kernel": "node-page",
+       "operation": "collect"
       }
      }
     },
@@ -317,35 +340,44 @@
      "serves": {
       "scenario": "inspect-kernel",
       "subjects": [
+       "ide.save-drawing",
        "drawing.capture-drawing"
       ]
      },
      "do": [
       {
-       "click": "mech:src-main-each-line-192|operation:read-1"
+       "click": "part:provider:embody"
       }
      ],
      "shows": {
-      "source": "d1243c89618611f740d014516a7d4e4a18e352a9b2a22d5bfc6b1dd757844feb",
+      "source": "6c5e5a9759fa2a0e7f0df1da8a64fe656fbdebd36613994ef60b67348c866fa5",
       "given": {
-       "glyph": "route",
-       "label": "Executed in Collect",
-       "value": "{step} · {hits} visits"
+       "glyph": "layers",
+       "label": "Rows received",
+       "value": "{handoff.caller} · {handoff.rows} rows"
       },
       "when": {
-       "glyph": "braces",
-       "label": "Expression",
-       "value": "{source} → {step}"
+       "glyph": "pointer",
+       "label": "Selected provider",
+       "value": "{part} · {handoff.supplier}"
       },
       "then": {
        "glyph": "plug",
-       "label": "Runtime binding",
-       "value": "{host} → {kernel}"
+       "label": "Kernel and consumer",
+       "value": "{kernel} → {handoff.supplier} → {handoff.caller} · {rowsReturned} rows"
       },
       "require": {
-       "step": "read-1",
-       "hits": "@rows",
-       "kernel": "node-page"
+       "state.sel": "part:provider:embody",
+       "state.chip": "drawing.capture-drawing",
+       "handoff.request": "capture-request.v1",
+       "handoff.product": "capture-result.v1",
+       "handoff.outcome": "captured",
+       "handoff.rows": "@rows",
+       "rowsReturned": "@rows",
+       "rowVisits.length": "@rows",
+       "recorded": true,
+       "kernel": "node-page",
+       "part": "embody"
       }
      }
     },

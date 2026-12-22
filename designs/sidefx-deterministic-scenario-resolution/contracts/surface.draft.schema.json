@@ -128,9 +128,14 @@
   },
   "player": {
    "type": "object",
-   "required": ["providers"],
+   "required": [
+    "providers"
+   ],
    "properties": {
-    "providers": { "type": "string", "minLength": 1 }
+    "providers": {
+     "type": "string",
+     "minLength": 1
+    }
    }
   },
   "panels": {
@@ -361,8 +366,6 @@
     "band",
     "bandNone",
     "open",
-    "exec",
-    "execAbout",
     "chipEnd",
     "memberEnd",
     "runEnd",
@@ -383,9 +386,6 @@
     "candidateLine",
     "inferred",
     "trialLine",
-    "steps",
-    "whole",
-    "ran",
     "wordingOn",
     "wordingOff",
     "wordingAbout",
@@ -394,15 +394,14 @@
     "observedCall",
     "boundary",
     "facets",
-    "stepsN",
     "drafted"
    ]
   },
   "levels": {
    "type": "array",
-   "minItems": 7,
-   "maxItems": 7,
-   "description": "The canonical inspection hierarchy, OA2 to OA8, each level reached by pressing a part of the chip, never by a menu.",
+   "minItems": 6,
+   "maxItems": 6,
+   "description": "The views of the assembly and its scenarios. Implementation evidence stays on the scenario that owns it.",
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -420,7 +419,6 @@
        "network",
        "cell",
        "event",
-       "mechanic",
        "provider"
       ]
      },

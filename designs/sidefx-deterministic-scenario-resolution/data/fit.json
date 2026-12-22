@@ -21,7 +21,7 @@
    "holds": "frame",
    "as": "panel",
    "variable": "--sr-asm",
-   "about": "The assembly's lens: the assembly, a chip open or its mechanic circuits, its drawing taking what is left of it, its height its splitter's."
+   "about": "The assembly or a single scenario circuit fills the space set by its splitter."
   },
   {
    "box": ".sr-rulesl",
@@ -40,6 +40,12 @@
    "box": ".sr-calln",
    "holds": "line",
    "about": "A pressed tie's number on its callout, as on the ends it ties: one line."
+  },
+  {
+   "box": ".sr-source-code",
+   "holds": "frame",
+   "as": "block",
+   "about": "The original lines wrap inside the dock and scroll within the excerpt."
   }
  ]
 }

@@ -92,7 +92,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   let s = initial(D, id);
   const start = s;
   // Source review must work on the whole transformed repository, including components outside the narrated example.
-  if (scene.start?.reviewSource) {
+  if (beats.some(b => b.shows.require['review.linked'])) {
     const circuits = R.document(start).scenarios;
     ok(circuits.length > 0, `${id}: no transformed circuits to inspect`);
     for (const sc of circuits) {
@@ -102,7 +102,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       for (const t of parts) {
         const selected = apply(D, chip, t), part = t.slice(5);
         const spans = spansOf(D, chip, sc, part);
-        ok(selected.sel === t && selected.chip === chip.chip && !selected.op && selected.review?.component === part && spans.length > 0,
+        ok(selected.sel === t && selected.chip === chip.chip && selected.run === chip.run && selected.review?.component === part && spans.length > 0,
           `${sc.id} / ${part}: source review lost its circuit or source`);
         for (const x of spans) {
           const project = D.project.from, f = project.files.find((/** @type {any} */ file) => file.path === x.path);
@@ -137,9 +137,9 @@ for (const [id, scene] of Object.entries(D.scenes)) {
     // (The tab already open is the one press allowed to change nothing; the camera and the theme act on the page, not the state.)
     const html = shellHtml(D, s);
     const data = visualData(D, s), problems = visualFindings(b, data);
-    if (scene.start?.reviewSource && s.review) {
+    if (s.review) {
       const review = data.review;
-      ok(s.sel === `part:${review.component}` && !s.op && !s.exec && html.includes(`data-original="${review.component}"`) && review.linked,
+      ok(s.sel === `part:${review.component}` && s.chip === s.review.scenario.obligation && html.includes(`data-original="${review.component}"`) && review.linked,
         `${id} ${b.id}: source must appear alongside the selected circuit component`);
       for (const x of review.spans) {
         const [from, to] = x.lines;

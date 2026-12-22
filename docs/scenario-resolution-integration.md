@@ -21,7 +21,7 @@ The design names <!--fact:uses-->four<!--/fact--> use cases, and each is a scene
 
 **Read against:** sfx-platform at `4e23e6be` (“Declare the agent's proposal of a project's scenarios, derived by rule before the model is asked”) with those three plans landed on it, with a clean working tree. Above all:
 
-- `docs/observation-altitudes.md`: the altitudes OA2 to OA8, the hierarchy Project code now drills through;
+- `docs/observation-altitudes.md` describes the implementation levels. The experience determines which of them the engineer sees (decision 3).
 - `docs/frontend-kernel/project-scenarios.md`: the board's altitudes, the scenarios document, proving a variant, and the agent's proposal;
 - `live-circuit/circuit/console-layout.js`: the ontology's chip (`wideView`), and the estate view (`estateView`) that lays chips out on `sej/js/estate-grid.js` (`estateGrid`) with an arrow for each invocation;
 - `live-circuit/circuit/agent/js/ide.js`: the board (`scenarioBoardHtml`, `scenariosOf`, `scenarioShown`, `scenarioDecision`, `scenarioProposal`), which draws each scenario as an HTML card of its own;
@@ -59,7 +59,7 @@ The earlier assembly review describes how to draw the result after Transform. Ke
 
 - “Every project converted to SEJ must resolve into the same canonical scenario circuit representation used by the SideFX ontology. The origin of the implementation may vary. The meaning, contractual structure, execution relationships and inspection behavior must remain invariant.”
 - “The integrated circuit assembly should be the default reveal when converting a project to SEJ.” And: “The topology remains stable. Execution supplies the evidence overlay.”
-- “Preserve the inline execution preview inside the Event boundary. Allow engineers to expand it into the complete execution circuit when needed.” And: “the six behavioral feature dimensions that were listed must govern the existing capability and scenario definitions. Introducing another independent level of circuit hierarchy would create unnecessary duplication.”
+- “Preserve the inline execution preview inside the Event boundary.” And: “the six behavioral feature dimensions that were listed must govern the existing capability and scenario definitions. Introducing another independent level of circuit hierarchy would create unnecessary duplication.”
 - “Granularity must be revealable through drill-down circuit components on the main chip. Not some side menu of granular circuits, like the current implementation subscribes to.”
 - “The governing conversion invariant must be that implementation granularity never determines architectural granularity.”
 
@@ -78,9 +78,9 @@ Today, Project code draws a converted project as a circuit for each function of 
 3. **Publish** (decision 19). On the engineer's approval of the pattern, the catalogue declares the features, each identity is retained, and the features and their circuits are stored in cloud storage by digest.
 4. **Execute** (decision 20). A published circuit runs on the engineer's input through the kernels its bindings name, and the run lights its path on the same assembly.
 
-The next verb stands as the one primary button wherever the engineer is, on the assembly, a chip and the operation steps. Project code has a view bar with <!--fact:views-->two<!--/fact--> views (<!--fact:view-ids-->`assembly` and `rules`<!--/fact-->):
+The next verb stands as the one primary button wherever the engineer is, on the assembly or a scenario circuit. Project code has a view bar with <!--fact:views-->two<!--/fact--> views (<!--fact:view-ids-->`assembly` and `rules`<!--/fact-->):
 
-1. **Assembly.** It opens at OA2, the circuit assembly: every scenario the resolution writes, and every member the assembly declares, is the ontology's canonical chip, the one `wideView` draws, laid out on the estate grid. Every call one chip makes to another is a typed connection out of a pin over the calling operation. Anything left for the engineer stands on one band beneath, never as an edge. After Transform the band says nothing is left unresolved. A run lights the paths it took, with counts and outcomes, and the topology doesn't move. Every level beneath is reached by pressing a part of the chip: OA3 to OA8, as decision 3 says.
+1. **Assembly.** It opens at OA2, the circuit assembly: every scenario the resolution writes, and every member the assembly declares, is the ontology's canonical chip, the one `wideView` draws, laid out on the estate grid. Every call one chip makes to another is a typed connection out of a pin over the calling operation. Anything left for the engineer stands on one band beneath, never as an edge. After Transform the band says nothing is left unresolved. A run lights the paths it took, with counts and outcomes, and the topology doesn't move. Selecting a component keeps the scenario visible as decision 3 describes.
 2. **Rules.** The deciding rule's own circuit, run on its fixtures, each reaching the disposition it declares.
 
 Both share the IDE's bar, the camera, the agent's dock and the player's controls. Every circuit is the shared engine's, with the kernel that runs each provider above it.
@@ -105,7 +105,7 @@ Keep the shared engine, project documents and sandboxed page verification. The f
 - for an action no declaration explains, and for a behavior no button presses, the agent infers candidate responsibilities, the rule tries them, and the agent drafts the one the rule keeps; only Publish declares it;
 - every step is accounted for: the list of unassigned steps left for the engineer goes, and a step no responsibility claims is a gap the agent closes before Transform is done;
 - Transform opens its result on the assembly, drawn with the console’s chip and estate grid,
-- All circuits as a list beside the board goes: its circuits are reached by drilling down on the chip (OA7);
+- Remove the list of implementation circuits. Keep bindings and source evidence on the scenario that owns them.
 - the scenario reader writes each operation's dependency from what its binding declares, never from the operation before it;
 - the `ask` step stops deciding what belongs together, and `question.json`'s cap of four scenarios and its port association go with it;
 - the scenario reader binds by content, never by name alone;
@@ -143,7 +143,7 @@ Keep the shared engine, project documents and sandboxed page verification. The f
 
 Assembly and Rules are views of Project code (`/circuit/agent?frontend=project&project=<id>`), glyphs as the design's `data/surface.json` `views` lists them. The view bar stands on the board's head. The address gains `view=<id>`, so each view has its own address and Back returns to it. The trail reads Coding agent, Project code, the project and the view. The design's shell words (`data/surface.json` `shell`) are its own pages'. The IDE draws its bar, rail and trail from `navigation.json` as today.
 
-Project code opens on Assembly at OA2. Before the revision is transformed, the board says so (`data/surface.json` `verbs.empty` and `verbs.emptyLine`), Transform stands as its one button, and the dock offers it as the suggested request (`verbs.suggest`). When Transform lands, the board is the assembly. The next verb stands as the one primary button on the assembly, on a chip and in the operation steps, worded and glyphed by `verbs` (the design's `js/view.js` `verbOf`):
+Project code opens on Assembly at OA2. Before the revision is transformed, the board says so (`data/surface.json` `verbs.empty` and `verbs.emptyLine`), Transform stands as its one button, and the dock offers it as the suggested request (`verbs.suggest`). When Transform lands, the board is the assembly. The next verb stands as the one primary button on the assembly and on a chip, worded and glyphed by `verbs` (the design's `js/view.js` `verbOf`):
 
 - Transform, until the revision is transformed;
 - none, while a choice is left for the engineer;
@@ -165,21 +165,22 @@ The chip's head names the scenario and its actions, each at its disposition and 
 
 ### 3. Granularity is a drill-down on the chip
 
-Each level beneath the assembly is reached by pressing a part of the chip, never chosen from a list. The design's `data/surface.json` `levels` gives the <!--fact:levels-->seven<!--/fact--> levels (<!--fact:level-codes-->`OA2`, `OA3`, `OA4`, `OA5`, `OA6`, `OA7` and `OA8`<!--/fact-->) with their words:
+Each level beneath the assembly is reached by pressing a part of the chip, never chosen from a list. The design's `data/surface.json` `levels` gives the <!--fact:levels-->six<!--/fact--> levels (<!--fact:level-codes-->`OA2`, `OA3`, `OA4`, `OA5`, `OA6` and `OA8`<!--/fact-->) with their words:
 
 - **OA2, Circuit assembly.** A chip pressed opens it.
 - **OA3, Capability circuit.** The chip at full size, its Event's operations inline.
 - **OA4, Scenario network.** The cases the chip declares, a cell for each, beside the chip.
 - **OA5, Scenario cell.** A case pressed runs on the chip through the kernel: the path it took lit, the variant it reached. A run's own visit answers it where one was kept (decision 10).
-- **OA6, Event execution.** During Verify, selecting an operation keeps its circuit and fixture result visible for source review. Following the call opens the called capability. Opening the operation’s steps reveals the code behind it.
-- **OA7, Operation steps.** Publish follows the steps behind Apply to their new location. Execute lights the steps Collect ran. **Show all operation steps** opens the steps for every bound operation on the circuit.
-- **OA8, Provider realization.** A step pressed: its SEJ, its provider and the kernel that runs it.
+- **OA6, Event execution.** Select an operation to see its responsibility, source and SEJ alongside the current case. Publish follows the binding for Apply to the new location while the behavior stays the same. A separate action follows a declared call to its canonical scenario.
+- **OA8, Provider and kernel.** Select the provider to see the kernel that ran it and the result its caller received.
+
+The engineer never enters a mechanic circuit (OA7). A function gives implementation evidence. It cannot establish the responsibility, outcome or downstream consumption required of a scenario. The earlier proposal to expose every implementation level is superseded.
 
 Every level above the one open stays on the path as a crumb with its code, and pressing it goes back. The <!--fact:steps-->778<!--/fact--> steps stay inspectable this way, and the reading is never drawn in their place.
 
 **Source review in Verify.** The [canonical feature](../designs/sidefx-deterministic-scenario-resolution/data/features/verify-repository.v1.feature) governs selection. `ide-js` keeps the selected component, active case and observed result on the same circuit. `scenarios-js` resolves `component-source.v1` from the imported revision and its bindings. For every contributing span, return the original repository, immutable commit, file, first and last lines. Resolve paths per module, including adapter code outside the project repository. Show the matching code and offer a permalink to those lines for team review. If a binding cannot be proven against the original content, mark the source unavailable.
 
-Replay the four review scenarios by selecting the pointer input, page provider, grouped outcome and Drop operation. Check the highlighted lines and the destinations of both Open and Copy link against the imported bytes. The provider must expose all five ranges. Selecting Drop must leave the grouped case visible. The separate action to inspect operation steps is optional.
+Replay the four review scenarios by selecting the pointer input, page provider, grouped outcome and Drop operation. Check the highlighted lines and the destinations of both Open and Copy link against the imported bytes. The provider must expose all five ranges. Selecting Drop must leave the grouped case visible.
 
 **Reason:** the review: “Granularity must be revealable through drill-down circuit components on the main chip. Not some side menu of granular circuits, like the current implementation subscribes to.” And `docs/observation-altitudes.md`, the hierarchy sfx-platform already declares.
 
@@ -261,7 +262,7 @@ Today `project-page.js` reads the after-probes before the completions are copied
 
 A run of a circuit, a fixture's during Verify or an executed one, is recorded through its kernels as visits. Each visit names its chip, the visit it came from, the operation it came through and the variant it reached (the design's `contracts/assembly.draft.schema.json` `$defs/traces`; the design keeps <!--fact:traces-->three<!--/fact--> recorded runs of the save in `assembly-review/observations.json`). It is joined to the assembly by run, revision, parent visit and operation (need `trace-overlay`), and held: every visit's chip is in the assembly, its parent came earlier, the operation is one its parent declares as a call to it, its result is a variant its chip declares, and the run has one root. A mismatch is reported apart, and the run is drawn only where it holds.
 
-The runs stand as a row above the assembly (`assembly.runs`), each with its visit count. Pressed, a run turns each call it went through solid with its count and marks each chip with its visits and the variant it reached. Every chip stays where it was, and a call the run didn't take stays dashed. On a chip, the run is that chip's scenario cell (OA5), answered by its own visits; at OA7 it lights the steps the kernel ran.
+The runs stand as a row above the assembly (`assembly.runs`), each with its visit count. Pressed, a run turns each call it went through solid with its count and marks each chip with its visits and the variant it reached. Every chip stays where it was, and a call the run didn't take stays dashed. On a chip, the run is that chip's scenario cell (OA5), answered by its own visits. Select Collect to see each returned row on Capture. Join the caller’s request to the matching child visit and the product returned to that caller by revision, run, parent and operation. A raw step count cannot prove a handoff.
 
 The topology stays stable so the engineer can compare two runs of the same circuit. Save can follow the same calls in the same order and still give different results when the readback differs.
 
@@ -532,14 +533,14 @@ Build every item, in both apps and both themes. Each is in the design's data and
 - The next verb, while one is due.
 - Wording on and off, the meaning's digest unchanged either way.
 
-**A chip, OA3 to OA8:**
+**A scenario circuit and its evidence**
 
 - The path from the assembly, each level a crumb with its code, the one open marked.
 - The chip at full size, with its actions at their dispositions (or its trigger, for a member), the six facets as guides lighting what they govern, its declaration one press away, and the next verb.
 - An action tied on its candidate's chip: the candidates as tabs with their verdicts, a candidate the agent inferred marked as inferred with the trial's line, the facets as numbered ties on the parts they end on, and a tie pressed opening expected beside observed over its two ends with the verdict. Where the evidence can't decide, the choice beside it, pressed once, its change shown as SEJ before beside after.
 - The scenario network beneath: a cell for each case the chip declares, lit by whether it reached its outcome; pressed, the case run on the chip with its path lit.
-- An operation pressed: the capability it calls in its place, or the project's circuits behind it at full size with its claimed steps lit and a moved range noted with where it moved; Open complete execution circuit for all of them at once.
-- A step pressed: its SEJ, provider and kernel.
+- Selecting an operation keeps the circuit visible and shows the original implementation and its binding. Following a declared call opens the called scenario with a path back.
+- Selecting the page provider shows the kernel that ran it and the result received by Save. Check the four rows against the visits and their parent.
 
 **Rules:** the resolver's circuit, its kernel above it, and its fixtures as chips, each with what it expects (a twin says it is reversed). Run the fixtures; then each fixture lit by whether it reached its disposition, and pressed to light its run on the circuit.
 
@@ -565,7 +566,7 @@ This plan's coverage map names every scene of the design, with every chapter, be
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/scenario-resolution.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:2adad016d970515b7851361f273acdbf7b8fa2cfad6a0f84133398aa5a8c3058`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:350340b8d503cfc26563f394013d6a4820cc2c67b60ae27a2115b559c59dd9eb`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -581,7 +582,7 @@ This plan's coverage map names every scene of the design, with every chapter, be
 | `sidefx-deterministic-scenario-resolution/transform`: Transform the project into scenario circuits | `ask` · `decide` · `see` | 13 | 0 | 5 |
 | `sidefx-deterministic-scenario-resolution/verify`: Verify circuits against fixtures and the original code | `verify` · `cases` · `rule` | 11 | 0 | 1 |
 
-**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` serves `repository-transformation` at `sha256:621ac27178cbfaaf9aa031851557f4d7658f3e28fe92365b4e2b27f3ae365197`. Each of its 42 steps demonstrates a scenario in its scene’s feature. `transform` reads `data/features/transform-repository.v1.feature`, `verify` reads `data/features/verify-repository.v1.feature`, `publish` reads `data/features/publish-repository.v1.feature`, `execute` reads `data/features/execute-scenario-circuit.v1.feature`. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` serves `repository-transformation` at `sha256:3a3e55910fccea973a2f38aa2302a6b07dfdf8baea539f21c1976158e3a49efb`. Each of its 42 steps demonstrates a scenario in its scene’s feature. `transform` reads `data/features/transform-repository.v1.feature`, `verify` reads `data/features/verify-repository.v1.feature`, `publish` reads `data/features/publish-repository.v1.feature`, `execute` reads `data/features/execute-scenario-circuit.v1.feature`. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 

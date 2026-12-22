@@ -36,7 +36,7 @@ function render() {
   resizable(document.body, D.look.panels, { key: 'sr-panels', words: D.surface.panels });
   cam.frame();
   // Keep the active step and its evidence above earlier conversation.
-  const step = [app.querySelector('.sr-show')?.getAttribute('data-scenario'), S.review?.scenario.id, S.review?.component, S.review?.circuit].join('|');
+  const step = [app.querySelector('.sr-show')?.getAttribute('data-scenario'), S.review?.scenario.id, S.review?.component].join('|');
   if (step !== shownStep) {
     app.querySelector('.sr-dock')?.scrollTo(0, 0);
     app.querySelector('.sr-talk details')?.removeAttribute('open');
