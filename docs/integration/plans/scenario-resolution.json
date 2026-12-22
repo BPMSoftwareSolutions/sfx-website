@@ -439,12 +439,19 @@
      "execute/inspect-visits",
      "execute/inspect-supplier",
      "execute/trace-handoff",
-     "execute/inspect-refusal"
+     "execute/inspect-refusal",
+     "execute/run-fixture",
+     "execute/edit-fixture",
+     "execute/invalid-fixture",
+     "execute/reset-fixture",
+     "execute/run-integrated",
+     "execute/compare-fixtures"
     ],
     "consumers": [
      "run-scenario-circuit",
      "invocation-join",
-     "scenarios-sej-js"
+     "scenarios-sej-js",
+     "ide-js"
     ],
     "contracts": [
      "scenario-run-request.v1"

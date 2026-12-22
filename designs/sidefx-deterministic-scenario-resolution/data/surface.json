@@ -638,7 +638,7 @@
   "suggest": "Suggested",
   "execute": {
    "label": "Execute",
-   "about": "Run a published feature’s circuit through its kernels, with nothing mocked: every provider realized by the kernel its binding names, every call through a declared connection, the steps each kernel ran lit on the project’s own code."
+   "about": "Run on project input or isolated computational fixtures. Edit a case or run the integrated set and follow the application or terminal alongside each provider."
   }
  },
  "publish": {

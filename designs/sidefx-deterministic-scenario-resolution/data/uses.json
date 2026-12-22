@@ -22,8 +22,8 @@
   },
   {
    "id": "execute",
-   "title": "Execute and inspect the application or terminal",
-   "intent": "Run the published scenario through its bound kernels on the engineer’s input. Keep the resulting application or terminal beside the circuit, with the same input, output and provider visits. The engineer can see what the user received, including a refusal or failure.",
+   "title": "Execute the integrated circuit and watch the application respond",
+   "intent": "Run the published circuit on project input, an editable computational fixture or the full integrated fixture set. Watch the project’s UI or terminal respond alongside each call in real time. Compare actual outcomes with the original expectations.",
    "scene": "execute"
   }
  ]

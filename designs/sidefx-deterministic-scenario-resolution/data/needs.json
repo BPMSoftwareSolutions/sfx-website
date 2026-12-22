@@ -175,7 +175,13 @@
     "verify#cases/review-input",
     "verify#cases/review-provider",
     "verify#cases/review-outcome",
-    "verify#cases/review-operation"
+    "verify#cases/review-operation",
+    "execute#trials/run-fixture",
+    "execute#trials/edit-fixture",
+    "execute#trials/invalid-fixture",
+    "execute#trials/reset-fixture",
+    "execute#trials/run-integrated",
+    "execute#trials/compare-fixtures"
    ]
   },
   {
@@ -205,7 +211,13 @@
     "execute#run/execute",
     "execute#run/execute-providers",
     "execute#run/inspect-output",
-    "execute#drill/inspect-refusal"
+    "execute#drill/inspect-refusal",
+    "execute#trials/run-fixture",
+    "execute#trials/edit-fixture",
+    "execute#trials/invalid-fixture",
+    "execute#trials/reset-fixture",
+    "execute#trials/run-integrated",
+    "execute#trials/compare-fixtures"
    ]
   },
   {
@@ -250,7 +262,7 @@
   },
   {
    "id": "execute",
-   "title": "Execute the published scenario through the kernels its bindings name with nothing mocked. Capture the application state or the command, standard output, standard error and exit code for that invocation. Match it to the revision, circuit, input and responsible visits. Display it beside the circuit. If the output cannot be confirmed, say so and withhold success.",
+   "title": "Execute the entire circuit through its bound kernels on current input or isolated fixtures. Run every case in the set, rerun valid edits immediately and clear stale output on invalid edits. Stream application frames or terminal events with the active visit. Keep expected and actual outcomes by revision, circuit, fixture, input and invocation.",
    "for": "sfx-platform",
    "by": [
     "run-scenario-circuit"
@@ -259,7 +271,13 @@
     "execute#run/execute",
     "execute#run/inspect-output",
     "execute#drill/trace-handoff",
-    "execute#drill/inspect-refusal"
+    "execute#drill/inspect-refusal",
+    "execute#trials/run-fixture",
+    "execute#trials/edit-fixture",
+    "execute#trials/invalid-fixture",
+    "execute#trials/reset-fixture",
+    "execute#trials/run-integrated",
+    "execute#trials/compare-fixtures"
    ]
   }
  ]

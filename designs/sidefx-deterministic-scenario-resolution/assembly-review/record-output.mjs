@@ -57,14 +57,27 @@ try {
         };
       })()`);
       const [root, capture] = trace.visits;
+      // Capture the real project surface during each fixture's setup, before invoking the integrated circuit.
+      const motion = [];
+      const snap = async () => motion.push(await page.evaluate('frame()'));
       // The mismatch recording starts after a cancelled drag put the rectangle last in its layer.
       if (trace.test === 'busy' || trace.test === 'mismatch') {
         const [x,y] = await page.evaluate(`(()=>{const r=document.querySelector('[data-name="Rectangle 1"]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
         await page.mouse('mouseMoved',x,y);
+        await snap();
         await page.mouse('mousePressed',x,y);
-        if (trace.test === 'busy') await page.mouse('mouseMoved',x + 100,y + 120,true);
+        await snap();
+        if (trace.test === 'busy') {
+          for (let n=1; n<=16; n++) {
+            await page.mouse('mouseMoved',x+100*n/16,y+120*n/16,true);
+            await snap();
+          }
+        }
         else {
-          await page.mouse('mouseMoved',x + 10,y + 10,true);
+          for (const n of [1,2,3,4,5,6,5,4,3,2,1]) {
+            await page.mouse('mouseMoved',x + 10*n,y + 10*n,true);
+            await snap();
+          }
           await page.mouse('mouseMoved',x,y,true);
           await page.mouse('mouseReleased',x,y);
         }
@@ -80,6 +93,7 @@ try {
         assert.equal(root.result,'refused');
       } else {
         assert.equal(rows.length, capture.rows);
+        result.payload = JSON.stringify({version:1,rows})+'\n';
         let bytes, file, i = 2;
         const readFile = async name => {
           const visit = trace.visits[i++];
@@ -115,13 +129,14 @@ try {
       }
       assert.deepEqual(page.errors.filter(s=>!s.includes('favicon')),[]);
       // Only the project fixture interprets item order and pointer state. The display contract accepts any rendered interface.
+      const pack = ({svg, controls, selection, items, dragging}) => ({
+        image:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), description:items.join(', '),
+        ...(dragging ? {annotation:'Drag active · ' + selection} : {}), facts:{ selection, items, dragging, controls }
+      });
+      if (motion.length) result.motion = motion.map(pack);
       for (const key of ['ui', 'reopened']) {
         if (!result[key]) continue;
-        const {svg, controls, selection, items, dragging} = result[key];
-        result[key] = {
-          image:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), description:items.join(', '),
-          ...(dragging ? {annotation:'Drag active · ' + selection} : {}), facts:{ selection, items, dragging, controls }
-        };
+        result[key] = pack(result[key]);
       }
       result.inputDigest = digest(JSON.stringify(result.input));
       result.trace = digest(JSON.stringify(trace));

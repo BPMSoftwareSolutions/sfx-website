@@ -1,25 +1,27 @@
 @capability:execute-scenario-circuit.v1
-Feature: Execute a published scenario circuit and inspect the result in the project’s own interface
+Feature: Execute a published circuit on project input or computational fixtures and watch the application respond
   As an engineer
-  I want to run a published circuit through its kernels on my input and inspect what the user sees beside the circuit
+  I want to run the entire integrated circuit through its kernels, edit fixture data and watch the application or terminal respond in real time
   So that I can compare the promised outcome with the application’s actual response and follow it back to the responsible provider.
 
-  The transformed project determines the interface. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed.
+  Choose current project input, a computational fixture or the full fixture set for the integrated circuit. For each fixture, start with an isolated working copy of its inputs and declared provider answers. Run every reached operation through its bound kernel. Carry real results across internal calls and isolate external effects. Compare the observed result with the original expectation, including expected refusals and prevented effects. Each valid edit starts a fresh run immediately. Invalid data clears obsolete results and identifies the field. Discarding edits restores the original fixture. Trials never change verification evidence, published data or the project. Follow the application as each event happens. Animate the project’s own interface alongside the active circuit path or stream the terminal as output arrives. Keep each event tied to its case, input revision, invocation and provider. Only the latest run may update its display. Retain each case’s expected and actual outcome for inspection. A mismatch in one case must remain visible as the others run. The transformed project determines the interface. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed.
 
   Background:
     Given the input scenario-run-request.v1
-      | field   | type   | what it is                                                             | schema            |
-      | circuit | string | The published circuit, by its digest.                                  | {"type":"string"} |
-      | input   | object | The input the engineer supplies, held to the circuit’s input contract. | {"type":"object"} |
-    When Run the published circuit on the engineer’s input through the bound kernels and show the resulting application or terminal beside the circuit.
+      | field   | type   | what it is                                                                   | schema                                                 |
+      | circuit | string | The published circuit, by its digest.                                        | {"type":"string"}                                      |
+      | input   | object | Current project input or the selected fixture inputs and controlled answers. | {"type":"object"}                                      |
+      | mode    | string | Run on the project, one fixture or the integrated fixture set.               | {"type":"string","enum":["project","fixture","suite"]} |
+    When Run the selected input or fixtures through the published circuit and stream each effect alongside the active call.
     Then it ends at one of its outcomes in repository-transformation-result.v1
       | outcome    | classification | what it means                                                                                                                         | decided by |
       | EXECUTED   | success        | The declared outcome reached the consumer and the engineer can inspect what this invocation displayed in the application or terminal. |            |
       | UNEXECUTED | failure        | The circuit could not run or its user-facing output could not be confirmed. Show the reason and withhold confirmation.                |            |
     And it calls its providers
-      | step    | provider             | kind     | takes | spec | what it is asked for                                                                                                           |
-      | execute | run-scenario-circuit | platform |       |      | Run every provider through its bound kernel and retain each visit and the application or terminal output from this invocation. |
-      | display | invocation-join      | platform |       |      | Show the user-facing output beside its circuit, linked to the run, revision, input and responsible visits.                     |
+      | step    | provider             | kind     | takes | spec | what it is asked for                                                                                                          |
+      | prepare | ide-js               | platform |       |      | Select the circuit and its fixtures, validate each edit and isolate working copies from published data.                       |
+      | execute | run-scenario-circuit | platform |       |      | Execute the integrated circuit through its bound kernels for each input and compare actual effects with fixture expectations. |
+      | display | invocation-join      | platform |       |      | Stream the active visit and application or terminal changes together and retain the result of each case.                      |
 
   @scenario:execute @providers:run-scenario-circuit,invocation-join
   Scenario: Inspect what the user received
@@ -80,3 +82,39 @@ Feature: Execute a published scenario circuit and inspect the result in the proj
     Given the run recorded each call
     When the engineer opens the comparison
     Then the run overlay shows how many visits the engineer avoided tracing
+
+  @scenario:run-fixture @providers:ide-js,run-scenario-circuit
+  Scenario: Execute a computational fixture
+    Given a published circuit has computational fixtures
+    When the engineer selects a fixture in the circuit view
+    Then the scenario runner executes a working copy through the bound kernels
+
+  @scenario:edit-fixture @providers:ide-js,run-scenario-circuit,invocation-join
+  Scenario: Try an edge case
+    Given the working copy has valid input
+    When the engineer edits fixture data in the circuit view
+    Then the scenario runner reruns it and the run overlay immediately updates the path and output
+
+  @scenario:invalid-fixture @providers:ide-js,invocation-join
+  Scenario: Correct invalid fixture data
+    Given an input has a declared constraint
+    When the engineer enters an invalid value in the circuit view
+    Then the run overlay clears the previous result and identifies the field
+
+  @scenario:reset-fixture @providers:ide-js,run-scenario-circuit
+  Scenario: Restore the original case
+    Given the engineer has changed a fixture
+    When the engineer discards the edits in the circuit view
+    Then the scenario runner executes the original fixture again
+
+  @scenario:run-integrated @providers:run-scenario-circuit,invocation-join
+  Scenario: Watch the integrated circuit run every fixture
+    Given the integrated circuit has a fixture set
+    When the scenario runner executes every fixture end to end
+    Then the run overlay animates the application or streams the terminal alongside each call in real time
+
+  @scenario:compare-fixtures @providers:ide-js,invocation-join
+  Scenario: Inspect a result from the integrated run
+    Given the integrated run has finished
+    When the engineer selects a case in the circuit view
+    Then the run overlay compares expected and actual outcomes beside that case’s output

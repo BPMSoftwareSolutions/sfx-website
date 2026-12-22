@@ -10,6 +10,70 @@
  "runs": {
   "file": "assembly-review/observations.json",
   "bytes": "sha256:7102e1b2c6e6b04c44e01a42cde816f8e8f95cc08c2d676f6aee1456eae52bfa",
-  "by": "The assembly review's fixture runs: each test of the save flow pressed through sfx-platform's page kernel, every visit kept with the call it came through and its result."
+  "by": "The assembly review's fixture runs: each test of the save flow pressed through sfx-platform's page kernel, every visit kept with the call it came through and its result.",
+  "suite": {
+   "request": {
+    "field": "name",
+    "label": "Drawing name",
+    "pattern": "^[a-zA-Z0-9](?:[a-zA-Z0-9 _-]{0,46}[a-zA-Z0-9_-])?$",
+    "error": "Start with a letter or digit. Use up to 48 letters, digits, spaces, underscores or hyphens. No trailing space.",
+    "path": "drawings/{value}.drawing.json",
+    "separator": "."
+   },
+   "state": "Editor state",
+   "answer": "Readback override",
+   "placeholder": "Empty uses written bytes",
+   "write": "write",
+   "read": "readback",
+   "cases": [
+    {
+     "id": "saved",
+     "label": "Ready",
+     "onMatch": "saved",
+     "onDifference": "mismatch"
+    },
+    {
+     "id": "busy",
+     "label": "Dragging"
+    },
+    {
+     "id": "mismatch",
+     "label": "Released",
+     "onMatch": "saved",
+     "onDifference": "mismatch"
+    }
+   ],
+   "visitMs": 420,
+   "frameMs": 55,
+   "words": {
+    "heading": "Fixtures",
+    "all": "Run all fixtures",
+    "reset": "Reset",
+    "exit": "Recordings",
+    "copy": "Working copy",
+    "baseline": "Original",
+    "expected": "Expected",
+    "actual": "Actual",
+    "match": "Match",
+    "different": "Differs",
+    "empty": "No run",
+    "pending": "Running",
+    "progress": "Integrated run",
+    "done": "Complete",
+    "pause": "Pause run",
+    "resume": "Resume run",
+    "setup": "Apply fixture input",
+    "returned": "Result",
+    "trial": "Fixture",
+    "of": "of",
+    "calls": "visits",
+    "edited": "Edited",
+    "input": "Input",
+    "compare": "Compare",
+    "isolated": "Isolated fixture run · project unchanged",
+    "edit": "Edit fixture",
+    "rerun": "Run again"
+   }
+  }
  }
 }

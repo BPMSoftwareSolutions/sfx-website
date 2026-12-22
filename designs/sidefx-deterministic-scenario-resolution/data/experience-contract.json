@@ -5,12 +5,12 @@
   "id": "repository-transformation",
   "title": "Transform, verify, publish and execute a repository’s canonical features",
   "consumer": "An engineer",
-  "goal": "My AI agent transforms the entire repository into canonical features and monotonic scenario circuits with little friction. Computational fixtures verify each upstream-to-downstream handoff. I publish to cloud storage, run the circuits through their kernels and inspect the actual UI or terminal output beside the circuit, with no unresolved steps or meaningless circuits.",
+  "goal": "My AI agent transforms the entire repository into canonical features and monotonic scenario circuits with little friction. Computational fixtures verify each upstream-to-downstream handoff. I publish to cloud storage, run the circuits through their kernels and inspect the actual UI or terminal output beside the circuit, with no unresolved steps or meaningless circuits. I can edit a fixture or run the whole integrated circuit against its fixture set and watch the application respond in real time.",
   "surface": "Project code, the coding agent’s IDE for a project: its Assembly and Rules views, with the agent beside them",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "Project code shows the transformed features and scenario circuits, the consumers of each outcome and each fixture result. Every step is accounted for. The next action is one press away. During execution the engineer sees the application or terminal output beside the same circuit and can trace the result to its provider.",
+    "says": "Project code shows the transformed features and scenario circuits, the consumers of each outcome and each fixture result. Every step is accounted for. The next action is one press away. During execution the engineer sees the application or terminal output beside the same circuit and can trace the result to its provider. The engineer edits a working copy, watches the application or terminal follow the active call and compares the results of the full fixture set.",
     "by": [
      "console-layout-js",
      "ide-js",
@@ -21,7 +21,7 @@
    },
    {
     "side": "backend",
-    "says": "The agent converts the code, resolves every behavior by rule, binds and infers what no declaration explains, accounts for every step, runs every fixture through its kernel, and on the engineer’s one approval the catalogue declares the features and their circuits are stored by digest. A published feature executes through the kernel each provider’s binding names.",
+    "says": "The agent converts the code, resolves every behavior by rule, binds and infers what no declaration explains, accounts for every step, runs every fixture through its kernel, and on the engineer’s one approval the catalogue declares the features and their circuits are stored by digest. A published feature executes through the kernel each provider’s binding names. Each fixture runs in isolation through the integrated circuit and reports its effects as they occur.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -881,10 +881,10 @@
    "scene": "execute",
    "feature": {
     "id": "execute-scenario-circuit.v1",
-    "title": "Execute a published scenario circuit and inspect the result in the project’s own interface",
+    "title": "Execute a published circuit on project input or computational fixtures and watch the application respond",
     "story": {
      "as": "an engineer",
-     "want": "to run a published circuit through its kernels on my input and inspect what the user sees beside the circuit",
+     "want": "to run the entire integrated circuit through its kernels, edit fixture data and watch the application or terminal respond in real time",
      "soThat": "I can compare the promised outcome with the application’s actual response and follow it back to the responsible provider."
     },
     "input": {
@@ -901,16 +901,29 @@
       {
        "name": "input",
        "type": "object",
-       "says": "The input the engineer supplies, held to the circuit’s input contract.",
+       "says": "Current project input or the selected fixture inputs and controlled answers.",
        "schema": {
         "type": "object"
+       }
+      },
+      {
+       "name": "mode",
+       "type": "string",
+       "says": "Run on the project, one fixture or the integrated fixture set.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "project",
+         "fixture",
+         "suite"
+        ]
        }
       }
      ]
     },
     "event": {
      "id": "scenario-run-requested",
-     "responsibility": "Run the published circuit on the engineer’s input through the bound kernels and show the resulting application or terminal beside the circuit."
+     "responsibility": "Run the selected input or fixtures through the published circuit and stream each effect alongside the active call."
     },
     "outcomes": [
      {
@@ -926,18 +939,25 @@
     ],
     "providers": [
      {
+      "step": "prepare",
+      "id": "ide-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Select the circuit and its fixtures, validate each edit and isolate working copies from published data."
+     },
+     {
       "step": "execute",
       "id": "run-scenario-circuit",
       "kind": "platform",
       "spec": null,
-      "says": "Run every provider through its bound kernel and retain each visit and the application or terminal output from this invocation."
+      "says": "Execute the integrated circuit through its bound kernels for each input and compare actual effects with fixture expectations."
      },
      {
       "step": "display",
       "id": "invocation-join",
       "kind": "platform",
       "spec": null,
-      "says": "Show the user-facing output beside its circuit, linked to the run, revision, input and responsible visits."
+      "says": "Stream the active visit and application or terminal changes together and retain the result of each case."
      }
     ],
     "scenarios": [
@@ -1107,11 +1127,114 @@
       "providers": [
        "invocation-join"
       ]
+     },
+     {
+      "id": "run-fixture",
+      "title": "Execute a computational fixture",
+      "given": [
+       "a published circuit has computational fixtures"
+      ],
+      "when": [
+       "the engineer selects a fixture in the circuit view"
+      ],
+      "then": [
+       "the scenario runner executes a working copy through the bound kernels"
+      ],
+      "providers": [
+       "ide-js",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "edit-fixture",
+      "title": "Try an edge case",
+      "given": [
+       "the working copy has valid input"
+      ],
+      "when": [
+       "the engineer edits fixture data in the circuit view"
+      ],
+      "then": [
+       "the scenario runner reruns it and the run overlay immediately updates the path and output"
+      ],
+      "providers": [
+       "ide-js",
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "invalid-fixture",
+      "title": "Correct invalid fixture data",
+      "given": [
+       "an input has a declared constraint"
+      ],
+      "when": [
+       "the engineer enters an invalid value in the circuit view"
+      ],
+      "then": [
+       "the run overlay clears the previous result and identifies the field"
+      ],
+      "providers": [
+       "ide-js",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "reset-fixture",
+      "title": "Restore the original case",
+      "given": [
+       "the engineer has changed a fixture"
+      ],
+      "when": [
+       "the engineer discards the edits in the circuit view"
+      ],
+      "then": [
+       "the scenario runner executes the original fixture again"
+      ],
+      "providers": [
+       "ide-js",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "run-integrated",
+      "title": "Watch the integrated circuit run every fixture",
+      "given": [
+       "the integrated circuit has a fixture set"
+      ],
+      "when": [
+       "the scenario runner executes every fixture end to end"
+      ],
+      "then": [
+       "the run overlay animates the application or streams the terminal alongside each call in real time"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "compare-fixtures",
+      "title": "Inspect a result from the integrated run",
+      "given": [
+       "the integrated run has finished"
+      ],
+      "when": [
+       "the engineer selects a case in the circuit view"
+      ],
+      "then": [
+       "the run overlay compares expected and actual outcomes beside that case’s output"
+      ],
+      "providers": [
+       "ide-js",
+       "invocation-join"
+      ]
      }
     ],
     "levels": [],
     "outcomeContract": "repository-transformation-result.v1",
-    "purpose": "The transformed project determines the interface. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed."
+    "purpose": "Choose current project input, a computational fixture or the full fixture set for the integrated circuit. For each fixture, start with an isolated working copy of its inputs and declared provider answers. Run every reached operation through its bound kernel. Carry real results across internal calls and isolate external effects. Compare the observed result with the original expectation, including expected refusals and prevented effects. Each valid edit starts a fresh run immediately. Invalid data clears obsolete results and identifies the field. Discarding edits restores the original fixture. Trials never change verification evidence, published data or the project. Follow the application as each event happens. Animate the project’s own interface alongside the active circuit path or stream the terminal as output arrives. Keep each event tied to its case, input revision, invocation and provider. Only the latest run may update its display. Retain each case’s expected and actual outcome for inspection. A mismatch in one case must remain visible as the others run. The transformed project determines the interface. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed."
    }
   }
  ],
@@ -1591,7 +1714,8 @@
    "consumes": [
     "scenario-run-request.v1",
     "published-scenarios.v1",
-    "sej-source"
+    "sej-source",
+    "scenario-verification.v1"
    ],
    "produces": [
     "scenario-run.v1",
@@ -1604,30 +1728,42 @@
     "inspect-output",
     "trace-handoff",
     "inspect-kernel",
-    "inspect-refusal"
+    "inspect-refusal",
+    "run-fixture",
+    "edit-fixture",
+    "invalid-fixture",
+    "reset-fixture",
+    "run-integrated",
+    "compare-fixtures"
    ],
    "given": [
-    "a published scenario circuit, by identity and digest, and the engineer’s input"
+    "a published scenario circuit, by identity and digest, and the engineer’s input",
+    "project input, one working copy or the integrated circuit’s complete fixture set at the published revision"
    ],
    "when": [
-    "the engineer executes it"
+    "the engineer executes it",
+    "a valid edit supersedes the previous run or the engineer starts the integrated set"
    ],
    "then": [
     "each provider runs through the kernel its binding names",
     "every visit is kept with the call it came through and what it answered, beside the steps each kernel ran",
     "the run carries the project’s user-facing response with the revision, circuit, supplied input, root visit and invocation identity",
-    "a UI run supplies the rendered application state and any returned artifact, a CLI run supplies the actual command, standard output, standard error and exit status"
+    "a UI run supplies the rendered application state and any returned artifact, a CLI run supplies the actual command, standard output, standard error and exit status",
+    "run every case independently through all reached kernels and internal calls. Supply only declared external answers in fixture mode and isolate every external effect",
+    "emit ordered application frames or terminal events and provider visits as they occur, keyed by fixture, input revision and invocation",
+    "compare the actual outcome, returned values and prevented effects with the original expectation. Keep every result, including differences, and continue the set"
    ],
    "never": [
-    "mock a provider in an execution",
+    "substitute a controlled answer in project mode, mock an internal call or kernel in fixture mode or count a trial as verification",
     "run a step on a kernel its binding doesn’t name",
     "let a fixture’s verdict, a replayed run or a publication record stand in for the new run",
     "report a missing binding, an unanswered call or a stopped run as success",
-    "substitute a successful trace for evidence of what the user received"
+    "substitute a successful trace for evidence of what the user received",
+    "run invalid input, mutate the project during a fixture or let a prior run supply the current result"
    ],
    "proven": {
     "by": "fixtures",
-    "says": "Each run is held to the run contract, and each visit to a declared call; the same circuits pass their fixtures first."
+    "says": "Exercise project input, edited and invalid fixtures and the complete integrated set. Check invocation identity, isolated effects, observable event order, superseded results, reset and expected versus actual outcomes."
    }
   },
   {
@@ -1763,7 +1899,8 @@
     "component-source.v1"
    ],
    "produces": [
-    "repository-transformation-result.v1"
+    "repository-transformation-result.v1",
+    "scenario-run-request.v1"
    ],
    "serves": [
     "transform",
@@ -1780,19 +1917,28 @@
     "review-input",
     "review-provider",
     "review-outcome",
-    "review-operation"
+    "review-operation",
+    "run-fixture",
+    "edit-fixture",
+    "invalid-fixture",
+    "reset-fixture",
+    "run-integrated",
+    "compare-fixtures"
    ],
    "given": [
-    "a scenario of the document"
+    "a scenario of the document",
+    "the published circuit and its computational fixtures with immutable expected outcomes"
    ],
    "when": [
-    "the engineer presses a part of its chip"
+    "the engineer presses a part of its chip",
+    "the engineer selects one fixture or the whole integrated set, edits an input or controlled answer, or discards changes"
    ],
    "then": [
     "it drills down on the chip itself, to its cases, its operations, the code they’re bound to and the kernel that runs a step",
     "each part shows its SEJ and its piece of the spec",
     "display the original code with highlighted lines and a permanent link for team review, preserving the circuit, selected component and fixture result",
-    "pressing any part of a circuit (an operation, a provider, an input or an outcome) shows the original lines it came from, with a review link for each file the repository holds"
+    "pressing any part of a circuit (an operation, a provider, an input or an outcome) shows the original lines it came from, with a review link for each file the repository holds",
+    "supply the mode, circuit digest, fixture identity and input revision with each run request. Validate edits immediately and restore the original values on reset"
    ],
    "never": [
     "list granular circuits beside the chip",
@@ -1801,7 +1947,8 @@
     "make a level of a facet: a facet lights the parts of the chip it governs",
     "admit a run when a view opens or a part is pressed",
     "draw a step that isn’t a scenario of its scene’s feature, a caption the feature doesn’t write, or a clause the screen doesn’t show",
-    "serve the design’s simulated data, or draw what the backend can’t serve yet as a refusal"
+    "serve the design’s simulated data, or draw what the backend can’t serve yet as a refusal",
+    "alter a verified fixture, its expectation or the published circuit through a working copy"
    ],
    "proven": {
     "by": "render",
@@ -1831,24 +1978,33 @@
     "trace-handoff",
     "inspect-kernel",
     "inspect-refusal",
-    "review-execution"
+    "review-execution",
+    "run-fixture",
+    "edit-fixture",
+    "invalid-fixture",
+    "reset-fixture",
+    "run-integrated",
+    "compare-fixtures"
    ],
    "given": [
     "a feature’s run, executed through its kernels",
     "the output produced by the same invocation at the transformed project’s interface"
    ],
    "when": [
-    "the engineer follows it"
+    "the engineer follows it",
+    "the engineer starts the integrated set, changes a fixture or selects a completed case"
    ],
    "then": [
     "each visit lights the chip it reached, on the same topology",
     "each visit is held to the call it came through",
     "the application state or terminal response remains beside its circuit as the engineer follows calls",
-    "a refusal or error shows the user-visible state and preserves the reason, including any effect that did not occur"
+    "a refusal or error shows the user-visible state and preserves the reason, including any effect that did not occur",
+    "show each active provider with the corresponding change in the application or terminal in real time. Keep expected and observed results for each case and show input errors in place of stale output"
    ],
    "never": [
     "move the topology for a run",
-    "keep an earlier output when the active run changes or present a missing output as confirmed"
+    "keep an earlier output when the active run changes or present a missing output as confirmed",
+    "display late events from a superseded invocation or substitute a fixture expectation for observed output"
    ],
    "proven": {
     "by": "render",
