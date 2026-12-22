@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 4,
-      "digest": "sha256:c28ce7f61975b2c18ec6c85fcbe90f63d3501b37cb09695e31785d92e9ddae43",
+      "digest": "sha256:559fe2f29ae72ffb8a1b2e8de03d66a3224014c7b3981e97971ad880c83761f5",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -28,13 +28,13 @@
               "decompose",
               "infer",
               "exception",
-              "compare-container",
-              "choose-container",
+              "compare-alternatives",
+              "retain-decision",
               "account-for-steps",
               "inspect-assembly",
-              "inspect-drag",
-              "inspect-move",
-              "distinguish-move",
+              "inspect-responsibility",
+              "check-default",
+              "distinguish-alternatives",
               "transform-savings"
             ]
           },
@@ -45,13 +45,13 @@
             "scenarios": [
               "verify",
               "check-outcomes",
-              "verify-drag",
-              "drop-in-group",
+              "inspect-fixtures",
+              "inspect-effect",
               "review-input",
               "review-provider",
               "review-outcome",
               "review-operation",
-              "verify-mismatch",
+              "verify-counterexample",
               "rules",
               "verify-savings"
             ]
@@ -67,7 +67,7 @@
               "inspect-spec",
               "moved",
               "compare-bindings",
-              "follow-apply",
+              "follow-binding",
               "publish-binding",
               "publish-savings"
             ]
@@ -79,18 +79,18 @@
             "scenarios": [
               "execute",
               "execute-providers",
-              "flow",
-              "reopen-drawing",
-              "inspect-save",
-              "inspect-capture",
-              "trace-collect",
+              "check-delivery",
+              "inspect-output",
+              "inspect-visits",
+              "inspect-supplier",
+              "trace-handoff",
               "inspect-kernel",
-              "execute-during-drag",
-              "saved"
+              "inspect-refusal",
+              "review-execution"
             ]
           }
         ],
-        "digest": "sha256:8ce3c58ecbcd12c60c4a49c989e73792e48b0814b724601e973502c97daa3fa0"
+        "digest": "sha256:3e5926631a7b1a193a44ac5f97b3540c115100765f6680edf4918d59df17dbec"
       }
     }
   ],
@@ -151,7 +151,7 @@
       "title": "Execute and inspect the application or terminal",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:151fafc255ab73a126ad69166470ed13635e161d7e147c7429af98b4239c325d",
+      "digest": "sha256:7bc5efa0c93019d3cc7711fef962144d033d0be095a2945f5119907bda5067fe",
       "chapters": [
         {
           "id": "run",
@@ -170,13 +170,14 @@
                 "subjects": [
                   "ide.save-drawing"
                 ],
-                "caption": "Given the editor shows four items with the rectangle selected\nWhen the scenario runner executes Save\nThen the run overlay shows the saved drawing beside its circuit",
+                "caption": "Given a published circuit has the engineer’s input\nWhen the scenario runner executes it\nThen the run overlay shows the application or terminal output beside the circuit",
                 "providers": [
                   "run-scenario-circuit",
                   "invocation-join"
                 ],
                 "visuals": {
                   "given": [
+                    "entryDigest",
                     "output.selected",
                     "output.count"
                   ],
@@ -206,11 +207,10 @@
                   "project.read-file",
                   "project.write-file"
                 ],
-                "caption": "Given Save needs the current drawing\nWhen Capture returns the drawing from the page kernel\nThen the file reader and file writer run on Node",
+                "caption": "Given the circuit depends on several providers\nWhen the scenario runner calls each provider\nThen the run overlay shows which kernel ran it and what it returned",
                 "providers": [
-                  "capture-drawing",
-                  "read-project-file",
-                  "write-project-file"
+                  "run-scenario-circuit",
+                  "invocation-join"
                 ],
                 "visuals": {
                   "given": [
@@ -229,22 +229,22 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/run/flow",
+              "id": "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
               "hooks": [
                 "wire:ide.save-drawing|readback"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "flow",
+                "scenario": "check-delivery",
                 "subjects": [
                   "ide.save-drawing",
                   "project.read-file"
                 ],
-                "caption": "Given Save has written the drawing\nWhen the file reader returns the stored bytes\nThen Save’s comparison confirms that they match the original",
+                "caption": "Given a provider reports a completed effect\nWhen the scenario runner compares the delivered result with the promised one\nThen the run overlay shows whether they match",
                 "providers": [
-                  "read-project-file",
-                  "harness"
+                  "run-scenario-circuit",
+                  "invocation-join"
                 ],
                 "visuals": {
                   "given": [
@@ -263,23 +263,22 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/run/reopen-drawing",
+              "id": "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
               "hooks": [
                 "output:reopened"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "reopen-drawing",
+                "scenario": "inspect-output",
                 "subjects": [
                   "ide.save-drawing",
                   "project.read-file",
                   "drawing.open-drawing"
                 ],
-                "caption": "Given a verified drawing file is ready to open\nWhen the file reader returns the saved bytes\nThen the page provider restores all four items and the selection",
+                "caption": "Given a run has produced an inspectable result\nWhen the engineer opens that result\nThen the run overlay shows exactly what the consumer received",
                 "providers": [
-                  "read-project-file",
-                  "embody"
+                  "invocation-join"
                 ],
                 "visuals": {
                   "given": [
@@ -306,21 +305,21 @@
           "screen": "sidefx-deterministic-scenario-resolution/execute/drill",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-save",
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
               "hooks": [
                 "chip:ide.save-drawing"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "inspect-save",
+                "scenario": "inspect-visits",
                 "subjects": [
                   "ide.save-drawing"
                 ],
-                "caption": "Given the drawing has been saved\nWhen the engineer opens the Save circuit\nThen the file reader runs before and after the file writer",
+                "caption": "Given the circuit called the same provider more than once\nWhen the engineer opens the circuit view\nThen the run overlay shows each visit in order with its result",
                 "providers": [
-                  "read-project-file",
-                  "write-project-file"
+                  "ide-js",
+                  "invocation-join"
                 ],
                 "visuals": {
                   "given": [
@@ -340,7 +339,7 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-capture",
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
               "hooks": [
                 "part:operation:capture",
                 "call:capture"
@@ -348,14 +347,14 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "inspect-capture",
+                "scenario": "inspect-supplier",
                 "subjects": [
                   "ide.save-drawing",
                   "drawing.capture-drawing"
                 ],
-                "caption": "Given the drawing contains several items\nWhen the engineer follows the call to Capture\nThen the result shows the drawing’s rows in order",
+                "caption": "Given the consumer received an ordered result\nWhen the engineer follows the call to its supplier\nThen the run overlay shows the values in the order returned",
                 "providers": [
-                  "capture-drawing"
+                  "invocation-join"
                 ],
                 "visuals": {
                   "given": [
@@ -366,30 +365,30 @@
                     "title"
                   ],
                   "then": [
-                    "rows",
+                    "output.count",
                     "answers.1",
-                    "rowVisits"
+                    "output.frame.items"
                   ]
                 }
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/trace-collect",
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
               "hooks": [
                 "part:operation:collect"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "trace-collect",
+                "scenario": "trace-handoff",
                 "subjects": [
                   "ide.save-drawing",
                   "drawing.capture-drawing"
                 ],
-                "caption": "Given Save requested a snapshot of the drawing\nWhen the page provider collects the items in order\nThen Capture returns one row per item to Save",
+                "caption": "Given a consumer requested a product\nWhen the scenario runner invokes the supplier\nThen the run overlay connects its response to the requesting consumer",
                 "providers": [
-                  "embody",
-                  "capture-drawing"
+                  "run-scenario-circuit",
+                  "invocation-join"
                 ],
                 "visuals": {
                   "given": [
@@ -423,9 +422,9 @@
                   "ide.save-drawing",
                   "drawing.capture-drawing"
                 ],
-                "caption": "Given Save received the drawing’s rows\nWhen the engineer selects the page provider\nThen the run overlay shows which kernel supplied those rows to Save",
+                "caption": "Given the consumer received a result\nWhen the engineer selects the provider in the circuit view\nThen the run overlay identifies the kernel that supplied it",
                 "providers": [
-                  "embody",
+                  "ide-js",
                   "invocation-join"
                 ],
                 "visuals": {
@@ -447,7 +446,7 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/execute-during-drag",
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
               "hooks": [
                 "up:0",
                 "run:busy"
@@ -455,14 +454,14 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "execute-during-drag",
+                "scenario": "inspect-refusal",
                 "subjects": [
                   "ide.save-drawing",
                   "drawing.capture-drawing"
                 ],
-                "caption": "Given the engineer is dragging the rectangle\nWhen the engineer executes Save\nThen Capture refuses and the run overlay shows the active drag with no file access",
+                "caption": "Given a required condition is missing\nWhen the scenario runner executes the circuit\nThen the run overlay shows the refusal and which downstream effects were prevented",
                 "providers": [
-                  "capture-drawing",
+                  "run-scenario-circuit",
                   "invocation-join"
                 ],
                 "visuals": {
@@ -484,16 +483,16 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/saved",
+              "id": "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
               "hooks": [
                 "gain"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "saved",
+                "scenario": "review-execution",
                 "subjects": [],
-                "caption": "Given the run has recorded each call\nWhen the engineer opens the comparison\nThen the run overlay shows how many visits the engineer avoided tracing",
+                "caption": "Given the run recorded each call\nWhen the engineer opens the comparison\nThen the run overlay shows how many visits the engineer avoided tracing",
                 "providers": [
                   "invocation-join"
                 ],
@@ -522,7 +521,7 @@
       "title": "Publish the canonical features to cloud storage",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:8f370bfc86515de861c75768c3ad7e7deb9ecace6d0835aa7140f30e1e5d3936",
+      "digest": "sha256:6b4cbb17b99a331f2755093457f6b2766a70bae76d2015bf627d0f9f5826d498",
       "chapters": [
         {
           "id": "publish",
@@ -632,7 +631,7 @@
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given an inferred drag feature is now declared\nWhen the engineer opens its catalogue entry\nThen the specification shows the drag scenario in Gherkin",
+                "caption": "Given an inferred feature has been declared\nWhen the engineer opens its catalogue entry\nThen the specification shows the canonical scenario in Gherkin",
                 "providers": [
                   "declare-feature-obligation"
                 ],
@@ -722,7 +721,7 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/publish/moved/follow-apply",
+              "id": "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
               "hooks": [
                 "chip:drawing.restyle-selected-item",
                 "part:operation:apply"
@@ -730,11 +729,11 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "follow-apply",
+                "scenario": "follow-binding",
                 "subjects": [
                   "drawing.restyle-selected-item"
                 ],
-                "caption": "Given the code for Apply has moved\nWhen the engineer selects Apply on the circuit\nThen the scenario reader shows the same behavior bound to its new location",
+                "caption": "Given an operation’s implementation has moved\nWhen the engineer selects the operation\nThen the scenario reader shows the same behavior bound to its new location",
                 "providers": [
                   "scenarios-js"
                 ],
@@ -824,7 +823,7 @@
       "title": "Transform the project into scenario circuits",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:4a25c2db4fe869d5fa3887ac429c9a754205475da7b734a6654cac4528b8fdf4",
+      "digest": "sha256:31bb071c86ed1d05ff1420a96442bd09831d2b494c68bfc11fa908a92f444365",
       "chapters": [
         {
           "id": "ask",
@@ -871,10 +870,10 @@
               "serves": {
                 "scenario": "read-behavior",
                 "subjects": [],
-                "caption": "Given the selected revision is ready\nWhen the code reader finds each public behavior\nThen the page kernel records what it does",
+                "caption": "Given a repository revision is ready\nWhen the code reader finds each public behavior\nThen the bound kernel records its effects",
                 "providers": [
                   "read-code-into-circuit",
-                  "node-page"
+                  "bound-kernel"
                 ],
                 "visuals": {
                   "given": [
@@ -902,7 +901,7 @@
               "serves": {
                 "scenario": "decompose",
                 "subjects": [],
-                "caption": "Given several behaviors share a function\nWhen scenario discovery separates the responsibilities\nThen each circuit runs forward to one outcome",
+                "caption": "Given several behaviors share an implementation\nWhen scenario discovery separates their responsibilities\nThen each circuit runs forward to one declared outcome",
                 "providers": [
                   "propose-project-scenarios"
                 ],
@@ -970,7 +969,7 @@
                   "drawing.add-one-selected-item",
                   "drawing.add-one-container"
                 ],
-                "caption": "Given two features fit the same behavior\nWhen the resolver finds no case that distinguishes them\nThen the SideFX agent asks the engineer to decide",
+                "caption": "Given several responsibilities could explain one behavior\nWhen the resolver finds no case that distinguishes them\nThen the SideFX agent asks the engineer to decide",
                 "providers": [
                   "resolve-scenario-obligation",
                   "transformation-agent"
@@ -999,19 +998,19 @@
           "screen": "sidefx-deterministic-scenario-resolution/transform/decide",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/decide/compare-container",
+              "id": "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
               "hooks": [
                 "cand:drawing.add-one-container"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "compare-container",
+                "scenario": "compare-alternatives",
                 "subjects": [
                   "drawing.add-one-selected-item",
                   "drawing.add-one-container"
                 ],
-                "caption": "Given the Container button fits two features\nWhen the resolver compares the evidence\nThen adding an item and making a group both fit",
+                "caption": "Given the same observation supports competing explanations\nWhen the resolver compares the outcomes across cases\nThen the engineer sees which alternatives still fit",
                 "providers": [
                   "resolve-scenario-obligation"
                 ],
@@ -1032,18 +1031,18 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/decide/choose-container",
+              "id": "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
               "hooks": [
                 "choose:+ Container|drawing.add-one-container"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "choose-container",
+                "scenario": "retain-decision",
                 "subjects": [
                   "drawing.add-one-container"
                 ],
-                "caption": "Given the evidence supports either choice\nWhen the engineer chooses to make a group\nThen the identity service keeps that choice while the evidence holds",
+                "caption": "Given the evidence leaves a choice to the engineer\nWhen the engineer chooses the intended responsibility\nThen the identity service keeps that choice while the evidence holds",
                 "providers": [
                   "retain-scenario-identity"
                 ],
@@ -1135,18 +1134,18 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/see/inspect-drag",
+              "id": "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
               "hooks": [
                 "chip:drawing.drag-item"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "inspect-drag",
+                "scenario": "inspect-responsibility",
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given a drag spans five functions\nWhen the engineer opens the circuit view\nThen one feature connects all five functions",
+                "caption": "Given one responsibility spans several parts of the repository\nWhen the engineer opens the circuit view\nThen each operation leads to the code that fulfills it",
                 "providers": [
                   "ide-js"
                 ],
@@ -1165,7 +1164,7 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/see/inspect-move",
+              "id": "sidefx-deterministic-scenario-resolution/transform/see/check-default",
               "hooks": [
                 "chip:drawing.move-selected-item",
                 "trigger:Move right"
@@ -1173,11 +1172,11 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "inspect-move",
+                "scenario": "check-default",
                 "subjects": [
                   "drawing.move-selected-item"
                 ],
-                "caption": "Given the agent has proposed two explanations\nWhen the resolver tests the recommended nudge against alignment\nThen only a single step fits the evidence",
+                "caption": "Given the model has justified a default among alternatives\nWhen the resolver compares their predictions with the observations\nThen only the supported explanation remains",
                 "providers": [
                   "resolve-scenario-obligation"
                 ],
@@ -1198,7 +1197,7 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/transform/see/distinguish-move",
+              "id": "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
               "hooks": [
                 "cand:drawing.align-selected-right",
                 "tie:4"
@@ -1206,12 +1205,12 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "distinguish-move",
+                "scenario": "distinguish-alternatives",
                 "subjects": [
                   "drawing.move-selected-item",
                   "drawing.align-selected-right"
                 ],
-                "caption": "Given the item has room on its right\nWhen the resolver checks the observed move\nThen the item stops one step closer to the edge",
+                "caption": "Given competing explanations predict different outcomes\nWhen the resolver checks the distinguishing case\nThen the observed effect shows which prediction holds",
                 "providers": [
                   "resolve-scenario-obligation"
                 ],
@@ -1270,7 +1269,7 @@
       "title": "Verify circuits against fixtures and the original code",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:b35762ce84632cea5146f36fcd448ad6ed66525acef4eb35320a3c6ef6994ec1",
+      "digest": "sha256:e7aaf9db832263347a0c52d0f4f30d9fd81bff36c9fd0e6ce5a50075f80f404d",
       "chapters": [
         {
           "id": "verify",
@@ -1344,21 +1343,21 @@
           "screen": "sidefx-deterministic-scenario-resolution/verify/cases",
           "beats": [
             {
-              "id": "sidefx-deterministic-scenario-resolution/verify/cases/verify-drag",
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
               "hooks": [
                 "chip:drawing.drag-item"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "verify-drag",
+                "scenario": "inspect-fixtures",
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given the drag feature has several cases\nWhen the verifier runs them through the page kernel\nThen each result appears on the drag circuit",
+                "caption": "Given a scenario has several cases\nWhen the verifier runs them through the bound kernel\nThen each result appears on that scenario’s circuit",
                 "providers": [
                   "verify-scenario",
-                  "node-page"
+                  "bound-kernel"
                 ],
                 "visuals": {
                   "given": [
@@ -1376,20 +1375,20 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/verify/cases/drop-in-group",
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
               "hooks": [
                 "run:drop-group"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "drop-in-group",
+                "scenario": "inspect-effect",
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given an item is being dragged\nWhen the page provider drops it on a group\nThen the item ends up inside that group",
+                "caption": "Given a fixture supplies the starting state\nWhen the bound kernel applies the event\nThen the circuit shows the resulting change",
                 "providers": [
-                  "embody"
+                  "bound-kernel"
                 ],
                 "visuals": {
                   "given": [
@@ -1418,7 +1417,7 @@
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given the drag circuit has a pointer input\nWhen the engineer selects that input in the circuit view\nThen the scenario reader shows where the original code captures the pointer",
+                "caption": "Given an input contributed to the observed result\nWhen the engineer selects that input in the circuit view\nThen the scenario reader shows where the code received it",
                 "providers": [
                   "ide-js",
                   "scenarios-js"
@@ -1451,9 +1450,8 @@
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given five functions handle a drag\nWhen the engineer selects the page provider in the circuit view\nThen the scenario reader links each function to its original lines",
+                "caption": "Given several functions contribute to a provider’s effect\nWhen the engineer selects the provider in the circuit view\nThen the scenario reader links each function to its original lines",
                 "providers": [
-                  "embody",
                   "ide-js",
                   "scenarios-js"
                 ],
@@ -1484,7 +1482,7 @@
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given the fixture placed the item inside a group\nWhen the engineer selects the grouped outcome in the circuit view\nThen the scenario reader highlights the line that adds the item to the group",
+                "caption": "Given a fixture reached a declared outcome\nWhen the engineer selects that outcome in the circuit view\nThen the scenario reader highlights the code that produced it",
                 "providers": [
                   "ide-js",
                   "scenarios-js"
@@ -1517,7 +1515,7 @@
                 "subjects": [
                   "drawing.drag-item"
                 ],
-                "caption": "Given a grouped result on the drag circuit\nWhen the engineer selects Drop in the circuit view\nThen the scenario reader links the original lines beside the result",
+                "caption": "Given the team is reviewing a fixture result\nWhen the engineer selects an operation in the circuit view\nThen the scenario reader links the original lines beside the result",
                 "providers": [
                   "ide-js",
                   "scenarios-js"
@@ -1539,7 +1537,7 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/verify/cases/verify-mismatch",
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
               "hooks": [
                 "chip:ide.save-drawing",
                 "run:mismatch"
@@ -1547,14 +1545,13 @@
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "verify-mismatch",
+                "scenario": "verify-counterexample",
                 "subjects": [
                   "ide.save-drawing"
                 ],
-                "caption": "Given the file store acknowledged the write\nWhen the file reader returns different bytes\nThen Save’s comparison reports an unverified file",
+                "caption": "Given a provider has acknowledged an effect\nWhen the verifier finds that the consumer received a different result\nThen the circuit shows the failure",
                 "providers": [
-                  "read-project-file",
-                  "harness"
+                  "verify-scenario"
                 ],
                 "visuals": {
                   "given": [
@@ -1653,7 +1650,7 @@
       "title": "Execute and inspect the application or terminal: Execute",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/execute",
-      "beat": "sidefx-deterministic-scenario-resolution/execute/run/reopen-drawing",
+      "beat": "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
       "captures": [
         "sidefx-deterministic-scenario-resolution/execute/run@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/execute/run@web-light-1600",
@@ -1667,7 +1664,7 @@
       "title": "Execute and inspect the application or terminal: Follow it down",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/execute",
-      "beat": "sidefx-deterministic-scenario-resolution/execute/drill/saved",
+      "beat": "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
       "captures": [
         "sidefx-deterministic-scenario-resolution/execute/drill@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/execute/drill@web-light-1600",
@@ -1727,7 +1724,7 @@
       "title": "Transform the project into scenario circuits: Decide the one exception",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/transform",
-      "beat": "sidefx-deterministic-scenario-resolution/transform/decide/choose-container",
+      "beat": "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
       "captures": [
         "sidefx-deterministic-scenario-resolution/transform/decide@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/transform/decide@web-light-1600",
@@ -1771,7 +1768,7 @@
       "title": "Verify circuits against fixtures and the original code: See each case",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/verify",
-      "beat": "sidefx-deterministic-scenario-resolution/verify/cases/verify-mismatch",
+      "beat": "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
       "captures": [
         "sidefx-deterministic-scenario-resolution/verify/cases@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/verify/cases@web-light-1600",
@@ -2331,6 +2328,2158 @@
       "project-code"
     ]
   },
+  "sections": [
+    {
+      "heading": "What the owner asked for",
+      "anchor": "what-the-owner-asked-for",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "What you are building",
+      "anchor": "what-you-are-building",
+      "scenarios": [
+        "transform/transform",
+        "verify/verify",
+        "publish/publish",
+        "execute/execute",
+        "transform/inspect-assembly"
+      ],
+      "consumers": [
+        "transformation-agent",
+        "console-layout-js",
+        "ide-js"
+      ],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify"
+      ]
+    },
+    {
+      "heading": "Where sfx-platform stands, and what stays",
+      "anchor": "where-sfx-platform-stands-and-what-stays",
+      "scenarios": [
+        "transform/decompose",
+        "transform/infer",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility"
+      ],
+      "consumers": [
+        "propose-project-scenarios",
+        "bind-feature-obligation",
+        "scenarios-sej-js",
+        "console-layout-js",
+        "ide-js"
+      ],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility"
+      ]
+    },
+    {
+      "heading": "What you must not do",
+      "anchor": "what-you-must-not-do",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "Decisions",
+      "anchor": "decisions",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "1. Project code starts with Transform and shows the resulting assembly",
+      "anchor": "1-project-code-starts-with-transform-and-shows-the-resulting-assembly",
+      "scenarios": [
+        "transform/transform",
+        "transform/inspect-assembly",
+        "verify/verify",
+        "publish/publish",
+        "execute/execute"
+      ],
+      "consumers": [
+        "transformation-agent",
+        "console-layout-js",
+        "ide-js"
+      ],
+      "contracts": [
+        "surface",
+        "assembly"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify"
+      ]
+    },
+    {
+      "heading": "2. Every scenario is the canonical chip",
+      "anchor": "2-every-scenario-is-the-canonical-chip",
+      "scenarios": [
+        "transform/inspect-responsibility",
+        "transform/compare-alternatives",
+        "transform/check-default"
+      ],
+      "consumers": [
+        "ide-js"
+      ],
+      "contracts": [
+        "assembly"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default"
+      ]
+    },
+    {
+      "heading": "3. Granularity is a drill-down on the chip",
+      "anchor": "3-granularity-is-a-drill-down-on-the-chip",
+      "scenarios": [
+        "transform/inspect-responsibility",
+        "execute/inspect-visits",
+        "execute/inspect-kernel"
+      ],
+      "consumers": [
+        "ide-js",
+        "invocation-join"
+      ],
+      "contracts": [
+        "surface"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility"
+      ]
+    },
+    {
+      "heading": "4. Transform converts, discovers, resolves and accounts in one turn",
+      "anchor": "4-transform-converts-discovers-resolves-and-accounts-in-one-turn",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/account-for-steps"
+      ],
+      "consumers": [
+        "transformation-agent",
+        "read-code-into-circuit",
+        "bound-kernel",
+        "propose-project-scenarios",
+        "resolve-scenario-obligation",
+        "inference-model",
+        "wording-model",
+        "bind-feature-obligation"
+      ],
+      "contracts": [
+        "repository-transformation-request.v1",
+        "inference",
+        "resolution",
+        "wording",
+        "evidence"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps"
+      ]
+    },
+    {
+      "heading": "5. Every action gets an explicit answer, never a score",
+      "anchor": "5-every-action-gets-an-explicit-answer-never-a-score",
+      "scenarios": [
+        "transform/compare-alternatives",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "verify/rules"
+      ],
+      "consumers": [
+        "resolve-scenario-obligation",
+        "propose-project-scenarios",
+        "inference-model"
+      ],
+      "contracts": [
+        "ruleset",
+        "dispositions"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules"
+      ]
+    },
+    {
+      "heading": "6. Obligations are declared in six facets, bound by content, and their calls declared",
+      "anchor": "6-obligations-are-declared-in-six-facets-bound-by-content-and-their-calls-declared",
+      "scenarios": [
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "publish/inspect-spec",
+        "publish/compare-bindings"
+      ],
+      "consumers": [
+        "declare-feature-obligation",
+        "bind-feature-obligation",
+        "scenarios-js",
+        "scenarios-sej-js"
+      ],
+      "contracts": [
+        "obligations"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly"
+      ]
+    },
+    {
+      "heading": "7. What the engineer decides is kept",
+      "anchor": "7-what-the-engineer-decides-is-kept",
+      "scenarios": [
+        "transform/exception",
+        "transform/retain-decision"
+      ],
+      "consumers": [
+        "transformation-agent",
+        "retain-scenario-identity"
+      ],
+      "contracts": [
+        "acts"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision"
+      ]
+    },
+    {
+      "heading": "8. The scenarios document carries its meaning and its binding",
+      "anchor": "8-the-scenarios-document-carries-its-meaning-and-its-binding",
+      "scenarios": [
+        "transform/account-for-steps",
+        "publish/compare-bindings"
+      ],
+      "consumers": [
+        "scenarios-js"
+      ],
+      "contracts": [
+        "document",
+        "project"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps"
+      ]
+    },
+    {
+      "heading": "9. Evidence is kept by the revision's digest",
+      "anchor": "9-evidence-is-kept-by-the-revisions-digest",
+      "scenarios": [
+        "transform/read-behavior",
+        "publish/moved"
+      ],
+      "consumers": [
+        "bound-kernel"
+      ],
+      "contracts": [
+        "evidence"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior"
+      ]
+    },
+    {
+      "heading": "10. A run lights the topology and never redraws it",
+      "anchor": "10-a-run-lights-the-topology-and-never-redraws-it",
+      "scenarios": [
+        "verify/inspect-fixtures",
+        "execute/check-delivery",
+        "execute/trace-handoff",
+        "execute/review-execution"
+      ],
+      "consumers": [
+        "invocation-join",
+        "verify-scenario"
+      ],
+      "contracts": [
+        "assembly"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures"
+      ]
+    },
+    {
+      "heading": "11. Where each need lands",
+      "anchor": "11-where-each-need-lands",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [
+        "needs"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "12. Verify runs every case and the rule on their fixtures",
+      "anchor": "12-verify-runs-every-case-and-the-rule-on-their-fixtures",
+      "scenarios": [
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/verify-counterexample",
+        "verify/rules"
+      ],
+      "consumers": [
+        "transformation-agent",
+        "verify-scenario",
+        "bound-kernel",
+        "resolve-scenario-obligation"
+      ],
+      "contracts": [
+        "scenario-verification-request.v1",
+        "fixtures"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules"
+      ]
+    },
+    {
+      "heading": "13. The scenes are replayed against Project code",
+      "anchor": "13-the-scenes-are-replayed-against-project-code",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [
+        "scene",
+        "uses",
+        "taken"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "14. No frozen panels",
+      "anchor": "14-no-frozen-panels",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [
+        "look",
+        "fit"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "15. Every circuit stands its runtime kernels over its providers",
+      "anchor": "15-every-circuit-stands-its-runtime-kernels-over-its-providers",
+      "scenarios": [
+        "verify/rules",
+        "execute/execute-providers",
+        "execute/inspect-kernel"
+      ],
+      "consumers": [
+        "resolve-scenario-obligation",
+        "run-scenario-circuit"
+      ],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules"
+      ]
+    },
+    {
+      "heading": "16. The dock is the evidence of what is pressed",
+      "anchor": "16-the-dock-is-the-evidence-of-what-is-pressed",
+      "scenarios": [
+        "transform/check-default",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "execute/inspect-visits"
+      ],
+      "consumers": [
+        "ide-js"
+      ],
+      "contracts": [
+        "surface"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default"
+      ]
+    },
+    {
+      "heading": "17. Every scene ends on what it saves",
+      "anchor": "17-every-scene-ends-on-what-it-saves",
+      "scenarios": [
+        "transform/transform-savings",
+        "verify/verify-savings",
+        "publish/publish-savings",
+        "execute/review-execution"
+      ],
+      "consumers": [
+        "console-layout-js",
+        "verify-scenario",
+        "publish-project-scenarios",
+        "invocation-join"
+      ],
+      "contracts": [
+        "surface"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "18. Every beat serves the experience contract",
+      "anchor": "18-every-beat-serves-the-experience-contract",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [
+        "scene"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "19. Publish persists the features and circuits by digest",
+      "anchor": "19-publish-persists-the-features-and-circuits-by-digest",
+      "scenarios": [
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/publish-binding"
+      ],
+      "consumers": [
+        "publish-project-scenarios",
+        "declare-feature-obligation",
+        "retain-scenario-identity",
+        "bind-feature-obligation",
+        "verify-scenario"
+      ],
+      "contracts": [
+        "publication-request.v1"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding"
+      ]
+    },
+    {
+      "heading": "20. Execute runs a published circuit through its kernels",
+      "anchor": "20-execute-runs-a-published-circuit-through-its-kernels",
+      "scenarios": [
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-refusal"
+      ],
+      "consumers": [
+        "run-scenario-circuit",
+        "invocation-join",
+        "scenarios-sej-js"
+      ],
+      "contracts": [
+        "scenario-run-request.v1"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal"
+      ]
+    },
+    {
+      "heading": "21. Every consumer holds a consumer contract",
+      "anchor": "21-every-consumer-holds-a-consumer-contract",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [
+        "transformation-agent",
+        "inference-model",
+        "wording-model",
+        "read-code-into-circuit",
+        "bound-kernel",
+        "propose-project-scenarios",
+        "resolve-scenario-obligation",
+        "bind-feature-obligation",
+        "verify-scenario",
+        "retain-scenario-identity",
+        "declare-feature-obligation",
+        "publish-project-scenarios",
+        "run-scenario-circuit",
+        "scenarios-js",
+        "scenarios-sej-js",
+        "console-layout-js",
+        "ide-js",
+        "invocation-join"
+      ],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "22. Any part of a circuit traces to its original lines",
+      "anchor": "22-any-part-of-a-circuit-traces-to-its-original-lines",
+      "scenarios": [
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "publish/follow-binding"
+      ],
+      "consumers": [
+        "scenarios-js",
+        "ide-js"
+      ],
+      "contracts": [
+        "source-review",
+        "component-source.v1"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation"
+      ]
+    },
+    {
+      "heading": "Step 1: the governing documents, in sfx-platform",
+      "anchor": "step-1-the-governing-documents-in-sfx-platform",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "Files in sfx-platform",
+      "anchor": "files-in-sfx-platform",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "Everything the design draws",
+      "anchor": "everything-the-design-draws",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [
+        "surface",
+        "look"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "Coverage: every scene and screen, traced and proved",
+      "anchor": "coverage-every-scene-and-screen-traced-and-proved",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [
+        "scene"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "Tests",
+      "anchor": "tests",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "Order of work",
+      "anchor": "order-of-work",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "Live verification",
+      "anchor": "live-verification",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [
+        "inference-model",
+        "wording-model"
+      ],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "Done",
+      "anchor": "done",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "What it costs",
+      "anchor": "what-it-costs",
+      "scenarios": [
+        "transform/transform",
+        "transform/read-behavior",
+        "transform/decompose",
+        "transform/infer",
+        "transform/exception",
+        "transform/compare-alternatives",
+        "transform/retain-decision",
+        "transform/account-for-steps",
+        "transform/inspect-assembly",
+        "transform/inspect-responsibility",
+        "transform/check-default",
+        "transform/distinguish-alternatives",
+        "transform/transform-savings",
+        "verify/verify",
+        "verify/check-outcomes",
+        "verify/inspect-fixtures",
+        "verify/inspect-effect",
+        "verify/review-input",
+        "verify/review-provider",
+        "verify/review-outcome",
+        "verify/review-operation",
+        "verify/verify-counterexample",
+        "verify/rules",
+        "verify/verify-savings",
+        "publish/publish",
+        "publish/persist-features",
+        "publish/inspect-publication",
+        "publish/inspect-spec",
+        "publish/moved",
+        "publish/compare-bindings",
+        "publish/follow-binding",
+        "publish/publish-binding",
+        "publish/publish-savings",
+        "execute/execute",
+        "execute/execute-providers",
+        "execute/check-delivery",
+        "execute/inspect-output",
+        "execute/inspect-visits",
+        "execute/inspect-supplier",
+        "execute/trace-handoff",
+        "execute/inspect-kernel",
+        "execute/inspect-refusal",
+        "execute/review-execution"
+      ],
+      "consumers": [
+        "propose-project-scenarios",
+        "inference-model",
+        "wording-model",
+        "bound-kernel",
+        "verify-scenario",
+        "publish-project-scenarios",
+        "retain-scenario-identity",
+        "run-scenario-circuit",
+        "console-layout-js",
+        "invocation-join",
+        "scenarios-js"
+      ],
+      "contracts": [],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
+        "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
+        "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-visits",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-supplier",
+        "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
+        "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
+        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
+        "sidefx-deterministic-scenario-resolution/publish/moved/moved",
+        "sidefx-deterministic-scenario-resolution/publish/moved/compare-bindings",
+        "sidefx-deterministic-scenario-resolution/publish/moved/follow-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
+        "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/decide/retain-decision",
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/check-default",
+        "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
+        "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+        "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+        "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
+        "sidefx-deterministic-scenario-resolution/verify/rule/rules",
+        "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    }
+  ],
   "evidence": {
     "beat": [
       "replay",

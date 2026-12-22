@@ -21,6 +21,20 @@ A map and a coverage section can't drift, since the tool writes them. The prose 
 
 A number the prose needs and no data gives is pinned in the design first, held by the design's check (as the frontend kernel's inspection pins its writing's measures in `written.measures`), then quoted as a fact. Counts in a code block a plan hands over as text (a file listing, a row to paste) aren't quoted at all, since a fact marker there would be pasted with it.
 
+## Every section binds upstream
+
+The owner, 2026-12-22: “The 700+ lines of documentation holds no value if that information can not be bound by upstream contracts. Make sure everything in the documentation has bindable upstream contracts”.
+
+A plan is downstream of its design's experience contract ([the governing principle](../scenario-driven-architecture.md)), so every part of it is bound to that contract. The binding is data, and the tool holds it and writes it:
+
+- **Every section names what it carries out.** The plan's mapping (`binds`, contract [contracts/plan.draft.schema.json](contracts/plan.draft.schema.json)) gives each `##` and `###` heading the scenarios of the experience contract's features it carries out (`scene/scenario`), the consumer contracts that carry them out, and the contracts they hold. The tool writes that binding under the heading (`<!--bound-->…<!--/bound-->`), each feature linked, and nobody types it.
+- **Every binding holds.** Each scenario is one of the features'. Each consumer is one of the contract's, and serves one of the section's scenarios. Each contract is one the plan takes from the design, or one a consumer consumes or produces. A heading with no binding, or a binding with no heading, is a finding.
+- **Nothing upstream goes unplanned.** Every scenario is named, as written and not only through a `*`, by some section, and every consumer is bound by one. When a feature renames or adds a scenario, the plan fails until a section carries it out.
+- **What a consumer must never do is its contract's.** A plan's list of what must not be done (`binds.never`) is written from each consumer contract's `never`, between the never markers. A rule the plan needs and no consumer holds goes into the consumer's contract first, then into the plan.
+- **sfx-platform proves each section.** The coverage map carries every section with the beats that demonstrate its scenarios (`sections`), and the verifier reports each section evidenced when every one of those beats holds.
+
+A plan whose design owes its experience contract owes its bindings too, and pays them in the same piece of work.
+
 ## The ten plans and their maps
 
 | Plan | Map | Designs it owns |

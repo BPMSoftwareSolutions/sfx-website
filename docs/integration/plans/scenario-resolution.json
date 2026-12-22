@@ -105,6 +105,464 @@
    "height": 844
   }
  ],
+ "binds": {
+  "design": "sidefx-deterministic-scenario-resolution",
+  "never": "What you must not do",
+  "sections": {
+   "What the owner asked for": {
+    "scenarios": [
+     "*/*"
+    ]
+   },
+   "What you are building": {
+    "scenarios": [
+     "transform/transform",
+     "verify/verify",
+     "publish/publish",
+     "execute/execute",
+     "transform/inspect-assembly"
+    ],
+    "consumers": [
+     "transformation-agent",
+     "console-layout-js",
+     "ide-js"
+    ]
+   },
+   "Where sfx-platform stands, and what stays": {
+    "scenarios": [
+     "transform/decompose",
+     "transform/infer",
+     "transform/account-for-steps",
+     "transform/inspect-assembly",
+     "transform/inspect-responsibility"
+    ],
+    "consumers": [
+     "propose-project-scenarios",
+     "bind-feature-obligation",
+     "scenarios-sej-js",
+     "console-layout-js",
+     "ide-js"
+    ]
+   },
+   "What you must not do": {
+    "scenarios": [
+     "*/*"
+    ]
+   },
+   "Decisions": {
+    "scenarios": [
+     "*/*"
+    ]
+   },
+   "1. Project code starts with Transform and shows the resulting assembly": {
+    "scenarios": [
+     "transform/transform",
+     "transform/inspect-assembly",
+     "verify/verify",
+     "publish/publish",
+     "execute/execute"
+    ],
+    "consumers": [
+     "transformation-agent",
+     "console-layout-js",
+     "ide-js"
+    ],
+    "contracts": [
+     "surface",
+     "assembly"
+    ]
+   },
+   "2. Every scenario is the canonical chip": {
+    "scenarios": [
+     "transform/inspect-responsibility",
+     "transform/compare-alternatives",
+     "transform/check-default"
+    ],
+    "consumers": [
+     "ide-js"
+    ],
+    "contracts": [
+     "assembly"
+    ]
+   },
+   "3. Granularity is a drill-down on the chip": {
+    "scenarios": [
+     "transform/inspect-responsibility",
+     "execute/inspect-visits",
+     "execute/inspect-kernel"
+    ],
+    "consumers": [
+     "ide-js",
+     "invocation-join"
+    ],
+    "contracts": [
+     "surface"
+    ]
+   },
+   "4. Transform converts, discovers, resolves and accounts in one turn": {
+    "scenarios": [
+     "transform/transform",
+     "transform/read-behavior",
+     "transform/decompose",
+     "transform/infer",
+     "transform/exception",
+     "transform/account-for-steps"
+    ],
+    "consumers": [
+     "transformation-agent",
+     "read-code-into-circuit",
+     "bound-kernel",
+     "propose-project-scenarios",
+     "resolve-scenario-obligation",
+     "inference-model",
+     "wording-model",
+     "bind-feature-obligation"
+    ],
+    "contracts": [
+     "repository-transformation-request.v1",
+     "inference",
+     "resolution",
+     "wording",
+     "evidence"
+    ]
+   },
+   "5. Every action gets an explicit answer, never a score": {
+    "scenarios": [
+     "transform/compare-alternatives",
+     "transform/check-default",
+     "transform/distinguish-alternatives",
+     "verify/rules"
+    ],
+    "consumers": [
+     "resolve-scenario-obligation",
+     "propose-project-scenarios",
+     "inference-model"
+    ],
+    "contracts": [
+     "ruleset",
+     "dispositions"
+    ]
+   },
+   "6. Obligations are declared in six facets, bound by content, and their calls declared": {
+    "scenarios": [
+     "transform/account-for-steps",
+     "transform/inspect-assembly",
+     "publish/inspect-spec",
+     "publish/compare-bindings"
+    ],
+    "consumers": [
+     "declare-feature-obligation",
+     "bind-feature-obligation",
+     "scenarios-js",
+     "scenarios-sej-js"
+    ],
+    "contracts": [
+     "obligations"
+    ]
+   },
+   "7. What the engineer decides is kept": {
+    "scenarios": [
+     "transform/exception",
+     "transform/retain-decision"
+    ],
+    "consumers": [
+     "transformation-agent",
+     "retain-scenario-identity"
+    ],
+    "contracts": [
+     "acts"
+    ]
+   },
+   "8. The scenarios document carries its meaning and its binding": {
+    "scenarios": [
+     "transform/account-for-steps",
+     "publish/compare-bindings"
+    ],
+    "consumers": [
+     "scenarios-js"
+    ],
+    "contracts": [
+     "document",
+     "project"
+    ]
+   },
+   "9. Evidence is kept by the revision's digest": {
+    "scenarios": [
+     "transform/read-behavior",
+     "publish/moved"
+    ],
+    "consumers": [
+     "bound-kernel"
+    ],
+    "contracts": [
+     "evidence"
+    ]
+   },
+   "10. A run lights the topology and never redraws it": {
+    "scenarios": [
+     "verify/inspect-fixtures",
+     "execute/check-delivery",
+     "execute/trace-handoff",
+     "execute/review-execution"
+    ],
+    "consumers": [
+     "invocation-join",
+     "verify-scenario"
+    ],
+    "contracts": [
+     "assembly"
+    ]
+   },
+   "11. Where each need lands": {
+    "scenarios": [
+     "*/*"
+    ],
+    "contracts": [
+     "needs"
+    ]
+   },
+   "12. Verify runs every case and the rule on their fixtures": {
+    "scenarios": [
+     "verify/verify",
+     "verify/check-outcomes",
+     "verify/inspect-fixtures",
+     "verify/inspect-effect",
+     "verify/verify-counterexample",
+     "verify/rules"
+    ],
+    "consumers": [
+     "transformation-agent",
+     "verify-scenario",
+     "bound-kernel",
+     "resolve-scenario-obligation"
+    ],
+    "contracts": [
+     "scenario-verification-request.v1",
+     "fixtures"
+    ]
+   },
+   "13. The scenes are replayed against Project code": {
+    "scenarios": [
+     "*/*"
+    ],
+    "contracts": [
+     "scene",
+     "uses",
+     "taken"
+    ]
+   },
+   "14. No frozen panels": {
+    "scenarios": [
+     "*/*"
+    ],
+    "contracts": [
+     "look",
+     "fit"
+    ]
+   },
+   "15. Every circuit stands its runtime kernels over its providers": {
+    "scenarios": [
+     "verify/rules",
+     "execute/execute-providers",
+     "execute/inspect-kernel"
+    ],
+    "consumers": [
+     "resolve-scenario-obligation",
+     "run-scenario-circuit"
+    ]
+   },
+   "16. The dock is the evidence of what is pressed": {
+    "scenarios": [
+     "transform/check-default",
+     "publish/inspect-publication",
+     "publish/inspect-spec",
+     "execute/inspect-visits"
+    ],
+    "consumers": [
+     "ide-js"
+    ],
+    "contracts": [
+     "surface"
+    ]
+   },
+   "17. Every scene ends on what it saves": {
+    "scenarios": [
+     "transform/transform-savings",
+     "verify/verify-savings",
+     "publish/publish-savings",
+     "execute/review-execution"
+    ],
+    "consumers": [
+     "console-layout-js",
+     "verify-scenario",
+     "publish-project-scenarios",
+     "invocation-join"
+    ],
+    "contracts": [
+     "surface"
+    ]
+   },
+   "18. Every beat serves the experience contract": {
+    "scenarios": [
+     "*/*"
+    ],
+    "contracts": [
+     "scene"
+    ]
+   },
+   "19. Publish persists the features and circuits by digest": {
+    "scenarios": [
+     "publish/publish",
+     "publish/persist-features",
+     "publish/inspect-publication",
+     "publish/inspect-spec",
+     "publish/moved",
+     "publish/publish-binding"
+    ],
+    "consumers": [
+     "publish-project-scenarios",
+     "declare-feature-obligation",
+     "retain-scenario-identity",
+     "bind-feature-obligation",
+     "verify-scenario"
+    ],
+    "contracts": [
+     "publication-request.v1"
+    ]
+   },
+   "20. Execute runs a published circuit through its kernels": {
+    "scenarios": [
+     "execute/execute",
+     "execute/execute-providers",
+     "execute/check-delivery",
+     "execute/inspect-output",
+     "execute/inspect-visits",
+     "execute/inspect-supplier",
+     "execute/trace-handoff",
+     "execute/inspect-refusal"
+    ],
+    "consumers": [
+     "run-scenario-circuit",
+     "invocation-join",
+     "scenarios-sej-js"
+    ],
+    "contracts": [
+     "scenario-run-request.v1"
+    ]
+   },
+   "21. Every consumer holds a consumer contract": {
+    "scenarios": [
+     "*/*"
+    ],
+    "consumers": [
+     "transformation-agent",
+     "inference-model",
+     "wording-model",
+     "read-code-into-circuit",
+     "bound-kernel",
+     "propose-project-scenarios",
+     "resolve-scenario-obligation",
+     "bind-feature-obligation",
+     "verify-scenario",
+     "retain-scenario-identity",
+     "declare-feature-obligation",
+     "publish-project-scenarios",
+     "run-scenario-circuit",
+     "scenarios-js",
+     "scenarios-sej-js",
+     "console-layout-js",
+     "ide-js",
+     "invocation-join"
+    ]
+   },
+   "22. Any part of a circuit traces to its original lines": {
+    "scenarios": [
+     "verify/review-input",
+     "verify/review-provider",
+     "verify/review-outcome",
+     "verify/review-operation",
+     "publish/follow-binding"
+    ],
+    "consumers": [
+     "scenarios-js",
+     "ide-js"
+    ],
+    "contracts": [
+     "source-review",
+     "component-source.v1"
+    ]
+   },
+   "Step 1: the governing documents, in sfx-platform": {
+    "scenarios": [
+     "*/*"
+    ]
+   },
+   "Files in sfx-platform": {
+    "scenarios": [
+     "*/*"
+    ]
+   },
+   "Everything the design draws": {
+    "scenarios": [
+     "*/*"
+    ],
+    "contracts": [
+     "surface",
+     "look"
+    ]
+   },
+   "Coverage: every scene and screen, traced and proved": {
+    "scenarios": [
+     "*/*"
+    ],
+    "contracts": [
+     "scene"
+    ]
+   },
+   "Tests": {
+    "scenarios": [
+     "*/*"
+    ]
+   },
+   "Order of work": {
+    "scenarios": [
+     "*/*"
+    ]
+   },
+   "Live verification": {
+    "scenarios": [
+     "*/*"
+    ],
+    "consumers": [
+     "inference-model",
+     "wording-model"
+    ]
+   },
+   "Done": {
+    "scenarios": [
+     "*/*"
+    ]
+   },
+   "What it costs": {
+    "scenarios": [
+     "*/*"
+    ],
+    "consumers": [
+     "propose-project-scenarios",
+     "inference-model",
+     "wording-model",
+     "bound-kernel",
+     "verify-scenario",
+     "publish-project-scenarios",
+     "retain-scenario-identity",
+     "run-scenario-circuit",
+     "console-layout-js",
+     "invocation-join",
+     "scenarios-js"
+    ]
+   }
+  }
+ },
  "facts": {
   "scenes": {
    "design": "sidefx-deterministic-scenario-resolution",
@@ -345,6 +803,18 @@
    "file": "data/experience-contract.json",
    "count": "/consumers",
    "form": "word"
+  },
+  "frontend-side": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "list": "/service/sides/0/by",
+   "form": "codes"
+  },
+  "backend-side": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "list": "/service/sides/1/by",
+   "form": "codes"
   }
  }
 }

@@ -22,61 +22,61 @@ Feature: Execute a published scenario circuit and inspect the result in the proj
       | display | invocation-join      | platform |       |      | Show the user-facing output beside its circuit, linked to the run, revision, input and responsible visits.                     |
 
   @scenario:execute @providers:run-scenario-circuit,invocation-join
-  Scenario: Inspect what the editor saved
-    Given the editor shows four items with the rectangle selected
-    When the scenario runner executes Save
-    Then the run overlay shows the saved drawing beside its circuit
+  Scenario: Inspect what the user received
+    Given a published circuit has the engineer’s input
+    When the scenario runner executes it
+    Then the run overlay shows the application or terminal output beside the circuit
 
-  @scenario:execute-providers @providers:capture-drawing,read-project-file,write-project-file
-  Scenario: Trace the two kernels
-    Given Save needs the current drawing
-    When Capture returns the drawing from the page kernel
-    Then the file reader and file writer run on Node
+  @scenario:execute-providers @providers:run-scenario-circuit,invocation-join
+  Scenario: Follow calls across kernels
+    Given the circuit depends on several providers
+    When the scenario runner calls each provider
+    Then the run overlay shows which kernel ran it and what it returned
 
-  @scenario:flow @providers:read-project-file,harness
-  Scenario: Follow the readback
-    Given Save has written the drawing
-    When the file reader returns the stored bytes
-    Then Save’s comparison confirms that they match the original
+  @scenario:check-delivery @providers:run-scenario-circuit,invocation-join
+  Scenario: Check what reached the consumer
+    Given a provider reports a completed effect
+    When the scenario runner compares the delivered result with the promised one
+    Then the run overlay shows whether they match
 
-  @scenario:reopen-drawing @providers:read-project-file,embody
-  Scenario: Inspect the drawing restored from the saved file
-    Given a verified drawing file is ready to open
-    When the file reader returns the saved bytes
-    Then the page provider restores all four items and the selection
+  @scenario:inspect-output @providers:invocation-join
+  Scenario: Inspect the returned result
+    Given a run has produced an inspectable result
+    When the engineer opens that result
+    Then the run overlay shows exactly what the consumer received
 
-  @scenario:inspect-save @providers:read-project-file,write-project-file
-  Scenario: Inspect both reads
-    Given the drawing has been saved
-    When the engineer opens the Save circuit
-    Then the file reader runs before and after the file writer
+  @scenario:inspect-visits @providers:ide-js,invocation-join
+  Scenario: Distinguish repeated calls
+    Given the circuit called the same provider more than once
+    When the engineer opens the circuit view
+    Then the run overlay shows each visit in order with its result
 
-  @scenario:inspect-capture @providers:capture-drawing
-  Scenario: Inspect the captured rows
-    Given the drawing contains several items
-    When the engineer follows the call to Capture
-    Then the result shows the drawing’s rows in order
+  @scenario:inspect-supplier @providers:invocation-join
+  Scenario: Trace a result back to its supplier
+    Given the consumer received an ordered result
+    When the engineer follows the call to its supplier
+    Then the run overlay shows the values in the order returned
 
-  @scenario:trace-collect @providers:embody,capture-drawing
-  Scenario: Return the drawing to Save
-    Given Save requested a snapshot of the drawing
-    When the page provider collects the items in order
-    Then Capture returns one row per item to Save
+  @scenario:trace-handoff @providers:run-scenario-circuit,invocation-join
+  Scenario: Follow a request through its response
+    Given a consumer requested a product
+    When the scenario runner invokes the supplier
+    Then the run overlay connects its response to the requesting consumer
 
-  @scenario:inspect-kernel @providers:embody,invocation-join
-  Scenario: Trace the rows back to their kernel
-    Given Save received the drawing’s rows
-    When the engineer selects the page provider
-    Then the run overlay shows which kernel supplied those rows to Save
+  @scenario:inspect-kernel @providers:ide-js,invocation-join
+  Scenario: Identify the kernel behind an effect
+    Given the consumer received a result
+    When the engineer selects the provider in the circuit view
+    Then the run overlay identifies the kernel that supplied it
 
-  @scenario:execute-during-drag @providers:capture-drawing,invocation-join
-  Scenario: Refuse a save during a drag
-    Given the engineer is dragging the rectangle
-    When the engineer executes Save
-    Then Capture refuses and the run overlay shows the active drag with no file access
+  @scenario:inspect-refusal @providers:run-scenario-circuit,invocation-join
+  Scenario: Inspect a refused operation
+    Given a required condition is missing
+    When the scenario runner executes the circuit
+    Then the run overlay shows the refusal and which downstream effects were prevented
 
-  @scenario:saved @providers:invocation-join
+  @scenario:review-execution @providers:invocation-join
   Scenario: Review the execution
-    Given the run has recorded each call
+    Given the run recorded each call
     When the engineer opens the comparison
     Then the run overlay shows how many visits the engineer avoided tracing

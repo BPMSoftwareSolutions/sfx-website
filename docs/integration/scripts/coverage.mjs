@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv/dist/2020.js';
-import { factsOf, withFacts, referencesOf, needsOf } from './prose.mjs';
+import { factsOf, withFacts, referencesOf, needsOf, headingsIn, bindingsOf, withBindings } from './prose.mjs';
 import { readExperience, stepCaptions } from '../../../designs/circuit-maintenance/scripts/experience.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -329,6 +329,9 @@ export function mapOf(plan) {
     captures: [...captures.values()],
     adopted: { contracts, styles },
     ...(kernels ? { kernels } : {}),
+    // Every section of the plan, bound upstream: the scenarios it carries out, the consumers and contracts that carry them, and the beats that demonstrate them.
+    ...(plan.binds ? { sections: bindingsOf(plan, experienceOf(plan.binds.design), null).sections.map((/** @type {any} */ x) => ({ ...x,
+      beats: beats.filter(b => b.serves && b.id.startsWith(`${plan.binds.design}/`) && x.scenarios.includes(`${b.id.split('/')[1]}/${b.serves.scenario}`)).map(b => b.id) })) } : {}),
     evidence: { ...EVIDENCE, ...(kernels ? { kernels: KERNEL_EVIDENCE } : {}), ...(beats.some(b => b.serves) ? { served: ['reference', 'caption', 'providers', 'visuals'] } : {}) },
     totals: {
       scenes: scenes.length,
@@ -592,7 +595,9 @@ export function verify(map, ledger, o = {}) {
     const scr = map.screens.filter((/** @type {any} */ x) => x.scene === s.id);
     return { id: s.id, beats: bs.length, held: bs.filter((/** @type {any} */ b) => !bad.has(b.id)).length, screens: scr.length, captured: scr.filter((/** @type {any} */ x) => x.captures.every((/** @type {string} */ c) => !bad.has(c))).length };
   });
-  return { complete: findings.length === 0, findings, scenes };
+  // Each section of the plan, evidenced when every beat that demonstrates a scenario it binds holds.
+  const sections = (map.sections || []).map((/** @type {any} */ x) => ({ heading: x.heading, beats: x.beats.length, held: x.beats.filter((/** @type {string} */ id) => !bad.has(id)).length }));
+  return { complete: findings.length === 0, findings, scenes, sections };
 }
 
 function main() {
@@ -607,6 +612,7 @@ function main() {
     if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
     const r = verify(map, ledger, { root });
     for (const s of r.scenes) console.log(`${s.id.padEnd(56)} beats ${String(s.held).padStart(4)}/${String(s.beats).padEnd(4)} screens ${String(s.captured).padStart(3)}/${s.screens}`);
+    for (const s of r.sections) console.log(`section ${s.heading.slice(0, 60).padEnd(60)} beats ${String(s.held).padStart(4)}/${s.beats}`);
     const kinds = [...new Set(r.findings.map(f => f.kind))];
     for (const k of kinds) console.log(`${k}: ${r.findings.filter(f => f.kind === k).length} findings, the first: ${r.findings.find(f => f.kind === k)?.id} ${r.findings.find(f => f.kind === k)?.problem}`);
     console.log(r.complete ? `complete: every item of ${map.plan.id}'s map is evidenced` : `not complete: ${r.findings.length} findings`);
@@ -661,8 +667,12 @@ export function integrationOf(o = {}) {
     if (b < 0 || e < b) { problems.push(`docs/${plan.doc} has no coverage markers`); continue; }
     const { facts, problems: fp } = factsOf(plan, { root: ROOT, maps });
     const filled = withFacts(doc.slice(0, b) + sectionOf(maps[plan.id], plan) + doc.slice(e + END.length), plan, facts);
-    problems.push(...fp, ...filled.problems, ...referencesOf(docFile, filled.text, plan, ROOT), ...needsOf(filled.text, plan, maps[plan.id], ROOT));
-    writes.push([docFile, filled.text]);
+    // Every section bound upstream, its binding written under its heading, and the consumers' bounds written from their contracts.
+    const xp = plan.binds ? experienceOf(plan.binds.design) : null;
+    const bound = bindingsOf(plan, xp, headingsIn(filled.text));
+    const written = plan.binds ? withBindings(filled.text, plan, bound.sections, xp, docFile, ROOT) : { text: filled.text, problems: [] };
+    problems.push(...fp, ...filled.problems, ...bound.problems, ...written.problems, ...referencesOf(docFile, written.text, plan, ROOT), ...needsOf(written.text, plan, maps[plan.id], ROOT));
+    writes.push([docFile, written.text]);
   }
   // The README: the values it quotes from the maps, and its references.
   const readme = json(path.join(BASE, 'readme.json')), readmeFile = path.join(ROOT, 'docs', readme.doc);

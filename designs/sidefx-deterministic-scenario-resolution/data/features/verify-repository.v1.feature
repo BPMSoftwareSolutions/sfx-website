@@ -19,7 +19,7 @@ Feature: Verify the transformed circuits against the original code and computati
     And it calls its providers
       | step    | provider                    | kind       | takes | spec | what it is asked for                                                                           |
       | verify  | verify-scenario             | platform   |       |      | Run each scenario’s fixtures through its kernel to the outcome it declares.                    |
-      | observe | node-page                   | platform   |       |      | Run each fixture on the page kernel and record what it does.                                   |
+      | observe | bound-kernel                | platform   |       |      | Run the declared behavior through the kernel selected by its binding and record its effects.   |
       | decide  | resolve-scenario-obligation | capability |       |      | Run the rule’s own fixtures in either declaration order.                                       |
       | inspect | ide-js                      | platform   |       |      | Keep the selected component, fixture outcome and original source in view together.             |
       | locate  | scenarios-js                | platform   |       |      | Resolve every contributing source range and link to its file and lines at the original commit. |
@@ -36,47 +36,47 @@ Feature: Verify the transformed circuits against the original code and computati
     When the verifier checks the results
     Then only cases that reached their declared outcome pass
 
-  @scenario:verify-drag @providers:verify-scenario,node-page
-  Scenario: Inspect the drag fixtures
-    Given the drag feature has several cases
-    When the verifier runs them through the page kernel
-    Then each result appears on the drag circuit
+  @scenario:inspect-fixtures @providers:verify-scenario,bound-kernel
+  Scenario: Inspect the fixtures for a scenario
+    Given a scenario has several cases
+    When the verifier runs them through the bound kernel
+    Then each result appears on that scenario’s circuit
 
-  @scenario:drop-in-group @providers:embody
-  Scenario: Drop an item into a group
-    Given an item is being dragged
-    When the page provider drops it on a group
-    Then the item ends up inside that group
+  @scenario:inspect-effect @providers:bound-kernel
+  Scenario: Inspect the effect of a fixture
+    Given a fixture supplies the starting state
+    When the bound kernel applies the event
+    Then the circuit shows the resulting change
 
   @scenario:review-input @providers:ide-js,scenarios-js
-  Scenario: Trace the pointer input
-    Given the drag circuit has a pointer input
+  Scenario: Trace an input to the original code
+    Given an input contributed to the observed result
     When the engineer selects that input in the circuit view
-    Then the scenario reader shows where the original code captures the pointer
+    Then the scenario reader shows where the code received it
 
-  @scenario:review-provider @providers:embody,ide-js,scenarios-js
-  Scenario: Review the provider’s source locations
-    Given five functions handle a drag
-    When the engineer selects the page provider in the circuit view
+  @scenario:review-provider @providers:ide-js,scenarios-js
+  Scenario: Trace the provider’s implementation
+    Given several functions contribute to a provider’s effect
+    When the engineer selects the provider in the circuit view
     Then the scenario reader links each function to its original lines
 
   @scenario:review-outcome @providers:ide-js,scenarios-js
-  Scenario: Check the grouped outcome against the code
-    Given the fixture placed the item inside a group
-    When the engineer selects the grouped outcome in the circuit view
-    Then the scenario reader highlights the line that adds the item to the group
+  Scenario: Check an outcome against the implementation
+    Given a fixture reached a declared outcome
+    When the engineer selects that outcome in the circuit view
+    Then the scenario reader highlights the code that produced it
 
   @scenario:review-operation @providers:ide-js,scenarios-js
-  Scenario: Share the original Drop operation in code review
-    Given a grouped result on the drag circuit
-    When the engineer selects Drop in the circuit view
+  Scenario: Share an operation’s source in team review
+    Given the team is reviewing a fixture result
+    When the engineer selects an operation in the circuit view
     Then the scenario reader links the original lines beside the result
 
-  @scenario:verify-mismatch @providers:read-project-file,harness
-  Scenario: Reject a mismatched readback
-    Given the file store acknowledged the write
-    When the file reader returns different bytes
-    Then Save’s comparison reports an unverified file
+  @scenario:verify-counterexample @providers:verify-scenario
+  Scenario: Expose a failed handoff
+    Given a provider has acknowledged an effect
+    When the verifier finds that the consumer received a different result
+    Then the circuit shows the failure
 
   @scenario:rules @providers:resolve-scenario-obligation
   Scenario: Check declaration order

@@ -75,7 +75,7 @@
       ]
      },
      "shows": {
-      "source": "4feef08cd5ce2260821d6d8ff8537168fc72c0d7576bad28270ae423cdc18da7",
+      "source": "3252de14b64d148c80e495994d08ef9e3f7318f6b7d53c453051690ae7f57221",
       "given": {
        "glyph": "canvas",
        "label": "Project code",
@@ -129,7 +129,7 @@
       ]
      },
      "shows": {
-      "source": "a6da0b8c835afc27e05368a13b46c6c807a185c4d3ce8991db7ddae721c5a52b",
+      "source": "6795e2599da7380040dcb4b460aa8bd28afa0bc2480b5dd47b1252a628aa967f",
       "given": {
        "glyph": "braces",
        "label": "Shared function · src-main-make",
@@ -248,7 +248,7 @@
       ]
      },
      "shows": {
-      "source": "94338b2466a9d332a4feb0ea55344b98c510ed1dd7bc246c1e124fef067dff58",
+      "source": "caba440752725adfb0799df333712a4e031c313e8f9acaf6e094fbd71935dec2",
       "given": {
        "glyph": "comparison",
        "label": "Feature candidates",
@@ -280,9 +280,9 @@
    "title": "Decide the one exception",
    "beats": [
     {
-     "id": "compare-container",
+     "id": "compare-alternatives",
      "serves": {
-      "scenario": "compare-container",
+      "scenario": "compare-alternatives",
       "subjects": [
        "drawing.add-one-selected-item",
        "drawing.add-one-container"
@@ -294,7 +294,7 @@
       }
      ],
      "shows": {
-      "source": "657eecb25212748032a8a951f143df6d1c630419ed2b607cb0cce2e75a63b7b9",
+      "source": "6aaf803a65079da2bba8d4ec9a77544b0825b19c6dd7aad2b822424e81142452",
       "given": {
        "glyph": "pointer",
        "label": "Selected control",
@@ -322,9 +322,9 @@
      }
     },
     {
-     "id": "choose-container",
+     "id": "retain-decision",
      "serves": {
-      "scenario": "choose-container",
+      "scenario": "retain-decision",
       "subjects": [
        "drawing.add-one-container"
       ]
@@ -335,7 +335,7 @@
       }
      ],
      "shows": {
-      "source": "7814dc1bf4c2d28a30ee0d3e1f284a5442a215febc2dccd44ad74e73d9e6058d",
+      "source": "ba7788fca0399d306cd239c38299232dccfa866bc21a757397ab114ea691a35f",
       "given": {
        "glyph": "comparison",
        "label": "Same evidence",
@@ -464,9 +464,9 @@
      }
     },
     {
-     "id": "inspect-drag",
+     "id": "inspect-responsibility",
      "serves": {
-      "scenario": "inspect-drag",
+      "scenario": "inspect-responsibility",
       "subjects": [
        "drawing.drag-item"
       ]
@@ -477,7 +477,7 @@
       }
      ],
      "shows": {
-      "source": "f30c03dc31a3b42e3d5f7530ac9217f9cef917bd56f9bc65f93b4ce1fe1d5523",
+      "source": "2835a6d67954b3b753a24ba49f1423047bbde87b79e46baeed55bc5d3e31d2e9",
       "given": {
        "glyph": "move",
        "label": "Pointer gesture",
@@ -502,9 +502,9 @@
      }
     },
     {
-     "id": "inspect-move",
+     "id": "check-default",
      "serves": {
-      "scenario": "inspect-move",
+      "scenario": "check-default",
       "subjects": [
        "drawing.move-selected-item"
       ]
@@ -518,7 +518,7 @@
       }
      ],
      "shows": {
-      "source": "bd57058c50418faa138b99731e506f274c79b4b17b4d3b2e421da7b0ca4ecd63",
+      "source": "03ec887ec8e310b73cfe8ee889d2764906976233d7f76991d211bd0d5f47472d",
       "given": {
        "glyph": "comparison",
        "label": "Model recommendation",
@@ -557,9 +557,9 @@
      }
     },
     {
-     "id": "distinguish-move",
+     "id": "distinguish-alternatives",
      "serves": {
-      "scenario": "distinguish-move",
+      "scenario": "distinguish-alternatives",
       "subjects": [
        "drawing.move-selected-item",
        "drawing.align-selected-right"
@@ -574,7 +574,7 @@
       }
      ],
      "shows": {
-      "source": "efa02f598fad7c13203259e4458005f54a21b383df999a69a9fde1782b9598bb",
+      "source": "46c13bd7fd09f2d4d194a1fb218a125823aff0909c96630b961177e8de75c37c",
       "given": {
        "glyph": "pointer",
        "label": "Selected item",

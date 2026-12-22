@@ -152,9 +152,9 @@
    "title": "See each case",
    "beats": [
     {
-     "id": "verify-drag",
+     "id": "inspect-fixtures",
      "serves": {
-      "scenario": "verify-drag",
+      "scenario": "inspect-fixtures",
       "subjects": [
        "drawing.drag-item"
       ]
@@ -165,7 +165,7 @@
       }
      ],
      "shows": {
-      "source": "5cd2b73124b8c2bcbe8353c07a7541e751827bd0d61e68a71944da1efcdc8dd1",
+      "source": "d460a8d3f71680970840ed7b4a337657bc208a2d5aa859a373c37b476caf8d5f",
       "given": {
        "glyph": "move",
        "label": "Drag cases",
@@ -192,9 +192,9 @@
      }
     },
     {
-     "id": "drop-in-group",
+     "id": "inspect-effect",
      "serves": {
-      "scenario": "drop-in-group",
+      "scenario": "inspect-effect",
       "subjects": [
        "drawing.drag-item"
       ]
@@ -205,7 +205,7 @@
       }
      ],
      "shows": {
-      "source": "b33b290b1b9746c2779dc976b602d9ba553402b8c8943a11e9a1c428659b6a8c",
+      "source": "e4a6cbf70b93587475e090f5ae6834cbf077229c210f7e55954bd13c81598f34",
       "given": {
        "glyph": "pointer",
        "label": "Item held by the pointer",
@@ -251,7 +251,7 @@
       }
      ],
      "shows": {
-      "source": "98292f72d5ced6832b0c2461c309eded74aa5ddb8384fbf75297164b5967c5e8",
+      "source": "6dcaa287106fd33b2c41ebcb3471d499ee6acae3fb82bcf7364e5b1e10742773",
       "given": {
        "glyph": "fixture",
        "label": "Verified case",
@@ -292,7 +292,7 @@
       }
      ],
      "shows": {
-      "source": "4b74871e7ab3ec1837b91d45e6919bc588206d1d760163a7f611dc1b0f3da128",
+      "source": "0f1f10c90b33ba09e9c4641b9ddaa50728d0f4987a905934e1eabd5eab6ab2b9",
       "given": {
        "glyph": "fixture",
        "label": "Verified case",
@@ -340,7 +340,7 @@
       }
      ],
      "shows": {
-      "source": "9f2bbe59243c6edb1ab9b572b19c42045b32a99ccac3f2befc3699c3103e6462",
+      "source": "dcb69c8883219e4e98f6af68dc227e9e23665618c06c309d2aeb2ff99b2a6dff",
       "given": {
        "glyph": "fixture",
        "label": "Verified case",
@@ -381,7 +381,7 @@
       }
      ],
      "shows": {
-      "source": "fbbae7264976f5cdb03821282c3ef75aeb10c72626138a72ddea5c5754468d6c",
+      "source": "03f3e94ba039e41c3ffe3e03c9aee963f2e977ab991ff917d9c5295e36286f53",
       "given": {
        "glyph": "fixture",
        "label": "Verified case",
@@ -410,9 +410,9 @@
      }
     },
     {
-     "id": "verify-mismatch",
+     "id": "verify-counterexample",
      "serves": {
-      "scenario": "verify-mismatch",
+      "scenario": "verify-counterexample",
       "subjects": [
        "ide.save-drawing"
       ]
@@ -426,7 +426,7 @@
       }
      ],
      "shows": {
-      "source": "bc719ebf41988ae334d9fd0e4ee36ea0cba5cf8a5593f1766342600393449641",
+      "source": "74fe9a2ddf3800c35afd2ef3709563b09f810f1cba167a71137f57a9598da9bb",
       "given": {
        "glyph": "cloud",
        "label": "Write acknowledged",

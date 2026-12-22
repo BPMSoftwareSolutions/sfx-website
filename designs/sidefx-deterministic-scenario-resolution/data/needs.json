@@ -17,7 +17,7 @@
    "beats": [
     "transform#ask/decompose",
     "transform#ask/infer",
-    "transform#see/distinguish-move"
+    "transform#see/distinguish-alternatives"
    ]
   },
   {
@@ -30,7 +30,7 @@
    "beats": [
     "verify#rule/rules",
     "transform#ask/exception",
-    "transform#see/distinguish-move"
+    "transform#see/distinguish-alternatives"
    ]
   },
   {
@@ -65,7 +65,7 @@
     "retain-scenario-identity"
    ],
    "beats": [
-    "transform#decide/choose-container",
+    "transform#decide/retain-decision",
     "publish#publish/publish"
    ]
   },
@@ -82,10 +82,10 @@
   },
   {
    "id": "observe",
-   "title": "Each declared case pressed on each action through the page kernel, the setup, the probe before, the event and the probe after recorded apart, and what the action did kept by the revision's digest, so evidence is reused for a revision whose SEJ has the same digest and never relabelled for another",
+   "title": "Each action runs through the kernel selected by its binding. Record setup, the before probe, the event and the after probe separately and retain evidence against the revision digest.",
    "for": "sfx-platform",
    "by": [
-    "node-page"
+    "bound-kernel"
    ],
    "replaces": [
     "live-circuit/circuit/kernel/js/project-page.js (after-probes read before completions are copied)"
@@ -106,7 +106,7 @@
     "live-circuit/circuit/agent/js/scenarios.js (ranges resolved by name)"
    ],
    "beats": [
-    "publish#moved/follow-apply",
+    "publish#moved/follow-binding",
     "publish#moved/compare-bindings",
     "verify#cases/review-input",
     "verify#cases/review-provider",
@@ -139,8 +139,8 @@
    "beats": [
     "verify#verify/verify",
     "verify#verify/check-outcomes",
-    "verify#cases/drop-in-group",
-    "verify#cases/verify-mismatch"
+    "verify#cases/inspect-effect",
+    "verify#cases/verify-counterexample"
    ]
   },
   {
@@ -169,8 +169,8 @@
     "live-circuit/circuit/agent/js/ide.js (the scenario card drawn as HTML of its own)"
    ],
    "beats": [
-    "transform#see/inspect-drag",
-    "execute#drill/inspect-save",
+    "transform#see/inspect-responsibility",
+    "execute#drill/inspect-visits",
     "execute#drill/inspect-kernel",
     "verify#cases/review-input",
     "verify#cases/review-provider",
@@ -189,8 +189,8 @@
     "live-circuit/circuit/agent/js/scenarios.js (sequential dependencies between operations)"
    ],
    "beats": [
-    "execute#run/flow",
-    "execute#drill/inspect-capture"
+    "execute#run/check-delivery",
+    "execute#drill/inspect-supplier"
    ]
   },
   {
@@ -204,8 +204,8 @@
    "beats": [
     "execute#run/execute",
     "execute#run/execute-providers",
-    "execute#run/reopen-drawing",
-    "execute#drill/execute-during-drag"
+    "execute#run/inspect-output",
+    "execute#drill/inspect-refusal"
    ]
   },
   {
@@ -232,7 +232,7 @@
    ],
    "beats": [
     "transform#ask/infer",
-    "transform#see/distinguish-move"
+    "transform#see/distinguish-alternatives"
    ]
   },
   {
@@ -257,9 +257,9 @@
    ],
    "beats": [
     "execute#run/execute",
-    "execute#run/reopen-drawing",
-    "execute#drill/trace-collect",
-    "execute#drill/execute-during-drag"
+    "execute#run/inspect-output",
+    "execute#drill/trace-handoff",
+    "execute#drill/inspect-refusal"
    ]
   }
  ]

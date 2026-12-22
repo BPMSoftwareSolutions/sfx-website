@@ -43,10 +43,10 @@ Feature: Publish the verified features and their circuits to cloud storage
     Then each circuit shows its digest and storage location
 
   @scenario:inspect-spec @providers:declare-feature-obligation
-  Scenario: Read the declared feature
-    Given an inferred drag feature is now declared
+  Scenario: Inspect a declared feature
+    Given an inferred feature has been declared
     When the engineer opens its catalogue entry
-    Then the specification shows the drag scenario in Gherkin
+    Then the specification shows the canonical scenario in Gherkin
 
   @scenario:moved @providers:bind-feature-obligation,verify-scenario
   Scenario: Follow a change of location
@@ -60,10 +60,10 @@ Feature: Publish the verified features and their circuits to cloud storage
     When the scenario reader compares the digests
     Then only the binding digest has changed
 
-  @scenario:follow-apply @providers:scenarios-js
-  Scenario: Trace Apply after the code moves
-    Given the code for Apply has moved
-    When the engineer selects Apply on the circuit
+  @scenario:follow-binding @providers:scenarios-js
+  Scenario: Trace an operation after its code moves
+    Given an operation’s implementation has moved
+    When the engineer selects the operation
     Then the scenario reader shows the same behavior bound to its new location
 
   @scenario:publish-binding @providers:publish-project-scenarios

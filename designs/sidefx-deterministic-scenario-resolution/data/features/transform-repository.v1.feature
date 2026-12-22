@@ -19,7 +19,7 @@ Feature: Transform a repository into canonical features and monotonic scenario c
     And it calls its providers
       | step      | provider                    | kind       | takes | spec | what it is asked for                                                                                                                |
       | read      | read-code-into-circuit      | capability |       |      | Read the code into SEJ by rule: every circuit, step and public behavior.                                                            |
-      | observe   | node-page                   | platform   |       |      | Run each public behavior on the page kernel and record what it does.                                                                |
+      | observe   | bound-kernel                | platform   |       |      | Run the declared behavior through the kernel selected by its binding and record its effects.                                        |
       | decompose | propose-project-scenarios   | capability |       |      | Write the scenarios document from the rule’s answers, every step accounted for, and send what no declaration explains to inference. |
       | infer     | inference-model             | model      |       |      | Propose the alternatives for a behavior no declaration explains, select a default and justify it case by case.                      |
       | decide    | resolve-scenario-obligation | capability |       |      | Decide by rule which declared or inferred feature each behavior serves.                                                             |
@@ -33,17 +33,17 @@ Feature: Transform a repository into canonical features and monotonic scenario c
     When the engineer asks for a transformation
     Then the SideFX agent starts with the entire repository
 
-  @scenario:read-behavior @providers:read-code-into-circuit,node-page
-  Scenario: Find public behavior
-    Given the selected revision is ready
+  @scenario:read-behavior @providers:read-code-into-circuit,bound-kernel
+  Scenario: Observe the repository’s behavior
+    Given a repository revision is ready
     When the code reader finds each public behavior
-    Then the page kernel records what it does
+    Then the bound kernel records its effects
 
   @scenario:decompose @providers:propose-project-scenarios
   Scenario: Separate responsibilities
-    Given several behaviors share a function
-    When scenario discovery separates the responsibilities
-    Then each circuit runs forward to one outcome
+    Given several behaviors share an implementation
+    When scenario discovery separates their responsibilities
+    Then each circuit runs forward to one declared outcome
 
   @scenario:infer @providers:inference-model,resolve-scenario-obligation
   Scenario: Explain a new behavior
@@ -52,21 +52,21 @@ Feature: Transform a repository into canonical features and monotonic scenario c
     Then the resolver confirms the choice against every case
 
   @scenario:exception @providers:resolve-scenario-obligation,transformation-agent
-  Scenario: Identify the one choice
-    Given two features fit the same behavior
+  Scenario: Escalate a choice the evidence cannot settle
+    Given several responsibilities could explain one behavior
     When the resolver finds no case that distinguishes them
     Then the SideFX agent asks the engineer to decide
 
-  @scenario:compare-container @providers:resolve-scenario-obligation
-  Scenario: Compare the alternatives
-    Given the Container button fits two features
-    When the resolver compares the evidence
-    Then adding an item and making a group both fit
+  @scenario:compare-alternatives @providers:resolve-scenario-obligation
+  Scenario: Compare the remaining alternatives
+    Given the same observation supports competing explanations
+    When the resolver compares the outcomes across cases
+    Then the engineer sees which alternatives still fit
 
-  @scenario:choose-container @providers:retain-scenario-identity
-  Scenario: Keep the decision
-    Given the evidence supports either choice
-    When the engineer chooses to make a group
+  @scenario:retain-decision @providers:retain-scenario-identity
+  Scenario: Retain the engineer’s decision
+    Given the evidence leaves a choice to the engineer
+    When the engineer chooses the intended responsibility
     Then the identity service keeps that choice while the evidence holds
 
   @scenario:account-for-steps @providers:bind-feature-obligation
@@ -81,23 +81,23 @@ Feature: Transform a repository into canonical features and monotonic scenario c
     When the engineer opens the assembly
     Then each call connects a provider to its consumer
 
-  @scenario:inspect-drag @providers:ide-js
-  Scenario: Trace a drag across functions
-    Given a drag spans five functions
+  @scenario:inspect-responsibility @providers:ide-js
+  Scenario: Trace one responsibility across the code
+    Given one responsibility spans several parts of the repository
     When the engineer opens the circuit view
-    Then one feature connects all five functions
+    Then each operation leads to the code that fulfills it
 
-  @scenario:inspect-move @providers:resolve-scenario-obligation
-  Scenario: Explain Move right
-    Given the agent has proposed two explanations
-    When the resolver tests the recommended nudge against alignment
-    Then only a single step fits the evidence
+  @scenario:check-default @providers:resolve-scenario-obligation
+  Scenario: Check the model’s recommendation
+    Given the model has justified a default among alternatives
+    When the resolver compares their predictions with the observations
+    Then only the supported explanation remains
 
-  @scenario:distinguish-move @providers:resolve-scenario-obligation
-  Scenario: Distinguish a nudge from alignment
-    Given the item has room on its right
-    When the resolver checks the observed move
-    Then the item stops one step closer to the edge
+  @scenario:distinguish-alternatives @providers:resolve-scenario-obligation
+  Scenario: Inspect the distinguishing case
+    Given competing explanations predict different outcomes
+    When the resolver checks the distinguishing case
+    Then the observed effect shows which prediction holds
 
   @scenario:transform-savings @providers:console-layout-js
   Scenario: Review the transformation

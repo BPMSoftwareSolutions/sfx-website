@@ -229,6 +229,113 @@ export function referencesOf(docFile, doc, plan, root) {
   return problems;
 }
 
+/** Every `##` and `###` heading of a plan's prose, outside code blocks. @param {string} doc */
+export function headingsIn(doc) {
+  return proseLines(doc).map(({ line }) => /^#{2,3}\s+(.*?)\s*$/.exec(line)?.[1]).filter(x => x !== undefined).map(String);
+}
+
+/**
+ * A plan's sections bound upstream (plan `binds`; docs/integration/README.md, "Every section binds upstream"). Every heading of the plan
+ * names the scenarios of its design's experience contract it carries out (`scene/scenario`, either part `*`), the consumers that carry
+ * them out and the contracts they hold. Each scenario is one of the contract's features', each consumer is one of its consumer contracts
+ * and serves one of the section's scenarios, and each contract is one the plan takes from the design or one a consumer consumes or
+ * produces. Every scenario is named by some section as written, never only through a `*`, and every consumer is bound by some section,
+ * so nothing upstream goes unplanned and nothing in the plan stands unbound.
+ * @param {any} plan @param {any} xp the design's experience contract with its feature sources (coverage.mjs experienceOf)
+ * @param {string[] | null} headings the plan's headings, or null where only the bindings are wanted
+ */
+export function bindingsOf(plan, xp, headings) {
+  const B = plan.binds;
+  if (!B) return { sections: [], problems: [] };
+  const where = `docs/${plan.doc}`;
+  if (!xp) return { sections: [], problems: [`${where}: binds ${B.design}, which holds no experience contract`] };
+  /** @type {string[]} */
+  const problems = [];
+  const scenarios = xp.features.flatMap((/** @type {any} */ { scene, feature }) => feature.scenarios.map((/** @type {any} */ s) => `${scene}/${s.id}`));
+  const consumers = new Map(xp.consumers.map((/** @type {any} */ c) => [c.id, c]));
+  const contracts = new Set([
+    ...((plan.designs || []).find((/** @type {any} */ d) => d.id === B.design)?.contracts ?? []),
+    ...xp.consumers.flatMap((/** @type {any} */ c) => [...c.consumes, ...c.produces]),
+    ...xp.features.flatMap((/** @type {any} */ { feature }) => [feature.input?.contract, feature.outcomeContract]).filter(Boolean),
+  ]);
+  const named = new Set(), bound = new Set();
+  const sections = Object.entries(B.sections).map(([heading, s]) => {
+    if (headings && !headings.includes(heading)) problems.push(`${where}: binds the section "${heading}", which it has no heading for`);
+    /** @type {string[]} */
+    const keys = [];
+    for (const p of s.scenarios) {
+      const hit = scenarios.filter(k => globbed(p, k));
+      if (!hit.length) problems.push(`${where}: "${heading}" binds ${p}, which is no scenario of ${B.design}'s experience contract`);
+      if (!p.includes('*')) named.add(p);
+      for (const k of hit) if (!keys.includes(k)) keys.push(k);
+    }
+    const ids = new Set(keys.map(k => k.split('/')[1]));
+    for (const c of s.consumers ?? []) {
+      bound.add(c);
+      const k = consumers.get(c);
+      if (!k) problems.push(`${where}: "${heading}" binds ${c}, which is no consumer contract of ${B.design}`);
+      else if (!k.serves.some((/** @type {string} */ x) => ids.has(x))) problems.push(`${where}: "${heading}" binds ${c}, which serves none of its scenarios`);
+    }
+    for (const c of s.contracts ?? []) if (!contracts.has(c)) problems.push(`${where}: "${heading}" binds the contract ${c}, which the plan takes from no design and no consumer names`);
+    return { heading, anchor: anchorOf(heading), scenarios: keys, consumers: s.consumers ?? [], contracts: s.contracts ?? [] };
+  });
+  if (headings) for (const h of headings) if (!(h in B.sections)) problems.push(`${where}: the section "${h}" binds nothing upstream`);
+  for (const k of scenarios) if (!named.has(k)) problems.push(`${where}: no section names ${k} as a scenario it carries out`);
+  for (const c of consumers.keys()) if (!bound.has(c)) problems.push(`${where}: no section binds the consumer ${c}`);
+  return { sections, problems };
+}
+
+const NEVER_BEGIN = '<!--never:begin', NEVER_END = '<!--never:end-->';
+
+/**
+ * The plan's text with every section's binding written under its heading (`<!--bound-->…<!--/bound-->`), and, under the heading
+ * `binds.never` names, every consumer contract's `never` written between the never markers: written from the data, never typed.
+ * @param {string} doc @param {any} plan @param {any[]} sections bindingsOf's @param {any} xp @param {string} docFile @param {string} root
+ */
+export function withBindings(doc, plan, sections, xp, docFile, root) {
+  const B = plan.binds;
+  if (!B) return { text: doc, problems: [] };
+  const problems = [];
+  const bySection = new Map(sections.map(s => [s.heading, s]));
+  const features = xp.features.map((/** @type {any} */ f) => ({ scene: f.scene, all: f.feature.scenarios.map((/** @type {any} */ s) => s.id),
+    link: path.relative(path.dirname(docFile), path.join(root, 'designs', B.design, xp.sources[f.scene])).replace(/\\/g, '/') }));
+  const code = (/** @type {string} */ s) => `\`${s}\``;
+  /** @param {any} s */
+  const line = s => {
+    const parts = features.flatMap(f => {
+      const ids = s.scenarios.filter((/** @type {string} */ k) => k.startsWith(`${f.scene}/`)).map((/** @type {string} */ k) => k.split('/')[1]);
+      if (!ids.length) return [];
+      const name = `[${f.scene[0].toUpperCase()}${f.scene.slice(1)}](${f.link})`;
+      return [ids.length === f.all.length ? `${name} every scenario` : `${name} ${ids.map(code).join(', ')}`];
+    });
+    return `<!--bound-->**Bound upstream:** ${parts.join('; ')}${s.consumers.length ? ` · consumers ${s.consumers.map(code).join(', ')}` : ''}${s.contracts.length ? ` · contracts ${s.contracts.map(code).join(', ')}` : ''}<!--/bound-->`;
+  };
+  const lines = doc.split('\n');
+  const out = [];
+  let fenced = false;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^\s*```/.test(l)) fenced = !fenced;
+    if (!fenced && /^<!--bound-->.*<!--\/bound-->$/.test(l)) { if (lines[i + 1] === '') i++; continue; }
+    out.push(l);
+    const m = fenced ? null : /^#{2,3}\s+(.*?)\s*$/.exec(l);
+    if (m && bySection.has(m[1])) out.push('', line(bySection.get(m[1])));
+  }
+  let text = out.join('\n');
+  if (B.never) {
+    const b = text.indexOf(NEVER_BEGIN), e = text.indexOf(NEVER_END);
+    if (b < 0 || e < b) problems.push(`docs/${plan.doc}: binds.never names "${B.never}", and the plan has no never markers`);
+    else {
+      const list = xp.consumers.filter((/** @type {any} */ c) => c.never.length).map((/** @type {any} */ c) =>
+        `- **${c.word}** (${code(c.id)}) never:\n${c.never.map((/** @type {string} */ n) => `  - ${n}`).join('\n')}`).join('\n');
+      const block = `${NEVER_BEGIN}: written by docs/integration/scripts/coverage.mjs from each consumer contract's never. Do not edit it by hand: change the contract, then run the tool. -->\n\n`
+        + `Each bound is a consumer contract's own, written from the design's \`data/experience-contract.json\` (\`consumers\`, each one's \`never\`). The contract is the authority: to change a bound, change the contract, and sfx-platform's tests hold each consumer to its own.\n\n${list}\n\n${NEVER_END}`;
+      text = text.slice(0, b) + block + text.slice(e + NEVER_END.length);
+    }
+  }
+  return { text, problems };
+}
+
 /**
  * A plan's needs table, held to the design's needs (plan `needs`): under the heading it names, the first table's first column lists, in
  * code or as written, exactly the needs of the design whose scenes this plan owns reach, by the scene each need names (a scene, or

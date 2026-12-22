@@ -198,7 +198,7 @@
       }
      ],
      "shows": {
-      "source": "31c0d942f9ea9185ec069bbcf552432c8df854bd519e3e9e1baa48686f8280e5",
+      "source": "7f224bd8750141ba85fca119dec33796c4600a9064e168456dd4cb68247dbdd6",
       "given": {
        "glyph": "move",
        "label": "Declared feature",
@@ -327,9 +327,9 @@
      }
     },
     {
-     "id": "follow-apply",
+     "id": "follow-binding",
      "serves": {
-      "scenario": "follow-apply",
+      "scenario": "follow-binding",
       "subjects": [
        "drawing.restyle-selected-item"
       ]
@@ -343,7 +343,7 @@
       }
      ],
      "shows": {
-      "source": "a044ab92bf0cd1bfa30b2b3f035ff6b96e020c767129baf9b346dd4baa821494",
+      "source": "5b5fafb0a34a2e6632a6f4b9df191fe01a03f51c5ba947052ea11237c9b5cc0b",
       "given": {
        "glyph": "move",
        "label": "Previous source",

@@ -75,11 +75,11 @@
       }
      ],
      "shows": {
-      "source": "baa2f438a6bc782aa94d0c89910366d66a79398341d67ccfff3eec966930698d",
+      "source": "a376b7786582e96fa6a95dba4191e90cbdd139ebc8f0d9aa86aaeb31ed33be19",
       "given": {
        "glyph": "layers",
        "label": "Selected in the editor",
-       "value": "{output.selected} · {output.count} items"
+       "value": "{entryDigest} · {output.selected} · {output.count} items"
       },
       "when": {
        "glyph": "play",
@@ -133,7 +133,7 @@
       ]
      },
      "shows": {
-      "source": "7272700a9568c304d60ddbf99e44938b857148f2889aa5e571595e6c5e08ad06",
+      "source": "4c88fcdbd65c89ebdf3dc36156ad1f57e8f3bdb55bae78e4029cbe1225168b16",
       "given": {
        "glyph": "layers",
        "label": "Current drawing",
@@ -159,9 +159,9 @@
      }
     },
     {
-     "id": "flow",
+     "id": "check-delivery",
      "serves": {
-      "scenario": "flow",
+      "scenario": "check-delivery",
       "subjects": [
        "ide.save-drawing",
        "project.read-file"
@@ -173,7 +173,7 @@
       }
      ],
      "shows": {
-      "source": "4fcd8b601105213807541da3e93f44a62d9d2514b1f7b53096ccc8e7f86aaa29",
+      "source": "b67c604df78aed20828efbd3c5a6636ce8cb35dcf0cdd57c98f4d10f5122f292",
       "given": {
        "glyph": "cloud",
        "label": "Write acknowledged",
@@ -197,9 +197,9 @@
      }
     },
     {
-     "id": "reopen-drawing",
+     "id": "inspect-output",
      "serves": {
-      "scenario": "reopen-drawing",
+      "scenario": "inspect-output",
       "subjects": [
        "ide.save-drawing",
        "project.read-file",
@@ -212,7 +212,7 @@
       }
      ],
      "shows": {
-      "source": "dbcc02178de17e1f60ac6c296fc3171c76b9ec2652a4c794df491c2a43e10e36",
+      "source": "3a6d3ee144da19ac4472260cac3c97922a6ec227c0af459c91339a1f9aed5f93",
       "given": {
        "glyph": "cloud",
        "label": "Saved file",
@@ -246,9 +246,9 @@
    "title": "Follow it down",
    "beats": [
     {
-     "id": "inspect-save",
+     "id": "inspect-visits",
      "serves": {
-      "scenario": "inspect-save",
+      "scenario": "inspect-visits",
       "subjects": [
        "ide.save-drawing"
       ]
@@ -259,7 +259,7 @@
       }
      ],
      "shows": {
-      "source": "149cae9e8099b75e0106349106d9aca4ab71d22ff4f9bcd5114d8c9738492c2f",
+      "source": "d1f29c54e6a9c6f6c62b62fb7f53f6330471b0e1d9760b14d785e291f5039fcc",
       "given": {
        "glyph": "check-circle",
        "label": "File status",
@@ -285,9 +285,9 @@
      }
     },
     {
-     "id": "inspect-capture",
+     "id": "inspect-supplier",
      "serves": {
-      "scenario": "inspect-capture",
+      "scenario": "inspect-supplier",
       "subjects": [
        "ide.save-drawing",
        "drawing.capture-drawing"
@@ -302,7 +302,7 @@
       }
      ],
      "shows": {
-      "source": "1c6db4d415afd8364ea739ae1b15445c0734412f2bb804c96ae0f2731ec787f8",
+      "source": "64ce9775b4ceb7694f4de5d08c75c6babf2c5c491b9c3e7a16be51404db6c6dc",
       "given": {
        "glyph": "layers",
        "label": "Drawing",
@@ -316,27 +316,23 @@
       "then": {
        "glyph": "history",
        "label": "Collection order",
-       "value": "{rows} rows · {answers.1}",
-       "list": "rowVisits",
-       "style": "table",
-       "columns": [
-        "Row",
-        "Supplier",
-        "Result"
-       ]
+       "value": "{output.count} items · {answers.1}",
+       "list": "output.frame.items",
+       "style": "tags"
       },
       "require": {
        "rowVisits.length": "@rows",
        "state.chip": "drawing.capture-drawing",
        "rows": 4,
-       "handoff.outcome": "captured"
+       "handoff.outcome": "captured",
+       "output.count": "@rows"
       }
      }
     },
     {
-     "id": "trace-collect",
+     "id": "trace-handoff",
      "serves": {
-      "scenario": "trace-collect",
+      "scenario": "trace-handoff",
       "subjects": [
        "ide.save-drawing",
        "drawing.capture-drawing"
@@ -348,7 +344,7 @@
       }
      ],
      "shows": {
-      "source": "36f3ac9d00cf16214773f12f70abb369587c7ae5d0c1ffc5f6bffb9a389d31e7",
+      "source": "e99bd86da6546c38fe388f031b2cc35bbbcf697aeb7238c8d5839bd1c285f3eb",
       "given": {
        "glyph": "link",
        "label": "Snapshot request",
@@ -401,7 +397,7 @@
       }
      ],
      "shows": {
-      "source": "6c5e5a9759fa2a0e7f0df1da8a64fe656fbdebd36613994ef60b67348c866fa5",
+      "source": "3b44e7de372c71cace7ef3eb54c2a84b82df1a30bbf3571421d4a7e5400abd6d",
       "given": {
        "glyph": "layers",
        "label": "Rows received",
@@ -433,9 +429,9 @@
      }
     },
     {
-     "id": "execute-during-drag",
+     "id": "inspect-refusal",
      "serves": {
-      "scenario": "execute-during-drag",
+      "scenario": "inspect-refusal",
       "subjects": [
        "ide.save-drawing",
        "drawing.capture-drawing"
@@ -450,7 +446,7 @@
       }
      ],
      "shows": {
-      "source": "314797f7dfeeb73dc976913987820cee4bd84e02894a4bd33e3fa2d6c5d6e1d1",
+      "source": "2f33586fb521d01caca79615ea04b458f9c2b59d0e7a4abbc5f9a5695b0744ec",
       "given": {
        "glyph": "pointer",
        "label": "Dragging",
@@ -483,9 +479,9 @@
      }
     },
     {
-     "id": "saved",
+     "id": "review-execution",
      "serves": {
-      "scenario": "saved",
+      "scenario": "review-execution",
       "subjects": []
      },
      "do": [
@@ -494,7 +490,7 @@
       }
      ],
      "shows": {
-      "source": "e4b32127a6202b0fac3660a9a1ee9e2081ff63d0b39bdfdbf6a2515b3b533a28",
+      "source": "b6ad12de8c183bcbc55e937a87f96c2559f6a1d777184d7204080fd7fd35815b",
       "given": {
        "glyph": "history",
        "label": "Recorded calls",

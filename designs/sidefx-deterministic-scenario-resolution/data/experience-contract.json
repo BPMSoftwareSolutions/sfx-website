@@ -27,7 +27,7 @@
      "inference-model",
      "wording-model",
      "read-code-into-circuit",
-     "node-page",
+     "bound-kernel",
      "propose-project-scenarios",
      "resolve-scenario-obligation",
      "bind-feature-obligation",
@@ -99,10 +99,10 @@
      },
      {
       "step": "observe",
-      "id": "node-page",
+      "id": "bound-kernel",
       "kind": "platform",
       "spec": null,
-      "says": "Run each public behavior on the page kernel and record what it does."
+      "says": "Run the declared behavior through the kernel selected by its binding and record its effects."
      },
      {
       "step": "decompose",
@@ -166,32 +166,32 @@
      },
      {
       "id": "read-behavior",
-      "title": "Find public behavior",
+      "title": "Observe the repository’s behavior",
       "given": [
-       "the selected revision is ready"
+       "a repository revision is ready"
       ],
       "when": [
        "the code reader finds each public behavior"
       ],
       "then": [
-       "the page kernel records what it does"
+       "the bound kernel records its effects"
       ],
       "providers": [
        "read-code-into-circuit",
-       "node-page"
+       "bound-kernel"
       ]
      },
      {
       "id": "decompose",
       "title": "Separate responsibilities",
       "given": [
-       "several behaviors share a function"
+       "several behaviors share an implementation"
       ],
       "when": [
-       "scenario discovery separates the responsibilities"
+       "scenario discovery separates their responsibilities"
       ],
       "then": [
-       "each circuit runs forward to one outcome"
+       "each circuit runs forward to one declared outcome"
       ],
       "providers": [
        "propose-project-scenarios"
@@ -216,9 +216,9 @@
      },
      {
       "id": "exception",
-      "title": "Identify the one choice",
+      "title": "Escalate a choice the evidence cannot settle",
       "given": [
-       "two features fit the same behavior"
+       "several responsibilities could explain one behavior"
       ],
       "when": [
        "the resolver finds no case that distinguishes them"
@@ -232,29 +232,29 @@
       ]
      },
      {
-      "id": "compare-container",
-      "title": "Compare the alternatives",
+      "id": "compare-alternatives",
+      "title": "Compare the remaining alternatives",
       "given": [
-       "the Container button fits two features"
+       "the same observation supports competing explanations"
       ],
       "when": [
-       "the resolver compares the evidence"
+       "the resolver compares the outcomes across cases"
       ],
       "then": [
-       "adding an item and making a group both fit"
+       "the engineer sees which alternatives still fit"
       ],
       "providers": [
        "resolve-scenario-obligation"
       ]
      },
      {
-      "id": "choose-container",
-      "title": "Keep the decision",
+      "id": "retain-decision",
+      "title": "Retain the engineer’s decision",
       "given": [
-       "the evidence supports either choice"
+       "the evidence leaves a choice to the engineer"
       ],
       "when": [
-       "the engineer chooses to make a group"
+       "the engineer chooses the intended responsibility"
       ],
       "then": [
        "the identity service keeps that choice while the evidence holds"
@@ -296,48 +296,48 @@
       ]
      },
      {
-      "id": "inspect-drag",
-      "title": "Trace a drag across functions",
+      "id": "inspect-responsibility",
+      "title": "Trace one responsibility across the code",
       "given": [
-       "a drag spans five functions"
+       "one responsibility spans several parts of the repository"
       ],
       "when": [
        "the engineer opens the circuit view"
       ],
       "then": [
-       "one feature connects all five functions"
+       "each operation leads to the code that fulfills it"
       ],
       "providers": [
        "ide-js"
       ]
      },
      {
-      "id": "inspect-move",
-      "title": "Explain Move right",
+      "id": "check-default",
+      "title": "Check the model’s recommendation",
       "given": [
-       "the agent has proposed two explanations"
+       "the model has justified a default among alternatives"
       ],
       "when": [
-       "the resolver tests the recommended nudge against alignment"
+       "the resolver compares their predictions with the observations"
       ],
       "then": [
-       "only a single step fits the evidence"
+       "only the supported explanation remains"
       ],
       "providers": [
        "resolve-scenario-obligation"
       ]
      },
      {
-      "id": "distinguish-move",
-      "title": "Distinguish a nudge from alignment",
+      "id": "distinguish-alternatives",
+      "title": "Inspect the distinguishing case",
       "given": [
-       "the item has room on its right"
+       "competing explanations predict different outcomes"
       ],
       "when": [
-       "the resolver checks the observed move"
+       "the resolver checks the distinguishing case"
       ],
       "then": [
-       "the item stops one step closer to the edge"
+       "the observed effect shows which prediction holds"
       ],
       "providers": [
        "resolve-scenario-obligation"
@@ -422,10 +422,10 @@
      },
      {
       "step": "observe",
-      "id": "node-page",
+      "id": "bound-kernel",
       "kind": "platform",
       "spec": null,
-      "says": "Run each fixture on the page kernel and record what it does."
+      "says": "Run the declared behavior through the kernel selected by its binding and record its effects."
      },
      {
       "step": "decide",
@@ -483,49 +483,49 @@
       ]
      },
      {
-      "id": "verify-drag",
-      "title": "Inspect the drag fixtures",
+      "id": "inspect-fixtures",
+      "title": "Inspect the fixtures for a scenario",
       "given": [
-       "the drag feature has several cases"
+       "a scenario has several cases"
       ],
       "when": [
-       "the verifier runs them through the page kernel"
+       "the verifier runs them through the bound kernel"
       ],
       "then": [
-       "each result appears on the drag circuit"
+       "each result appears on that scenario’s circuit"
       ],
       "providers": [
        "verify-scenario",
-       "node-page"
+       "bound-kernel"
       ]
      },
      {
-      "id": "drop-in-group",
-      "title": "Drop an item into a group",
+      "id": "inspect-effect",
+      "title": "Inspect the effect of a fixture",
       "given": [
-       "an item is being dragged"
+       "a fixture supplies the starting state"
       ],
       "when": [
-       "the page provider drops it on a group"
+       "the bound kernel applies the event"
       ],
       "then": [
-       "the item ends up inside that group"
+       "the circuit shows the resulting change"
       ],
       "providers": [
-       "embody"
+       "bound-kernel"
       ]
      },
      {
       "id": "review-input",
-      "title": "Trace the pointer input",
+      "title": "Trace an input to the original code",
       "given": [
-       "the drag circuit has a pointer input"
+       "an input contributed to the observed result"
       ],
       "when": [
        "the engineer selects that input in the circuit view"
       ],
       "then": [
-       "the scenario reader shows where the original code captures the pointer"
+       "the scenario reader shows where the code received it"
       ],
       "providers": [
        "ide-js",
@@ -534,33 +534,32 @@
      },
      {
       "id": "review-provider",
-      "title": "Review the provider’s source locations",
+      "title": "Trace the provider’s implementation",
       "given": [
-       "five functions handle a drag"
+       "several functions contribute to a provider’s effect"
       ],
       "when": [
-       "the engineer selects the page provider in the circuit view"
+       "the engineer selects the provider in the circuit view"
       ],
       "then": [
        "the scenario reader links each function to its original lines"
       ],
       "providers": [
-       "embody",
        "ide-js",
        "scenarios-js"
       ]
      },
      {
       "id": "review-outcome",
-      "title": "Check the grouped outcome against the code",
+      "title": "Check an outcome against the implementation",
       "given": [
-       "the fixture placed the item inside a group"
+       "a fixture reached a declared outcome"
       ],
       "when": [
-       "the engineer selects the grouped outcome in the circuit view"
+       "the engineer selects that outcome in the circuit view"
       ],
       "then": [
-       "the scenario reader highlights the line that adds the item to the group"
+       "the scenario reader highlights the code that produced it"
       ],
       "providers": [
        "ide-js",
@@ -569,12 +568,12 @@
      },
      {
       "id": "review-operation",
-      "title": "Share the original Drop operation in code review",
+      "title": "Share an operation’s source in team review",
       "given": [
-       "a grouped result on the drag circuit"
+       "the team is reviewing a fixture result"
       ],
       "when": [
-       "the engineer selects Drop in the circuit view"
+       "the engineer selects an operation in the circuit view"
       ],
       "then": [
        "the scenario reader links the original lines beside the result"
@@ -585,20 +584,19 @@
       ]
      },
      {
-      "id": "verify-mismatch",
-      "title": "Reject a mismatched readback",
+      "id": "verify-counterexample",
+      "title": "Expose a failed handoff",
       "given": [
-       "the file store acknowledged the write"
+       "a provider has acknowledged an effect"
       ],
       "when": [
-       "the file reader returns different bytes"
+       "the verifier finds that the consumer received a different result"
       ],
       "then": [
-       "Save’s comparison reports an unverified file"
+       "the circuit shows the failure"
       ],
       "providers": [
-       "read-project-file",
-       "harness"
+       "verify-scenario"
       ]
      },
      {
@@ -778,15 +776,15 @@
      },
      {
       "id": "inspect-spec",
-      "title": "Read the declared feature",
+      "title": "Inspect a declared feature",
       "given": [
-       "an inferred drag feature is now declared"
+       "an inferred feature has been declared"
       ],
       "when": [
        "the engineer opens its catalogue entry"
       ],
       "then": [
-       "the specification shows the drag scenario in Gherkin"
+       "the specification shows the canonical scenario in Gherkin"
       ],
       "providers": [
        "declare-feature-obligation"
@@ -826,13 +824,13 @@
       ]
      },
      {
-      "id": "follow-apply",
-      "title": "Trace Apply after the code moves",
+      "id": "follow-binding",
+      "title": "Trace an operation after its code moves",
       "given": [
-       "the code for Apply has moved"
+       "an operation’s implementation has moved"
       ],
       "when": [
-       "the engineer selects Apply on the circuit"
+       "the engineer selects the operation"
       ],
       "then": [
        "the scenario reader shows the same behavior bound to its new location"
@@ -945,15 +943,15 @@
     "scenarios": [
      {
       "id": "execute",
-      "title": "Inspect what the editor saved",
+      "title": "Inspect what the user received",
       "given": [
-       "the editor shows four items with the rectangle selected"
+       "a published circuit has the engineer’s input"
       ],
       "when": [
-       "the scenario runner executes Save"
+       "the scenario runner executes it"
       ],
       "then": [
-       "the run overlay shows the saved drawing beside its circuit"
+       "the run overlay shows the application or terminal output beside the circuit"
       ],
       "providers": [
        "run-scenario-circuit",
@@ -962,145 +960,143 @@
      },
      {
       "id": "execute-providers",
-      "title": "Trace the two kernels",
+      "title": "Follow calls across kernels",
       "given": [
-       "Save needs the current drawing"
+       "the circuit depends on several providers"
       ],
       "when": [
-       "Capture returns the drawing from the page kernel"
+       "the scenario runner calls each provider"
       ],
       "then": [
-       "the file reader and file writer run on Node"
+       "the run overlay shows which kernel ran it and what it returned"
       ],
       "providers": [
-       "capture-drawing",
-       "read-project-file",
-       "write-project-file"
+       "run-scenario-circuit",
+       "invocation-join"
       ]
      },
      {
-      "id": "flow",
-      "title": "Follow the readback",
+      "id": "check-delivery",
+      "title": "Check what reached the consumer",
       "given": [
-       "Save has written the drawing"
+       "a provider reports a completed effect"
       ],
       "when": [
-       "the file reader returns the stored bytes"
+       "the scenario runner compares the delivered result with the promised one"
       ],
       "then": [
-       "Save’s comparison confirms that they match the original"
+       "the run overlay shows whether they match"
       ],
       "providers": [
-       "read-project-file",
-       "harness"
+       "run-scenario-circuit",
+       "invocation-join"
       ]
      },
      {
-      "id": "reopen-drawing",
-      "title": "Inspect the drawing restored from the saved file",
+      "id": "inspect-output",
+      "title": "Inspect the returned result",
       "given": [
-       "a verified drawing file is ready to open"
+       "a run has produced an inspectable result"
       ],
       "when": [
-       "the file reader returns the saved bytes"
+       "the engineer opens that result"
       ],
       "then": [
-       "the page provider restores all four items and the selection"
+       "the run overlay shows exactly what the consumer received"
       ],
       "providers": [
-       "read-project-file",
-       "embody"
+       "invocation-join"
       ]
      },
      {
-      "id": "inspect-save",
-      "title": "Inspect both reads",
+      "id": "inspect-visits",
+      "title": "Distinguish repeated calls",
       "given": [
-       "the drawing has been saved"
+       "the circuit called the same provider more than once"
       ],
       "when": [
-       "the engineer opens the Save circuit"
+       "the engineer opens the circuit view"
       ],
       "then": [
-       "the file reader runs before and after the file writer"
+       "the run overlay shows each visit in order with its result"
       ],
       "providers": [
-       "read-project-file",
-       "write-project-file"
+       "ide-js",
+       "invocation-join"
       ]
      },
      {
-      "id": "inspect-capture",
-      "title": "Inspect the captured rows",
+      "id": "inspect-supplier",
+      "title": "Trace a result back to its supplier",
       "given": [
-       "the drawing contains several items"
+       "the consumer received an ordered result"
       ],
       "when": [
-       "the engineer follows the call to Capture"
+       "the engineer follows the call to its supplier"
       ],
       "then": [
-       "the result shows the drawing’s rows in order"
+       "the run overlay shows the values in the order returned"
       ],
       "providers": [
-       "capture-drawing"
+       "invocation-join"
       ]
      },
      {
-      "id": "trace-collect",
-      "title": "Return the drawing to Save",
+      "id": "trace-handoff",
+      "title": "Follow a request through its response",
       "given": [
-       "Save requested a snapshot of the drawing"
+       "a consumer requested a product"
       ],
       "when": [
-       "the page provider collects the items in order"
+       "the scenario runner invokes the supplier"
       ],
       "then": [
-       "Capture returns one row per item to Save"
+       "the run overlay connects its response to the requesting consumer"
       ],
       "providers": [
-       "embody",
-       "capture-drawing"
+       "run-scenario-circuit",
+       "invocation-join"
       ]
      },
      {
       "id": "inspect-kernel",
-      "title": "Trace the rows back to their kernel",
+      "title": "Identify the kernel behind an effect",
       "given": [
-       "Save received the drawing’s rows"
+       "the consumer received a result"
       ],
       "when": [
-       "the engineer selects the page provider"
+       "the engineer selects the provider in the circuit view"
       ],
       "then": [
-       "the run overlay shows which kernel supplied those rows to Save"
+       "the run overlay identifies the kernel that supplied it"
       ],
       "providers": [
-       "embody",
+       "ide-js",
        "invocation-join"
       ]
      },
      {
-      "id": "execute-during-drag",
-      "title": "Refuse a save during a drag",
+      "id": "inspect-refusal",
+      "title": "Inspect a refused operation",
       "given": [
-       "the engineer is dragging the rectangle"
+       "a required condition is missing"
       ],
       "when": [
-       "the engineer executes Save"
+       "the scenario runner executes the circuit"
       ],
       "then": [
-       "Capture refuses and the run overlay shows the active drag with no file access"
+       "the run overlay shows the refusal and which downstream effects were prevented"
       ],
       "providers": [
-       "capture-drawing",
+       "run-scenario-circuit",
        "invocation-join"
       ]
      },
      {
-      "id": "saved",
+      "id": "review-execution",
       "title": "Review the execution",
       "given": [
-       "the run has recorded each call"
+       "the run recorded each call"
       ],
       "when": [
        "the engineer opens the comparison"
@@ -1141,7 +1137,7 @@
     "read-behavior",
     "account-for-steps",
     "exception",
-    "choose-container",
+    "retain-decision",
     "verify",
     "check-outcomes",
     "publish",
@@ -1188,8 +1184,8 @@
    ],
    "serves": [
     "infer",
-    "inspect-move",
-    "distinguish-move"
+    "check-default",
+    "distinguish-alternatives"
    ],
    "given": [
     "a behavior no declared feature explains, its source circuit and the current revision’s observations"
@@ -1227,7 +1223,7 @@
    ],
    "serves": [
     "infer",
-    "distinguish-move"
+    "distinguish-alternatives"
    ],
    "given": [
     "a scenario whose identity, boundaries and bindings the rule has settled"
@@ -1282,8 +1278,8 @@
    }
   },
   {
-   "id": "node-page",
-   "word": "page kernel",
+   "id": "bound-kernel",
+   "word": "bound kernel",
    "kind": "platform",
    "side": "backend",
    "consumes": [
@@ -1296,16 +1292,16 @@
    "serves": [
     "read-behavior",
     "verify",
-    "verify-drag",
-    "drop-in-group",
-    "verify-mismatch",
+    "inspect-fixtures",
+    "inspect-effect",
+    "verify-counterexample",
     "moved"
    ],
    "given": [
     "a revision’s SEJ and each case a declaration names"
    ],
    "when": [
-    "each case is pressed through the page kernel"
+    "the binding selects a kernel to run the declared behavior on the supplied input"
    ],
    "then": [
     "the setup, the probe before, the event and the probe after are recorded apart",
@@ -1338,7 +1334,7 @@
    "serves": [
     "decompose",
     "infer",
-    "distinguish-move"
+    "distinguish-alternatives"
    ],
    "given": [
     "a revision’s facts, its observations and the declarations in scope"
@@ -1377,9 +1373,9 @@
    "serves": [
     "infer",
     "exception",
-    "compare-container",
-    "inspect-move",
-    "distinguish-move",
+    "compare-alternatives",
+    "check-default",
+    "distinguish-alternatives",
     "rules"
    ],
    "given": [
@@ -1452,9 +1448,9 @@
    "serves": [
     "verify",
     "check-outcomes",
-    "verify-drag",
-    "drop-in-group",
-    "verify-mismatch",
+    "inspect-fixtures",
+    "inspect-effect",
+    "verify-counterexample",
     "verify-savings",
     "moved"
    ],
@@ -1489,7 +1485,7 @@
     "accepted-identity.v1"
    ],
    "serves": [
-    "choose-container",
+    "retain-decision",
     "publish",
     "publish-binding"
    ],
@@ -1604,11 +1600,11 @@
    "serves": [
     "execute",
     "execute-providers",
-    "flow",
-    "reopen-drawing",
-    "trace-collect",
+    "check-delivery",
+    "inspect-output",
+    "trace-handoff",
     "inspect-kernel",
-    "execute-during-drag"
+    "inspect-refusal"
    ],
    "given": [
     "a published scenario circuit, by identity and digest, and the engineer’s input"
@@ -1617,7 +1613,7 @@
     "the engineer executes it"
    ],
    "then": [
-    "each provider is realized by the kernel its binding names: Node, the page kernel or another",
+    "each provider runs through the kernel its binding names",
     "every visit is kept with the call it came through and what it answered, beside the steps each kernel ran",
     "the run carries the project’s user-facing response with the revision, circuit, supplied input, root visit and invocation identity",
     "a UI run supplies the rendered application state and any returned artifact, a CLI run supplies the actual command, standard output, standard error and exit status"
@@ -1650,7 +1646,7 @@
    "serves": [
     "account-for-steps",
     "compare-bindings",
-    "follow-apply",
+    "follow-binding",
     "review-input",
     "review-provider",
     "review-outcome",
@@ -1692,9 +1688,9 @@
    "serves": [
     "decompose",
     "inspect-assembly",
-    "inspect-drag",
-    "flow",
-    "inspect-capture"
+    "inspect-responsibility",
+    "check-delivery",
+    "inspect-supplier"
    ],
    "given": [
     "the declarations’ calls"
@@ -1732,7 +1728,7 @@
     "transform-savings",
     "verify-savings",
     "publish-savings",
-    "saved"
+    "review-execution"
    ],
    "given": [
     "the project’s assembly"
@@ -1771,15 +1767,15 @@
    ],
    "serves": [
     "transform",
-    "compare-container",
-    "inspect-drag",
-    "inspect-move",
-    "verify-drag",
+    "compare-alternatives",
+    "inspect-responsibility",
+    "check-default",
+    "inspect-fixtures",
     "inspect-publication",
     "inspect-spec",
-    "follow-apply",
+    "follow-binding",
     "execute",
-    "inspect-save",
+    "inspect-visits",
     "inspect-kernel",
     "review-input",
     "review-provider",
@@ -1828,14 +1824,14 @@
    "serves": [
     "execute",
     "execute-providers",
-    "flow",
-    "reopen-drawing",
-    "inspect-save",
-    "inspect-capture",
-    "trace-collect",
+    "check-delivery",
+    "inspect-output",
+    "inspect-visits",
+    "inspect-supplier",
+    "trace-handoff",
     "inspect-kernel",
-    "execute-during-drag",
-    "saved"
+    "inspect-refusal",
+    "review-execution"
    ],
    "given": [
     "a feature’s run, executed through its kernels",
@@ -1859,12 +1855,5 @@
     "says": "Match the rendered UI or terminal response to the selected run and original input. Follow the result back to the supplying visit. Reopen verified output and check the state the user gets."
    }
   }
- ],
- "providerNames": {
-  "capture-drawing": "Capture",
-  "read-project-file": "file reader",
-  "write-project-file": "file writer",
-  "harness": "Save’s comparison",
-  "embody": "page provider"
- }
+ ]
 }

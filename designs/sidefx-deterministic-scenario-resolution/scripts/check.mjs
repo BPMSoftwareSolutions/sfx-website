@@ -236,6 +236,24 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
   const X = D.experience, FS = /** @type {any[]} */ (X.features).map((f) => f.feature), subjects = new Set(D.obligations.obligations.map((/** @type {any} */ o) => o.id));
   const scenarios = new Set(FS.flatMap((f) => f.scenarios.map((/** @type {any} */ x) => x.id)));
   const served = new Set(), touched = new Set();
+  // The engineering contract survives replacing the example repository. Sample identities
+  // belong to the scenes and their subject features, never to the service's Gherkin.
+  const normal = (/** @type {string} */ value) => ' ' + value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const examples = new Set([
+    D.project.name, ...D.project.from.files.map((/** @type {any} */ file) => file.path),
+    ...R.reading(D.project.revisions[0].id).triggers.map((/** @type {any} */ t) => t.action),
+    ...subjects.flatMap((/** @type {any} */ o) => [o.id, o.title, o.intent.scenario]),
+    ...D.obligations.cases.map((/** @type {any} */ c) => c.label)
+  ]);
+  const roles = new Map(/** @type {[string, string[]][]} */ (X.consumers.map((/** @type {any} */ c) => [c.id, c.serves])));
+  for (const { scene, feature } of X.features) {
+    const text = normal(fs.readFileSync(path.join(DESIGN, D.featureFiles[scene]), 'utf8'));
+    for (const name of examples) ok(!text.includes(normal(name)), `${feature.id}: move the project example "${name}" into the scene or fixture`);
+    for (const p of feature.providers) ok(roles.has(p.id), `${feature.id}: ${p.id} needs a service consumer contract`);
+    for (const sc of feature.scenarios) for (const p of sc.providers) {
+      ok(roles.get(p)?.includes(sc.id), `${feature.id} / ${sc.id}: ${p} must serve the process independently of the sample project`);
+    }
+  }
   ok(Object.keys(D.scenes).length === X.features.length && Object.keys(D.scenes).every((id) => X.features.some((/** @type {any} */ f) => f.scene === id)), 'every scene has a feature file of its own, and every feature file speaks for a scene');
   for (const [id, scene] of Object.entries(D.scenes)) for (const b of beatsOf(scene)) {
     const F = X.features.find((/** @type {any} */ f) => f.scene === id)?.feature;
