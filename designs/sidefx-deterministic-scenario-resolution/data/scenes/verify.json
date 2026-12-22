@@ -46,7 +46,8 @@
     "drawing.align-selected-right"
    ]
   },
-  "dock": true
+  "dock": true,
+  "file": "circuits/drag-item.sej.json"
  },
  "chapters": [
   {
@@ -95,6 +96,42 @@
      }
     },
     {
+     "id": "compare-source-files",
+     "serves": {
+      "scenario": "compare-source-files",
+      "subjects": [
+       "drawing.drag-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:compare"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Executable source",
+       "value": "{workspace.file}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Original binding",
+       "value": "{workspace.source} · {workspace.range}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Compared at import",
+       "value": "{workspace.commit} · {workspace.operation}"
+      },
+      "require": {
+       "workspace.compare": true,
+       "workspace.file": "drag-item.sej.json"
+      },
+      "source": "bf7c689a330422f7ae90b8ff405cd8c0cc173627177088d352a820e235adcfd5"
+     }
+    },
+    {
      "id": "check-outcomes",
      "serves": {
       "scenario": "check-outcomes",
@@ -113,6 +150,9 @@
        {
         "kind": "proof"
        }
+      ],
+      "press": [
+       "view:assembly"
       ]
      },
      "shows": {

@@ -50,13 +50,54 @@
   "verified": [
    "r1"
   ],
-  "ranFixtures": true
+  "ranFixtures": true,
+  "file": "circuits/save-drawing.sej.json"
  },
  "chapters": [
   {
    "id": "publish",
    "title": "Publish",
    "beats": [
+    {
+     "id": "inspect-project-files",
+     "serves": {
+      "scenario": "inspect-project-files",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:open:project.json"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Verified revision",
+       "value": "{revision} · {workspace.circuits} circuit files"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Publication manifest",
+       "value": "{workspace.file} · {workspace.count} files"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Content digests",
+       "value": "{workspace.features} features · {workspace.digest}"
+      },
+      "require": {
+       "workspace.file": "project.json",
+       "workspace.verified": true,
+       "workspace.circuits": 11
+      },
+      "source": "8093c1ba96068906d146c5590666a3fa1494a7d16f3be0b2efe51d5a949a6b79"
+     }
+    },
     {
      "id": "publish",
      "serves": {

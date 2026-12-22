@@ -4,7 +4,7 @@ Feature: Transform a repository into canonical features and monotonic scenario c
   I want my AI agent to transform an entire repository of code into canonical features and monotonic scenario circuits
   So that every behavior and every step of the code is accounted for, with very little friction, and I never see unresolved steps or meaningless circuits.
 
-  The SideFX agent reads the code by rule, finds every public behavior and observes it, and separates the responsibilities it finds into scenarios of canonical features. A behavior no declaration explains goes to inference, which must propose alternatives and justify a default the resolver confirms. Each scenario runs forward from its input through its providers to one declared outcome, and every step is accounted for by the feature it serves. Only a choice no case can decide comes back to the engineer, once.
+  The SideFX agent reads the code by rule, finds every public behavior and observes it, and separates the responsibilities it finds into scenarios of canonical features. A behavior no declaration explains goes to inference, which must propose alternatives and justify a default the resolver confirms. Each scenario runs forward from its input through its providers to one declared outcome, and every step is accounted for by the feature it serves. Only a choice no case can decide comes back to the engineer, once. The canonical feature defines the behavior. Start with the original repository in a file explorer. Keep it read-only for comparison. After transformation, the SEJ files are the executable source of truth. Give each scenario circuit one addressable SEJ file. Show the transformed project beside the import, with canonical feature files, fixture data, bindings and declared calls. A caller and all its consumers refer to the same file. Internal implementation sources remain subordinate to their scenario.
 
   Background:
     Given the input repository-transformation-request.v1
@@ -18,6 +18,7 @@ Feature: Transform a repository into canonical features and monotonic scenario c
       | EXCEPTION   |                | Only what no case can decide comes back: a choice, once, with the evidence on both sides.                                                                  |            |
     And it calls its providers
       | step      | provider                    | kind       | takes | spec | what it is asked for                                                                                                                |
+      | files     | sej-editor                  | platform   |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review.             |
       | read      | read-code-into-circuit      | capability |       |      | Read the code into SEJ by rule: every circuit, step and public behavior.                                                            |
       | observe   | bound-kernel                | platform   |       |      | Run the declared behavior through the kernel selected by its binding and record its effects.                                        |
       | decompose | propose-project-scenarios   | capability |       |      | Write the scenarios document from the rule’s answers, every step accounted for, and send what no declaration explains to inference. |
@@ -32,6 +33,24 @@ Feature: Transform a repository into canonical features and monotonic scenario c
     Given the engineer has selected a repository revision
     When the engineer asks for a transformation
     Then the SideFX agent starts with the entire repository
+
+  @scenario:browse-projects @providers:sej-editor
+  Scenario: Compare the imported and transformed projects
+    Given the repository has been transformed
+    When the engineer opens the original code
+    Then the project editor shows both file trees and the original source
+
+  @scenario:open-circuit-file @providers:sej-editor
+  Scenario: Inspect the executable source of truth
+    Given each circuit has its own SEJ file
+    When the engineer opens a circuit from the transformed project
+    Then the project editor shows its executable steps and linked feature
+
+  @scenario:follow-file-call @providers:sej-editor
+  Scenario: Follow a declared call in the explorer
+    Given a circuit calls another circuit
+    When the engineer follows that call in the tree
+    Then the project editor opens the target file and identifies the caller
 
   @scenario:read-behavior @providers:read-code-into-circuit,bound-kernel
   Scenario: Observe the repository’s behavior

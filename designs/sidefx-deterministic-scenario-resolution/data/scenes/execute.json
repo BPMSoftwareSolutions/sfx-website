@@ -54,7 +54,8 @@
   "ranFixtures": true,
   "published": [
    "r1"
-  ]
+  ],
+  "file": "circuits/save-drawing.sej.json"
  },
  "chapters": [
   {
@@ -107,6 +108,46 @@
      }
     },
     {
+     "id": "run-file",
+     "serves": {
+      "scenario": "run-file",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:run"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Working SEJ",
+       "value": "{workspace.file} · {workspace.digest}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Run fixture",
+       "value": "{workspace.fixture}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Kernel result",
+       "value": "{workspace.outcome} · {workspace.runDigest}"
+      },
+      "require": {
+       "workspace.runDigest": "@workspace.digest",
+       "workspace.outcome": "saved",
+       "workspace.holds": true
+      },
+      "source": "1014a7ae1a93614203a83b99bb61ae9edab87604a56ae1705174c8c2ebee0190"
+     }
+    },
+    {
      "id": "execute-providers",
      "serves": {
       "scenario": "execute-providers",
@@ -130,6 +171,9 @@
        {
         "kind": "trace"
        }
+      ],
+      "press": [
+       "view:assembly"
       ]
      },
      "shows": {

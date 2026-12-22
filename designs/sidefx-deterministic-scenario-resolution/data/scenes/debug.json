@@ -60,7 +60,8 @@
   "landed": [
    "r1",
    "r2"
-  ]
+  ],
+  "file": "circuits/add-item.sej.json"
  },
  "chapters": [
   {
@@ -194,6 +195,118 @@
      }
     },
     {
+     "id": "inspect-sej",
+     "serves": {
+      "scenario": "inspect-sej",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:binding"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Bound operation",
+       "value": "{issue.operation} · {issue.provider}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Follow binding",
+       "value": "{issue.source} · {workspace.focus}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Working SEJ",
+       "value": "{workspace.file} · {workspace.value}"
+      },
+      "require": {
+       "workspace.value": 65,
+       "workspace.file": "src-main-full.sej.json"
+      },
+      "source": "b32b608680dd797aab661730aafa5852d7421117deea8ebf6a944d856fe52f96"
+     }
+    },
+    {
+     "id": "assist-edit",
+     "serves": {
+      "scenario": "assist-edit",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:suggest"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Current value",
+       "value": "{workspace.value} · {issue.unit}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "IntelliSense",
+       "value": "{workspace.file} · {workspace.focus}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Suggested value",
+       "value": "{workspace.suggestion} · {workspace.suggestionSource}"
+      },
+      "require": {
+       "workspace.suggestion": 64,
+       "workspace.value": 65
+      },
+      "source": "81b0369363f3fd150078259d69d2ffbfc13393a13f61f50fd0c58c958726ddd4"
+     }
+    },
+    {
+     "id": "edit-sej",
+     "serves": {
+      "scenario": "edit-sej",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:accept:0"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Original value",
+       "value": "{issue.bad} · {issue.unit}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Validated edit",
+       "value": "{workspace.file} · {workspace.value}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Working copy",
+       "value": "{workspace.digest} · {workspace.problems} problems"
+      },
+      "require": {
+       "workspace.value": 64,
+       "workspace.dirty": true,
+       "workspace.problems": 0
+      },
+      "source": "33245e6efcde685e07f278738eab0f4a0b3111846e9c646dc6632b37c4b9a68c"
+     }
+    },
+    {
      "id": "apply-fix",
      "serves": {
       "scenario": "apply-fix",
@@ -247,7 +360,7 @@
       }
      ],
      "shows": {
-      "source": "f7b406441922d04675baa25c9fea8df4248e7b45fdf3133402ab7615b5ae06c8",
+      "source": "dad7a5500a52b84f1899bbed2187c3dcd41aafb61702fd9ab47aa2333632f79f",
       "given": {
        "glyph": "layers",
        "label": "Working revision",
@@ -315,6 +428,174 @@
        "issue.ready": true,
        "state.published.length": 1
       }
+     }
+    }
+   ]
+  },
+  {
+   "id": "stepping",
+   "title": "Step through connected files",
+   "beats": [
+    {
+     "id": "pause-file",
+     "serves": {
+      "scenario": "pause-file",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:open:circuits/save-drawing.sej.json"
+      },
+      {
+       "click": "ide:debug"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Integrated fixture",
+       "value": "{workspace.fixture} · {workspace.file}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Pause on call",
+       "value": "{workspace.focus} · {workspace.provider}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Input",
+       "value": "{workspace.input} · {workspace.depth} frame"
+      },
+      "require": {
+       "workspace.depth": 1,
+       "workspace.focus": "capture"
+      },
+      "source": "aae9cf856224a023cf83094f56908e8d570475258886221db125dce48839dc06"
+     }
+    },
+    {
+     "id": "step-into",
+     "serves": {
+      "scenario": "step-into",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:into"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Caller",
+       "value": "{workspace.caller}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Step into",
+       "value": "{workspace.file} · {workspace.depth} frames"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Active operation",
+       "value": "{workspace.focus} · {workspace.provider}"
+      },
+      "require": {
+       "workspace.file": "capture-drawing.sej.json",
+       "workspace.depth": 2,
+       "workspace.focus": "guard"
+      },
+      "source": "3d26c9dbd2c0161e9787b9ec426759b3c2e3d86077c973af435e7353cc3f917b"
+     }
+    },
+    {
+     "id": "step-over",
+     "serves": {
+      "scenario": "step-over",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:over"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Previous operation",
+       "value": "{workspace.last}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Returned value",
+       "value": "{workspace.returned}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Next operation",
+       "value": "{workspace.focus} · {workspace.file}"
+      },
+      "require": {
+       "workspace.depth": 2,
+       "workspace.focus": "collect",
+       "workspace.last": "guard"
+      },
+      "source": "2b676fa6d8c48828558e682c9090c607d0350a1afb560bb5a7dd1d1d64b4f69d"
+     }
+    },
+    {
+     "id": "step-out",
+     "serves": {
+      "scenario": "step-out",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:out"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Returning from",
+       "value": "{workspace.last}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Caller restored",
+       "value": "{workspace.file} · {workspace.depth} frame"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Response → next step",
+       "value": "{workspace.returned} → {workspace.focus}"
+      },
+      "require": {
+       "workspace.file": "save-drawing.sej.json",
+       "workspace.depth": 1,
+       "workspace.focus": "check"
+      },
+      "source": "bd0809131c3e0638a3453b253f42f809901c963ab215e95cefff391d0052f2f3"
      }
     },
     {

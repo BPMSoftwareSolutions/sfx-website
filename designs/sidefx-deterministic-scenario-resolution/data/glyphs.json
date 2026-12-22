@@ -39,5 +39,11 @@
  "debug": "finding",
  "proposal": "sparkle",
  "repair": "braces",
- "retry": "play"
+ "retry": "play",
+ "files": "file",
+ "folder": "folder",
+ "next": "chev-right",
+ "back": "arrow-up",
+ "saveFile": "save",
+ "pause": "pause"
 }

@@ -290,6 +290,29 @@
     "debug#diagnose/reproduce-issue",
     "debug#fix/retry-failure"
    ]
+  },
+  {
+   "id": "project-files",
+   "title": "Expose the repository and executable SEJ project as distinct file trees. Resolve canonical features, fixtures, provider links and original source. Supply contextual IntelliSense, working edits, diagnostics, execution by content digest and a debugger with synchronized call frames. Show the manifest before publication.",
+   "for": "sfx-platform",
+   "by": [
+    "sej-editor"
+   ],
+   "beats": [
+    "transform#ask/browse-projects",
+    "transform#ask/open-circuit-file",
+    "transform#ask/follow-file-call",
+    "verify#verify/compare-source-files",
+    "publish#publish/inspect-project-files",
+    "execute#run/run-file",
+    "debug#fix/inspect-sej",
+    "debug#fix/assist-edit",
+    "debug#fix/edit-sej",
+    "debug#stepping/pause-file",
+    "debug#stepping/step-into",
+    "debug#stepping/step-over",
+    "debug#stepping/step-out"
+   ]
   }
  ]
 }

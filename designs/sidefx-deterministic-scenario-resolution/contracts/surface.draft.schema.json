@@ -31,7 +31,8 @@
   "review",
   "verbs",
   "publish",
-  "debug"
+  "debug",
+  "workspace"
  ],
  "properties": {
   "$schema": {
@@ -839,6 +840,454 @@
      "minLength": 1
     },
     "unconfirmed": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "workspace": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "words",
+    "paths",
+    "keys",
+    "expanded",
+    "entry"
+   ],
+   "properties": {
+    "words": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "explorer",
+      "files",
+      "imported",
+      "runtime",
+      "project",
+      "manifest",
+      "open",
+      "readOnly",
+      "editable",
+      "changed",
+      "revert",
+      "save",
+      "stored",
+      "unverified",
+      "run",
+      "debug",
+      "into",
+      "over",
+      "out",
+      "resume",
+      "stop",
+      "stack",
+      "step",
+      "paused",
+      "request",
+      "returned",
+      "provider",
+      "result",
+      "fixture",
+      "match",
+      "different",
+      "suggest",
+      "accept",
+      "reference",
+      "invalid",
+      "structure",
+      "unbound",
+      "unsupported",
+      "compare",
+      "original",
+      "feature",
+      "links",
+      "caller",
+      "close",
+      "origin",
+      "help",
+      "back",
+      "draft",
+      "verified",
+      "inputs",
+      "diagnostics",
+      "working",
+      "empty",
+      "line",
+      "tab",
+      "binding",
+      "expected",
+      "scope",
+      "breakpoint",
+      "pending",
+      "more",
+      "ready",
+      "position",
+      "revision",
+      "same",
+      "why",
+      "key",
+      "output",
+      "trace",
+      "published",
+      "invalidEdit",
+      "retry",
+      "incomplete"
+     ],
+     "properties": {
+      "explorer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "files": {
+       "type": "string",
+       "minLength": 1
+      },
+      "imported": {
+       "type": "string",
+       "minLength": 1
+      },
+      "runtime": {
+       "type": "string",
+       "minLength": 1
+      },
+      "project": {
+       "type": "string",
+       "minLength": 1
+      },
+      "manifest": {
+       "type": "string",
+       "minLength": 1
+      },
+      "open": {
+       "type": "string",
+       "minLength": 1
+      },
+      "readOnly": {
+       "type": "string",
+       "minLength": 1
+      },
+      "editable": {
+       "type": "string",
+       "minLength": 1
+      },
+      "changed": {
+       "type": "string",
+       "minLength": 1
+      },
+      "revert": {
+       "type": "string",
+       "minLength": 1
+      },
+      "save": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stored": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unverified": {
+       "type": "string",
+       "minLength": 1
+      },
+      "run": {
+       "type": "string",
+       "minLength": 1
+      },
+      "debug": {
+       "type": "string",
+       "minLength": 1
+      },
+      "into": {
+       "type": "string",
+       "minLength": 1
+      },
+      "over": {
+       "type": "string",
+       "minLength": 1
+      },
+      "out": {
+       "type": "string",
+       "minLength": 1
+      },
+      "resume": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stop": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stack": {
+       "type": "string",
+       "minLength": 1
+      },
+      "step": {
+       "type": "string",
+       "minLength": 1
+      },
+      "paused": {
+       "type": "string",
+       "minLength": 1
+      },
+      "request": {
+       "type": "string",
+       "minLength": 1
+      },
+      "returned": {
+       "type": "string",
+       "minLength": 1
+      },
+      "provider": {
+       "type": "string",
+       "minLength": 1
+      },
+      "result": {
+       "type": "string",
+       "minLength": 1
+      },
+      "fixture": {
+       "type": "string",
+       "minLength": 1
+      },
+      "match": {
+       "type": "string",
+       "minLength": 1
+      },
+      "different": {
+       "type": "string",
+       "minLength": 1
+      },
+      "suggest": {
+       "type": "string",
+       "minLength": 1
+      },
+      "accept": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reference": {
+       "type": "string",
+       "minLength": 1
+      },
+      "invalid": {
+       "type": "string",
+       "minLength": 1
+      },
+      "structure": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unbound": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unsupported": {
+       "type": "string",
+       "minLength": 1
+      },
+      "compare": {
+       "type": "string",
+       "minLength": 1
+      },
+      "original": {
+       "type": "string",
+       "minLength": 1
+      },
+      "feature": {
+       "type": "string",
+       "minLength": 1
+      },
+      "links": {
+       "type": "string",
+       "minLength": 1
+      },
+      "caller": {
+       "type": "string",
+       "minLength": 1
+      },
+      "close": {
+       "type": "string",
+       "minLength": 1
+      },
+      "origin": {
+       "type": "string",
+       "minLength": 1
+      },
+      "help": {
+       "type": "string",
+       "minLength": 1
+      },
+      "back": {
+       "type": "string",
+       "minLength": 1
+      },
+      "draft": {
+       "type": "string",
+       "minLength": 1
+      },
+      "verified": {
+       "type": "string",
+       "minLength": 1
+      },
+      "inputs": {
+       "type": "string",
+       "minLength": 1
+      },
+      "diagnostics": {
+       "type": "string",
+       "minLength": 1
+      },
+      "working": {
+       "type": "string",
+       "minLength": 1
+      },
+      "empty": {
+       "type": "string",
+       "minLength": 1
+      },
+      "line": {
+       "type": "string",
+       "minLength": 1
+      },
+      "tab": {
+       "type": "string",
+       "minLength": 1
+      },
+      "binding": {
+       "type": "string",
+       "minLength": 1
+      },
+      "expected": {
+       "type": "string",
+       "minLength": 1
+      },
+      "scope": {
+       "type": "string",
+       "minLength": 1
+      },
+      "breakpoint": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pending": {
+       "type": "string",
+       "minLength": 1
+      },
+      "more": {
+       "type": "string",
+       "minLength": 1
+      },
+      "ready": {
+       "type": "string",
+       "minLength": 1
+      },
+      "position": {
+       "type": "string",
+       "minLength": 1
+      },
+      "revision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "same": {
+       "type": "string",
+       "minLength": 1
+      },
+      "why": {
+       "type": "string",
+       "minLength": 1
+      },
+      "key": {
+       "type": "string",
+       "minLength": 1
+      },
+      "output": {
+       "type": "string",
+       "minLength": 1
+      },
+      "trace": {
+       "type": "string",
+       "minLength": 1
+      },
+      "published": {
+       "type": "string",
+       "minLength": 1
+      },
+      "invalidEdit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "retry": {
+       "type": "string",
+       "minLength": 1
+      },
+      "incomplete": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "paths": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "repository",
+      "circuits",
+      "features",
+      "fixtures",
+      "bindings",
+      "manifest",
+      "sej"
+     ],
+     "properties": {
+      "repository": {
+       "type": "string",
+       "minLength": 1
+      },
+      "circuits": {
+       "type": "string",
+       "minLength": 1
+      },
+      "features": {
+       "type": "string",
+       "minLength": 1
+      },
+      "fixtures": {
+       "type": "string",
+       "minLength": 1
+      },
+      "bindings": {
+       "type": "string",
+       "minLength": 1
+      },
+      "manifest": {
+       "type": "string",
+       "minLength": 1
+      },
+      "sej": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "keys": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "expanded": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "entry": {
      "type": "string",
      "minLength": 1
     }

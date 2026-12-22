@@ -4,7 +4,7 @@ Feature: Verify the transformed circuits against the original code and computati
   I want to verify every transformed circuit with computational fixtures and trace any component back to the original code with my team
   So that we can compare the inputs, operations, providers and outcomes with the exact implementation before publishing.
 
-  Each scenario’s fixtures run through the kernel its bindings name, with every provider’s answer mocked and held to its contract. A fixture holds only by reaching the outcome it declares, and the handoff to each downstream consumer is checked too. The resolver’s own fixtures run in either declaration order. A fixture that misses is shown on its circuit, and nothing is published until it holds. Selecting a component opens the original code beside the circuit and the fixture result. Each review link identifies the source repository, immutable commit, file and line range. When several functions contribute, the team can inspect every location. A missing or changed source is identified without guessing a link.
+  Each scenario’s fixtures run through the kernel its bindings name, with every provider’s answer mocked and held to its contract. A fixture holds only by reaching the outcome it declares, and the handoff to each downstream consumer is checked too. The resolver’s own fixtures run in either declaration order. A fixture that misses is shown on its circuit, and nothing is published until it holds. Selecting a component opens the original code beside the circuit and the fixture result. Each review link identifies the source repository, immutable commit, file and line range. When several functions contribute, the team can inspect every location. A missing or changed source is identified without guessing a link. Validate the exact SEJ file contents and declared links for the working revision. Keep the imported source immutable and available for comparison. Changing an executable file invalidates the affected verification evidence.
 
   Background:
     Given the input scenario-verification-request.v1
@@ -17,18 +17,25 @@ Feature: Verify the transformed circuits against the original code and computati
       | VERIFIED   | success        | Every fixture reached the outcome it declares through its kernel, and every handoff to a downstream consumer held. |            |
       | UNVERIFIED | failure        | A fixture missed the outcome it declares: shown on its circuit, and nothing is published until it holds.           |            |
     And it calls its providers
-      | step    | provider                    | kind       | takes | spec | what it is asked for                                                                           |
-      | verify  | verify-scenario             | platform   |       |      | Run each scenario’s fixtures through its kernel to the outcome it declares.                    |
-      | observe | bound-kernel                | platform   |       |      | Run the declared behavior through the kernel selected by its binding and record its effects.   |
-      | decide  | resolve-scenario-obligation | capability |       |      | Run the rule’s own fixtures in either declaration order.                                       |
-      | inspect | ide-js                      | platform   |       |      | Keep the selected component, fixture outcome and original source in view together.             |
-      | locate  | scenarios-js                | platform   |       |      | Resolve every contributing source range and link to its file and lines at the original commit. |
+      | step    | provider                    | kind       | takes | spec | what it is asked for                                                                                                    |
+      | files   | sej-editor                  | platform   |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review. |
+      | verify  | verify-scenario             | platform   |       |      | Run each scenario’s fixtures through its kernel to the outcome it declares.                                             |
+      | observe | bound-kernel                | platform   |       |      | Run the declared behavior through the kernel selected by its binding and record its effects.                            |
+      | decide  | resolve-scenario-obligation | capability |       |      | Run the rule’s own fixtures in either declaration order.                                                                |
+      | inspect | ide-js                      | platform   |       |      | Keep the selected component, fixture outcome and original source in view together.                                      |
+      | locate  | scenarios-js                | platform   |       |      | Resolve every contributing source range and link to its file and lines at the original commit.                          |
 
   @scenario:verify @providers:verify-scenario
   Scenario: Verify the circuits
     Given the whole repository has been transformed
     When the engineer requests verification
     Then the verifier runs each fixture through its bound kernel
+
+  @scenario:compare-source-files @providers:sej-editor
+  Scenario: Compare executable steps with their origin
+    Given a transformed operation has a source binding
+    When the engineer opens its original implementation
+    Then the project editor shows the corresponding source lines beside the SEJ
 
   @scenario:check-outcomes @providers:verify-scenario
   Scenario: Check the fixture results

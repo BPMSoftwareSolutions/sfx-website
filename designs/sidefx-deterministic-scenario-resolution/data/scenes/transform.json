@@ -12,7 +12,8 @@
    "drawing.add-one-container",
    "drawing.restyle-selected-item"
   ],
-  "dock": true
+  "dock": true,
+  "file": "repository/src/main.js"
  },
  "chapters": [
   {
@@ -54,6 +55,126 @@
      }
     },
     {
+     "id": "browse-projects",
+     "serves": {
+      "scenario": "browse-projects",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:open:repository/src/index.ts"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Imported revision",
+       "value": "{project} · {revision}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Original file",
+       "value": "{workspace.file} · {workspace.lines} lines"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Transformed project",
+       "value": "{workspace.circuits} circuit files · {workspace.features} features"
+      },
+      "require": {
+       "workspace.file": "src/index.ts",
+       "workspace.readonly": true,
+       "workspace.circuits": "@chips"
+      },
+      "source": "9ea5ef382d976c7dd5a156e9d75fbb3c759472514201a8b31bb52a4e4351d6a0"
+     }
+    },
+    {
+     "id": "open-circuit-file",
+     "serves": {
+      "scenario": "open-circuit-file",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:open:circuits/save-drawing.sej.json"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Circuit sources",
+       "value": "{workspace.circuits} SEJ files"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Executable file",
+       "value": "{workspace.file}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Canonical feature",
+       "value": "{workspace.feature} · {workspace.steps} steps"
+      },
+      "require": {
+       "workspace.file": "save-drawing.sej.json",
+       "workspace.readonly": false,
+       "workspace.calls": 4
+      },
+      "source": "bdb211279325b8146a7f3437d6b81a164db2561d7d240a8a4675067586d8edd5"
+     }
+    },
+    {
+     "id": "follow-file-call",
+     "serves": {
+      "scenario": "follow-file-call",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:follow:capture"
+      }
+     ],
+     "shows": {
+      "given": {
+       "glyph": "layers",
+       "label": "Caller",
+       "value": "{workspace.caller}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Declared call",
+       "value": "{workspace.via}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Called file",
+       "value": "{workspace.file} · {workspace.steps} steps"
+      },
+      "require": {
+       "workspace.caller": "save-drawing.sej.json",
+       "workspace.file": "capture-drawing.sej.json",
+       "workspace.via": "capture"
+      },
+      "source": "bc5e43139dcba68e757a494aef6eda36954e670b21df835439a2b96428f9d081"
+     }
+    },
+    {
      "id": "read-behavior",
      "serves": {
       "scenario": "read-behavior",
@@ -72,6 +193,9 @@
        {
         "kind": "reading"
        }
+      ],
+      "press": [
+       "view:assembly"
       ]
      },
      "shows": {

@@ -169,6 +169,10 @@
       "maxLength": 80
      },
      "description": "The revisions executed."
+    },
+    "file": {
+     "type": "string",
+     "minLength": 1
     }
    }
   },

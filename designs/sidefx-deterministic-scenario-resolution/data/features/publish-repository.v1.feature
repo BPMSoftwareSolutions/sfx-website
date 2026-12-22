@@ -4,7 +4,7 @@ Feature: Publish the verified features and their circuits to cloud storage
   I want to publish the verified canonical features and their scenario circuits to cloud storage with one approval
   So that they are kept by digest, and a later revision stores only what changed.
 
-  One approval, given once by pattern, publishes every verified feature. The catalogue declares each feature through its authoring, and the features and their circuits are stored in cloud storage by digest. When a later revision moves the same code, the binding follows it, the verifier checks it again, and only the new binding is stored.
+  One approval, given once by pattern, publishes every verified feature. The catalogue declares each feature through its authoring, and the features and their circuits are stored in cloud storage by digest. When a later revision moves the same code, the binding follows it, the verifier checks it again, and only the new binding is stored. Preview the exact project that will be stored. Each canonical feature refers to its scenario circuits by identity. Store every SEJ file and its declared dependencies by digest, together with the fixture and binding references needed to reproduce the project. Preserve the import by reference. Reject stale verification and unverified edits.
 
   Background:
     Given the input publication-request.v1
@@ -17,12 +17,19 @@ Feature: Publish the verified features and their circuits to cloud storage
       | outcome   | classification | what it means                                                                                                                                                | decided by |
       | PUBLISHED | success        | Every verified feature is declared, and the features and their circuits are stored in cloud storage by digest. A later revision stores only its new binding. |            |
     And it calls its providers
-      | step    | provider                   | kind       | takes | spec | what it is asked for                                                                             |
-      | declare | declare-feature-obligation | capability |       |      | Declare each feature the engineer publishes, through the catalogue’s authoring.                  |
-      | publish | publish-project-scenarios  | capability |       |      | Persist the canonical features and their scenario circuits in cloud storage, each by its digest. |
-      | bind    | bind-feature-obligation    | capability |       |      | Follow the code a later revision moves, and bind the features to it again.                       |
-      | verify  | verify-scenario            | platform   |       |      | Verify the moved revision on the same fixtures.                                                  |
-      | keep    | retain-scenario-identity   | capability |       |      | Keep each published feature’s identity across revisions.                                         |
+      | step    | provider                   | kind       | takes | spec | what it is asked for                                                                                                    |
+      | files   | sej-editor                 | platform   |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review. |
+      | declare | declare-feature-obligation | capability |       |      | Declare each feature the engineer publishes, through the catalogue’s authoring.                                         |
+      | publish | publish-project-scenarios  | capability |       |      | Persist the canonical features and their scenario circuits in cloud storage, each by its digest.                        |
+      | bind    | bind-feature-obligation    | capability |       |      | Follow the code a later revision moves, and bind the features to it again.                                              |
+      | verify  | verify-scenario            | platform   |       |      | Verify the moved revision on the same fixtures.                                                                         |
+      | keep    | retain-scenario-identity   | capability |       |      | Keep each published feature’s identity across revisions.                                                                |
+
+  @scenario:inspect-project-files @providers:sej-editor
+  Scenario: Review the project before publication
+    Given the transformed project has passed verification
+    When the engineer opens the publication manifest
+    Then the project editor lists the feature and SEJ files with their digests
 
   @scenario:publish @providers:publish-project-scenarios
   Scenario: Approve the verified features

@@ -151,6 +151,7 @@
       { "write": "OpenAI", "say": "Open A I" },
       { "write": "API", "say": "A P I" },
       { "write": "AI", "say": "A I" },
+      { "write": "SEJ", "say": "S E J" },
       { "write": "FPA", "say": "F P A" },
       { "write": "JSON", "say": "Jason" },
       { "write": "MCP", "say": "M C P" },
