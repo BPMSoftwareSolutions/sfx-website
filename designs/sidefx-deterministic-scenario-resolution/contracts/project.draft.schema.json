@@ -574,6 +574,82 @@
      }
     }
    }
+  },
+  "repairs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "failure",
+     "baseline",
+     "candidate",
+     "obligation",
+     "operation",
+     "action",
+     "fixture",
+     "source",
+     "step",
+     "value",
+     "line",
+     "unit",
+     "reason"
+    ],
+    "properties": {
+     "failure": {
+      "type": "string",
+      "minLength": 1
+     },
+     "baseline": {
+      "type": "string",
+      "minLength": 1
+     },
+     "candidate": {
+      "type": "string",
+      "minLength": 1
+     },
+     "obligation": {
+      "type": "string",
+      "minLength": 1
+     },
+     "operation": {
+      "type": "string",
+      "minLength": 1
+     },
+     "action": {
+      "type": "string",
+      "minLength": 1
+     },
+     "fixture": {
+      "type": "string",
+      "minLength": 1
+     },
+     "source": {
+      "type": "string",
+      "minLength": 1
+     },
+     "step": {
+      "type": "string",
+      "minLength": 1
+     },
+     "value": {
+      "type": "string",
+      "minLength": 1
+     },
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "unit": {
+      "type": "string",
+      "minLength": 1
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
   }
  }
 }

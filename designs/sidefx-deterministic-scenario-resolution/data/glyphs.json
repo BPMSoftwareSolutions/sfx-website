@@ -35,5 +35,9 @@
  "verify": "shield",
  "publish": "cloud",
  "execute": "play",
- "enlarge": "zoom-in"
+ "enlarge": "zoom-in",
+ "debug": "finding",
+ "proposal": "sparkle",
+ "repair": "braces",
+ "retry": "play"
 }

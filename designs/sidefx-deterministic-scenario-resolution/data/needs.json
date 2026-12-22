@@ -111,7 +111,8 @@
     "verify#cases/review-input",
     "verify#cases/review-provider",
     "verify#cases/review-outcome",
-    "verify#cases/review-operation"
+    "verify#cases/review-operation",
+    "debug#diagnose/locate-divergence"
    ]
   },
   {
@@ -131,7 +132,7 @@
   },
   {
    "id": "verify",
-   "title": "Every fixture runs through the bound kernel. Only provider answers may be mocked. A declared failure must reach the expected outcome. A refusal to run the fixture, an unanswered call or a missed outcome fails verification.",
+   "title": "Every fixture runs through the bound kernel. Only provider answers may be mocked. A declared failure must reach the expected outcome. A refusal to run the fixture, an unanswered call or a missed outcome fails verification. Recheck repairs on the unchanged case and all affected consumers before allowing publication.",
    "for": "sfx-platform",
    "by": [
     "verify-scenario"
@@ -140,7 +141,8 @@
     "verify#verify/verify",
     "verify#verify/check-outcomes",
     "verify#cases/inspect-effect",
-    "verify#cases/verify-counterexample"
+    "verify#cases/verify-counterexample",
+    "debug#regression/verify-fix"
    ]
   },
   {
@@ -181,7 +183,10 @@
     "execute#trials/invalid-fixture",
     "execute#trials/reset-fixture",
     "execute#trials/run-integrated",
-    "execute#trials/compare-fixtures"
+    "execute#trials/compare-fixtures",
+    "debug#diagnose/locate-divergence",
+    "debug#fix/apply-fix",
+    "debug#regression/review-debugging"
    ]
   },
   {
@@ -217,12 +222,14 @@
     "execute#trials/invalid-fixture",
     "execute#trials/reset-fixture",
     "execute#trials/run-integrated",
-    "execute#trials/compare-fixtures"
+    "execute#trials/compare-fixtures",
+    "debug#diagnose/reproduce-issue",
+    "debug#fix/retry-failure"
    ]
   },
   {
    "id": "agent",
-   "title": "The engineer's agent runs Transform, Verify and Publish in the agent loop under the engineer's authorization: it reads, resolves, binds, infers and accounts for every step through the catalogue's capabilities, runs every fixture through its kernel, brings back only a choice no case can decide, and publishes nothing without the engineer's one approval, as its consumer contract says.",
+   "title": "The authorized agent transforms the code, verifies scenarios and publishes only on approval. In Debug it explains the reproduced divergence, proposes a bounded repair, identifies affected consumers and applies a reviewed change in isolation. The original evidence, published revision and expected outcomes remain intact.",
    "for": "sfx-platform",
    "by": [
     "transformation-agent"
@@ -231,7 +238,9 @@
     "transform#ask/transform",
     "transform#ask/exception",
     "verify#verify/verify",
-    "publish#moved/moved"
+    "publish#moved/moved",
+    "debug#fix/propose-fix",
+    "debug#fix/apply-fix"
    ]
   },
   {
@@ -277,7 +286,9 @@
     "execute#trials/invalid-fixture",
     "execute#trials/reset-fixture",
     "execute#trials/run-integrated",
-    "execute#trials/compare-fixtures"
+    "execute#trials/compare-fixtures",
+    "debug#diagnose/reproduce-issue",
+    "debug#fix/retry-failure"
    ]
   }
  ]

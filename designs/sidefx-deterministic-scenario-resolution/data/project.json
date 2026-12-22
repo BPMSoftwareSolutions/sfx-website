@@ -257,5 +257,22 @@
     "kind": "outside"
    }
   ]
- }
+ },
+ "repairs": [
+  {
+   "failure": "r2",
+   "baseline": "r1",
+   "candidate": "r3",
+   "obligation": "drawing.add-one-selected-item",
+   "operation": "check",
+   "action": "+ Circle",
+   "fixture": "full",
+   "source": "src-main-full",
+   "step": "operate-4",
+   "value": "expression.fields.args.items.1.fields.item",
+   "line": 60,
+   "unit": "items",
+   "reason": "The shared capacity check lets one extra item through. Restore the original limit for both consumers."
+  }
+ ]
 }

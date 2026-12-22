@@ -30,7 +30,8 @@
   "gain",
   "review",
   "verbs",
-  "publish"
+  "publish",
+  "debug"
  ],
  "properties": {
   "$schema": {
@@ -502,9 +503,13 @@
     "empty",
     "emptyLine",
     "suggest",
-    "execute"
+    "execute",
+    "debug",
+    "proposal",
+    "repair",
+    "retry"
    ],
-   "description": "The engineer’s four verbs, each pressed once while the agent does the work behind it: transform the code into canonical features and scenario circuits, verify them with computational fixtures, publish them to cloud storage, execute them through their kernels. The experience contract (data/experience-contract.json) is what they fulfil.",
+   "description": "Actions in Project code. An unexpected result can enter Debug from a check or an execution. Only verified revisions may be published.",
    "properties": {
     "transform": {
      "type": "object",
@@ -621,6 +626,106 @@
        "maxLength": 200
       }
      }
+    },
+    "debug": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "proposal": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "repair": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "retry": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
     }
    }
   },
@@ -648,6 +753,94 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 300
+    }
+   }
+  },
+  "debug": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "reported",
+    "expected",
+    "observed",
+    "before",
+    "after",
+    "source",
+    "cause",
+    "proposal",
+    "affected",
+    "retry",
+    "held",
+    "ready",
+    "blocked",
+    "separate",
+    "pending",
+    "unconfirmed"
+   ],
+   "properties": {
+    "reported": {
+     "type": "string",
+     "minLength": 1
+    },
+    "expected": {
+     "type": "string",
+     "minLength": 1
+    },
+    "observed": {
+     "type": "string",
+     "minLength": 1
+    },
+    "before": {
+     "type": "string",
+     "minLength": 1
+    },
+    "after": {
+     "type": "string",
+     "minLength": 1
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "cause": {
+     "type": "string",
+     "minLength": 1
+    },
+    "proposal": {
+     "type": "string",
+     "minLength": 1
+    },
+    "affected": {
+     "type": "string",
+     "minLength": 1
+    },
+    "retry": {
+     "type": "string",
+     "minLength": 1
+    },
+    "held": {
+     "type": "string",
+     "minLength": 1
+    },
+    "ready": {
+     "type": "string",
+     "minLength": 1
+    },
+    "blocked": {
+     "type": "string",
+     "minLength": 1
+    },
+    "separate": {
+     "type": "string",
+     "minLength": 1
+    },
+    "pending": {
+     "type": "string",
+     "minLength": 1
+    },
+    "unconfirmed": {
+     "type": "string",
+     "minLength": 1
     }
    }
   }

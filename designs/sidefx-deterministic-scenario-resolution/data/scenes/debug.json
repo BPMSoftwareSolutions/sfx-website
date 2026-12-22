@@ -1,0 +1,380 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "debug",
+ "use": "debug",
+ "title": "Debug a failing scenario and verify a fix",
+ "about": "Reproduce a capacity regression, follow the shared guard to its original source, inspect the proposed change and verify both consumers on an isolated revision. Keep the original publication intact.",
+ "start": {
+  "view": "assembly",
+  "rev": "r2",
+  "observed": [
+   "r1",
+   "r2"
+  ],
+  "resolved": [
+   "r1",
+   "r2"
+  ],
+  "inScope": [
+   "drawing.add-one-selected-item",
+   "drawing.add-one-container",
+   "drawing.restyle-selected-item",
+   "drawing.move-selected-item"
+  ],
+  "supplied": [
+   "restyle-binding"
+  ],
+  "accepted": {
+   "+ Rectangle": "drawing.add-one-selected-item",
+   "+ Circle": "drawing.add-one-selected-item",
+   "+ Triangle": "drawing.add-one-selected-item",
+   "+ Diamond": "drawing.add-one-selected-item",
+   "+ Container": "drawing.add-one-container",
+   "Paint it red": "drawing.restyle-selected-item",
+   "Move right": "drawing.move-selected-item"
+  },
+  "members": [
+   "ide.save-drawing",
+   "drawing.capture-drawing",
+   "project.read-file",
+   "project.write-file",
+   "drawing.drag-item",
+   "drawing.open-drawing",
+   "editor.start-editor"
+  ],
+  "drafted": [],
+  "inferred": {
+   "Move right": [
+    "drawing.move-selected-item",
+    "drawing.align-selected-right"
+   ]
+  },
+  "dock": true,
+  "verified": [
+   "r1"
+  ],
+  "ranFixtures": true,
+  "published": [
+   "r1"
+  ],
+  "landed": [
+   "r1",
+   "r2"
+  ]
+ },
+ "chapters": [
+  {
+   "id": "diagnose",
+   "title": "Reproduce and locate",
+   "beats": [
+    {
+     "id": "reproduce-issue",
+     "serves": {
+      "scenario": "reproduce-issue",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "debug"
+      }
+     ],
+     "shows": {
+      "source": "f668ecf104149916ed81a3dc0d729c8567c63c38d8339f10d0ff11d4cebd268a",
+      "given": {
+       "glyph": "fixture",
+       "label": "Failing fixture",
+       "value": "{issue.action} · {issue.input} {issue.unit}"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Reproduced",
+       "value": "{issue.failedRevision} · {issue.kernel}"
+      },
+      "then": {
+       "glyph": "finding",
+       "label": "Expected → observed",
+       "value": "{issue.expected} → {issue.failure} · {issue.input} → {issue.after} {issue.unit}"
+      },
+      "require": {
+       "issue.input": 64,
+       "issue.after": 65,
+       "issue.reproduced": true,
+       "issue.failure": "added",
+       "issue.expected": "at_capacity"
+      }
+     }
+    },
+    {
+     "id": "locate-divergence",
+     "serves": {
+      "scenario": "locate-divergence",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "part:operation:check"
+      }
+     ],
+     "shows": {
+      "source": "fc6bf3cb033497552e54fde3747ea962d6340d4c61da02eca4635dbdc0a47695",
+      "given": {
+       "glyph": "finding",
+       "label": "Repeated failure",
+       "value": "{issue.failure} · {issue.after} {issue.unit}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Divergent operation",
+       "value": "{issue.operation} · {issue.source}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Provider · original source",
+       "value": "{issue.provider} · {issue.path} L{issue.line} · {review.shortCommit}"
+      },
+      "require": {
+       "issue.located": true,
+       "issue.provider": "embody",
+       "review.linked": true,
+       "issue.path": "src/main.js",
+       "issue.line": 60,
+       "state.sel": "part:operation:check"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "title": "Review and apply",
+   "beats": [
+    {
+     "id": "propose-fix",
+     "serves": {
+      "scenario": "propose-fix",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "proposal"
+      }
+     ],
+     "shows": {
+      "source": "c411585eadadef8843483a33457f83cef4a48a5dbc499080e67be5064f541080",
+      "given": {
+       "glyph": "braces",
+       "label": "Changed constraint",
+       "value": "{issue.path} L{issue.line} · {issue.bad} {issue.unit}"
+      },
+      "when": {
+       "glyph": "sparkle",
+       "label": "Proposed fix",
+       "value": "{issue.bad} → {issue.good} {issue.unit}"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Affected consumers",
+       "value": "{issue.affected.length} scenarios · {issue.names}"
+      },
+      "require": {
+       "issue.proposed": true,
+       "issue.bad": 65,
+       "issue.good": 64,
+       "issue.affected.length": 2
+      }
+     }
+    },
+    {
+     "id": "apply-fix",
+     "serves": {
+      "scenario": "apply-fix",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "repair"
+      }
+     ],
+     "shows": {
+      "source": "dd523601539c86d2d3805ff5ab703bcf26e32bb21435e5e1ce8554612a6e1b40",
+      "given": {
+       "glyph": "check-circle",
+       "label": "Reviewed change",
+       "value": "{issue.bad} → {issue.good} {issue.unit}"
+      },
+      "when": {
+       "glyph": "sparkle",
+       "label": "Applied in isolation",
+       "value": "{issue.workingRevision} · {issue.workingDigest}"
+      },
+      "then": {
+       "glyph": "history",
+       "label": "Failure retained",
+       "value": "{issue.failedRevision} · {issue.failedDigest} · {issue.after} {issue.unit}"
+      },
+      "require": {
+       "issue.applied": true,
+       "state.published.length": 1,
+       "state.rev": "r3",
+       "issue.retried": false
+      }
+     }
+    },
+    {
+     "id": "retry-failure",
+     "serves": {
+      "scenario": "retry-failure",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "retry"
+      }
+     ],
+     "shows": {
+      "source": "f7b406441922d04675baa25c9fea8df4248e7b45fdf3133402ab7615b5ae06c8",
+      "given": {
+       "glyph": "layers",
+       "label": "Working revision",
+       "value": "{issue.workingRevision} · {issue.good} {issue.unit}"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Same fixture",
+       "value": "{issue.action} · {issue.input} {issue.unit} · {issue.kernel}"
+      },
+      "then": {
+       "glyph": "comparison",
+       "label": "Before → after",
+       "value": "{issue.failure} → {issue.actual} · expected {issue.expected}"
+      },
+      "require": {
+       "issue.actual": "@issue.expected",
+       "issue.retried": true,
+       "issue.repairedCount": 64,
+       "issue.originalHeld": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "regression",
+   "title": "Check for regressions",
+   "beats": [
+    {
+     "id": "verify-fix",
+     "serves": {
+      "scenario": "verify-fix",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "verify"
+      }
+     ],
+     "shows": {
+      "source": "35d3066edbd254dbcbc2b86b4beb88d9ac6cdecb072f8e10c2ce504302892045",
+      "given": {
+       "glyph": "check-circle",
+       "label": "Original case restored",
+       "value": "{issue.actual} · {issue.repairedCount} {issue.unit}"
+      },
+      "when": {
+       "glyph": "shield",
+       "label": "Affected checks",
+       "value": "{issue.affectedChecks} checks · {issue.names}"
+      },
+      "then": {
+       "glyph": "checklist",
+       "label": "Regression result",
+       "value": "{issue.passed} of {issue.total} · {issue.status}"
+      },
+      "require": {
+       "issue.checked": true,
+       "issue.passed": "@issue.total",
+       "issue.affectedChecks": 6,
+       "issue.ready": true,
+       "state.published.length": 1
+      }
+     }
+    },
+    {
+     "id": "review-debugging",
+     "serves": {
+      "scenario": "review-debugging",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ],
+     "shows": {
+      "source": "bd1de122239224da94a671cd373ccd511d9d06abc6c5dfd322c7f70444bd82d7",
+      "given": {
+       "glyph": "checklist",
+       "label": "Verified repair",
+       "value": "{issue.passed} checks · {issue.workingRevision}"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Manual work → actions",
+       "value": "{gain.before} checks → {gain.here} actions"
+      },
+      "then": {
+       "glyph": "stopwatch",
+       "label": "Work avoided",
+       "value": "{gain.proved} fixture checks · {gain.compared} comparisons"
+      },
+      "require": {
+       "state.focus": "gain",
+       "issue.ready": true,
+       "issue.passed": 24
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "rev": "r3",
+  "verified": true,
+  "fixtures": true,
+  "scenarios": [
+   "add-container",
+   "add-item",
+   "capture-drawing",
+   "drag-item",
+   "move-item",
+   "open-drawing",
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "start-editor",
+   "write-project-file"
+  ],
+  "unassigned": 0
+ }
+}

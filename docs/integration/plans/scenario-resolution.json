@@ -8,7 +8,7 @@
   "coding-agent",
   "frontend-kernel"
  ],
- "about": "In Project code, the engineer asks the SideFX agent to transform a whole repository into canonical features and executable, monotonic scenario circuits. Verify checks each outcome and its downstream consumers with computational fixtures. Publish declares the verified features through the catalogue and persists the features and circuits in cloud storage by digest. Execute runs a published circuit on the engineer’s input through its bound kernels. Each scene traces to the service’s experience contract.",
+ "about": "The agent transforms the entire repository into canonical features and monotonic circuits. Verify checks computational fixtures, downstream handoffs and source. Publish stores the verified features and circuits in cloud storage. Execute runs current inputs or editable fixtures and streams UI or terminal effects. Debug reproduces failures, traces the cause to source and verifies isolated repairs.",
  "kernels": {
   "design": "circuit-maintenance",
   "file": "data/kernels.json"
@@ -60,7 +60,8 @@
     "look",
     "uses",
     "needs",
-    "fit"
+    "fit",
+    "run-output"
    ],
    "styles": [
     "styles/sidefx-deterministic-scenario-resolution.css"
@@ -120,7 +121,8 @@
      "verify/verify",
      "publish/publish",
      "execute/execute",
-     "transform/inspect-assembly"
+     "transform/inspect-assembly",
+     "debug/reproduce-issue"
     ],
     "consumers": [
      "transformation-agent",
@@ -567,6 +569,29 @@
      "invocation-join",
      "scenarios-js"
     ]
+   },
+   "Debug a failure and verify the repair": {
+    "scenarios": [
+     "debug/reproduce-issue",
+     "debug/locate-divergence",
+     "debug/propose-fix",
+     "debug/apply-fix",
+     "debug/retry-failure",
+     "debug/verify-fix",
+     "debug/review-debugging"
+    ],
+    "consumers": [
+     "run-scenario-circuit",
+     "invocation-join",
+     "ide-js",
+     "scenarios-js",
+     "transformation-agent",
+     "verify-scenario"
+    ],
+    "contracts": [
+     "scenario-debug-request.v1",
+     "scenario-repair.v1"
+    ]
    }
   }
  },
@@ -822,6 +847,12 @@
    "file": "data/experience-contract.json",
    "list": "/service/sides/1/by",
    "form": "codes"
+  },
+  "debug-scenarios": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "count": "/features/4/feature/scenarios",
+   "form": "word"
   }
  }
 }

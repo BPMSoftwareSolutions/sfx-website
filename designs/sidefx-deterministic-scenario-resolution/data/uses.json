@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/uses.draft.schema.json",
- "about": "What an engineer does with deterministic scenario resolution, from the experience contract (data/experience-contract.json): four verbs, each played as a scene of its own on the same two views.",
+ "about": "Each engineering goal has its own scene in Project code. Debug starts when a check or execution reveals an issue.",
  "uses": [
   {
    "id": "transform",
@@ -25,6 +25,12 @@
    "title": "Execute the integrated circuit and watch the application respond",
    "intent": "Run the published circuit on project input, an editable computational fixture or the full integrated fixture set. Watch the project’s UI or terminal respond alongside each call in real time. Compare actual outcomes with the original expectations.",
    "scene": "execute"
+  },
+  {
+   "id": "debug",
+   "scene": "debug",
+   "title": "Debug a failing scenario and verify a fix",
+   "intent": "Reproduce an unexpected result, locate the first divergence in the circuit and source, inspect and apply the agent’s proposed fix in isolation, then rerun the unchanged case and all affected checks."
   }
  ]
 }

@@ -3,14 +3,14 @@
  "about": "The engineer’s experience is the first upstream contract. The .feature file owns the canonical feature and every step’s Given, When and Then. The feature below is its checked projection. The service and all downstream consumers, including the agent and its models, refer to the same scenario identities.",
  "service": {
   "id": "repository-transformation",
-  "title": "Transform, verify, publish and execute a repository’s canonical features",
+  "title": "Transform, verify, publish, execute and debug a repository’s canonical features",
   "consumer": "An engineer",
-  "goal": "My agent transforms the entire repository into canonical features and monotonic scenario circuits with little friction. I verify each handoff with computational fixtures and original code, publish to cloud storage and run through the bound kernels. I can edit fixture data or run the integrated set and watch the UI or terminal respond in real time.",
+  "goal": "My agent transforms the entire repository into canonical features and monotonic scenario circuits. With little friction I verify handoffs and original code, publish to cloud storage, edit computational fixtures and watch the integrated circuit run through its kernels in real time. I can reproduce failures, trace them to source and verify fixes.",
   "surface": "Project code, the coding agent’s IDE for a project: its Assembly and Rules views, with the agent beside them",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "Show the features, meaningful circuits, downstream consumers and fixture results. Connect each component to the original code. Let the engineer edit a working copy, run the integrated set, watch the application or terminal alongside each call and compare expected and actual effects.",
+    "says": "Show the features, meaningful circuits, downstream consumers and fixture results. Connect each component to the original code. Let the engineer edit a working copy, run the integrated set, watch the application or terminal alongside each call and compare expected and actual effects. Debug connects the first failure to the source, proposed fix and retest.",
     "by": [
      "console-layout-js",
      "ide-js",
@@ -21,7 +21,7 @@
    },
    {
     "side": "backend",
-    "says": "The agent transforms the code, accounts for every behavior and verifies the handoffs. On approval the catalogue declares the features and stores their circuits by digest. The bound kernels run the published circuit on current input or isolated fixtures and stream each result as it occurs.",
+    "says": "The agent transforms the code, accounts for every behavior and verifies the handoffs. On approval the catalogue declares the features and stores their circuits by digest. The bound kernels run the published circuit on current input or isolated fixtures and stream each result as it occurs. Reproduce and verify repairs in isolation before publication.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -1236,6 +1236,228 @@
     "outcomeContract": "repository-transformation-result.v1",
     "purpose": "Choose current project input, a computational fixture or the full fixture set for the integrated circuit. For each fixture, start with an isolated working copy of its inputs and declared provider answers. Run every reached operation through its bound kernel. Carry real results across internal calls and isolate external effects. Compare the observed result with the original expectation, including expected refusals and prevented effects. Each valid edit starts a fresh run immediately. Invalid data clears obsolete results and identifies the field. Discarding edits restores the original fixture. Trials never change verification evidence, published data or the project. Follow the application as each event happens. Animate the project’s own interface alongside the active circuit path or stream the terminal as output arrives. Keep each event tied to its case, input revision, invocation and provider. Only the latest run may update its display. Retain each case’s expected and actual outcome for inspection. A mismatch in one case must remain visible as the others run. The transformed project determines the interface. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed."
    }
+  },
+  {
+   "scene": "debug",
+   "feature": {
+    "id": "debug-scenario-circuit.v1",
+    "title": "Debug a failing scenario and verify a fix",
+    "story": {
+     "as": "an engineer",
+     "want": "to reproduce an issue, trace the first incorrect effect to its source and review a fix with my agent",
+     "soThat": "I can restore the promised behavior without breaking a downstream consumer."
+    },
+    "input": {
+     "contract": "scenario-debug-request.v1",
+     "fields": [
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The revision where the issue occurred, by digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "circuit",
+       "type": "string",
+       "says": "The affected scenario circuit, by digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "evidence",
+       "type": "string",
+       "says": "The failing fixture or invocation and its original inputs and effects.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "scenario-debug-requested",
+     "responsibility": "Reproduce the issue, locate the first divergence, review the proposed repair and check it against the original obligation and all affected consumers."
+    },
+    "outcomes": [
+     {
+      "id": "FIX_VERIFIED",
+      "classification": "success",
+      "says": "The original failure is resolved on the working revision and every affected check holds. Publication is separate."
+     },
+     {
+      "id": "ISSUE_OPEN",
+      "classification": "failure",
+      "says": "Reproduction, diagnosis, repair or regression evidence is missing or a check still fails. Keep publication blocked."
+     }
+    ],
+    "providers": [
+     {
+      "step": "reproduce",
+      "id": "run-scenario-circuit",
+      "kind": "platform",
+      "spec": null,
+      "says": "Replay the original inputs in isolation through the bound kernels."
+     },
+     {
+      "step": "compare",
+      "id": "invocation-join",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show the first difference between the promised and observed effects on the circuit."
+     },
+     {
+      "step": "inspect",
+      "id": "ide-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Keep the failing case, selected operation, proposed edit and working revision in view."
+     },
+     {
+      "step": "locate",
+      "id": "scenarios-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Trace the failing operation to the responsible provider and original source."
+     },
+     {
+      "step": "repair",
+      "id": "transformation-agent",
+      "kind": "platform",
+      "spec": null,
+      "says": "Explain the cause, propose a bounded change and apply the reviewed fix to a working revision."
+     },
+     {
+      "step": "verify",
+      "id": "verify-scenario",
+      "kind": "platform",
+      "spec": null,
+      "says": "Rerun the original case and all affected consumers before reporting a verified fix."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "reproduce-issue",
+      "title": "Reproduce an unexpected result",
+      "given": [
+       "a fixture exposed an unexpected outcome"
+      ],
+      "when": [
+       "the scenario runner repeats the original input"
+      ],
+      "then": [
+       "the run overlay shows the expected and observed effects"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "locate-divergence",
+      "title": "Locate the first incorrect effect",
+      "given": [
+       "the same failure occurred again"
+      ],
+      "when": [
+       "the engineer selects the first divergent operation in the circuit view"
+      ],
+      "then": [
+       "the scenario reader identifies its provider and original source"
+      ],
+      "providers": [
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "propose-fix",
+      "title": "Review a proposed fix",
+      "given": [
+       "a source change explains the failure"
+      ],
+      "when": [
+       "the SideFX agent proposes a fix"
+      ],
+      "then": [
+       "the engineer sees the change and which consumers it affects"
+      ],
+      "providers": [
+       "transformation-agent"
+      ]
+     },
+     {
+      "id": "apply-fix",
+      "title": "Apply the reviewed change in isolation",
+      "given": [
+       "the engineer approves the proposed change"
+      ],
+      "when": [
+       "the SideFX agent applies it"
+      ],
+      "then": [
+       "the circuit view shows a working revision and preserves the failing one"
+      ],
+      "providers": [
+       "transformation-agent",
+       "ide-js"
+      ]
+     },
+     {
+      "id": "retry-failure",
+      "title": "Repeat the original failing case",
+      "given": [
+       "a working revision contains the fix"
+      ],
+      "when": [
+       "the scenario runner repeats the unchanged fixture"
+      ],
+      "then": [
+       "the run overlay compares both results against the original expectation"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "verify-fix",
+      "title": "Check for regressions",
+      "given": [
+       "the original case now passes"
+      ],
+      "when": [
+       "the verifier reruns every affected scenario and downstream consumer"
+      ],
+      "then": [
+       "the engineer sees whether the fix is ready for publication"
+      ],
+      "providers": [
+       "verify-scenario"
+      ]
+     },
+     {
+      "id": "review-debugging",
+      "title": "Review the repair evidence",
+      "given": [
+       "a repair has been checked"
+      ],
+      "when": [
+       "the engineer opens the comparison in the circuit view"
+      ],
+      "then": [
+       "the engineer sees the checks performed and the manual work avoided"
+      ],
+      "providers": [
+       "ide-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "Start from a failed check or an unexpected execution. Keep its revision, circuit, inputs, provider responses, expected outcome and observed effects. Reproduce it in isolation before changing anything. Trace the first divergence through the responsible operation, provider, binding and original source. If the issue cannot be reproduced or localized, report the missing evidence and keep the issue open. Show the proposed change, its reason and affected consumers. Apply a reviewed fix to a separate working revision. Preserve the original expectation, failing evidence and published revision. Rerun the same fixture and affected consumers through their bound kernels. Show the before and after results. Any missed check keeps the issue open and blocks publication. A verified fix returns to the ordinary publication process."
+   }
   }
  ],
  "consumers": [
@@ -1250,10 +1472,14 @@
     "publication-request.v1",
     "project-scenarios.v1",
     "scenario-verification.v1",
-    "published-scenarios.v1"
+    "published-scenarios.v1",
+    "scenario-debug-request.v1",
+    "component-source.v1",
+    "scenario-run.v1"
    ],
    "produces": [
-    "repository-transformation-result.v1"
+    "repository-transformation-result.v1",
+    "scenario-repair.v1"
    ],
    "serves": [
     "transform",
@@ -1264,18 +1490,23 @@
     "verify",
     "check-outcomes",
     "publish",
-    "moved"
+    "moved",
+    "propose-fix",
+    "apply-fix"
    ],
    "given": [
-    "the engineer’s requests: a repository and its exact revision to transform, the transformed revision to verify, and the authorization to publish the verified one"
+    "the engineer’s requests: a repository and its exact revision to transform, the transformed revision to verify, and the authorization to publish the verified one",
+    "a reproducible failure and evidence of the first incorrect effect at a source binding"
    ],
    "when": [
-    "the engineer presses Transform, Verify or Publish, or a revision lands"
+    "the engineer presses Transform, Verify or Publish, or a revision lands",
+    "the engineer asks for a fix and reviews the proposed change"
    ],
    "then": [
     "it calls the catalogue’s capabilities in order and hands back every behavior as a verified scenario of a canonical feature",
     "only a choice no case can decide comes back to the engineer",
-    "check each proposed default against the evidence and the resolver’s independent result before drafting it"
+    "check each proposed default against the evidence and the resolver’s independent result before drafting it",
+    "show the cause, smallest supported change and affected consumers. Apply the reviewed repair only to an isolated working revision. Keep the original inputs, source, evidence and expectations."
    ],
    "never": [
     "publish or declare anything without the engineer’s approval of the pattern",
@@ -1286,7 +1517,8 @@
     "cap, sample or skip a behavior of the repository",
     "leave the engineer a step to claim, a binding to supply, a candidate to admit or a scenario to accept one by one",
     "ask the engineer or the owner what a feature file already answers",
-    "accept an inference that selects no default or supports it with no case that tells the alternatives apart"
+    "accept an inference that selects no default or supports it with no case that tells the alternatives apart",
+    "silence a failure by changing the expected behavior, bypassing a check or publishing an unverified repair"
    ],
    "proven": {
     "by": "loop",
@@ -1563,7 +1795,8 @@
    "consumes": [
     "project-scenarios.v1",
     "feature-obligation.v1",
-    "project-observations.v1"
+    "project-observations.v1",
+    "scenario-repair.v1"
    ],
    "produces": [
     "scenario-verification.v1"
@@ -1575,7 +1808,8 @@
     "inspect-effect",
     "verify-counterexample",
     "verify-savings",
-    "moved"
+    "moved",
+    "verify-fix"
    ],
    "given": [
     "a scenario circuit and its cases"
@@ -1585,11 +1819,13 @@
    ],
    "then": [
     "each fixture reaches the outcome it declares, or fails on the circuit",
-    "only a provider’s answer is mocked, never the kernel"
+    "only a provider’s answer is mocked, never the kernel",
+    "check the original failure, affected consumers and regressions on the working revision. Keep the issue open until the required checks hold."
    ],
    "never": [
     "count a refusal to run a fixture or an unanswered call as a pass",
-    "mock the kernel"
+    "mock the kernel",
+    "count an unreproduced issue, changed expectation or missing downstream check as a verified fix"
    ],
    "proven": {
     "by": "fixtures",
@@ -1715,7 +1951,9 @@
     "scenario-run-request.v1",
     "published-scenarios.v1",
     "sej-source",
-    "scenario-verification.v1"
+    "scenario-verification.v1",
+    "scenario-debug-request.v1",
+    "scenario-repair.v1"
    ],
    "produces": [
     "scenario-run.v1",
@@ -1734,7 +1972,9 @@
     "invalid-fixture",
     "reset-fixture",
     "run-integrated",
-    "compare-fixtures"
+    "compare-fixtures",
+    "reproduce-issue",
+    "retry-failure"
    ],
    "given": [
     "a published scenario circuit, by identity and digest, and the engineer’s input",
@@ -1751,7 +1991,8 @@
     "a UI run supplies the rendered application state and any returned artifact, a CLI run supplies the actual command, standard output, standard error and exit status",
     "run every case independently through all reached kernels and internal calls. Supply only declared external answers in fixture mode and isolate every external effect",
     "emit ordered application frames or terminal events and provider visits as they occur, keyed by fixture, input revision and invocation",
-    "compare the actual outcome, returned values and prevented effects with the original expectation. Keep every result, including differences, and continue the set"
+    "compare the actual outcome, returned values and prevented effects with the original expectation. Keep every result, including differences, and continue the set",
+    "reproduce failures in isolation and repeat the unchanged input on the working revision. Preserve both results and their revision digests."
    ],
    "never": [
     "substitute a controlled answer in project mode, mock an internal call or kernel in fixture mode or count a trial as verification",
@@ -1786,7 +2027,8 @@
     "review-input",
     "review-provider",
     "review-outcome",
-    "review-operation"
+    "review-operation",
+    "locate-divergence"
    ],
    "given": [
     "the scenarios document and the revision’s SEJ"
@@ -1797,7 +2039,8 @@
    "then": [
     "each bound range is checked by its content and followed where it moved",
     "every step is assigned to the operation it serves",
-    "join the selected part to its contributing source ranges and return the original repository, commit, path and exact lines for each"
+    "join the selected part to its contributing source ranges and return the original repository, commit, path and exact lines for each",
+    "trace the first differing effect to its responsible operation, provider and pinned original source. Mark local changes separately."
    ],
    "never": [
     "resolve a range by its name",
@@ -1896,7 +2139,8 @@
     "sej-source",
     "feature-spec",
     "scenario-verification.v1",
-    "component-source.v1"
+    "component-source.v1",
+    "scenario-repair.v1"
    ],
    "produces": [
     "repository-transformation-result.v1",
@@ -1923,7 +2167,10 @@
     "invalid-fixture",
     "reset-fixture",
     "run-integrated",
-    "compare-fixtures"
+    "compare-fixtures",
+    "locate-divergence",
+    "apply-fix",
+    "review-debugging"
    ],
    "given": [
     "a scenario of the document",
@@ -1938,7 +2185,8 @@
     "each part shows its SEJ and its piece of the spec",
     "display the original code with highlighted lines and a permanent link for team review, preserving the circuit, selected component and fixture result",
     "pressing any part of a circuit (an operation, a provider, an input or an outcome) shows the original lines it came from, with a review link for each file the repository holds",
-    "supply the mode, circuit digest, fixture identity and input revision with each run request. Validate edits immediately and restore the original values on reset"
+    "supply the mode, circuit digest, fixture identity and input revision with each run request. Validate edits immediately and restore the original values on reset",
+    "show the source change for review before applying it and keep the original and working revisions distinguishable"
    ],
    "never": [
     "list granular circuits beside the chip",
@@ -1984,7 +2232,9 @@
     "invalid-fixture",
     "reset-fixture",
     "run-integrated",
-    "compare-fixtures"
+    "compare-fixtures",
+    "reproduce-issue",
+    "retry-failure"
    ],
    "given": [
     "a feature’s run, executed through its kernels",
@@ -1999,7 +2249,8 @@
     "each visit is held to the call it came through",
     "the application state or terminal response remains beside its circuit as the engineer follows calls",
     "a refusal or error shows the user-visible state and preserves the reason, including any effect that did not occur",
-    "show each active provider with the corresponding change in the application or terminal in real time. Keep expected and observed results for each case and show input errors in place of stale output"
+    "show each active provider with the corresponding change in the application or terminal in real time. Keep expected and observed results for each case and show input errors in place of stale output",
+    "compare the same fixture before and after the repair and show the first divergence on the original path"
    ],
    "never": [
     "move the topology for a run",

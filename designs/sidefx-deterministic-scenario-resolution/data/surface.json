@@ -125,8 +125,8 @@
  },
  "dock": {
   "title": "Project code agent",
-  "mode": "Transform, verify, publish and execute",
-  "about": "Ask the agent to transform the repository. It accounts for every step, verifies the scenarios and brings back only decisions the evidence cannot settle. Publish the verified features and execute their circuits through the bound kernels.",
+  "mode": "Transform, verify, publish, execute and debug",
+  "about": "Ask the agent to transform the repository. It accounts for every step, verifies the scenarios and brings back only decisions the evidence cannot settle. Publish the verified features and execute their circuits through the bound kernels. Debug a failure from its circuit and verify the proposed fix.",
   "ask": "Ask the agent…",
   "send": "Send",
   "you": "You"
@@ -639,11 +639,45 @@
   "execute": {
    "label": "Execute",
    "about": "Run on project input or isolated computational fixtures. Edit a case or run the integrated set and follow the application or terminal alongside each provider."
+  },
+  "debug": {
+   "label": "Debug",
+   "about": "Reproduce the failing case in isolation and compare it with the original contract."
+  },
+  "proposal": {
+   "label": "Propose fix",
+   "about": "Show the agent’s change and every affected consumer."
+  },
+  "repair": {
+   "label": "Apply to working revision",
+   "about": "Keep the failing evidence and apply this change in isolation."
+  },
+  "retry": {
+   "label": "Rerun original fixture",
+   "about": "Test the same input against the unchanged expectation."
   }
  },
  "publish": {
   "store": "Cloud storage",
   "at": "projects/{project}/{kind}/{digest}.json",
   "same": "The meaning is unchanged from {revision}: only the new binding is stored."
+ },
+ "debug": {
+  "reported": "Reported failure",
+  "expected": "Expected",
+  "observed": "Observed",
+  "before": "Failing revision",
+  "after": "Working revision",
+  "source": "Original source",
+  "cause": "First divergence",
+  "proposal": "Proposed change",
+  "affected": "Affected consumers",
+  "retry": "Repeated fixture",
+  "held": "Checks passed",
+  "ready": "Fix verified · awaiting publication",
+  "blocked": "Issue open",
+  "separate": "Published revision unchanged",
+  "pending": "Rerun required",
+  "unconfirmed": "Evidence incomplete"
  }
 }
