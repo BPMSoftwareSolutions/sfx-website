@@ -66,7 +66,7 @@
         "properties": {
           "id": { "type": "string" },
           "step": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": "The step that calls it, by the name the estate keeps it under (a step may be named 0 or keepEvidence)." },
-          "kind": { "enum": ["capability", "model", "statement", "platform"] },
+          "kind": { "enum": ["capability", "model", "statement", "platform", "agent", "module"], "description": "What the provider is. Where a design's experience contract holds the provider's consumer contract, the kind is the consumer contract's own." },
           "says": { "type": "string", "description": "What it is asked for." },
           "takes": { "type": "array", "items": { "type": "string" }, "description": "The fields its request carries, from its own spec's input." },
           "spec": { "anyOf": [{ "type": "string" }, { "type": "null" }], "description": "The id of its own feature spec." }

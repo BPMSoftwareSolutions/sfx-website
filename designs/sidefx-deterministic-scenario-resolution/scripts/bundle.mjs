@@ -49,6 +49,8 @@ export function validator() {
   ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
   for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'consumer-contract', 'experience-contract', 'panels', 'glyphs']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
   for (const f of dir('contracts')) ajv.addSchema(mine(`contracts/${f}`));
+  // Every contract a consumer of the experience names, one file each, by its id (contracts/flow/<id>.draft.schema.json).
+  for (const f of dir('contracts/flow')) ajv.addSchema(mine(`contracts/flow/${f}`));
   return ajv;
 }
 /** @param {any} ajv @param {string} id @param {any} doc @param {string} where */

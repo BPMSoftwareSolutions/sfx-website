@@ -150,40 +150,459 @@
   },
   {
    "revision": "r2",
-   "from": "r1",
-   "simulated": "At capacity 65 a drawing of 64 has room for one more, so every add control inserts on the full case; + Circle's answer is the qualification's own.",
+   "simulated": "Observed again at revision 2 by the bound kernel, every action on every case: at capacity 65 a drawing of 64 has room for one more, so every add control inserts on the full case, and every other case answers as it did at revision 1. + Circle’s full answer is the qualification’s own.",
    "by": {
-    "+ Rectangle": {
+    "+ Circle": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Circle"
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Circle"
+     },
+     "edge": {
+      "change": "insert-one-and-select",
+      "request": "Circle"
+     }
+    },
+    "+ Container": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Container"
+     },
      "full": {
+      "change": "insert-one-and-select",
+      "request": "Container"
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Container"
+     },
+     "edge": {
+      "change": "insert-one-and-select",
+      "request": "Container"
+     }
+    },
+    "+ Diamond": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Diamond"
+     },
+     "full": {
+      "change": "insert-one-and-select",
+      "request": "Diamond"
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Diamond"
+     },
+     "edge": {
+      "change": "insert-one-and-select",
+      "request": "Diamond"
+     }
+    },
+    "+ Rectangle": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Rectangle"
+     },
+     "full": {
+      "change": "insert-one-and-select",
+      "request": "Rectangle"
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Rectangle"
+     },
+     "edge": {
       "change": "insert-one-and-select",
       "request": "Rectangle"
      }
     },
     "+ Triangle": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Triangle"
+     },
      "full": {
+      "change": "insert-one-and-select",
+      "request": "Triangle"
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Triangle"
+     },
+     "edge": {
       "change": "insert-one-and-select",
       "request": "Triangle"
      }
     },
-    "+ Diamond": {
+    "Move right": {
+     "room": {
+      "change": "other",
+      "request": null
+     },
      "full": {
-      "change": "insert-one-and-select",
-      "request": "Diamond"
+      "change": "other",
+      "request": null
+     },
+     "drag": {
+      "change": "other",
+      "request": null
+     },
+     "selected": {
+      "change": "move-selected",
+      "request": "right"
+     },
+     "edge": {
+      "change": "preserve-at-edge",
+      "request": null
      }
     },
-    "+ Container": {
+    "Paint it red": {
+     "room": {
+      "change": "other",
+      "request": null
+     },
      "full": {
-      "change": "insert-one-and-select",
-      "request": "Container"
+      "change": "other",
+      "request": null
+     },
+     "drag": {
+      "change": "other",
+      "request": null
+     },
+     "selected": {
+      "change": "fill-selected",
+      "request": "red"
+     },
+     "edge": {
+      "change": "fill-selected",
+      "request": "red"
+     }
+    },
+    "Drag an item": {
+     "drop-free": {
+      "change": "moved-by-pointer",
+      "request": null
+     },
+     "drop-group": {
+      "change": "dropped-into-group",
+      "request": null
+     }
+    },
+    "openDrawing": {
+     "open-saved": {
+      "change": "replaced-from-rows",
+      "request": null
+     }
+    },
+    "initialize": {
+     "page-load": {
+      "change": "board-ready",
+      "request": null
+     }
+    },
+    "Save drawing": {
+     "saved": {
+      "change": "saved",
+      "request": null
+     },
+     "busy": {
+      "change": "refused",
+      "request": null
+     },
+     "mismatch": {
+      "change": "unverified",
+      "request": null
+     }
+    },
+    "saveDrawing": {
+     "saved": {
+      "change": "captured",
+      "request": null
+     },
+     "busy": {
+      "change": "drag-active",
+      "request": null
+     },
+     "mismatch": {
+      "change": "captured",
+      "request": null
+     }
+    },
+    "read": {
+     "saved": {
+      "change": "read",
+      "request": null
+     },
+     "mismatch": {
+      "change": "read",
+      "request": null
+     }
+    },
+    "write": {
+     "saved": {
+      "change": "kept",
+      "request": null
+     },
+     "mismatch": {
+      "change": "kept",
+      "request": null
      }
     }
    }
   },
   {
    "revision": "r4",
-   "from": "r1",
-   "simulated": "Revision 4 moves the callbacks under new lines and changes no behavior, so every case answers as it did at revision 1.",
-   "by": {}
+   "simulated": "Observed again at revision 4 by the bound kernel, every action on every case: the callbacks moved under new lines and no behavior changed, so every case answers as it did at revision 1, recorded here under revision 4’s own digest.",
+   "by": {
+    "+ Circle": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Circle"
+     },
+     "full": {
+      "change": "preserve-and-report-capacity",
+      "request": null
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Circle"
+     },
+     "edge": {
+      "change": "insert-one-and-select",
+      "request": "Circle"
+     }
+    },
+    "+ Container": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Container"
+     },
+     "full": {
+      "change": "preserve-and-report-capacity",
+      "request": null
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Container"
+     },
+     "edge": {
+      "change": "insert-one-and-select",
+      "request": "Container"
+     }
+    },
+    "+ Diamond": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Diamond"
+     },
+     "full": {
+      "change": "preserve-and-report-capacity",
+      "request": null
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Diamond"
+     },
+     "edge": {
+      "change": "insert-one-and-select",
+      "request": "Diamond"
+     }
+    },
+    "+ Rectangle": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Rectangle"
+     },
+     "full": {
+      "change": "preserve-and-report-capacity",
+      "request": null
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Rectangle"
+     },
+     "edge": {
+      "change": "insert-one-and-select",
+      "request": "Rectangle"
+     }
+    },
+    "+ Triangle": {
+     "room": {
+      "change": "insert-one-and-select",
+      "request": "Triangle"
+     },
+     "full": {
+      "change": "preserve-and-report-capacity",
+      "request": null
+     },
+     "drag": {
+      "change": "preserve-during-gesture",
+      "request": null
+     },
+     "selected": {
+      "change": "insert-one-and-select",
+      "request": "Triangle"
+     },
+     "edge": {
+      "change": "insert-one-and-select",
+      "request": "Triangle"
+     }
+    },
+    "Move right": {
+     "room": {
+      "change": "other",
+      "request": null
+     },
+     "full": {
+      "change": "other",
+      "request": null
+     },
+     "drag": {
+      "change": "other",
+      "request": null
+     },
+     "selected": {
+      "change": "move-selected",
+      "request": "right"
+     },
+     "edge": {
+      "change": "preserve-at-edge",
+      "request": null
+     }
+    },
+    "Paint it red": {
+     "room": {
+      "change": "other",
+      "request": null
+     },
+     "full": {
+      "change": "other",
+      "request": null
+     },
+     "drag": {
+      "change": "other",
+      "request": null
+     },
+     "selected": {
+      "change": "fill-selected",
+      "request": "red"
+     },
+     "edge": {
+      "change": "fill-selected",
+      "request": "red"
+     }
+    },
+    "Drag an item": {
+     "drop-free": {
+      "change": "moved-by-pointer",
+      "request": null
+     },
+     "drop-group": {
+      "change": "dropped-into-group",
+      "request": null
+     }
+    },
+    "openDrawing": {
+     "open-saved": {
+      "change": "replaced-from-rows",
+      "request": null
+     }
+    },
+    "initialize": {
+     "page-load": {
+      "change": "board-ready",
+      "request": null
+     }
+    },
+    "Save drawing": {
+     "saved": {
+      "change": "saved",
+      "request": null
+     },
+     "busy": {
+      "change": "refused",
+      "request": null
+     },
+     "mismatch": {
+      "change": "unverified",
+      "request": null
+     }
+    },
+    "saveDrawing": {
+     "saved": {
+      "change": "captured",
+      "request": null
+     },
+     "busy": {
+      "change": "drag-active",
+      "request": null
+     },
+     "mismatch": {
+      "change": "captured",
+      "request": null
+     }
+    },
+    "read": {
+     "saved": {
+      "change": "read",
+      "request": null
+     },
+     "mismatch": {
+      "change": "read",
+      "request": null
+     }
+    },
+    "write": {
+     "saved": {
+      "change": "kept",
+      "request": null
+     },
+     "mismatch": {
+      "change": "kept",
+      "request": null
+     }
+    }
+   }
   }
  ]
 }

@@ -458,16 +458,18 @@
        "at": [
         {
          "circuit": "src-main-container",
-         "from": "raise-1",
-         "to": "completion-9"
+         "content": "sha256:88f2c6192853d3b09f39f7e4dbd0974728d8035ded64daefb8f96b19ae7f8738",
+         "steps": 9
         },
         {
-         "circuit": "src-main-full"
+         "circuit": "src-main-full",
+         "content": "sha256:c9437b111aea0ac38006b47ffcae8f8cb50257cec0b417b992ce6f0d2f3db3fc",
+         "steps": 11
         },
         {
          "circuit": "src-main-shape",
-         "from": "raise-1",
-         "to": "completion-9"
+         "content": "sha256:88f2c6192853d3b09f39f7e4dbd0974728d8035ded64daefb8f96b19ae7f8738",
+         "steps": 9
         }
        ]
       },
@@ -478,32 +480,44 @@
        "does": "Build the item and attach it to its layer.",
        "at": [
         {
-         "circuit": "src-index-each-line-20"
+         "circuit": "src-index-each-line-20",
+         "content": "sha256:fd13bec6322beff61ef58cc5f4135432756d48e7e550a7af9efa264f50cfd1db",
+         "steps": 7
         },
         {
-         "circuit": "src-index-sel"
+         "circuit": "src-index-sel",
+         "content": "sha256:f0fa82607f088f340a942cced51ae60604b52a677fbf7609c129cb6e6aa4169a",
+         "steps": 10
         },
         {
-         "circuit": "src-index-set-attrs"
+         "circuit": "src-index-set-attrs",
+         "content": "sha256:4374903bc5b18958fa4bc50a5af1bc3c8fffa4acbbaeff9556e1d240c6f86b31",
+         "steps": 11
         },
         {
          "circuit": "src-main-container",
-         "from": "take-10",
-         "to": "method-16"
+         "content": "sha256:ede3f0d9db12cc1c3bbba9dd543d686369f8e98a87c84e9114d05cd789a466df",
+         "steps": 7
         },
         {
-         "circuit": "src-main-make"
+         "circuit": "src-main-make",
+         "content": "sha256:f65b2c8d227b8d0568bdb20c5059516c4345a6d5c968e2ecae3a1d340b3cec4b",
+         "steps": 7
         },
         {
-         "circuit": "src-main-make-container"
+         "circuit": "src-main-make-container",
+         "content": "sha256:9651c254727c0aca92a903d0bb5ef914ce6c2bdbf7239af79b0b817e304b1f9a",
+         "steps": 17
         },
         {
-         "circuit": "src-main-make-shape"
+         "circuit": "src-main-make-shape",
+         "content": "sha256:59dcb8bba95b2afc837b3a3d6603e929a646276659edd3386e5de58ef334d61a",
+         "steps": 32
         },
         {
          "circuit": "src-main-shape",
-         "from": "operate-10",
-         "to": "method-17"
+         "content": "sha256:0186814b40948de7df2a125e4f30ac5c4c1ed519231e85265afa1325bcda0e2f",
+         "steps": 8
         }
        ]
       },
@@ -515,19 +529,23 @@
        "at": [
         {
          "circuit": "src-main-container",
-         "from": "take-17",
-         "to": "answer"
+         "content": "sha256:40508769aaa063c79ed1f27a7b3992eff46a125dc28585463571e6fdcb6b0f35",
+         "steps": 14
         },
         {
-         "circuit": "src-main-place"
+         "circuit": "src-main-place",
+         "content": "sha256:9c728a0ecf7570820d394be457dd24fd9407f64f049b5030ea21f8c834c0cfc1",
+         "steps": 21
         },
         {
-         "circuit": "src-main-select"
+         "circuit": "src-main-select",
+         "content": "sha256:56ed0dd15567d196aacc112edce07725b8b93a0453e4d3a1f0e204d956387a3f",
+         "steps": 20
         },
         {
          "circuit": "src-main-shape",
-         "from": "take-18",
-         "to": "answer"
+         "content": "sha256:9cb7b6df3392b19ad0a23390101205ab73deec638109f786f8d710f2ff2a9781",
+         "steps": 15
         }
        ]
       }
@@ -730,11 +748,13 @@
        "at": [
         {
          "circuit": "src-main-container",
-         "from": "raise-1",
-         "to": "completion-9"
+         "content": "sha256:88f2c6192853d3b09f39f7e4dbd0974728d8035ded64daefb8f96b19ae7f8738",
+         "steps": 9
         },
         {
-         "circuit": "src-main-full"
+         "circuit": "src-main-full",
+         "content": "sha256:c9437b111aea0ac38006b47ffcae8f8cb50257cec0b417b992ce6f0d2f3db3fc",
+         "steps": 11
         }
        ]
       },
@@ -746,23 +766,33 @@
        "at": [
         {
          "circuit": "src-main-container",
-         "from": "take-10",
-         "to": "method-16"
+         "content": "sha256:ede3f0d9db12cc1c3bbba9dd543d686369f8e98a87c84e9114d05cd789a466df",
+         "steps": 7
         },
         {
-         "circuit": "src-main-make-container"
+         "circuit": "src-main-make-container",
+         "content": "sha256:9651c254727c0aca92a903d0bb5ef914ce6c2bdbf7239af79b0b817e304b1f9a",
+         "steps": 17
         },
         {
-         "circuit": "src-main-make"
+         "circuit": "src-main-make",
+         "content": "sha256:f65b2c8d227b8d0568bdb20c5059516c4345a6d5c968e2ecae3a1d340b3cec4b",
+         "steps": 7
         },
         {
-         "circuit": "src-index-set-attrs"
+         "circuit": "src-index-set-attrs",
+         "content": "sha256:4374903bc5b18958fa4bc50a5af1bc3c8fffa4acbbaeff9556e1d240c6f86b31",
+         "steps": 11
         },
         {
-         "circuit": "src-index-each-line-20"
+         "circuit": "src-index-each-line-20",
+         "content": "sha256:fd13bec6322beff61ef58cc5f4135432756d48e7e550a7af9efa264f50cfd1db",
+         "steps": 7
         },
         {
-         "circuit": "src-index-sel"
+         "circuit": "src-index-sel",
+         "content": "sha256:f0fa82607f088f340a942cced51ae60604b52a677fbf7609c129cb6e6aa4169a",
+         "steps": 10
         }
        ]
       },
@@ -774,14 +804,18 @@
        "at": [
         {
          "circuit": "src-main-container",
-         "from": "take-17",
-         "to": "answer"
+         "content": "sha256:40508769aaa063c79ed1f27a7b3992eff46a125dc28585463571e6fdcb6b0f35",
+         "steps": 14
         },
         {
-         "circuit": "src-main-place"
+         "circuit": "src-main-place",
+         "content": "sha256:9c728a0ecf7570820d394be457dd24fd9407f64f049b5030ea21f8c834c0cfc1",
+         "steps": 21
         },
         {
-         "circuit": "src-main-select"
+         "circuit": "src-main-select",
+         "content": "sha256:56ed0dd15567d196aacc112edce07725b8b93a0453e4d3a1f0e204d956387a3f",
+         "steps": 20
         }
        ]
       }
@@ -1086,8 +1120,8 @@
        "at": [
         {
          "circuit": "src-main-nudge",
-         "from": "take-1",
-         "to": "let-16"
+         "content": "sha256:ecefed3b1c7c6665e3061afcc457d116343880469f7fd971b02b10927fa71693",
+         "steps": 16
         }
        ]
       },
@@ -1099,8 +1133,8 @@
        "at": [
         {
          "circuit": "src-main-nudge",
-         "from": "take-17",
-         "to": "when-53"
+         "content": "sha256:609f6a23d3a6c779e826b8b37b81756167ce6f19524b79ff789576fba7c5abdc",
+         "steps": 37
         }
        ]
       },
@@ -1112,11 +1146,13 @@
        "at": [
         {
          "circuit": "src-main-nudge",
-         "from": "value-54",
-         "to": "answer"
+         "content": "sha256:f63263523e534e6aa225a551741098f9a6eafb4922d6bfdf8a04f2f0aea300ea",
+         "steps": 4
         },
         {
-         "circuit": "src-index-translate"
+         "circuit": "src-index-translate",
+         "content": "sha256:1114cc11d5f22966005a77b3e48e3194f217fa93abf709964784919bbb6d2715",
+         "steps": 27
         }
        ]
       }
@@ -1288,8 +1324,8 @@
        "at": [
         {
          "circuit": "src-main-nudge",
-         "from": "take-1",
-         "to": "let-16"
+         "content": "sha256:ecefed3b1c7c6665e3061afcc457d116343880469f7fd971b02b10927fa71693",
+         "steps": 16
         }
        ]
       },
@@ -1301,8 +1337,8 @@
        "at": [
         {
          "circuit": "src-main-nudge",
-         "from": "take-17",
-         "to": "when-53"
+         "content": "sha256:609f6a23d3a6c779e826b8b37b81756167ce6f19524b79ff789576fba7c5abdc",
+         "steps": 37
         }
        ]
       },
@@ -1314,11 +1350,13 @@
        "at": [
         {
          "circuit": "src-main-nudge",
-         "from": "value-54",
-         "to": "answer"
+         "content": "sha256:f63263523e534e6aa225a551741098f9a6eafb4922d6bfdf8a04f2f0aea300ea",
+         "steps": 4
         },
         {
-         "circuit": "src-index-translate"
+         "circuit": "src-index-translate",
+         "content": "sha256:1114cc11d5f22966005a77b3e48e3194f217fa93abf709964784919bbb6d2715",
+         "steps": 27
         }
        ]
       }
@@ -1755,8 +1793,8 @@
        "at": [
         {
          "circuit": "src-main-save-drawing",
-         "from": "take-1",
-         "to": "completion-5"
+         "content": "sha256:e4dd421e3afe92fd8b5df4b48dd0a9f06a1b4ebd9e44489ce630c2404f931e2d",
+         "steps": 5
         }
        ]
       },
@@ -1768,11 +1806,13 @@
        "at": [
         {
          "circuit": "src-main-save-drawing",
-         "from": "list-6",
-         "to": "each-11"
+         "content": "sha256:d7e902ad5d79c91d2330d71a3a39e94e13be5c2083ce817476913c24f6b53a0b",
+         "steps": 6
         },
         {
-         "circuit": "src-main-each-line-192"
+         "circuit": "src-main-each-line-192",
+         "content": "sha256:ac4468765186198eefda67f6dbb54cb333e0fa6f19e21c17937956fc64c3bdb1",
+         "steps": 37
         }
        ]
       },
@@ -1784,8 +1824,8 @@
        "at": [
         {
          "circuit": "src-main-save-drawing",
-         "from": "completion-12",
-         "to": "answer"
+         "content": "sha256:6b5a04d7ba499998bb9a5c38593b1a861b83964f5ec60d311420b858c7cc9ddf",
+         "steps": 2
         }
        ]
       }
@@ -2298,7 +2338,9 @@
        "does": "Take the item under the pointer and capture the pointer.",
        "at": [
         {
-         "circuit": "src-main-start"
+         "circuit": "src-main-start",
+         "content": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+         "steps": 46
         }
        ]
       },
@@ -2309,7 +2351,9 @@
        "does": "Light the group under the pointer while it accepts the item.",
        "at": [
         {
-         "circuit": "src-main-highlight"
+         "circuit": "src-main-highlight",
+         "content": "sha256:93f7b1cf558c36ae3d1c68c43dede945a4e907a2e6fcd26624af8103f3729b64",
+         "steps": 23
         }
        ]
       },
@@ -2320,7 +2364,9 @@
        "does": "Decide whether the group under the pointer can hold the item.",
        "at": [
         {
-         "circuit": "src-main-accepts-group"
+         "circuit": "src-main-accepts-group",
+         "content": "sha256:bc120411b2fbfad4dbc7829f965e499ed0299300a14ac539fa9d2810b9c53b44",
+         "steps": 42
         }
        ]
       },
@@ -2331,7 +2377,9 @@
        "does": "Move the item with the pointer.",
        "at": [
         {
-         "circuit": "src-main-drag"
+         "circuit": "src-main-drag",
+         "content": "sha256:4e9d910ecf2b0bd2a20cde23743d14d24a164ffb73659c8adb57c7d8a67181eb",
+         "steps": 76
         }
        ]
       },
@@ -2342,7 +2390,9 @@
        "does": "Place the item where the pointer comes up, inside the group that accepts it.",
        "at": [
         {
-         "circuit": "src-main-finish"
+         "circuit": "src-main-finish",
+         "content": "sha256:4a097e7486191450e411b6cfa148462e4c64deafa4fefd540c6eb28471134b84",
+         "steps": 94
         }
        ]
       }
@@ -2489,7 +2539,9 @@
        "does": "Remove every item the page shows.",
        "at": [
         {
-         "circuit": "src-main-open-drawing"
+         "circuit": "src-main-open-drawing",
+         "content": "sha256:ec91815d5ebfcae57f4e13fb0784ced6d6add69e27066de7b774ca98f44e1b07",
+         "steps": 16
         }
        ]
       },
@@ -2500,7 +2552,9 @@
        "does": "Add each saved row as an item, in order, with its attributes.",
        "at": [
         {
-         "circuit": "src-main-each-line-212"
+         "circuit": "src-main-each-line-212",
+         "content": "sha256:937d54f2974eddc8875cfd2449648a994b2afc542005ab8b360164b1cfe13839",
+         "steps": 42
         }
        ]
       }
@@ -2647,7 +2701,9 @@
        "does": "Run the library’s module as it loads.",
        "at": [
         {
-         "circuit": "src-index-initialize"
+         "circuit": "src-index-initialize",
+         "content": "sha256:06752ec74aa482b1929b095b1edbf02313b13ec698b93b890621a2499f66ef5a",
+         "steps": 1
         }
        ]
       },
@@ -2658,7 +2714,9 @@
        "does": "Build the board and register each control and gesture.",
        "at": [
         {
-         "circuit": "src-main-initialize"
+         "circuit": "src-main-initialize",
+         "content": "sha256:9650a212edca8a5dc4331a913e21966cf5d27bdb431b3759d0f401cfeb738ee5",
+         "steps": 76
         }
        ]
       },
@@ -2669,7 +2727,9 @@
        "does": "Make each button the board offers, with its label.",
        "at": [
         {
-         "circuit": "src-main-button"
+         "circuit": "src-main-button",
+         "content": "sha256:272a7f76ec1269206b02246dbcd7ddc72f605913566c108d160f75493d4b5f66",
+         "steps": 9
         }
        ]
       }
@@ -2703,8 +2763,8 @@
       "at": [
        {
         "circuit": "src-main-on-line-229",
-        "from": "take-1",
-        "to": "record-3"
+        "content": "sha256:7416052620ea8c1b0c39f30c3c001170efb6fc9a5e0c3268f939f1ac3f76396b",
+        "steps": 3
        }
       ]
      },
@@ -2716,17 +2776,23 @@
       "at": [
        {
         "circuit": "src-main-on-line-229",
-        "from": "import-4",
-        "to": "answer"
+        "content": "sha256:7b4b80c7efd99bcccef0f7e416acdf9af6a467e51b2df384c0abfa1a0b09cb9e",
+        "steps": 3
        },
        {
-        "circuit": "src-index-set-attrs"
+        "circuit": "src-index-set-attrs",
+        "content": "sha256:4374903bc5b18958fa4bc50a5af1bc3c8fffa4acbbaeff9556e1d240c6f86b31",
+        "steps": 11
        },
        {
-        "circuit": "src-index-each-line-20"
+        "circuit": "src-index-each-line-20",
+        "content": "sha256:fd13bec6322beff61ef58cc5f4135432756d48e7e550a7af9efa264f50cfd1db",
+        "steps": 7
        },
        {
-        "circuit": "src-index-sel"
+        "circuit": "src-index-sel",
+        "content": "sha256:f0fa82607f088f340a942cced51ae60604b52a677fbf7609c129cb6e6aa4169a",
+        "steps": 10
        }
       ]
      }
@@ -2761,7 +2827,9 @@
       "does": "Run the library’s module as it loads.",
       "at": [
        {
-        "circuit": "src-index-initialize"
+        "circuit": "src-index-initialize",
+        "content": "sha256:06752ec74aa482b1929b095b1edbf02313b13ec698b93b890621a2499f66ef5a",
+        "steps": 1
        }
       ]
      },
@@ -2772,7 +2840,9 @@
       "does": "Build the board and register each control and gesture.",
       "at": [
        {
-        "circuit": "src-main-initialize"
+        "circuit": "src-main-initialize",
+        "content": "sha256:e8d6732c269459083ace0f4bba77af11112310f68b71b6338b386d2e543f6eba",
+        "steps": 76
        }
       ]
      },
@@ -2783,7 +2853,9 @@
       "does": "Make each button the board offers, with its label.",
       "at": [
        {
-        "circuit": "src-main-button"
+        "circuit": "src-main-button",
+        "content": "sha256:272a7f76ec1269206b02246dbcd7ddc72f605913566c108d160f75493d4b5f66",
+        "steps": 9
        }
       ]
      }

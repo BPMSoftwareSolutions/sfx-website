@@ -631,7 +631,7 @@
       ]
      },
      "shows": {
-      "source": "92a7df612a812bfe4612bc7791a9afa2c3ce84acfcbbe129f0a51d7fb4f4e42f",
+      "source": "2a5c158870d17d418118eed7459df7dc4aee4f9a14c301dae778d85c51d598b8",
       "given": {
        "glyph": "assembly",
        "label": "Responsibilities",
@@ -671,7 +671,7 @@
       }
      ],
      "shows": {
-      "source": "d9f017ad08d33d3a13992f4bbb53f1b25e7170aaa93b6764afe46c7edb08a38b",
+      "source": "f489a61dae0cce35673c5bb35dc028bb9faf0de02694825f38f27726e0780f18",
       "given": {
        "glyph": "check-circle",
        "label": "Features assigned",
@@ -847,6 +847,50 @@
        "state.tie": "4",
        "proposal.cases.0.observed": "move-selected",
        "kept": "@proposal.default"
+      }
+     }
+    },
+    {
+     "id": "word-scenarios",
+     "serves": {
+      "scenario": "word-scenarios",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "top"
+      },
+      {
+       "click": "worded"
+      }
+     ],
+     "shows": {
+      "source": "094deb1ef2de2f59dee8bf3f347396f6723eab576d6ebf98cd4be6bf01e16971",
+      "given": {
+       "glyph": "assembly",
+       "label": "Project code",
+       "value": "{chips} circuits · meaning {meaningOn}"
+      },
+      "when": {
+       "glyph": "pilcrow",
+       "label": "Wording",
+       "value": "{wording}"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Feature titles",
+       "value": "meaning {meaningOff}",
+       "list": "names",
+       "style": "table",
+       "columns": [
+        "Model wording",
+        "Feature title"
+       ]
+      },
+      "require": {
+       "state.worded": false,
+       "renamed": 0,
+       "meaningOff": "@meaningOn"
       }
      }
     },

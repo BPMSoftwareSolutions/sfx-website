@@ -1,7 +1,20 @@
 {
  "$schema": "../contracts/wording.draft.schema.json",
- "about": "What a model words once the resolver has settled a scenario's identity, boundaries and bindings: its label, in the project's own language. The design's simulation of that wording. With it off, every label is the declaration's title; either way, the meaning's digest is the same.",
+ "about": "What a model words once the resolver has settled a scenario’s identity, boundaries and bindings: its label, in the project’s own words. Every word of a label is a word of the project’s vocabulary (its identifiers split into words, its strings and its comments), a word of the feature it labels, or one of the plain words below. The design’s simulation of that wording. With it off, every label is the declaration’s title; either way, the meaning’s digest is the same.",
  "simulated": true,
+ "plain": [
+  "a",
+  "an",
+  "and",
+  "by",
+  "in",
+  "of",
+  "on",
+  "or",
+  "the",
+  "to",
+  "with"
+ ],
  "scenarios": {
   "drawing.add-one-selected-item": {
    "label": "Add a shape or a frame"
@@ -10,10 +23,10 @@
    "label": "Add a frame"
   },
   "drawing.restyle-selected-item": {
-   "label": "Fill the selection"
+   "label": "Fill the selected item"
   },
   "drawing.move-selected-item": {
-   "label": "Nudge the selection right"
+   "label": "Nudge the selected item right"
   }
  }
 }

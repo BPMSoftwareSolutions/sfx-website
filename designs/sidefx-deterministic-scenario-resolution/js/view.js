@@ -591,8 +591,10 @@ export function spansOf(D, s, sc, part) {
     seen.add(id);
     const { repo, commit, path } = file.origin ?? { repo: F.repo, commit: F.commit, path: file.path };
     const link = fill(F.link, { repo, commit, path, from, to });
+    // A bound range names the steps its content was found at; a whole circuit or a review span names none.
+    const found = a.content ? R.boundOf(s.rev, s.rev, a) : null;
     out.push({ operation, circuit, path: w.path, repo, commit, file: path, lines: [from, to], link, held,
-      steps: a.from || a.to ? [a.from, a.to] : null });
+      steps: found?.holds && !found.whole ? [found.first, found.last] : null });
   };
   if (refs[part]) for (const ref of refs[part]) add(ref, key);
   else if (kind === 'given' || kind === 'then') {
@@ -1289,7 +1291,7 @@ export function visualData(D, s) {
   const edge = parent && A.edges.find((/** @type {any} */ e) => e.held && e.from === parent.obligation && e.op === visit.via && e.to === visit.obligation);
   const handoff = edge && { caller: parent.sc.label, supplier: sc.label, request: edge.input, product: edge.product, outcome: visit.result, rows: visit.rows };
   const collected = capture.filter((/** @type {any} */ c) => sc?.operations.some((/** @type {any} */ op) =>
-    (!operation || operation.id === op.id) && op.at.some((/** @type {any} */ a) => a.circuit === c.source && !a.from && !a.to)));
+    (!operation || operation.id === op.id) && op.at.some((/** @type {any} */ a) => a.circuit === c.source && R.boundOf(s.rev, s.rev, a).whole)));
   const selected = s.run ? active.find((/** @type {any} */ k) => k.case === s.run) : null;
   const input = caseOf(D, s.run)?.fixture?.given ?? [];
   const pointers = input.filter((/** @type {any} */ x) => x.pointer);
@@ -1355,6 +1357,12 @@ export function visualData(D, s) {
     rowVisits: collected.map((/** @type {any} */ c, /** @type {number} */ i) => [i + 1, sc.label, c.outcome]),
     rowsReturned: collected.filter((/** @type {any} */ c) => c.outcome === 'RETURNED').length,
     kernel: sc && kernelsOf(D, sc).kernel,
+    // The wording is a label only: each chip's model wording beside its feature's own title, and the meaning's digest both ways.
+    names: doc?.scenarios.map((/** @type {any} */ x) => [D.wording.scenarios[x.obligation]?.label ?? x.label, x.label]),
+    renamed: doc?.scenarios.filter((/** @type {any} */ x) => chipName(D, s, x) !== x.label).length,
+    meaningOn: doc && short(R.document({ ...s, worded: true }).digests.semantic),
+    meaningOff: doc && short(R.document({ ...s, worded: false }).digests.semantic),
+    wording: s.worded ? D.surface.assembly.wordingOn : D.surface.assembly.wordingOff,
   };
 }
 

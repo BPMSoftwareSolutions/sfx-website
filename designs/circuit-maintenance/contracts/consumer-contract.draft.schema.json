@@ -17,7 +17,7 @@
   "given": { "$ref": "#/$defs/steps" },
   "when": { "$ref": "#/$defs/steps" },
   "then": { "$ref": "#/$defs/steps" },
-  "never": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "description": "What it may never do: the bounds of its authority, each checkable." },
+  "never": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" }, "description": "What it may never do: the bounds of its authority, each checkable." },
   "proven": {
    "type": "object",
    "additionalProperties": false,
@@ -33,6 +33,6 @@
  ],
  "$defs": {
   "contracts": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 120 } },
-  "steps": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 300 } }
+  "steps": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" }, "description": "One plain sentence each, said once: no clause repeated and none blank." }
  }
 }
