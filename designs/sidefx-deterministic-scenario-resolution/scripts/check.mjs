@@ -16,13 +16,14 @@
  *     it says so; and on what it saves the person (the way before beside this way, worked out from its runs, with the records behind it),
  *     and a scene that saves nothing fails;
  *   - every need names beats that exist, and what meets a need is named once; every use case plays in a scene;
- *   - the experience contract is upstream of every beat: each beat serves a scenario of its feature and names only obligations the design
- *     declares; every scenario of the feature and every obligation is demonstrated by a beat; the feature's story is the service's
- *     consumer; and what realizes each side of the service, and each provider of the feature, is what a need is met by;
+ *   - the experience contract is upstream of every beat: every scene has a feature file of its own, each beat serves a scenario of its
+ *     scene's feature and names only obligations the design declares; every scenario of each feature and every obligation is demonstrated
+ *     by a beat; each feature's story is the service's consumer; and what realizes each side of the service, and each provider of a feature,
+ *     is what a need is met by;
  *   - every consumer downstream of the experience holds a consumer contract, the agents and models included: each side's `by` and each
- *     provider has one, every scenario is served by one, and the flow from the feature's input to its outcome is derived from the contracts
- *     they consume and produce (every contract consumed is the input or produced, every contract produced is consumed or is the outcome,
- *     and every consumer stands on a path from the input to the outcome);
+ *     provider has one, every scenario is served by one, and the flow from the features' inputs to their outcomes is derived from the
+ *     contracts they consume and produce (every contract consumed is an input or produced, every contract produced is consumed or is an
+ *     outcome, and every consumer stands on a path from an input to an outcome);
  *   - nothing the data holds (an obligation, a scenario, a disposition, an act, a fixture, a revision, an action, a case, a change or a
  *     glyph) is written in the design's code;
  *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
@@ -35,7 +36,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
-import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
+import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, visualData, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
+import { visualFindings } from '../js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
 import { captionOf } from '../../circuit-maintenance/js/feature.js';
@@ -109,6 +111,16 @@ for (const [id, scene] of Object.entries(D.scenes)) {
     // Every element the screen draws for pressing does something when pressed: what is displayed is selectable, and pressed shows its data.
     // (The tab already open is the one press allowed to change nothing; the camera and the theme act on the page, not the state.)
     const html = shellHtml(D, s);
+    const problems = visualFindings(b, visualData(D, s));
+    ok(problems.length === 0, `${id} ${b.id}: ${problems.join(', ')}`);
+    const visual = html.split(`<section class="sr-show" data-scenario="${b.id}">`)[1]?.split('</section>')[0] ?? '';
+    const phases = [...visual.matchAll(/data-visual="(\w+)"/g)].map(m => m[1]);
+    ok(phases.join(',') === 'given,when,then', `${id} ${b.id}: missing visual evidence for a clause`);
+    for (const part of visual.split('data-visual="').slice(1)) {
+      ok(part.includes('data-fact="') && !/\b(?:undefined|null)\b|\{[\w.-]+\}/.test(part), `${id} ${b.id}: empty visual value`);
+    }
+    const effects = [...visual.matchAll(/data-effect="([^"]+)"/g)].map(m => m[1]);
+    ok(JSON.stringify(effects) === JSON.stringify(b.providers.map((/** @type {any} */ x) => x.id)), `${id} ${b.id}: the visual omits a provider`);
     for (const m of html.matchAll(/<(button|g|div|span|li)\b[^>]*?data-t="([^"]+)"[^>]*>/g)) {
       const t = m[2].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
       if (t === 'theme' || t.startsWith('cam:') || t.startsWith('input:') || /class="[^"]*\bseg-b[^"]*\bon\b/.test(m[0])) continue;
@@ -159,11 +171,15 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
 
 // ---------------------------------------------------------------- the experience contract is upstream of every beat
 {
-  const X = D.experience, F = X.feature, scenarios = new Set(F.scenarios.map((/** @type {any} */ x) => x.id)), subjects = new Set(D.obligations.obligations.map((/** @type {any} */ o) => o.id));
+  const X = D.experience, FS = /** @type {any[]} */ (X.features).map((f) => f.feature), subjects = new Set(D.obligations.obligations.map((/** @type {any} */ o) => o.id));
+  const scenarios = new Set(FS.flatMap((f) => f.scenarios.map((/** @type {any} */ x) => x.id)));
   const served = new Set(), touched = new Set();
+  ok(Object.keys(D.scenes).length === X.features.length && Object.keys(D.scenes).every((id) => X.features.some((/** @type {any} */ f) => f.scene === id)), 'every scene has a feature file of its own, and every feature file speaks for a scene');
   for (const [id, scene] of Object.entries(D.scenes)) for (const b of beatsOf(scene)) {
-    ok(scenarios.has(b.serves.scenario), `${id} ${b.id} serves ${b.serves.scenario}, which ${F.id} has no scenario for`);
-    const sc = F.scenarios.find((/** @type {any} */ x) => x.id === b.serves.scenario);
+    const F = X.features.find((/** @type {any} */ f) => f.scene === id)?.feature;
+    const sc = F?.scenarios.find((/** @type {any} */ x) => x.id === b.serves.scenario);
+    ok(!!sc, `${id} ${b.id} serves ${b.serves.scenario}, which ${F?.id ?? 'no feature of this scene'} has no scenario for`);
+    if (!sc) continue;
     const html = captionHtml(b);
     const visible = html.replace(/<[^>]+>/g, '').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
     const marked = [...html.matchAll(/data-provider="([^"]+)"/g)].map(m => m[1]);
@@ -172,12 +188,12 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
     for (const o of b.serves.subjects) ok(subjects.has(o), `${id} ${b.id} touches ${o}, which no obligation declares`);
     served.add(b.serves.scenario); b.serves.subjects.forEach((/** @type {string} */ o) => touched.add(o));
   }
-  for (const x of scenarios) ok(served.has(x), `no beat demonstrates ${F.id}'s scenario ${x}`);
+  for (const F of FS) for (const x of F.scenarios) ok(served.has(x.id), `no beat demonstrates ${F.id}'s scenario ${x.id}`);
   for (const o of subjects) ok(touched.has(o), `no beat touches the obligation ${o}`);
-  ok(F.story.as.toLowerCase() === X.service.consumer.toLowerCase(), `${F.id}'s story is for ${F.story.as}, and the service is for ${X.service.consumer}`);
+  for (const F of FS) ok(F.story.as.toLowerCase() === X.service.consumer.toLowerCase(), `${F.id}'s story is for ${F.story.as}, and the service is for ${X.service.consumer}`);
   const met = new Set(D.needs.flatMap((/** @type {any} */ x) => x.by));
   for (const side of X.service.sides) for (const b of side.by) ok(met.has(b), `the service's ${side.side} is realized by ${b}, which no need is met by`);
-  for (const pr of F.providers) ok(met.has(pr.id), `${F.id} consumes ${pr.id}, which no need is met by`);
+  for (const F of FS) for (const pr of F.providers) ok(met.has(pr.id), `${F.id} consumes ${pr.id}, which no need is met by`);
 }
 ok(Object.keys(D.scenes).every((id) => D.uses.some((/** @type {any} */ u) => u.scene === id)), 'every scene plays a use case');
 
@@ -198,27 +214,29 @@ for (const rec of D.inference.inferences) {
 
 // ---------------------------------------------------------------- every consumer downstream holds a consumer contract
 {
-  const X = D.experience, F = X.feature, cs = /** @type {any[]} */ (X.consumers), ids = new Set(cs.map((c) => c.id)), scen = new Set(F.scenarios.map((/** @type {any} */ x) => x.id));
+  const X = D.experience, FS = /** @type {any[]} */ (X.features).map((f) => f.feature), cs = /** @type {any[]} */ (X.consumers), ids = new Set(cs.map((c) => c.id));
+  const scen = new Map(FS.flatMap((F) => F.scenarios.map((/** @type {any} */ x) => [x.id, F.id])));
   ok(ids.size === cs.length, 'every consumer contract is named once');
   for (const side of X.service.sides) for (const b of side.by) ok(cs.some((c) => c.id === b && c.side === side.side), `${b} realizes the service's ${side.side} and holds no consumer contract there`);
   for (const c of cs) ok(X.service.sides.some((/** @type {any} */ x) => x.side === c.side && x.by.includes(c.id)), `${c.id} holds a consumer contract, and no side of the service is realized by it`);
-  for (const pr of F.providers) ok(ids.has(pr.id), `${F.id} consumes ${pr.id}, which holds no consumer contract`);
+  for (const F of FS) for (const pr of F.providers) ok(ids.has(pr.id), `${F.id} consumes ${pr.id}, which holds no consumer contract`);
   ok(cs.some((c) => c.kind === 'agent'), 'the agents involved hold consumer contracts');
-  for (const c of cs) for (const x of c.serves) ok(scen.has(x), `${c.id} serves ${x}, which ${F.id} has no scenario for`);
-  for (const x of scen) ok(cs.some((c) => c.serves.includes(x)), `no consumer serves ${F.id}'s scenario ${x}`);
-  const IN = F.input.contract, OUT = F.outcomeContract, made = new Set(cs.flatMap((c) => c.produces)), read = new Set(cs.flatMap((c) => c.consumes));
-  for (const c of cs) for (const k of c.consumes) ok(k === IN || made.has(k), `${c.id} consumes ${k}, which no consumer produces and isn't the experience's input`);
-  for (const c of cs) for (const k of c.produces) ok(k === OUT || read.has(k), `${c.id} produces ${k}, which no consumer consumes and isn't the experience's outcome`);
-  ok(read.has(IN), `no consumer reads the experience's input ${IN}`);
-  ok(cs.some((c) => c.side === 'micro-frontend' && c.produces.includes(OUT)), `the experience's outcome ${OUT} reaches no one through the micro frontend`);
-  // Every consumer stands on a path from the input to the outcome: reached from the input, and reaching the outcome.
-  const walk = (/** @type {string} */ start, /** @type {'consumes' | 'produces'} */ inn, /** @type {'consumes' | 'produces'} */ out) => {
-    const have = new Set([start]), on = new Set();
+  for (const c of cs) for (const x of c.serves) ok(scen.has(x), `${c.id} serves ${x}, which no feature has a scenario for`);
+  for (const [x, F] of scen) ok(cs.some((c) => c.serves.includes(x)), `no consumer serves ${F}'s scenario ${x}`);
+  // Each feature has its own input and outcome: the flow runs from every feature's input to every feature's outcome.
+  const IN = new Set(FS.map((F) => F.input.contract)), OUT = new Set(FS.map((F) => F.outcomeContract)), made = new Set(cs.flatMap((c) => c.produces)), read = new Set(cs.flatMap((c) => c.consumes));
+  for (const c of cs) for (const k of c.consumes) ok(IN.has(k) || made.has(k), `${c.id} consumes ${k}, which no consumer produces and isn't a feature's input`);
+  for (const c of cs) for (const k of c.produces) ok(OUT.has(k) || read.has(k), `${c.id} produces ${k}, which no consumer consumes and isn't a feature's outcome`);
+  for (const F of FS) ok(read.has(F.input.contract), `no consumer reads ${F.id}'s input ${F.input.contract}`);
+  for (const F of FS) ok(cs.some((c) => c.side === 'micro-frontend' && c.produces.includes(F.outcomeContract)), `${F.id}'s outcome ${F.outcomeContract} reaches no one through the micro frontend`);
+  // Every consumer stands on a path from an input to an outcome: reached from an input, and reaching an outcome.
+  const walk = (/** @type {Set<string>} */ start, /** @type {'consumes' | 'produces'} */ inn, /** @type {'consumes' | 'produces'} */ out) => {
+    const have = new Set(start), on = new Set();
     for (let grew = true; grew;) { grew = false; for (const c of cs) if (!on.has(c.id) && c[inn].some((/** @type {string} */ k) => have.has(k))) { on.add(c.id); c[out].forEach((/** @type {string} */ k) => have.add(k)); grew = true; } }
     return on;
   };
   const down = walk(IN, 'consumes', 'produces'), up = walk(OUT, 'produces', 'consumes');
-  for (const c of cs) ok(down.has(c.id) && up.has(c.id), `${c.id} stands on no path from ${IN} to ${OUT}`);
+  for (const c of cs) ok(down.has(c.id) && up.has(c.id), `${c.id} stands on no path from a feature's input to an outcome`);
 }
 
 // ---------------------------------------------------------------- nothing the data holds is written in code
@@ -233,7 +251,7 @@ for (const rec of D.inference.inferences) {
     ...Object.keys(D.surface.changes), ...kinds,
   ]);
   /** @type {string[]} */ const found = [];
-  for (const f of ['js/view.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
+  for (const f of ['js/view.js', 'js/visual.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
     fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n').forEach((l, i) => {
       if (/^\s*(\/\/|\*)/.test(l)) return;
       for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"/g)) { const v = m[1] ?? m[2]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }

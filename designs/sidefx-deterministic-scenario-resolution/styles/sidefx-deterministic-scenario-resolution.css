@@ -24,6 +24,10 @@ body { overflow: hidden; }
 .sr-series { display: grid; font-size: 12px; margin-top: 7px; line-height: 1.35; }
 .sr-series.sr-table > div { display: flex; align-items: baseline; gap: 6px; justify-content: space-between; border-top: 1px solid var(--line); padding: 3px 0; }
 .sr-series.sr-table > div > span:not(:first-child) { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.sr-series.sr-columns { display: table; width: 100%; border-collapse: collapse; }
+.sr-series.sr-columns > div { display: table-row; }
+.sr-series.sr-columns > div > * { display: table-cell; padding: 4px 3px 4px 0; font-size: 12px; }
+.sr-series.sr-columns > div > span:last-child { color: var(--green); font-weight: 650; }
 .sr-series.sr-tags, .sr-series.sr-chain { display: flex; flex-wrap: wrap; gap: 4px; }
 .sr-series.sr-tags div, .sr-series.sr-chain span { background: var(--bg2); padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; }
 .sr-series.sr-chain div { display: flex; align-items: center; gap: 4px; }
@@ -102,6 +106,7 @@ body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 
 /* The assembly's lens: its height its splitter's, its drawing (the assembly, a chip open or its mechanic circuits) taking what is left. */
 .lens.sr-asml { flex: 0 0 var(--sr-asm, 720px); overflow: hidden; }
+.sr-stage .sr-asml, .sr-stage .sr-rulesl { max-height: max(510px, calc(100% - 84px)); }
 .lens.sr-rulesl { flex: 0 0 var(--sr-rules, 720px); overflow: hidden; }
 .sr-asml .sr-canvas, .sr-rulesl .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 160px; }
 .sr-obs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 4px 8px; }

@@ -551,6 +551,15 @@
        "maximum": 274
       }
      }
+    },
+    "columns": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "minItems": 2
     }
    },
    "dependentRequired": {
@@ -558,6 +567,9 @@
      "style"
     ],
     "style": [
+     "list"
+    ],
+    "columns": [
      "list"
     ]
    }

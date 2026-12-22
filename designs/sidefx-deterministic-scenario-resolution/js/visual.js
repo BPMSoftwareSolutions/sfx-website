@@ -45,8 +45,11 @@ export function visualHtml(b, data, esc) {
     if (item.list) {
       const rows = read(item.list);
       if (!Array.isArray(rows) || !rows.length) throw new Error(`${b.id}: empty ${item.list}`);
-      graphic = `<div class="sr-series sr-${item.style}" data-fact="${esc(item.list)}">` + rows.map(row =>
-        '<div>' + (Array.isArray(row) ? row : [row]).map(v => `<span>${esc(v)}</span>`).join('') + '</div>').join('') + '</div>';
+      const columns = item.columns;
+      if (columns && rows.some(row => row.length !== columns.length)) throw new Error(`${b.id}: incomplete columns in ${item.list}`);
+      const header = columns ? '<div>' + columns.map((/** @type {string} */ c) => `<b>${esc(c)}</b>`).join('') + '</div>' : '';
+      graphic = `<div class="sr-series sr-${item.style}${columns ? ' sr-columns' : ''}" data-fact="${esc(item.list)}">` + header + rows.map(row =>
+        '<div>' + (Array.isArray(row) ? row : [row]).map(v => { if (v == null || v === '') throw new Error(`${b.id}: empty cell in ${item.list}`); return `<span>${esc(v)}</span>`; }).join('') + '</div>').join('') + '</div>';
     }
     if (item.meter) {
       const [n, total] = item.meter.map(read);

@@ -41,740 +41,973 @@
   ],
   "boundaries": "One logical service. Its micro frontend and backend realize two sides of this contract; where they deploy is not settled by it, and a boundary between them needs a reason of its own."
  },
- "feature": {
-  "id": "transform-repository.v1",
-  "title": "Transform, verify, publish and execute a repository’s canonical features",
-  "story": {
-   "as": "an engineer",
-   "want": "my AI agent to transform an entire repository of code into canonical features and monotonic scenario circuits, verify them with computational fixtures, publish them to cloud storage and execute them through the kernels",
-   "soThat": "the whole repository is understood, proven and kept, with very little friction, and I never see unresolved steps or meaningless circuits."
-  },
-  "input": {
-   "contract": "repository-transformation-request.v1",
-   "fields": [
-    {
-     "name": "repository",
-     "type": "string",
-     "says": "The repository to transform.",
-     "schema": {
-      "type": "string"
-     }
+ "features": [
+  {
+   "scene": "transform",
+   "feature": {
+    "id": "transform-repository.v1",
+    "title": "Transform a repository into canonical features and monotonic scenario circuits",
+    "story": {
+     "as": "an engineer",
+     "want": "my AI agent to transform an entire repository of code into canonical features and monotonic scenario circuits",
+     "soThat": "every behavior and every step of the code is accounted for, with very little friction, and I never see unresolved steps or meaningless circuits."
     },
-    {
-     "name": "revision",
-     "type": "string",
-     "says": "The exact revision, by its digest.",
-     "schema": {
-      "type": "string"
-     }
+    "input": {
+     "contract": "repository-transformation-request.v1",
+     "fields": [
+      {
+       "name": "repository",
+       "type": "string",
+       "says": "The repository to transform.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The exact revision, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
     },
-    {
-     "name": "authorization",
-     "type": "string",
-     "says": "The engineer’s approval to publish, given once by pattern.",
-     "schema": {
-      "type": "string"
+    "event": {
+     "id": "repository-transformation-requested",
+     "responsibility": "Transform every behavior of the repository into scenarios of canonical features, and account for every step of its code."
+    },
+    "outcomes": [
+     {
+      "id": "TRANSFORMED",
+      "classification": "success",
+      "says": "Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for."
+     },
+     {
+      "id": "EXCEPTION",
+      "classification": null,
+      "says": "Only what no case can decide comes back: a choice, once, with the evidence on both sides."
      }
-    }
-   ]
+    ],
+    "providers": [
+     {
+      "step": "read",
+      "id": "read-code-into-circuit",
+      "kind": "capability",
+      "spec": null,
+      "says": "Read the code into SEJ by rule: every circuit, step and public behavior."
+     },
+     {
+      "step": "observe",
+      "id": "node-page",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run each public behavior on the page kernel and record what it does."
+     },
+     {
+      "step": "decompose",
+      "id": "propose-project-scenarios",
+      "kind": "capability",
+      "spec": null,
+      "says": "Write the scenarios document from the rule’s answers, every step accounted for, and send what no declaration explains to inference."
+     },
+     {
+      "step": "infer",
+      "id": "inference-model",
+      "kind": "model",
+      "spec": null,
+      "says": "Propose the alternatives for a behavior no declaration explains, select a default and justify it case by case."
+     },
+     {
+      "step": "decide",
+      "id": "resolve-scenario-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Decide by rule which declared or inferred feature each behavior serves."
+     },
+     {
+      "step": "word",
+      "id": "wording-model",
+      "kind": "model",
+      "spec": null,
+      "says": "Name each scenario and step for the work it does."
+     },
+     {
+      "step": "bind",
+      "id": "bind-feature-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Bind each feature’s operations to the code that carries them out."
+     },
+     {
+      "step": "keep",
+      "id": "retain-scenario-identity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Keep the engineer’s choice while the evidence behind it holds."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "transform",
+      "title": "Transform the repository",
+      "given": [
+       "the engineer has selected a repository revision"
+      ],
+      "when": [
+       "the engineer asks for a transformation"
+      ],
+      "then": [
+       "the SideFX agent starts with the entire repository"
+      ],
+      "providers": [
+       "transformation-agent"
+      ]
+     },
+     {
+      "id": "read-behavior",
+      "title": "Find public behavior",
+      "given": [
+       "the selected revision is ready"
+      ],
+      "when": [
+       "the code reader finds each public behavior"
+      ],
+      "then": [
+       "the page kernel records what it does"
+      ],
+      "providers": [
+       "read-code-into-circuit",
+       "node-page"
+      ]
+     },
+     {
+      "id": "decompose",
+      "title": "Separate responsibilities",
+      "given": [
+       "several behaviors share a function"
+      ],
+      "when": [
+       "scenario discovery separates the responsibilities"
+      ],
+      "then": [
+       "each circuit runs forward to one outcome"
+      ],
+      "providers": [
+       "propose-project-scenarios"
+      ]
+     },
+     {
+      "id": "infer",
+      "title": "Explain a new behavior",
+      "given": [
+       "no feature explains a behavior"
+      ],
+      "when": [
+       "the inference model proposes alternatives and justifies a default"
+      ],
+      "then": [
+       "the resolver confirms the choice against every case"
+      ],
+      "providers": [
+       "inference-model",
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "exception",
+      "title": "Identify the one choice",
+      "given": [
+       "two features fit the same behavior"
+      ],
+      "when": [
+       "the resolver finds no case that distinguishes them"
+      ],
+      "then": [
+       "the SideFX agent asks the engineer to decide"
+      ],
+      "providers": [
+       "resolve-scenario-obligation",
+       "transformation-agent"
+      ]
+     },
+     {
+      "id": "compare-container",
+      "title": "Compare the alternatives",
+      "given": [
+       "the Container button fits two features"
+      ],
+      "when": [
+       "the resolver compares the evidence"
+      ],
+      "then": [
+       "adding an item and making a group both fit"
+      ],
+      "providers": [
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "choose-container",
+      "title": "Keep the decision",
+      "given": [
+       "the evidence supports either choice"
+      ],
+      "when": [
+       "the engineer chooses to make a group"
+      ],
+      "then": [
+       "the identity service keeps that choice while the evidence holds"
+      ],
+      "providers": [
+       "retain-scenario-identity"
+      ]
+     },
+     {
+      "id": "account-for-steps",
+      "title": "Account for every step",
+      "given": [
+       "each responsibility has a name"
+      ],
+      "when": [
+       "the binding service connects operations to code"
+      ],
+      "then": [
+       "every step belongs to a feature"
+      ],
+      "providers": [
+       "bind-feature-obligation"
+      ]
+     },
+     {
+      "id": "inspect-assembly",
+      "title": "Follow the connections",
+      "given": [
+       "every behavior has a feature"
+      ],
+      "when": [
+       "the engineer opens the assembly"
+      ],
+      "then": [
+       "each call connects a provider to its consumer"
+      ],
+      "providers": [
+       "console-layout-js"
+      ]
+     },
+     {
+      "id": "inspect-drag",
+      "title": "Trace a drag across functions",
+      "given": [
+       "a drag spans five functions"
+      ],
+      "when": [
+       "the engineer opens the circuit view"
+      ],
+      "then": [
+       "one feature connects all five functions"
+      ],
+      "providers": [
+       "ide-js"
+      ]
+     },
+     {
+      "id": "inspect-move",
+      "title": "Explain Move right",
+      "given": [
+       "the agent has proposed two explanations"
+      ],
+      "when": [
+       "the resolver tests the recommended nudge against alignment"
+      ],
+      "then": [
+       "only a single step fits the evidence"
+      ],
+      "providers": [
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "distinguish-move",
+      "title": "Distinguish a nudge from alignment",
+      "given": [
+       "the item has room on its right"
+      ],
+      "when": [
+       "the resolver checks the observed move"
+      ],
+      "then": [
+       "the item stops one step closer to the edge"
+      ],
+      "providers": [
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "transform-savings",
+      "title": "Review the transformation",
+      "given": [
+       "every step now serves a feature"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the assembly shows how many decisions the agent handled"
+      ],
+      "providers": [
+       "console-layout-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "The SideFX agent reads the code by rule, finds every public behavior and observes it, and separates the responsibilities it finds into scenarios of canonical features. A behavior no declaration explains goes to inference, which must propose alternatives and justify a default the resolver confirms. Each scenario runs forward from its input through its providers to one declared outcome, and every step is accounted for by the feature it serves. Only a choice no case can decide comes back to the engineer, once."
+   }
   },
-  "event": {
-   "id": "repository-transformation-requested",
-   "responsibility": "Transform every behavior of the repository into scenarios of canonical features, verify each through its kernel on its fixtures, publish them on the engineer’s approval, and execute them through their kernels."
+  {
+   "scene": "verify",
+   "feature": {
+    "id": "verify-repository.v1",
+    "title": "Verify the transformed circuits with computational fixtures",
+    "story": {
+     "as": "an engineer",
+     "want": "every transformed scenario circuit verified with computational fixtures, from its input through its providers to its outcome and the consumers downstream",
+     "soThat": "I know each circuit does what its feature says before anything is published."
+    },
+    "input": {
+     "contract": "scenario-verification-request.v1",
+     "fields": [
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The transformed revision, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "scenarios",
+       "type": "string",
+       "says": "The scenarios document to verify, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "scenario-verification-requested",
+     "responsibility": "Run each scenario’s fixtures through its kernel to the outcome it declares and to the consumers of that outcome."
+    },
+    "outcomes": [
+     {
+      "id": "VERIFIED",
+      "classification": "success",
+      "says": "Every fixture reached the outcome it declares through its kernel, and every handoff to a downstream consumer held."
+     },
+     {
+      "id": "UNVERIFIED",
+      "classification": "failure",
+      "says": "A fixture missed the outcome it declares: shown on its circuit, and nothing is published until it holds."
+     }
+    ],
+    "providers": [
+     {
+      "step": "verify",
+      "id": "verify-scenario",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run each scenario’s fixtures through its kernel to the outcome it declares."
+     },
+     {
+      "step": "observe",
+      "id": "node-page",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run each fixture on the page kernel and record what it does."
+     },
+     {
+      "step": "decide",
+      "id": "resolve-scenario-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Run the rule’s own fixtures in either declaration order."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "verify",
+      "title": "Verify the circuits",
+      "given": [
+       "the whole repository has been transformed"
+      ],
+      "when": [
+       "the engineer requests verification"
+      ],
+      "then": [
+       "the verifier runs each fixture through its bound kernel"
+      ],
+      "providers": [
+       "verify-scenario"
+      ]
+     },
+     {
+      "id": "check-outcomes",
+      "title": "Check the fixture results",
+      "given": [
+       "all fixtures have finished running"
+      ],
+      "when": [
+       "the verifier checks the results"
+      ],
+      "then": [
+       "only cases that reached their declared outcome pass"
+      ],
+      "providers": [
+       "verify-scenario"
+      ]
+     },
+     {
+      "id": "verify-drag",
+      "title": "Inspect the drag fixtures",
+      "given": [
+       "the drag feature has several cases"
+      ],
+      "when": [
+       "the verifier runs them through the page kernel"
+      ],
+      "then": [
+       "each result appears on the drag circuit"
+      ],
+      "providers": [
+       "verify-scenario",
+       "node-page"
+      ]
+     },
+     {
+      "id": "drop-in-group",
+      "title": "Drop an item into a group",
+      "given": [
+       "an item is being dragged"
+      ],
+      "when": [
+       "the page provider drops it on a group"
+      ],
+      "then": [
+       "the item ends up inside that group"
+      ],
+      "providers": [
+       "embody"
+      ]
+     },
+     {
+      "id": "verify-mismatch",
+      "title": "Reject a mismatched readback",
+      "given": [
+       "the file store acknowledged the write"
+      ],
+      "when": [
+       "the file reader returns different bytes"
+      ],
+      "then": [
+       "Save’s comparison reports an unverified file"
+      ],
+      "providers": [
+       "read-project-file",
+       "harness"
+      ]
+     },
+     {
+      "id": "rules",
+      "title": "Check declaration order",
+      "given": [
+       "one candidate still lacks evidence"
+      ],
+      "when": [
+       "the resolver reverses the declaration order"
+      ],
+      "then": [
+       "the missing evidence still prevents a unique match"
+      ],
+      "providers": [
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "verify-savings",
+      "title": "Review the verification",
+      "given": [
+       "the agent has run the fixtures"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the verifier’s recorded checks show the manual work avoided"
+      ],
+      "providers": [
+       "verify-scenario"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "Each scenario’s fixtures run through the kernel its bindings name, with every provider’s answer mocked and held to its contract. A fixture holds only by reaching the outcome it declares, and the handoff to each downstream consumer is checked too. The resolver’s own fixtures run in either declaration order. A fixture that misses is shown on its circuit, and nothing is published until it holds."
+   }
   },
-  "outcomes": [
-   {
-    "id": "PUBLISHED",
-    "classification": "success",
-    "says": "Every behavior of the revision is a verified scenario of a canonical feature, every step is accounted for, the features and their circuits are stored in cloud storage by digest, and each circuit executes through its kernels."
-   },
-   {
-    "id": "EXCEPTION",
-    "classification": null,
-    "says": "Only what no case can decide comes back: a choice, once, with the evidence on both sides."
-   },
-   {
-    "id": "UNVERIFIED",
-    "classification": "failure",
-    "says": "A fixture misses the outcome it declares: shown on its circuit, and nothing is published until it holds."
+  {
+   "scene": "publish",
+   "feature": {
+    "id": "publish-repository.v1",
+    "title": "Publish the verified features and their circuits to cloud storage",
+    "story": {
+     "as": "an engineer",
+     "want": "to publish the verified canonical features and their scenario circuits to cloud storage with one approval",
+     "soThat": "they are kept by digest, and a later revision stores only what changed."
+    },
+    "input": {
+     "contract": "publication-request.v1",
+     "fields": [
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The verified revision, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "verification",
+       "type": "string",
+       "says": "The verification that held, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "authorization",
+       "type": "string",
+       "says": "The engineer’s approval to publish, given once by pattern.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "publication-requested",
+     "responsibility": "Declare each verified feature through the catalogue’s authoring, and store the features and their circuits in cloud storage by digest."
+    },
+    "outcomes": [
+     {
+      "id": "PUBLISHED",
+      "classification": "success",
+      "says": "Every verified feature is declared, and the features and their circuits are stored in cloud storage by digest. A later revision stores only its new binding."
+     }
+    ],
+    "providers": [
+     {
+      "step": "declare",
+      "id": "declare-feature-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Declare each feature the engineer publishes, through the catalogue’s authoring."
+     },
+     {
+      "step": "publish",
+      "id": "publish-project-scenarios",
+      "kind": "capability",
+      "spec": null,
+      "says": "Persist the canonical features and their scenario circuits in cloud storage, each by its digest."
+     },
+     {
+      "step": "bind",
+      "id": "bind-feature-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Follow the code a later revision moves, and bind the features to it again."
+     },
+     {
+      "step": "verify",
+      "id": "verify-scenario",
+      "kind": "platform",
+      "spec": null,
+      "says": "Verify the moved revision on the same fixtures."
+     },
+     {
+      "step": "keep",
+      "id": "retain-scenario-identity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Keep each published feature’s identity across revisions."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "publish",
+      "title": "Approve the verified features",
+      "given": [
+       "every required fixture has passed"
+      ],
+      "when": [
+       "the engineer approves the pattern once"
+      ],
+      "then": [
+       "the publisher includes every verified feature"
+      ],
+      "providers": [
+       "publish-project-scenarios"
+      ]
+     },
+     {
+      "id": "persist-features",
+      "title": "Store the features and circuits",
+      "given": [
+       "the engineer has approved publication"
+      ],
+      "when": [
+       "the catalogue declares the features"
+      ],
+      "then": [
+       "the publisher stores them and their circuits in cloud storage by digest"
+      ],
+      "providers": [
+       "declare-feature-obligation",
+       "publish-project-scenarios"
+      ]
+     },
+     {
+      "id": "inspect-publication",
+      "title": "Find a stored circuit",
+      "given": [
+       "the revision has been published"
+      ],
+      "when": [
+       "the engineer opens the publisher’s record"
+      ],
+      "then": [
+       "each circuit shows its digest and storage location"
+      ],
+      "providers": [
+       "publish-project-scenarios"
+      ]
+     },
+     {
+      "id": "inspect-spec",
+      "title": "Read the declared feature",
+      "given": [
+       "an inferred drag feature is now declared"
+      ],
+      "when": [
+       "the engineer opens its catalogue entry"
+      ],
+      "then": [
+       "the specification shows the drag scenario in Gherkin"
+      ],
+      "providers": [
+       "declare-feature-obligation"
+      ]
+     },
+     {
+      "id": "moved",
+      "title": "Follow a change of location",
+      "given": [
+       "a new revision moves the same code"
+      ],
+      "when": [
+       "the binding service follows the code"
+      ],
+      "then": [
+       "the verifier checks the new revision again"
+      ],
+      "providers": [
+       "bind-feature-obligation",
+       "verify-scenario"
+      ]
+     },
+     {
+      "id": "compare-bindings",
+      "title": "Compare the two revisions",
+      "given": [
+       "the same code has moved"
+      ],
+      "when": [
+       "the scenario reader compares the digests"
+      ],
+      "then": [
+       "only the binding digest has changed"
+      ],
+      "providers": [
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "follow-apply",
+      "title": "Find the steps behind Apply",
+      "given": [
+       "the steps behind Apply have moved"
+      ],
+      "when": [
+       "the engineer opens that operation"
+      ],
+      "then": [
+       "the scenario reader locates those steps in their new location"
+      ],
+      "providers": [
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "publish-binding",
+      "title": "Reuse the stored circuits",
+      "given": [
+       "all verified circuits remain unchanged"
+      ],
+      "when": [
+       "the engineer publishes the new revision"
+      ],
+      "then": [
+       "the publisher stores only the new binding"
+      ],
+      "providers": [
+       "publish-project-scenarios"
+      ]
+     },
+     {
+      "id": "publish-savings",
+      "title": "Review the publication",
+      "given": [
+       "the new binding has been published"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the publisher’s record shows how much work the agent handled"
+      ],
+      "providers": [
+       "publish-project-scenarios"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "One approval, given once by pattern, publishes every verified feature. The catalogue declares each feature through its authoring, and the features and their circuits are stored in cloud storage by digest. When a later revision moves the same code, the binding follows it, the verifier checks it again, and only the new binding is stored."
    }
-  ],
-  "providers": [
-   {
-    "step": "read",
-    "id": "read-code-into-circuit",
-    "kind": "capability",
-    "spec": null,
-    "says": "Read the code into SEJ by rule: every circuit, step and public behavior."
-   },
-   {
-    "step": "decompose",
-    "id": "propose-project-scenarios",
-    "kind": "capability",
-    "spec": null,
-    "says": "Write the scenarios document from the rule’s answers, every step accounted for, and send what no declaration explains to inference."
-   },
-   {
-    "step": "decide",
-    "id": "resolve-scenario-obligation",
-    "kind": "capability",
-    "spec": null,
-    "says": "Decide by rule which declared or inferred feature each behavior serves."
-   },
-   {
-    "step": "verify",
-    "id": "verify-scenario",
-    "kind": "platform",
-    "spec": null,
-    "says": "Run each scenario’s fixtures through its kernel to the outcome it declares."
-   },
-   {
-    "step": "declare",
-    "id": "declare-feature-obligation",
-    "kind": "capability",
-    "spec": null,
-    "says": "Declare each feature the engineer publishes, through the catalogue’s authoring."
-   },
-   {
-    "step": "publish",
-    "id": "publish-project-scenarios",
-    "kind": "capability",
-    "spec": null,
-    "says": "Persist the canonical features and their scenario circuits in cloud storage, each by its digest."
-   },
-   {
-    "step": "execute",
-    "id": "run-scenario-circuit",
-    "kind": "platform",
-    "spec": null,
-    "says": "Run a published scenario circuit through the kernel each provider’s binding names, and keep every visit."
+  },
+  {
+   "scene": "execute",
+   "feature": {
+    "id": "execute-scenario-circuit.v1",
+    "title": "Execute a published scenario circuit through its kernels",
+    "story": {
+     "as": "an engineer",
+     "want": "to execute a published scenario circuit on my own input through its kernels",
+     "soThat": "I see the actual outcome and effects of that run, never an earlier replay standing in for it."
+    },
+    "input": {
+     "contract": "scenario-run-request.v1",
+     "fields": [
+      {
+       "name": "circuit",
+       "type": "string",
+       "says": "The published circuit, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "input",
+       "type": "object",
+       "says": "The input the engineer supplies, held to the circuit’s input contract.",
+       "schema": {
+        "type": "object"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "scenario-run-requested",
+     "responsibility": "Run the published circuit on the engineer’s input through the kernel each provider’s binding names, and keep every visit."
+    },
+    "outcomes": [
+     {
+      "id": "EXECUTED",
+      "classification": "success",
+      "says": "The circuit ran on the engineer’s input through the kernels its bindings name and reached one of its declared outcomes, with every visit kept."
+     },
+     {
+      "id": "UNEXECUTED",
+      "classification": "failure",
+      "says": "No kernel a binding names could run a provider: nothing runs, and nothing stands in for the run."
+     }
+    ],
+    "providers": [
+     {
+      "step": "execute",
+      "id": "run-scenario-circuit",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run a published scenario circuit through the kernel each provider’s binding names, and keep every visit."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "execute",
+      "title": "Execute Save",
+      "given": [
+       "the drawing is ready to save"
+      ],
+      "when": [
+       "the engineer executes Save"
+      ],
+      "then": [
+       "the scenario runner invokes the published circuit on the current drawing"
+      ],
+      "providers": [
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "execute-providers",
+      "title": "Trace the two kernels",
+      "given": [
+       "Save needs the current drawing"
+      ],
+      "when": [
+       "Capture returns the drawing from the page kernel"
+      ],
+      "then": [
+       "the file reader and file writer run on Node"
+      ],
+      "providers": [
+       "capture-drawing",
+       "read-project-file",
+       "write-project-file"
+      ]
+     },
+     {
+      "id": "flow",
+      "title": "Follow the readback",
+      "given": [
+       "Save has written the drawing"
+      ],
+      "when": [
+       "the file reader returns the stored bytes"
+      ],
+      "then": [
+       "Save’s comparison confirms that they match the original"
+      ],
+      "providers": [
+       "read-project-file",
+       "harness"
+      ]
+     },
+     {
+      "id": "inspect-save",
+      "title": "Inspect both reads",
+      "given": [
+       "the drawing has been saved"
+      ],
+      "when": [
+       "the engineer opens the Save circuit"
+      ],
+      "then": [
+       "the file reader runs before and after the file writer"
+      ],
+      "providers": [
+       "read-project-file",
+       "write-project-file"
+      ]
+     },
+     {
+      "id": "inspect-capture",
+      "title": "Inspect the captured rows",
+      "given": [
+       "the drawing contains several items"
+      ],
+      "when": [
+       "the engineer follows the call to Capture"
+      ],
+      "then": [
+       "the result shows the drawing’s rows in order"
+      ],
+      "providers": [
+       "capture-drawing"
+      ]
+     },
+     {
+      "id": "trace-collect",
+      "title": "Find the steps that ran",
+      "given": [
+       "Capture needs the drawing’s rows"
+      ],
+      "when": [
+       "the page provider collects the rows"
+      ],
+      "then": [
+       "the steps it ran light up in the project code"
+      ],
+      "providers": [
+       "embody"
+      ]
+     },
+     {
+      "id": "inspect-kernel",
+      "title": "Identify the kernel",
+      "given": [
+       "the page kernel ran a step in Collect"
+      ],
+      "when": [
+       "the engineer inspects its expression"
+      ],
+      "then": [
+       "the page provider appears beside the kernel that ran it"
+      ],
+      "providers": [
+       "embody"
+      ]
+     },
+     {
+      "id": "execute-during-drag",
+      "title": "Refuse a save during a drag",
+      "given": [
+       "a drag is still active"
+      ],
+      "when": [
+       "the engineer executes Save"
+      ],
+      "then": [
+       "Capture declines before any file operation runs"
+      ],
+      "providers": [
+       "capture-drawing"
+      ]
+     },
+     {
+      "id": "saved",
+      "title": "Review the execution",
+      "given": [
+       "the run has recorded each call"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the run overlay shows how many visits the engineer avoided tracing"
+      ],
+      "providers": [
+       "invocation-join"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "The engineer selects a published circuit, supplies its input and executes it. The SEJ runs through the kernel each provider’s binding names, every visit is kept, and the results reach the consumers of the outcome. A case that must fail ends at the failure outcome the circuit declares."
    }
-  ],
-  "scenarios": [
-   {
-    "id": "transform",
-    "title": "Transform the repository",
-    "given": [
-     "the engineer has selected a repository revision"
-    ],
-    "when": [
-     "the engineer asks for a transformation"
-    ],
-    "then": [
-     "the SideFX agent starts with the entire repository"
-    ],
-    "providers": [
-     "transformation-agent"
-    ]
-   },
-   {
-    "id": "read-behavior",
-    "title": "Find public behavior",
-    "given": [
-     "the selected revision is ready"
-    ],
-    "when": [
-     "the code reader finds each public behavior"
-    ],
-    "then": [
-     "the page kernel records what it does"
-    ],
-    "providers": [
-     "read-code-into-circuit",
-     "node-page"
-    ]
-   },
-   {
-    "id": "decompose",
-    "title": "Separate responsibilities",
-    "given": [
-     "several behaviors share a function"
-    ],
-    "when": [
-     "scenario discovery separates the responsibilities"
-    ],
-    "then": [
-     "each circuit runs forward to one outcome"
-    ],
-    "providers": [
-     "propose-project-scenarios"
-    ]
-   },
-   {
-    "id": "infer",
-    "title": "Explain a new behavior",
-    "given": [
-     "no feature explains a behavior"
-    ],
-    "when": [
-     "the inference model proposes alternatives and justifies a default"
-    ],
-    "then": [
-     "the resolver confirms the choice against every case"
-    ],
-    "providers": [
-     "inference-model",
-     "resolve-scenario-obligation"
-    ]
-   },
-   {
-    "id": "exception",
-    "title": "Identify the one choice",
-    "given": [
-     "two features fit the same behavior"
-    ],
-    "when": [
-     "the resolver finds no case that distinguishes them"
-    ],
-    "then": [
-     "the SideFX agent asks the engineer to decide"
-    ],
-    "providers": [
-     "resolve-scenario-obligation",
-     "transformation-agent"
-    ]
-   },
-   {
-    "id": "compare-container",
-    "title": "Compare the alternatives",
-    "given": [
-     "the Container button fits two features"
-    ],
-    "when": [
-     "the resolver compares the evidence"
-    ],
-    "then": [
-     "adding an item and making a group both fit"
-    ],
-    "providers": [
-     "resolve-scenario-obligation"
-    ]
-   },
-   {
-    "id": "choose-container",
-    "title": "Keep the decision",
-    "given": [
-     "the evidence supports either choice"
-    ],
-    "when": [
-     "the engineer chooses to make a group"
-    ],
-    "then": [
-     "the identity service keeps that choice while the evidence holds"
-    ],
-    "providers": [
-     "retain-scenario-identity"
-    ]
-   },
-   {
-    "id": "account-for-steps",
-    "title": "Account for every step",
-    "given": [
-     "each responsibility has a name"
-    ],
-    "when": [
-     "the binding service connects operations to code"
-    ],
-    "then": [
-     "every step belongs to a feature"
-    ],
-    "providers": [
-     "bind-feature-obligation"
-    ]
-   },
-   {
-    "id": "inspect-assembly",
-    "title": "Follow the connections",
-    "given": [
-     "every behavior has a feature"
-    ],
-    "when": [
-     "the engineer opens the assembly"
-    ],
-    "then": [
-     "each call connects a provider to its consumer"
-    ],
-    "providers": [
-     "console-layout-js"
-    ]
-   },
-   {
-    "id": "inspect-drag",
-    "title": "Trace a drag across functions",
-    "given": [
-     "a drag spans five functions"
-    ],
-    "when": [
-     "the engineer opens the circuit view"
-    ],
-    "then": [
-     "one feature connects all five functions"
-    ],
-    "providers": [
-     "ide-js"
-    ]
-   },
-   {
-    "id": "inspect-move",
-    "title": "Explain Move right",
-    "given": [
-     "the agent has proposed two explanations"
-    ],
-    "when": [
-     "the resolver tests the recommended nudge against alignment"
-    ],
-    "then": [
-     "only a single step fits the evidence"
-    ],
-    "providers": [
-     "resolve-scenario-obligation"
-    ]
-   },
-   {
-    "id": "distinguish-move",
-    "title": "Distinguish a nudge from alignment",
-    "given": [
-     "the item has room on its right"
-    ],
-    "when": [
-     "the resolver checks the observed move"
-    ],
-    "then": [
-     "the item stops one step closer to the edge"
-    ],
-    "providers": [
-     "resolve-scenario-obligation"
-    ]
-   },
-   {
-    "id": "transform-savings",
-    "title": "Review the transformation",
-    "given": [
-     "every step now serves a feature"
-    ],
-    "when": [
-     "the engineer opens the comparison"
-    ],
-    "then": [
-     "the assembly shows how many decisions the agent handled"
-    ],
-    "providers": [
-     "console-layout-js"
-    ]
-   },
-   {
-    "id": "verify",
-    "title": "Verify the circuits",
-    "given": [
-     "the whole repository has been transformed"
-    ],
-    "when": [
-     "the engineer requests verification"
-    ],
-    "then": [
-     "the verifier runs each fixture through its bound kernel"
-    ],
-    "providers": [
-     "verify-scenario"
-    ]
-   },
-   {
-    "id": "check-outcomes",
-    "title": "Check the fixture results",
-    "given": [
-     "all fixtures have finished running"
-    ],
-    "when": [
-     "the verifier checks the results"
-    ],
-    "then": [
-     "only cases that reached their declared outcome pass"
-    ],
-    "providers": [
-     "verify-scenario"
-    ]
-   },
-   {
-    "id": "verify-drag",
-    "title": "Inspect the drag fixtures",
-    "given": [
-     "the drag feature has several cases"
-    ],
-    "when": [
-     "the verifier runs them through the page kernel"
-    ],
-    "then": [
-     "each result appears on the drag circuit"
-    ],
-    "providers": [
-     "verify-scenario",
-     "node-page"
-    ]
-   },
-   {
-    "id": "drop-in-group",
-    "title": "Drop an item into a group",
-    "given": [
-     "an item is being dragged"
-    ],
-    "when": [
-     "the page provider drops it on a group"
-    ],
-    "then": [
-     "the item ends up inside that group"
-    ],
-    "providers": [
-     "embody"
-    ]
-   },
-   {
-    "id": "verify-mismatch",
-    "title": "Reject a mismatched readback",
-    "given": [
-     "the file store acknowledged the write"
-    ],
-    "when": [
-     "the file reader returns different bytes"
-    ],
-    "then": [
-     "Save’s comparison reports an unverified file"
-    ],
-    "providers": [
-     "read-project-file",
-     "harness"
-    ]
-   },
-   {
-    "id": "rules",
-    "title": "Check declaration order",
-    "given": [
-     "one candidate still lacks evidence"
-    ],
-    "when": [
-     "the resolver reverses the declaration order"
-    ],
-    "then": [
-     "the missing evidence still prevents a unique match"
-    ],
-    "providers": [
-     "resolve-scenario-obligation"
-    ]
-   },
-   {
-    "id": "verify-savings",
-    "title": "Review the verification",
-    "given": [
-     "the agent has run the fixtures"
-    ],
-    "when": [
-     "the engineer opens the comparison"
-    ],
-    "then": [
-     "the verifier’s recorded checks show the manual work avoided"
-    ],
-    "providers": [
-     "verify-scenario"
-    ]
-   },
-   {
-    "id": "publish",
-    "title": "Approve the verified features",
-    "given": [
-     "every required fixture has passed"
-    ],
-    "when": [
-     "the engineer approves the pattern once"
-    ],
-    "then": [
-     "the publisher includes every verified feature"
-    ],
-    "providers": [
-     "publish-project-scenarios"
-    ]
-   },
-   {
-    "id": "persist-features",
-    "title": "Store the features and circuits",
-    "given": [
-     "the engineer has approved publication"
-    ],
-    "when": [
-     "the catalogue declares the features"
-    ],
-    "then": [
-     "the publisher stores them and their circuits in cloud storage by digest"
-    ],
-    "providers": [
-     "declare-feature-obligation",
-     "publish-project-scenarios"
-    ]
-   },
-   {
-    "id": "inspect-publication",
-    "title": "Find a stored circuit",
-    "given": [
-     "the revision has been published"
-    ],
-    "when": [
-     "the engineer opens the publisher’s record"
-    ],
-    "then": [
-     "each circuit shows its digest and storage location"
-    ],
-    "providers": [
-     "publish-project-scenarios"
-    ]
-   },
-   {
-    "id": "inspect-spec",
-    "title": "Read the declared feature",
-    "given": [
-     "an inferred drag feature is now declared"
-    ],
-    "when": [
-     "the engineer opens its catalogue entry"
-    ],
-    "then": [
-     "the specification shows the drag scenario in Gherkin"
-    ],
-    "providers": [
-     "declare-feature-obligation"
-    ]
-   },
-   {
-    "id": "moved",
-    "title": "Follow a change of location",
-    "given": [
-     "a new revision moves the same code"
-    ],
-    "when": [
-     "the binding service follows the code"
-    ],
-    "then": [
-     "the verifier checks the new revision again"
-    ],
-    "providers": [
-     "bind-feature-obligation",
-     "verify-scenario"
-    ]
-   },
-   {
-    "id": "compare-bindings",
-    "title": "Compare the two revisions",
-    "given": [
-     "the same code has moved"
-    ],
-    "when": [
-     "the scenario reader compares the digests"
-    ],
-    "then": [
-     "only the binding digest has changed"
-    ],
-    "providers": [
-     "scenarios-js"
-    ]
-   },
-   {
-    "id": "follow-apply",
-    "title": "Find the steps behind Apply",
-    "given": [
-     "the steps behind Apply have moved"
-    ],
-    "when": [
-     "the engineer opens that operation"
-    ],
-    "then": [
-     "the scenario reader locates those steps in their new location"
-    ],
-    "providers": [
-     "scenarios-js"
-    ]
-   },
-   {
-    "id": "publish-binding",
-    "title": "Reuse the stored circuits",
-    "given": [
-     "all verified circuits remain unchanged"
-    ],
-    "when": [
-     "the engineer publishes the new revision"
-    ],
-    "then": [
-     "the publisher stores only the new binding"
-    ],
-    "providers": [
-     "publish-project-scenarios"
-    ]
-   },
-   {
-    "id": "publish-savings",
-    "title": "Review the publication",
-    "given": [
-     "the new binding has been published"
-    ],
-    "when": [
-     "the engineer opens the comparison"
-    ],
-    "then": [
-     "the publisher’s record shows how much work the agent handled"
-    ],
-    "providers": [
-     "publish-project-scenarios"
-    ]
-   },
-   {
-    "id": "execute",
-    "title": "Execute Save",
-    "given": [
-     "the drawing is ready to save"
-    ],
-    "when": [
-     "the engineer executes Save"
-    ],
-    "then": [
-     "the scenario runner invokes the published circuit on the current drawing"
-    ],
-    "providers": [
-     "run-scenario-circuit"
-    ]
-   },
-   {
-    "id": "execute-providers",
-    "title": "Trace the two kernels",
-    "given": [
-     "Save needs the current drawing"
-    ],
-    "when": [
-     "Capture returns the drawing from the page kernel"
-    ],
-    "then": [
-     "the file reader and file writer run on Node"
-    ],
-    "providers": [
-     "capture-drawing",
-     "read-project-file",
-     "write-project-file"
-    ]
-   },
-   {
-    "id": "flow",
-    "title": "Follow the readback",
-    "given": [
-     "Save has written the drawing"
-    ],
-    "when": [
-     "the file reader returns the stored bytes"
-    ],
-    "then": [
-     "Save’s comparison confirms that they match the original"
-    ],
-    "providers": [
-     "read-project-file",
-     "harness"
-    ]
-   },
-   {
-    "id": "inspect-save",
-    "title": "Inspect both reads",
-    "given": [
-     "the drawing has been saved"
-    ],
-    "when": [
-     "the engineer opens the Save circuit"
-    ],
-    "then": [
-     "the file reader runs before and after the file writer"
-    ],
-    "providers": [
-     "read-project-file",
-     "write-project-file"
-    ]
-   },
-   {
-    "id": "inspect-capture",
-    "title": "Inspect the captured rows",
-    "given": [
-     "the drawing contains several items"
-    ],
-    "when": [
-     "the engineer follows the call to Capture"
-    ],
-    "then": [
-     "the result shows the drawing’s rows in order"
-    ],
-    "providers": [
-     "capture-drawing"
-    ]
-   },
-   {
-    "id": "trace-collect",
-    "title": "Find the steps that ran",
-    "given": [
-     "Capture needs the drawing’s rows"
-    ],
-    "when": [
-     "the page provider collects the rows"
-    ],
-    "then": [
-     "the steps it ran light up in the project code"
-    ],
-    "providers": [
-     "embody"
-    ]
-   },
-   {
-    "id": "inspect-kernel",
-    "title": "Identify the kernel",
-    "given": [
-     "the page kernel ran a step in Collect"
-    ],
-    "when": [
-     "the engineer inspects its expression"
-    ],
-    "then": [
-     "the page provider appears beside the kernel that ran it"
-    ],
-    "providers": [
-     "embody"
-    ]
-   },
-   {
-    "id": "execute-during-drag",
-    "title": "Refuse a save during a drag",
-    "given": [
-     "a drag is still active"
-    ],
-    "when": [
-     "the engineer executes Save"
-    ],
-    "then": [
-     "Capture declines before any file operation runs"
-    ],
-    "providers": [
-     "capture-drawing"
-    ]
-   },
-   {
-    "id": "saved",
-    "title": "Review the execution",
-    "given": [
-     "the run has recorded each call"
-    ],
-    "when": [
-     "the engineer opens the comparison"
-    ],
-    "then": [
-     "the run overlay shows how many visits the engineer avoided tracing"
-    ],
-    "providers": [
-     "invocation-join"
-    ]
-   }
-  ],
-  "levels": [],
-  "outcomeContract": "repository-transformation-result.v1",
-  "purpose": "The SideFX agent accounts for every behavior and code step. Each scenario runs forward from its input through its providers to one declared outcome. Computational fixtures verify the results and the handoffs to downstream consumers. One approval publishes the canonical features and their circuits to cloud storage. Each execution runs the published circuit on a new input through the kernels named by its bindings."
- },
+  }
+ ],
  "consumers": [
   {
    "id": "transformation-agent",
@@ -783,6 +1016,8 @@
    "side": "backend",
    "consumes": [
     "repository-transformation-request.v1",
+    "scenario-verification-request.v1",
+    "publication-request.v1",
     "project-scenarios.v1",
     "scenario-verification.v1",
     "published-scenarios.v1"
@@ -802,7 +1037,7 @@
     "moved"
    ],
    "given": [
-    "the engineer’s request: a repository, its exact revision and the engineer’s authorization"
+    "the engineer’s requests: a repository and its exact revision to transform, the transformed revision to verify, and the authorization to publish the verified one"
    ],
    "when": [
     "the engineer presses Transform, Verify or Publish, or a revision lands"
@@ -1243,6 +1478,7 @@
    "kind": "platform",
    "side": "backend",
    "consumes": [
+    "scenario-run-request.v1",
     "published-scenarios.v1",
     "sej-source"
    ],

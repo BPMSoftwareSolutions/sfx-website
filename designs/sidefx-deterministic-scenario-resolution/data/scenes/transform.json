@@ -122,6 +122,10 @@
        {
         "kind": "assembly"
        }
+      ],
+      "press": [
+       "chip:drawing.add-one-selected-item",
+       "run:room"
       ]
      },
      "shows": {
@@ -147,7 +151,9 @@
       },
       "require": {
        "shared.src-main-make.length": 6,
-       "pathSteps.length": 5
+       "pathSteps.length": 5,
+       "state.chip": "drawing.add-one-selected-item",
+       "runCase": "room"
       }
      }
     },
@@ -176,6 +182,9 @@
        {
         "kind": "inferred"
        }
+      ],
+      "press": [
+       "trigger:Move right"
       ]
      },
      "shows": {
@@ -187,20 +196,27 @@
       },
       "when": {
        "glyph": "derive",
-       "label": "Case · nudge · align · observed",
+       "label": "Nudge vs alignment",
        "value": "{proposal.action}",
        "list": "comparisons",
-       "style": "table"
+       "style": "table",
+       "columns": [
+        "Case",
+        "Nudge",
+        "Align",
+        "Observed"
+       ]
       },
       "then": {
        "glyph": "check-circle",
        "label": "Default confirmed",
-       "value": "{recommended} · {trial}"
+       "value": "{recommended} · {comparisons.length} cases checked"
       },
       "require": {
        "kept": "@proposal.default",
        "trial": "PROPOSED",
-       "comparisons.length": "@proposal.cases.length"
+       "comparisons.length": "@proposal.cases.length",
+       "state.chip": "@proposal.default"
       }
      }
     },
@@ -371,6 +387,9 @@
        {
         "kind": "coverage"
        }
+      ],
+      "press": [
+       "part:operation:position"
       ]
      },
      "shows": {
@@ -383,7 +402,7 @@
       "when": {
        "glyph": "link",
        "label": "Operations → source",
-       "value": "{bindings.length} bound ranges"
+       "value": "{bindings.length} ranges · {state.op} → {boundSource}"
       },
       "then": {
        "glyph": "route",
@@ -397,7 +416,8 @@
       "require": {
        "claimed": "@steps",
        "unassigned": 0,
-       "open": 0
+       "open": 0,
+       "state.op": "position"
       }
      }
     },
@@ -506,10 +526,16 @@
       },
       "when": {
        "glyph": "derive",
-       "label": "Case · nudge · align · observed",
+       "label": "Nudge vs alignment",
        "value": "{proposal.action}",
        "list": "comparisons",
-       "style": "table"
+       "style": "table",
+       "columns": [
+        "Case",
+        "Nudge",
+        "Align",
+        "Observed"
+       ]
       },
       "then": {
        "glyph": "check-circle",
@@ -556,10 +582,16 @@
       },
       "when": {
        "glyph": "derive",
-       "label": "Case · nudge · align · observed",
+       "label": "Nudge vs alignment",
        "value": "{proposal.action}",
        "list": "comparisons",
-       "style": "table"
+       "style": "table",
+       "columns": [
+        "Case",
+        "Nudge",
+        "Align",
+        "Observed"
+       ]
       },
       "then": {
        "glyph": "move",

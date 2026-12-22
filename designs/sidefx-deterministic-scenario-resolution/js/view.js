@@ -130,6 +130,7 @@ export function begin(D, s, k) {
   let x = { ...s, at: k + 1, showing: false };
   if (b?.agent) {
     for (const t of b.agent.press ?? []) x = apply(D, x, t);
+    x = { ...x, presses: s.presses };
     x = { ...x, showing: true, dock: true, quiet: false, said: [...x.said, { glyph: b.agent.glyph, says: fill(b.agent.says, factsOf(D, x)), evidence: (b.agent.evidence ?? []).map((/** @type {any} */ e) => turnEvidence(D, x, e)) }] };
   }
   return x;
@@ -365,27 +366,29 @@ const lens = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {st
 const tile = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {string} */ l, /** @type {any} */ v, /** @type {string} */ about, t = '', on = false, full = v) => `<div class="tile tone-${tone}${on ? ' on' : ''}" tabindex="0"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="tile-l">${esc(l)}</span><span class="tile-v">${esc(v)}</span><span class="pop" role="tooltip"><b>${esc(l)} · ${esc(full)}</b><span>${esc(about)}</span></span></div>`;
 const guide = (/** @type {string} */ g, /** @type {string} */ title, about = '', cls = '', t = '', extra = '') => `<span class="chips sr-g"><span class="chip ${cls}" tabindex="0" aria-label="${esc(title)}"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="chip-w">${esc(title)}</span><span class="pop" role="tooltip"><b>${esc(title)}</b>${extra}${about ? `<span>${esc(about)}</span>` : ''}</span></span></span>`;
 /**
- * What a beat's caption speaks for, beside it on the player and never read out: the scenario of the experience contract it demonstrates
- * (data/experience-contract.json), its Given, When and Then, and the obligations it touches by their specs. @param {any} D @param {any} b
+ * What a beat's caption speaks for, beside it on the player and never read out: the scenario of its scene's feature it demonstrates
+ * (data/features, read into data/experience-contract.json), its Given, When and Then, and the obligations it touches by their specs.
+ * @param {any} D @param {any} b
  */
 export function servesHtml(D, b) {
-  const F = D.experience.feature, x = F.scenarios.find((/** @type {any} */ y) => y.id === b.serves?.scenario);
+  const F = D.experience.features.map((/** @type {any} */ f) => f.feature).find((/** @type {any} */ f) => f.scenarios.some((/** @type {any} */ y) => y.id === b.serves?.scenario));
+  const x = F?.scenarios.find((/** @type {any} */ y) => y.id === b.serves?.scenario);
   if (!x) return '';
   const W = D.surface.player, specs = b.serves.subjects.map((/** @type {string} */ o) => declOf(D, o)?.spec.id ?? o);
   const rows = `<em>${esc(fill(W.serves, { feature: F.title, id: `${F.id}#${x.id}` }))}</em>${gherkinHtml(D, x)}${specs.length ? `<em>${esc(fill(W.touches, { specs: specs.join(', ') }))}</em>` : ''}`;
   return guide(GL.serves, x.title, '', 'pl-ref', '', rows);
 }
 /**
- * A scenario of the experience contract's feature, as Gherkin in colour: Given its input, When its event, Then its outcome, each keyword
+ * A scenario of a scene's feature, as Gherkin in colour: Given its input, When its event, Then its outcome, each keyword
  * the player's words give (surface.json player.gherkin).
- * @param {any} D @param {any} x a scenario of D.experience.feature
+ * @param {any} D @param {any} x a scenario of one of D.experience.features
  */
 export function gherkinHtml(D, x) {
   const title = fill(D.surface.player.gherkin.scenario, { title: x.title });
   return `<pre class="sej-out">${paintOf(D, 'gherkin', title + '\n  ' + captionOf(x).replaceAll('\n', '\n  '))}</pre>`;
 }
-/** The feature's scenarios a scene demonstrates, in the order its beats first serve them. @param {any} D @param {any} scene */
-export const scenariosOf = (D, scene) => [...new Set(beatsOf(scene).map((/** @type {any} */ b) => b.serves?.scenario).filter(Boolean))].map((id) => D.experience.feature.scenarios.find((/** @type {any} */ x) => x.id === id));
+/** The scenarios of a scene's own feature, in the order its beats first serve them. @param {any} D @param {any} scene */
+export const scenariosOf = (D, scene) => { const F = D.experience.features.find((/** @type {any} */ f) => f.scene === scene.id)?.feature; return [...new Set(beatsOf(scene).map((/** @type {any} */ b) => b.serves?.scenario).filter(Boolean))].map((id) => F?.scenarios.find((/** @type {any} */ x) => x.id === id)).filter(Boolean); };
 const json = (/** @type {any} */ D, /** @type {any} */ v) => `<pre class="sej-out">${paintOf(D, 'json', JSON.stringify(v, null, 2))}</pre>`;
 const place = (/** @type {any} */ D) => D.shell.places.find((/** @type {any} */ p) => p.id === D.surface.place);
 const camBar = (/** @type {any} */ D) => `<div class="cam sr-cam">${D.look.camera.controls.map((/** @type {string} */ k) => btn(`cam:${k}`, `${icon(k)}<span class="sr">${esc(D.surface.camera[k])}</span>`, 'tb icon-only', D.surface.camera[k])).join('')}</div>`;
@@ -904,13 +907,14 @@ export function visualData(D, s) {
   const spec = d?.spec.scenarios.find((/** @type {any} */ x) => x.id === sc.id);
   const example = doc?.scenarios.find((/** @type {any} */ x) => x.actions.length > 1);
   const probe = example && R.observations(R.evidenceAt(s))?.[example.actions[0]];
-  const observed = probe && /** @type {any} */ (Object.values(probe)[0])?.change;
+  const observed = probe && probe[s.run]?.change;
   const outcome = example && declOf(D, example.obligation).contracts.variants.find((/** @type {any} */ v) => v.change === observed);
   const kernelIds = [...new Set(runs.map((/** @type {any} */ k) => k.kernel))];
   const shared = Object.fromEntries(rd.triggers.flatMap((/** @type {any} */ t) => t.sources.map((/** @type {string} */ src) =>
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
   return {
     ...factsOf(D, s), gain: gainOf(D, s), state: s, shared,
+    boundSource: sc?.operations.find((/** @type {any} */ op) => op.id === s.op)?.at[0]?.circuit,
     pathName: example?.actions[0], pathSteps: example && [...example.operations.map((/** @type {any} */ o) => o.label), outcome?.outcome],
     comparedCases: results.length, differences: results.filter((/** @type {any} */ k) => matching.some((/** @type {any} */ c) => c.cases.find((/** @type {any} */ x) => x.case === k.case)?.expected !== k.expected)).length,
     caseResults: results.map((/** @type {any} */ k) => [caseOf(D, k.case).label, changes[k.observed] ?? k.observed]),

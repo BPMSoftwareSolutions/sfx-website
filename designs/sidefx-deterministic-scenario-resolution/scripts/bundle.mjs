@@ -15,7 +15,7 @@
  *   - What the agent infers for an action no declaration explains (data/inference.json): candidates, each an obligation in six facets,
  *     and the case that tells them apart, the design's simulation; tried by the rule, admitted only through the catalogue.
  *   - The experience contract, the first upstream contract (data/experience-contract.json, held to circuit maintenance's): the service the
- *     scenes are views of and the canonical feature every beat's caption speaks for.
+ *     scenes are views of and, for each scene, the canonical feature its own .feature file holds, every beat's caption one of its scenarios.
  *   - The screens' words, look, glyphs, use cases, scenes and needs, and the one shell as the parity design keeps it.
  *
  *   import { bundle } from './bundle.mjs'   bundle() → bundle.json; throws on the first contract a document breaks
@@ -81,8 +81,8 @@ export function bundle() {
     if (!o) throw new Error(`data/inference.json infers ${c}, which no obligation declares`);
     if (!o.evidence.cases.some((/** @type {any} */ k) => k.case === x.tells)) throw new Error(`data/inference.json tells ${x.action}'s candidates apart on ${x.tells}, which ${c} declares no case for`);
   }
-  // The first upstream contract: the service every scene is a view of, and the canonical feature its captions speak for.
-  const { experience, source } = readExperience(DESIGN);
+  // The first upstream contract: the service every scene is a view of, and each scene's own feature its captions speak for.
+  const { experience, sources } = readExperience(DESIGN);
   hold(ajv, CM('experience-contract'), experience, 'data/experience-contract.json');
   const model = experience.consumers.find((/** @type {any} */ c) => c.id === inference.by);
   if (model?.kind !== 'model' || !model.produces.includes(inference.contract)) throw new Error(`${inference.by} must produce ${inference.contract}`);
@@ -124,7 +124,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, featureFile: source, ...views,
+    cm, languages, featureFiles: sources, ...views,
   };
 }
 

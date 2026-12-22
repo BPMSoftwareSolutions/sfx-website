@@ -1,32 +1,41 @@
 // @ts-check
-// The design bundle and the integration map read the same .feature file. Only the projection
-// command writes the JSON feature that other contract readers need.
+// The design bundle and the integration map read the same .feature files: one for each scene, its
+// scenarios the scene's steps. Only the projection command writes the JSON features other contract readers need.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { captionOf, featureOfGherkin, gherkinOf, providerSpans } from '../js/feature.js';
 
-/** @param {string} dir @param {boolean} [write] */
+/**
+ * The experience contract with each scene's feature read from its .feature file. `sources` maps each scene to its file.
+ * @param {string} dir @param {boolean} [write]
+ */
 export function readExperience(dir, write = false) {
   const file = path.join(dir, 'data/experience-contract.json');
   const contract = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const id = contract.feature.id;
-  if (!/^[a-z][a-z0-9.-]*$/.test(id)) throw new Error(`${file}: invalid feature identity`);
-  const source = `data/features/${id}.feature`;
-  const text = fs.readFileSync(path.join(dir, source), 'utf8').replace(/\r\n/g, '\n');
-  const parsed = featureOfGherkin(text);
-  if ('refused' in parsed) throw new Error(`${source}:${parsed.line} ${parsed.refused}`);
-  const spec = parsed.spec;
-  if (spec.id !== id || gherkinOf(spec) !== text) throw new Error(`${source}: expected @capability:${id} and canonical Gherkin in Given, When, Then order`);
-  // The feature grammar carries the event's responsibility. Its existing service identity lives in the contract.
-  spec.event.id = contract.feature.event.id;
-  if (write) {
-    contract.feature = spec;
-    fs.writeFileSync(file, JSON.stringify(contract, null, 1) + '\n');
-  } else if (gherkinOf(contract.feature) !== text) {
-    throw new Error(`${file} is out of sync with ${source}. Run node designs/circuit-maintenance/scripts/experience.mjs "${dir}" --write`);
-  }
-  return { experience: { ...contract, feature: spec }, source };
+  /** @type {Record<string, string>} */ const sources = {};
+  const features = contract.features.map((/** @type {any} */ { scene, feature }) => {
+    const id = feature.id;
+    if (!/^[a-z][a-z0-9.-]*$/.test(id)) throw new Error(`${file}: invalid feature identity ${id}`);
+    if (sources[scene]) throw new Error(`${file}: scene ${scene} has two features`);
+    if (Object.values(sources).some((s) => s.endsWith(`/${id}.feature`))) throw new Error(`${file}: ${id} speaks for two scenes`);
+    const source = `data/features/${id}.feature`;
+    const text = fs.readFileSync(path.join(dir, source), 'utf8').replace(/\r\n/g, '\n');
+    const parsed = featureOfGherkin(text);
+    if ('refused' in parsed) throw new Error(`${source}:${parsed.line} ${parsed.refused}`);
+    const spec = parsed.spec;
+    if (spec.id !== id || gherkinOf(spec) !== text) throw new Error(`${source}: expected @capability:${id} and canonical Gherkin in Given, When, Then order`);
+    // The feature grammar carries the event's responsibility. Its existing service identity lives in the contract.
+    spec.event.id = feature.event.id;
+    if (!write && gherkinOf(feature) !== text) {
+      throw new Error(`${file} is out of sync with ${source}. Run node designs/circuit-maintenance/scripts/experience.mjs "${dir}" --write`);
+    }
+    sources[scene] = source;
+    return { scene, feature: spec };
+  });
+  if (write) fs.writeFileSync(file, JSON.stringify({ ...contract, features }, null, 1) + '\n');
+  return { experience: { ...contract, features }, sources };
 }
 
 /**
@@ -35,20 +44,28 @@ export function readExperience(dir, write = false) {
  * @param {any} xp @param {any[]} scenes @param {any[]} subjects
  */
 export function stepCaptions(xp, scenes, subjects) {
-  const scenarios = new Map();
-  for (const sc of xp.feature.scenarios) {
+  const scenarios = new Map(), featureOf = new Map();
+  for (const { scene, feature } of xp.features) for (const sc of feature.scenarios) {
     if (scenarios.has(sc.id)) throw new Error(`duplicate @scenario:${sc.id}`);
     for (const key of ['given', 'when', 'then']) {
       if (!sc[key]?.length || sc[key].some((/** @type {string} */ s) => !s.trim())) throw new Error(`${sc.id} has no ${key}`);
     }
-    scenarios.set(sc.id, sc);
+    scenarios.set(sc.id, sc); featureOf.set(sc.id, { scene, id: feature.id });
   }
+  for (const { scene, feature } of xp.features) if (!scenes.some((s) => s.id === scene)) throw new Error(`${feature.id} speaks for ${scene}, which is no scene`);
   const captions = new Map();
   for (const scene of scenes) for (const ch of scene.chapters) for (const b of ch.beats) {
     const where = `${scene.id}#${ch.id}/${b.id}`, sc = scenarios.get(b.serves?.scenario);
+    const own = xp.features.find((/** @type {any} */ f) => f.scene === scene.id)?.feature.id;
+    if (!own) throw new Error(`${scene.id} has no feature file of its own`);
+    if (sc && featureOf.get(sc.id).scene !== scene.id) throw new Error(`${where} demonstrates @scenario:${sc.id} of ${featureOf.get(sc.id).id}, not of its own feature ${own}`);
     if (!sc || sc.id !== b.id || captions.has(sc.id)) throw new Error(`${where} must demonstrate its own unique @scenario:${b.id}`);
     if ('say' in b || 'caption' in b) throw new Error(`${where} overrides the feature caption`);
     const caption = captionOf(sc);
+    if (b.shows) {
+      const source = createHash('sha256').update(JSON.stringify([caption, sc.providers])).digest('hex');
+      if (source !== b.shows.source) throw new Error(`${where}: the feature or providers changed. Align the three visuals, then pin shows.source to ${source}`);
+    }
     const calls = new Set();
     for (const id of b.serves.subjects) {
       const subject = subjects.find(o => o.id === id);

@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/circuit-maintenance/experience-contract.draft.json",
   "title": "A design's experience contract: the first upstream contract",
-  "description": "data/experience-contract.json in any design: the experience a person must be able to achieve, the service that fulfils it and the canonical feature that speaks for it. Every scene of the design is a view of the service, and each of its beats names the feature's scenario it demonstrates (its scene contract's `serves`), so a caption speaks the feature's language and every claim on the screen traces up to the experience and down to the contracts, circuits and evidence that fulfil it. docs/integration/scripts/coverage.mjs carries it into every integration plan's map, and counts a design that holds none as owing one. The rule is docs/scenario-driven-architecture.md. The owner, 2026-12-22: “from a UX perspective, that's our first upstream flow is from a user perspective, a user experience. What is that experience should be? That's the first contract, right? That's upstream. Then everything downstream, fulfilling that contract are downstream contracts, downstream flow, downstream circuits”",
+  "description": "data/experience-contract.json in any design: the experience a person must be able to achieve, the service that fulfils it and, for each scene, the canonical feature that speaks for it. Every scene of the design is a view of the service with a feature file of its own, and each of its beats names the scenario of that feature it demonstrates (its scene contract's `serves`), so a caption speaks the feature's language and every claim on the screen traces up to the experience and down to the contracts, circuits and evidence that fulfil it. docs/integration/scripts/coverage.mjs carries it into every integration plan's map, and counts a design that holds none as owing one. The rule is docs/scenario-driven-architecture.md. The owner, 2026-12-22: “from a UX perspective, that's our first upstream flow is from a user perspective, a user experience. What is that experience should be? That's the first contract, right? That's upstream. Then everything downstream, fulfilling that contract are downstream contracts, downstream flow, downstream circuits”",
   "type": "object",
   "additionalProperties": false,
-  "required": ["about", "service", "feature", "consumers"],
+  "required": ["about", "service", "features", "consumers"],
   "properties": {
     "$schema": { "type": "string" },
     "providerNames": {
@@ -43,19 +43,32 @@
         "boundaries": { "type": "string", "minLength": 1, "maxLength": 400, "description": "What is settled about deployment boundaries, and why." }
       }
     },
-    "feature": {
-      "$ref": "https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json",
-      "description": "The canonical feature that speaks for the experience: its story is the consumer's goal, its scenarios the claims the scenes demonstrate, its outcomes what the person can be told, its providers what the service consumes downstream. Every scenario or use case a scene holds is one of its scenarios, written in Gherkin: Given its input, When its event, Then its outcome, each with at least one step.",
-      "required": ["scenarios"],
-      "properties": {
-        "scenarios": {
-          "minItems": 1,
-          "items": {
-            "required": ["providers"],
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One canonical feature for each scene of the design, kept as its own Gherkin file (data/features/<feature>.feature) and read into this contract by circuit maintenance's scripts/experience.mjs. Every scene has exactly one, every feature speaks for exactly one scene, and the scene's steps are its scenarios, in order. The owner, 2026-12-22: “there should be a separate feature file for each scene. Each feature file has multiple scenarios that drive the steps in the scene.”",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scene", "feature"],
+        "properties": {
+          "scene": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "The scene this feature speaks for, by its id (data/scenes/<scene>.json)." },
+          "feature": {
+            "$ref": "https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json",
+            "description": "The canonical feature that speaks for the scene: its story is the consumer's goal there, its scenarios the scene's steps, its outcomes what the person can be told, its providers what the service consumes downstream. Every scenario or use case a scene holds is one of its scenarios, written in Gherkin: Given its input, When its event, Then its outcome, each with at least one step.",
+            "required": ["scenarios"],
             "properties": {
-              "given": { "minItems": 1, "items": { "minLength": 1 } },
-              "when": { "minItems": 1, "items": { "minLength": 1 } },
-              "then": { "minItems": 1, "items": { "minLength": 1 } }
+              "scenarios": {
+                "minItems": 1,
+                "items": {
+                  "required": ["providers"],
+                  "properties": {
+                    "given": { "minItems": 1, "items": { "minLength": 1 } },
+                    "when": { "minItems": 1, "items": { "minLength": 1 } },
+                    "then": { "minItems": 1, "items": { "minLength": 1 } }
+                  }
+                }
+              }
             }
           }
         }
@@ -65,7 +78,7 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/consumer-contract.draft.json" },
-      "description": "Every consumer downstream of the experience, each with its consumer contract: what realizes each side of the service and each provider of the feature, and every agent and model involved. The contracts they consume and produce make the flow from the feature's input to its outcome, derived from contract identities: every contract consumed is the input or produced by another consumer, every contract produced is consumed or is the outcome, and every consumer stands on a path from the input to the outcome. A design's check holds it."
+      "description": "Every consumer downstream of the experience, each with its consumer contract: what realizes each side of the service and each provider of a feature, and every agent and model involved. The contracts they consume and produce make the flow from the features' inputs to their outcomes, derived from contract identities: every contract consumed is a feature's input or produced by another consumer, every contract produced is consumed or is a feature's outcome, and every consumer stands on a path from an input to an outcome. A design's check holds it."
     }
   }
 }
