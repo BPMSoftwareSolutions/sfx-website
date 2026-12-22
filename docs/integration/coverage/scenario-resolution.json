@@ -3594,7 +3594,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "surface",
-        "digest": "sha256:8a389eccbbef38bf274ea7a92b6a88ba7c7586a70d6ec7d2a69530e05ea6e11f"
+        "digest": "sha256:8d5f6d4b83f2d3a8a2b255bb391ad23b93164537577c2499dccaae6ab6214847"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3626,7 +3626,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:40cff0ff1bcc3f8b5047197d87317dff0ed91eedc8682c04dbbd740386131cb5"
+        "digest": "sha256:aa68d7073a215d3128d91b9ec0ef6a0e7f264202e994cbe858b63d3ba2613d2c"
       }
     ]
   },

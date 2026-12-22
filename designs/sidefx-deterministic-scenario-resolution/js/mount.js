@@ -104,6 +104,8 @@ let shownStep = '';
 function render() {
   cancelAnimationFrame(updateEditor);
   app.querySelectorAll('.split-handle').forEach((h) => h.remove());
+  // Keep the active textarea, caret and undo history when the first grid column disappears.
+  if (S.ide.hidden) app.querySelector('#project-explorer')?.remove();
   morph(app, shellHtml(D, S));
   resizable(document.body, D.look.panels, { key: 'sr-panels', words: D.surface.panels });
   cam.frame();

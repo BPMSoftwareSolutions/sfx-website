@@ -692,7 +692,6 @@
   },
   "words": {
    "explorer": "Explorer",
-   "files": "Files",
    "imported": "Original repository",
    "runtime": "Source references",
    "project": "Transformed project",

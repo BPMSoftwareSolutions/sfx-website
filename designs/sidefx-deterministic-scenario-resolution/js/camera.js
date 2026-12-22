@@ -4,7 +4,7 @@
  * maintenance's framing (its js/camera.js): a tie pressed with what opened over its ends, else what is open and the parts it touches, else
  * the whole drawing, fitted again whenever the canvas changes size (a panel resized, the window, Expand). Until the person moves it: the
  * wheel zooms about the pointer, a drag moves it, Zoom in and Zoom out step it; then it is theirs, and Fit gives the whole drawing back.
- * Each canvas's bar sits in the lens that holds it. Expand lays that lens over the stage, to the pixel, and back. Its numbers are look.json's
+ * Each canvas's bar sits in the lens that holds it. Expand lays that lens over the stage beside Explorer, to the pixel, and back. Its numbers are look.json's
  * camera. Browser only.
  *
  *   const cam = camera(app, D.look.camera)
@@ -33,7 +33,8 @@ export function camera(app, C) {
     const on = document.body.classList.contains('sr-expanded'), stage = app.querySelector('.sr-stage'), over = /** @type {HTMLElement | null} */ (app.querySelector('.sr-over'));
     if (!on || !stage || !over) { if (on && !over) document.body.classList.remove('sr-expanded'); return; }
     const r = stage.getBoundingClientRect();
-    Object.assign(over.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const left = stage.querySelector('.ed-explorer')?.getBoundingClientRect().right ?? r.left;
+    Object.assign(over.style, { left: `${left}px`, top: `${r.top}px`, width: `${r.right-left}px`, height: `${r.height}px` });
   }
 
   function frame() {

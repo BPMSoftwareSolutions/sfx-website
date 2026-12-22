@@ -88,7 +88,7 @@ Today, Project code draws a converted project as a circuit for each function of 
 4. **Execute** (decision 20). Run the entire published circuit on current input or isolated fixtures. Edit a working copy and see the new result immediately, or run every case and inspect the application or terminal as each effect arrives.
 5. **Debug** (decision 20, repair). From a failure in Verify or Execute, follow the first incorrect effect to source, compare the proposed repair and prove the fix on the unchanged case and its consumers.
 
-Explorer stays beside the editor and tracks the current selection. The next command follows the revision across Files and the <!--fact:views-->two<!--/fact--> circuit views (<!--fact:view-ids-->`assembly` and `rules`<!--/fact-->):
+Explorer stays beside the editor and tracks the current selection. The next command follows the revision across open files and the <!--fact:views-->two<!--/fact--> circuit views (<!--fact:view-ids-->`assembly` and `rules`<!--/fact-->):
 
 1. **Assembly.** It opens at OA2, the circuit assembly: every scenario the resolution writes, and every member the assembly declares, is the ontology's canonical chip, the one `wideView` draws, laid out on the estate grid. Every call one chip makes to another is a typed connection out of a pin over the calling operation. Anything left for the engineer stands on one band beneath, never as an edge. After Transform the band says nothing is left unresolved. A run lights the paths it took, with counts and outcomes, and the topology doesn't move. Selecting a component keeps the scenario visible as decision 3 describes.
 2. **Rules.** The deciding rule's own circuit, run on its fixtures, each reaching the disposition it declares.
@@ -763,7 +763,7 @@ This plan's coverage map names every scene of the design, with every chapter, be
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/scenario-resolution.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:fe216059b42106e852350c229a3755777abe0f6ab3feb342a187a382ca4283da`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:6cf2f27f55b8e37423d6b8dd256bfafc6be28fb4596f3169a0e3fbd8fa7de1ef`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|

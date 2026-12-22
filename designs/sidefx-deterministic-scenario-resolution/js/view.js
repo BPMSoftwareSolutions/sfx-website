@@ -149,7 +149,7 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
   const x = press(D, s, t);
-  if (!x.ide.enabled && !t.startsWith('ide:folder:') && t!=='explorer') {
+  if (x!==s && !x.ide.enabled && !t.startsWith('ide:folder:') && t!=='explorer') {
     const tracked = explorerPath(D,x);
     const dir = tracked.split('/')[0];
     const reveal = tracked!==x.ide.tracked || /^(chip|call|up|part|view|top|trigger|cand):?/.test(t);
@@ -176,7 +176,7 @@ function press(D, s, t) {
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
   const R = ctx(D);
   switch (kind) {
-    case 'explorer': return workspaceAction(D,s,workspaceApi(D,s),'explorer');
+    case 'explorer': return workspaceAction(D,{...s,ide:{...s.ide,tracked:explorerPath(D,s)}},workspaceApi(D,s),'explorer');
     case 'ide': {
       const y = workspaceAction(D,s,workspaceApi(D,s),id);
       if (id==='run' && y.ide.result && s.executed.includes(s.rev) && y.ide.file===D.surface.workspace.entry) {
@@ -186,7 +186,7 @@ function press(D, s, t) {
     }
     case 'agent': return { ...s, dock: !s.dock };
     case 'ask': return { ...s, said: [...s.said, { you: true, says: s.form.ask ?? '' }], form: { ...s.form, ask: '' } };
-    case 'view': return { ...s, ...SHUT, ide: { ...s.ide, enabled:false }, view: id, trigger: null, quiet: false };
+    case 'view': return { ...s, ...SHUT, ide: { ...s.ide, enabled:false, tracked:explorerPath(D,s) }, view: id, trigger: null, quiet: false };
     case 'discover': {
       // Conversion's own discovery, which nobody presses: the revision observed through the page kernel unless a revision with the same SEJ
       // already was (its evidence answers), then every action resolved by rule, and the assembly opens.
