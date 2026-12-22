@@ -41,7 +41,7 @@ Feature: Execute a published scenario circuit and inspect the result in the proj
 
   @scenario:reopen-drawing @providers:read-project-file,embody
   Scenario: Inspect the drawing restored from the saved file
-    Given the saved file is ready to inspect
+    Given a verified drawing file is ready to open
     When the file reader returns the saved bytes
     Then the page provider restores all four items and the selection
 

@@ -5,12 +5,12 @@
   "id": "repository-transformation",
   "title": "Transform, verify, publish and execute a repository’s canonical features",
   "consumer": "An engineer",
-  "goal": "My AI agent transforms an entire repository of code into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures; I publish them to cloud storage, and they execute through the kernels with the application or terminal output of that exact run beside the circuit, with very little friction: no unresolved steps and no meaningless circuits.",
+  "goal": "My AI agent transforms the entire repository into canonical features and monotonic scenario circuits with little friction. Computational fixtures verify each upstream-to-downstream handoff. I publish to cloud storage, run the circuits through their kernels and inspect the actual UI or terminal output beside the circuit, with no unresolved steps or meaningless circuits.",
   "surface": "Project code, the coding agent’s IDE for a project: its Assembly and Rules views, with the agent beside them",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "Project code opens on the transformed project: its canonical features as chips, each scenario a monotonic circuit traced to the consumers of its outcome, each fixture’s result on it, every step accounted for, and nothing unresolved or meaningless drawn. The next verb is one press away. During execution the engineer sees the application or terminal output beside the circuit and can follow it back to its provider.",
+    "says": "Project code shows the transformed features and scenario circuits, the consumers of each outcome and each fixture result. Every step is accounted for. The next action is one press away. During execution the engineer sees the application or terminal output beside the same circuit and can trace the result to its provider.",
     "by": [
      "console-layout-js",
      "ide-js",
@@ -999,7 +999,7 @@
       "id": "reopen-drawing",
       "title": "Inspect the drawing restored from the saved file",
       "given": [
-       "the saved file is ready to inspect"
+       "a verified drawing file is ready to open"
       ],
       "when": [
        "the file reader returns the saved bytes"
@@ -1164,7 +1164,10 @@
     "count a refusal to run a fixture, an unanswered call or a missed outcome as a pass",
     "write SEJ by hand: the reader and the writer write it by rule",
     "see a secret’s value, or a classified value before it’s redacted",
-    "cap, sample or skip a behavior of the repository"
+    "cap, sample or skip a behavior of the repository",
+    "leave the engineer a step to claim, a binding to supply, a candidate to admit or a scenario to accept one by one",
+    "ask the engineer or the owner what a feature file already answers",
+    "accept an inference that selects no default or supports it with no case that tells the alternatives apart"
    ],
    "proven": {
     "by": "loop",
@@ -1391,7 +1394,8 @@
    ],
    "never": [
     "pick between declarations that both fit",
-    "answer differently for another order of declarations"
+    "answer differently for another order of declarations",
+    "answer with a score in place of a disposition and the evidence for each verdict"
    ],
    "proven": {
     "by": "fixtures",
@@ -1665,7 +1669,8 @@
    ],
    "never": [
     "resolve a range by its name",
-    "invent locations for unbound parts or substitute a moving branch for the reviewed commit"
+    "invent locations for unbound parts or substitute a moving branch for the reviewed commit",
+    "link lines whose content it hasn’t checked against the commit the project was imported at"
    ],
    "proven": {
     "by": "render",
@@ -1701,7 +1706,8 @@
     "each call is a typed connection from the operation that makes it to the feature that consumes it"
    ],
    "never": [
-    "draw a call no declaration makes"
+    "draw a call no declaration makes",
+    "make an operation depend on the one before it"
    ],
    "proven": {
     "by": "render",
@@ -1740,7 +1746,8 @@
    ],
    "never": [
     "draw a function of the code as a circuit of its own",
-    "draw a circuit no interpretation names"
+    "draw a circuit no interpretation names",
+    "leave a step after Transform that no scenario or member claims"
    ],
    "proven": {
     "by": "render",
@@ -1792,7 +1799,13 @@
     "pressing any part of a circuit (an operation, a provider, an input or an outcome) shows the original lines it came from, with a review link for each file the repository holds"
    ],
    "never": [
-    "list granular circuits beside the chip"
+    "list granular circuits beside the chip",
+    "draw a scenario as anything but the ontology’s chip: no card, tile or stand-in, at any level",
+    "open a function’s own mechanic circuit from any part of the chip",
+    "make a level of a facet: a facet lights the parts of the chip it governs",
+    "admit a run when a view opens or a part is pressed",
+    "draw a step that isn’t a scenario of its scene’s feature, a caption the feature doesn’t write, or a clause the screen doesn’t show",
+    "serve the design’s simulated data, or draw what the backend can’t serve yet as a refusal"
    ],
    "proven": {
     "by": "render",

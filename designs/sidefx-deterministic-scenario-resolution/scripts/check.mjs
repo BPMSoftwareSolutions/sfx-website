@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
-import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
+import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
 import { visualFindings } from '../js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
@@ -137,6 +137,18 @@ for (const [id, scene] of Object.entries(D.scenes)) {
     // (The tab already open is the one press allowed to change nothing; the camera and the theme act on the page, not the state.)
     const html = shellHtml(D, s);
     const data = visualData(D, s), problems = visualFindings(b, data);
+    if (s.executed.includes(s.rev) && s.run) {
+      const tr = R.trace(s, s.run), result = data.output;
+      ok(result && result.run === s.run && result.record.revision === tr?.revision && result.visit === tr?.visits[0]?.id &&
+        html.includes(`data-run="${s.run}" data-visit="${result.visit}" data-view="${result.view}"`) && html.includes('class="sr-canvas"'),
+        `${id} ${b.id}: expected this run’s output beside its circuit`);
+      if (result?.kind === 'ui') {
+        ok(html.includes(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.frame.svg)}`),
+          `${id} ${b.id}: the application must display the recorded state`);
+        ok(html.includes('data-t="output:reopened"') === !!result.record.reopened && html.includes('data-t="output:file"') === !!result.record.file,
+          `${id} ${b.id}: the available artifacts must belong to this run`);
+      }
+    }
     if (s.review) {
       const review = data.review;
       ok(s.sel === `part:${review.component}` && s.chip === s.review.scenario.obligation && html.includes(`data-original="${review.component}"`) && review.linked,
@@ -205,6 +217,19 @@ for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.i
   for (const a of D.acts) ok(D.needs.some((/** @type {any} */ x) => x.by.includes(a.by)), `act ${a.id} is met by ${a.by}, which no need names`);
 }
 for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
+
+// A CLI uses the same output contract. Verify literal streams, empty output and non-zero status independently of the UI recording.
+{
+  const accepts = ajv.getSchema('https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/run-output.draft.json#/$defs/output');
+  const { root, run, revision, circuit, trace, outcome } = D.output.records[0];
+  for (const exitCode of [0, 2]) {
+    const terminal = { root, run, revision, circuit, trace, outcome, input: {}, kind: 'cli', command: 'tool --check', stdout: exitCode ? '' : 'one\\ntwo\\n', stderr: exitCode ? '<error> & details' : '', exitCode };
+    const rendered = terminalHtml(terminal, D.output.words);
+    ok(accepts?.(terminal) && rendered.includes(terminal.command) && rendered.includes(`data-exit="${exitCode}"`) &&
+      rendered.includes('data-stream="stdout"') && rendered.includes('data-stream="stderr"') &&
+      rendered.includes(exitCode ? '&lt;error&gt; &amp; details' : terminal.stdout), 'CLI output must preserve command, separate literal streams and exit status');
+  }
+}
 
 // ---------------------------------------------------------------- the experience contract is upstream of every beat
 {

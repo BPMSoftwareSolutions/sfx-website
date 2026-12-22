@@ -2,8 +2,8 @@
  "$schema": "../../contracts/scene.draft.schema.json",
  "id": "execute",
  "use": "execute",
- "title": "Execute the scenario circuits through their kernels",
- "about": "The engineer executes Save on the current drawing. Each provider runs through its bound kernel. Follow the calls into the page kernel and back to the file readback. The prototype uses recorded visits to show both a successful save and a drag that prevents file access.",
+ "title": "Execute and inspect the application or terminal",
+ "about": "Inspect what the editor displayed when Save ran. Reopen the verified file, check the selected item and follow the rows back to their provider. See the same editor during a refused save. The prototype pairs recorded browser output with the corresponding kernel visits.",
  "start": {
   "view": "assembly",
   "rev": "r1",
@@ -75,11 +75,11 @@
       }
      ],
      "shows": {
-      "source": "323ea870450894c5810e520d36ec031f7f994a6a1a455a07afe49fba89c63638",
+      "source": "baa2f438a6bc782aa94d0c89910366d66a79398341d67ccfff3eec966930698d",
       "given": {
        "glyph": "layers",
-       "label": "Current drawing",
-       "value": "{given}"
+       "label": "Selected in the editor",
+       "value": "{output.selected} · {output.count} items"
       },
       "when": {
        "glyph": "play",
@@ -87,14 +87,22 @@
        "value": "{entry} · {revision}"
       },
       "then": {
-       "glyph": "route",
-       "label": "Published circuit",
-       "value": "{entry} · {entryDigest} → {result}"
+       "glyph": "check-circle",
+       "label": "Saved drawing",
+       "value": "{output.file} · {output.status} · {output.visit}"
       },
       "require": {
        "recorded": true,
        "state.executed.length": 1,
-       "result": "saved"
+       "result": "saved",
+       "output.view": "ui",
+       "output.kind": "ui",
+       "output.count": 4,
+       "output.selected": "Rectangle 1",
+       "output.active": false,
+       "output.record.outcome": "@result",
+       "output.record.circuit": "@entry",
+       "output.run": "@runCase"
       }
      }
     },
@@ -185,6 +193,49 @@
        "equal": true,
        "result": "saved",
        "state.focus": "wire:ide.save-drawing|readback"
+      }
+     }
+    },
+    {
+     "id": "reopen-drawing",
+     "serves": {
+      "scenario": "reopen-drawing",
+      "subjects": [
+       "ide.save-drawing",
+       "project.read-file",
+       "drawing.open-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "output:reopened"
+      }
+     ],
+     "shows": {
+      "source": "dbcc02178de17e1f60ac6c296fc3171c76b9ec2652a4c794df491c2a43e10e36",
+      "given": {
+       "glyph": "cloud",
+       "label": "Saved file",
+       "value": "{output.file} · {write}"
+      },
+      "when": {
+       "glyph": "history",
+       "label": "Readback",
+       "value": "{readback} · {output.record.file.visit}"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Restored selection",
+       "value": "{output.count} items · {output.selected}",
+       "list": "output.frame.items",
+       "style": "tags"
+      },
+      "require": {
+       "equal": true,
+       "output.view": "reopened",
+       "output.count": "@rows",
+       "output.selected": "@output.record.ui.selection",
+       "output.record.file.visit": "saved-5"
       }
      }
     }
@@ -399,11 +450,11 @@
       }
      ],
      "shows": {
-      "source": "399e5a2969a3fefdeb775a40ecf2cdbd651c9c59294d0b50cb1e0a0af1cee4bc",
+      "source": "314797f7dfeeb73dc976913987820cee4bd84e02894a4bd33e3fa2d6c5d6e1d1",
       "given": {
-       "glyph": "layers",
-       "label": "Current drawing",
-       "value": "{given}"
+       "glyph": "pointer",
+       "label": "Dragging",
+       "value": "{output.selected} · {given}"
       },
       "when": {
        "glyph": "play",
@@ -413,7 +464,7 @@
       "then": {
        "glyph": "finding",
        "label": "No file operations",
-       "value": "{result} · {visits} visits",
+       "value": "{output.status} · {output.visit} · {visits} visits",
        "list": "route",
        "style": "table"
       },
@@ -421,7 +472,13 @@
        "called": "capture",
        "visits": 2,
        "result": "refused",
-       "answers.1": "drag-active"
+       "answers.1": "drag-active",
+       "output.kind": "ui",
+       "output.active": true,
+       "output.selected": "Rectangle 1",
+       "output.view": "ui",
+       "output.record.outcome": "@result",
+       "output.run": "@runCase"
       }
      }
     },

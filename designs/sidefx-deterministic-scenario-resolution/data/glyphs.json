@@ -34,5 +34,6 @@
  "transform": "wand",
  "verify": "shield",
  "publish": "cloud",
- "execute": "play"
+ "execute": "play",
+ "enlarge": "zoom-in"
 }

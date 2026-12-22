@@ -144,7 +144,7 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
   const x = press(D, s, t);
-  if (x === s || t === 'agent') return x;
+  if (x === s || t === 'agent' || t === 'output:zoom') return x;
   const scenario = t.startsWith('part:') && x.sel === t && s.chip ? chipSc(D, s) : null;
   const review = scenario ? { scenario, component: t.slice(5) } : null;
   const beat = s.at > 0 ? beatsOf(D.scenes[s.scene])[s.at - 1] : null;
@@ -231,9 +231,15 @@ function press(D, s, t) {
       const op = chipSc(D, s)?.operations.find((/** @type {any} */ o) => o.id === id);
       return op?.invokes ? { ...s, ...SHUT, chip: op.invokes, trail: [...s.trail, s.chip], trigger: null } : s;
     }
+    case 'output': {
+      if (id === 'zoom') return { ...s, enlarged: !s.enlarged };
+      const output = outputOf(D, s);
+      if (!output || !['ui', 'reopened', 'file'].includes(id) || !output.record[id]) return s;
+      return { ...s, outputView: id };
+    }
     case 'run': {
       if (s.run === id) return { ...s, run: null };
-      const x = { ...s, run: id };
+      const x = { ...s, run: id, outputView: null, enlarged: false };
       const tr = traceOf(D, x);
       return { ...x, runs: [...x.runs, tr ? `trace|${s.rev}|${id}` : `case|${s.rev}|${s.chip}|${id}`] };
     }
@@ -845,6 +851,54 @@ function pathOf(D, s, sc) {
   return `<nav class="seg sr-path" aria-label="${esc(levelAt(D, OA.assembly).label)}">${out.join(sep)}</nav>`;
 }
 
+/** Bind the displayed surface to the root of this run while navigating its children.
+ * @param {any} D @param {any} s */
+function outputOf(D, s) {
+  if (!s.run || !s.executed.includes(s.rev)) return null;
+  const trace = traceOf(D, s), root = trace?.visits[0];
+  if (!trace?.holds || !root) return null;
+  const record = D.output.records.find((/** @type {any} */ r) => r.revision === trace.revision && r.run === trace.case &&
+    r.root === root.id && r.circuit === root.sc.id && r.outcome === root.result);
+  if (!record) return null;
+  const view = s.outputView ?? record.kind;
+  const frame = view === 'reopened' ? record.reopened : record.ui;
+  return { record, view, frame, status: root.variant.label, count: frame?.items.length, selected: frame?.selection,
+    active: frame?.dragging, file: record.file?.path, run: record.run, visit: root.id, kind: record.kind };
+}
+
+/** Terminal streams remain literal, including whitespace and an empty stream.
+ * @param {any} record @param {any} W */
+export function terminalHtml(record, W) {
+  const stream = (/** @type {string} */ name) => `<b>${esc(W[name])}</b><pre data-stream="${name}">${esc(record[name])}</pre>${record[name] === '' ? `<em>${esc(W.empty)}</em>` : ''}`;
+  return `<div class="sr-terminal"><pre data-command>$ ${esc(record.command)}</pre>${stream('stdout')}${stream('stderr')}<strong data-exit="${record.exitCode}">${esc(W.exit)} ${record.exitCode}</strong></div>`;
+}
+
+/** The application is the kernel's captured output. The SVG remains an inert image.
+ * @param {any} D @param {any} s @param {string} drawing */
+function besideOutput(D, s, drawing) {
+  if (!s.executed.includes(s.rev) || !s.run) return drawing;
+  const W = D.output.words, output = outputOf(D, s);
+  if (!output) return `<div class="sr-execution">${drawing}<p class="ed-note">${esc(W.missing)}</p></div>`;
+  const { record, frame, view } = output;
+  const control = (/** @type {string} */ id, /** @type {string} */ word) =>
+    btn(`output:${id}`, esc(word), `seg-b${id === view ? ' on' : ''}`, word);
+  const options = record.kind === 'cli' ? esc(W.terminal) : `<div class="seg">${control('ui', W.editor)}${record.reopened ? control('reopened', W.open) : ''}${record.file ? control('file', W.file) : ''}</div>`;
+  const title = s.enlarged ? W.shrink : W.expand;
+  const expand = btn('output:zoom', icon(s.enlarged ? GL.close : GL.enlarge), 'tb', title);
+  const image = frame && `<img alt="${esc(frame.items.join(', '))}" src="data:image/svg+xml;charset=utf-8,${esc(encodeURIComponent(frame.svg))}">`;
+  const body = record.kind === 'cli' ? terminalHtml(record, W) : view === 'file' ?
+    `<pre class="sr-artifact">${esc(record.file.text)}</pre>` :
+    `<figure class="sr-application">${image}</figure>`;
+  const note = record.file ? record.file.path : traceOf(D, s).visits[0].variant.says;
+  return `<div class="sr-execution${s.enlarged ? ' enlarged' : ''}">${drawing}
+    <section class="sr-output" data-output="${esc(record.kind)}" data-run="${esc(record.run)}" data-visit="${esc(record.root)}" data-view="${esc(view)}">
+      <div class="sr-result-title"><strong>${esc(D.project.name)}</strong><span>${esc(W.recording)} · ${esc(record.root)}</span>${expand}</div>
+      <div class="sr-output-tools">${options}<b class="tone-${traceOf(D, s).visits[0].variant.classification === 'success' ? 'green' : 'amber'}">${esc(output.status)}</b></div>
+      ${body}
+      <div class="sr-output-foot">${output.active ? `<strong>${esc(W.active)} · ${esc(output.selected)}</strong>` : ''}<span>${esc(note)}</span></div>
+    </section></div>`;
+}
+
 /** The cases recorded at this revision, each a run to overlay: the one on lit. @param {any} D @param {any} s */
 function runsRow(D, s) {
   const W = D.surface.assembly, R = ctx(D), kept = s.resolved.includes(s.rev) ? D.assembly.runs.traces.map((/** @type {any} */ t) => R.trace(s, t.test)).filter(Boolean) : [];
@@ -868,7 +922,7 @@ function assemblyPage(D, s) {
     const line = fill(W.line, { revision: w.label, chips: A.doc.scenarios.length, calls: A.edges.filter((/** @type {any} */ e) => e.held).length, open: A.open.length + A.calls.length + A.broken.length });
     const head = `<div class="sr-runh">${word}${runsRow(D, s)}${camBar(D)}</div>`;
     const title = `${lv0.code} · ${lv0.label}`;
-    const body = `${head}${canvas(`asm-${s.rev}-${A.doc.scenarios.length}-${s.worded}-${s.run}-${s.inScope.length}-${s.supplied.length}-${s.members.length}`, b.w, b.h, b.svg, title, s.focus ?? '')}`;
+    const body = `${head}${besideOutput(D, s, canvas(`asm-${s.rev}-${A.doc.scenarios.length}-${s.worded}-${s.run}-${s.inScope.length}-${s.supplied.length}-${s.members.length}`, b.w, b.h, b.svg, title, s.focus ?? ''))}`;
     return `<div class="sr-page">${tiles(D, s)}${editStrip(D, s)}${lens(stale ? 'amber' : 'info', GL.assembly, title, line, body, 'sr-run sr-asml', acts)}</div>`;
   }
   const d = declOf(D, sc.obligation), lvl = levelOf(D, s), lv = levelAt(D, lvl);
@@ -892,7 +946,7 @@ function assemblyPage(D, s) {
   const tone = tied ? toneOf(D, r.disposition) : 'info';
   const inferred = tied && r.tried != null && !s.inScope.includes(sc.obligation), V = inferred ? r.verdicts.find((/** @type {any} */ v) => v.id === sc.obligation) : null;
   const line = inferred ? fill(W.trialLine, { action: r.trigger.action, verdict: verdictOf(D, V?.verdict).word }) : s.drafted.includes(sc.obligation) ? `${W.drafted} · ${lv.about}` : tied ? fill(W.candidateLine, { action: r.trigger.action, disposition: r.disposition }) : lv.about;
-  const body = `${pathOf(D, s, sc)}${rows}${canvas(`chip-${sc.obligation}-${s.rev}-${s.run}-${s.trigger}`, c.w, c.h, c.svg, chipName(D, s, sc), `${s.tie ?? ''}/${s.sel ?? ''}/${s.facet ?? ''}`)}`;
+  const body = `${pathOf(D, s, sc)}${rows}${besideOutput(D, s, canvas(`chip-${sc.obligation}-${s.rev}-${s.run}-${s.trigger}`, c.w, c.h, c.svg, chipName(D, s, sc), `${s.tie ?? ''}/${s.sel ?? ''}/${s.facet ?? ''}`))}`;
   return `<div class="sr-page">${tiles(D, s)}${lens(tone, d.glyph, `${lv.code} · ${chipName(D, s, sc)}${sc.candidate ? ` · ${inferred ? W.inferred : W.candidate}` : ''}`, line, body, 'sr-run sr-asml', `${chipActs}${more}${acts}`)}</div>`;
 }
 
@@ -983,7 +1037,7 @@ export function visualData(D, s) {
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
   const review = reviewOf(D, s), spans = review?.spans ?? [];
   return {
-    ...factsOf(D, s), gain: gainOf(D, s), state: s, shared,
+    ...factsOf(D, s), gain: gainOf(D, s), state: s, output: outputOf(D, s), shared,
     part: s.sel?.startsWith('part:') ? s.sel.slice(5).split(':').slice(1).join(':') : undefined,
     review, commit: review?.shortCommit ?? short(D.project.from.commit), repo: spans[0]?.repo ?? D.project.from.repo,
     spans: spans.map((x) => [x.path, `${x.lines[0]}–${x.lines[1]}`, x.operation]), spanCount: spans.length,

@@ -393,7 +393,7 @@ The design's `data/experience-contract.json` is the first upstream contract of e
 - its consumer, an engineer, and the goal they reach, in the owner's words;
 - the surface it plays on, Project code;
 - its two sides: the micro frontend (`console-layout-js`, `ide-js`, `scenarios-js`, `scenarios-sej-js`, `invocation-join`) and the backend (`transformation-agent`, `inference-model`, `wording-model`, `read-code-into-circuit`, `node-page`, `propose-project-scenarios`, `resolve-scenario-obligation`, `bind-feature-obligation`, `verify-scenario`, `retain-scenario-identity`, `declare-feature-obligation`, `publish-project-scenarios`, `run-scenario-circuit`), each named by the id decision 11 gives it;
-- one canonical `.feature` file for each of the <!--fact:features-->four<!--/fact--> scenes, each with its own story, input, event, outcomes and providers: <!--fact:transform-scenarios-->thirteen<!--/fact--> scenarios for Transform, <!--fact:verify-scenarios-->eleven<!--/fact--> for Verify, <!--fact:publish-scenarios-->nine<!--/fact--> for Publish and <!--fact:execute-scenarios-->nine<!--/fact--> for Execute. Every scenario is one step of its scene and names the providers that drive its effects.
+- one canonical `.feature` file for each of the <!--fact:features-->four<!--/fact--> scenes, each with its own story, input, event, outcomes and providers: <!--fact:transform-scenarios-->thirteen<!--/fact--> scenarios for Transform, <!--fact:verify-scenarios-->eleven<!--/fact--> for Verify, <!--fact:publish-scenarios-->nine<!--/fact--> for Publish and <!--fact:execute-scenarios-->ten<!--/fact--> for Execute. Every scenario is one step of its scene and names the providers that drive its effects.
 - its consumers, each held to a consumer contract (decision 21).
 
 Project code keeps its contract at `frontend/contracts/experience-contract.schema.json`, the service at `frontend/data/resolution/experience-contract.json` and the four feature files under `frontend/data/resolution/features/`. Each scene reads its own file. `resolution-contracts.test.mjs` compares each JSON feature with the result of parsing its Gherkin through `featureOfGherkin`.
@@ -592,7 +592,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 
 The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
 
-This plan's coverage map names every scene of the design, with every chapter, beat and hook, the screens they end on, and the captures each screen needs: both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width. It also names the <!--fact:panels-->four<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->42<!--/fact--> beats and <!--fact:captures-->48<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
+This plan's coverage map names every scene of the design, with every chapter, beat and hook, the screens they end on, and the captures each screen needs: both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width. It also names the <!--fact:panels-->four<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->43<!--/fact--> beats and <!--fact:captures-->48<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
 
 1. **Adopt the map** with the design, as `docs/coverage/scenario-resolution.json`.
 2. **Write the evidence as each step lands,** with `SFX_COVERAGE=scenario-resolution`:
@@ -604,23 +604,23 @@ This plan's coverage map names every scene of the design, with every chapter, be
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/scenario-resolution.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:350340b8d503cfc26563f394013d6a4820cc2c67b60ae27a2115b559c59dd9eb`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:49a911b862538364cacd694a8ec214c7df75dc48a2bc1c909f8971c443309ee0`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
-| `sidefx-deterministic-scenario-resolution` | Project code, the coding agent's IDE for a project (`/circuit/agent?frontend=project&project=<id>`) | `live-circuit/circuit/agent/frontend/resolution.test.mjs` | 4 | 10 | 42 | 0 | 9 | 33 |
-| **All** | | | 4 | 10 | 42 | 0 | 9 | 33 |
+| `sidefx-deterministic-scenario-resolution` | Project code, the coding agent's IDE for a project (`/circuit/agent?frontend=project&project=<id>`) | `live-circuit/circuit/agent/frontend/resolution.test.mjs` | 4 | 10 | 43 | 0 | 9 | 34 |
+| **All** | | | 4 | 10 | 43 | 0 | 9 | 34 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 
 | Scene | Screens (chapters) | Beats | With SEJ edits | The agent's |
 |---|---|---|---|---|
-| `sidefx-deterministic-scenario-resolution/execute`: Execute the scenario circuits through their kernels | `run` · `drill` | 9 | 0 | 1 |
+| `sidefx-deterministic-scenario-resolution/execute`: Execute and inspect the application or terminal | `run` · `drill` | 10 | 0 | 1 |
 | `sidefx-deterministic-scenario-resolution/publish`: Publish the canonical features to cloud storage | `publish` · `moved` | 9 | 0 | 2 |
 | `sidefx-deterministic-scenario-resolution/transform`: Transform the project into scenario circuits | `ask` · `decide` · `see` | 13 | 0 | 5 |
 | `sidefx-deterministic-scenario-resolution/verify`: Verify circuits against fixtures and the original code | `verify` · `cases` · `rule` | 11 | 0 | 1 |
 
-**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` serves `repository-transformation` at `sha256:3a3e55910fccea973a2f38aa2302a6b07dfdf8baea539f21c1976158e3a49efb`. Each of its 42 steps demonstrates a scenario in its scene’s feature. `transform` reads `data/features/transform-repository.v1.feature`, `verify` reads `data/features/verify-repository.v1.feature`, `publish` reads `data/features/publish-repository.v1.feature`, `execute` reads `data/features/execute-scenario-circuit.v1.feature`. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` serves `repository-transformation` at `sha256:8ce3c58ecbcd12c60c4a49c989e73792e48b0814b724601e973502c97daa3fa0`. Each of its 43 steps demonstrates a scenario in its scene’s feature. `transform` reads `data/features/transform-repository.v1.feature`, `verify` reads `data/features/verify-repository.v1.feature`, `publish` reads `data/features/publish-repository.v1.feature`, `execute` reads `data/features/execute-scenario-circuit.v1.feature`. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 
@@ -632,7 +632,7 @@ This plan's coverage map names every scene of the design, with every chapter, be
 
 **The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *Project code, the coding agent's IDE for a project*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (48 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
-**Taken from the designs.** Contracts: `sidefx-deterministic-scenario-resolution`: `ruleset`, `obligations`, `dispositions`, `fixtures`, `project`, `evidence`, `wording`, `resolution`, `document`, `assembly`, `acts`, `inference`, `taken`, `scene`, `surface`, `look`, `uses`, `needs`, `fit`. Stylesheets: `sidefx-deterministic-scenario-resolution`: `styles/sidefx-deterministic-scenario-resolution.css`. Each is in the map with the digest it was taken at.
+**Taken from the designs.** Contracts: `sidefx-deterministic-scenario-resolution`: `ruleset`, `obligations`, `dispositions`, `fixtures`, `project`, `evidence`, `wording`, `resolution`, `document`, `assembly`, `acts`, `inference`, `taken`, `source-review`, `scene`, `surface`, `look`, `uses`, `needs`, `fit`. Stylesheets: `sidefx-deterministic-scenario-resolution`: `styles/sidefx-deterministic-scenario-resolution.css`. Each is in the map with the digest it was taken at.
 
 <!-- coverage:end -->
 

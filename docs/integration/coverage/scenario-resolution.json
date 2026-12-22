@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 4,
-      "digest": "sha256:c7f97c7bc8b897609d4a2d1df90d4714569927139bb7df52bc3a8ded5649f802",
+      "digest": "sha256:c28ce7f61975b2c18ec6c85fcbe90f63d3501b37cb09695e31785d92e9ddae43",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -80,6 +80,7 @@
               "execute",
               "execute-providers",
               "flow",
+              "reopen-drawing",
               "inspect-save",
               "inspect-capture",
               "trace-collect",
@@ -89,7 +90,7 @@
             ]
           }
         ],
-        "digest": "sha256:3a3e55910fccea973a2f38aa2302a6b07dfdf8baea539f21c1976158e3a49efb"
+        "digest": "sha256:8ce3c58ecbcd12c60c4a49c989e73792e48b0814b724601e973502c97daa3fa0"
       }
     }
   ],
@@ -147,10 +148,10 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/execute",
       "design": "sidefx-deterministic-scenario-resolution",
-      "title": "Execute the scenario circuits through their kernels",
+      "title": "Execute and inspect the application or terminal",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:f160bada80f8cbaba846952edc3526070e5bce619aecff1690bcc9d585717809",
+      "digest": "sha256:151fafc255ab73a126ad69166470ed13635e161d7e147c7429af98b4239c325d",
       "chapters": [
         {
           "id": "run",
@@ -169,22 +170,24 @@
                 "subjects": [
                   "ide.save-drawing"
                 ],
-                "caption": "Given the drawing is ready to save\nWhen the engineer executes Save\nThen the scenario runner invokes the published circuit on the current drawing",
+                "caption": "Given the editor shows four items with the rectangle selected\nWhen the scenario runner executes Save\nThen the run overlay shows the saved drawing beside its circuit",
                 "providers": [
-                  "run-scenario-circuit"
+                  "run-scenario-circuit",
+                  "invocation-join"
                 ],
                 "visuals": {
                   "given": [
-                    "given"
+                    "output.selected",
+                    "output.count"
                   ],
                   "when": [
                     "entry",
                     "revision"
                   ],
                   "then": [
-                    "entry",
-                    "entryDigest",
-                    "result"
+                    "output.file",
+                    "output.status",
+                    "output.visit"
                   ]
                 }
               }
@@ -255,6 +258,42 @@
                   "then": [
                     "entry",
                     "result"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/execute/run/reopen-drawing",
+              "hooks": [
+                "output:reopened"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "reopen-drawing",
+                "subjects": [
+                  "ide.save-drawing",
+                  "project.read-file",
+                  "drawing.open-drawing"
+                ],
+                "caption": "Given a verified drawing file is ready to open\nWhen the file reader returns the saved bytes\nThen the page provider restores all four items and the selection",
+                "providers": [
+                  "read-project-file",
+                  "embody"
+                ],
+                "visuals": {
+                  "given": [
+                    "output.file",
+                    "write"
+                  ],
+                  "when": [
+                    "readback",
+                    "output.record.file.visit"
+                  ],
+                  "then": [
+                    "output.count",
+                    "output.selected",
+                    "output.frame.items"
                   ]
                 }
               }
@@ -421,12 +460,14 @@
                   "ide.save-drawing",
                   "drawing.capture-drawing"
                 ],
-                "caption": "Given a drag is still active\nWhen the engineer executes Save\nThen Capture declines before any file operation runs",
+                "caption": "Given the engineer is dragging the rectangle\nWhen the engineer executes Save\nThen Capture refuses and the run overlay shows the active drag with no file access",
                 "providers": [
-                  "capture-drawing"
+                  "capture-drawing",
+                  "invocation-join"
                 ],
                 "visuals": {
                   "given": [
+                    "output.selected",
                     "given"
                   ],
                   "when": [
@@ -434,7 +475,8 @@
                     "answers.1"
                   ],
                   "then": [
-                    "result",
+                    "output.status",
+                    "output.visit",
                     "visits",
                     "route"
                   ]
@@ -1608,10 +1650,10 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/execute/run",
       "design": "sidefx-deterministic-scenario-resolution",
-      "title": "Execute the scenario circuits through their kernels: Execute",
+      "title": "Execute and inspect the application or terminal: Execute",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/execute",
-      "beat": "sidefx-deterministic-scenario-resolution/execute/run/flow",
+      "beat": "sidefx-deterministic-scenario-resolution/execute/run/reopen-drawing",
       "captures": [
         "sidefx-deterministic-scenario-resolution/execute/run@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/execute/run@web-light-1600",
@@ -1622,7 +1664,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/execute/drill",
       "design": "sidefx-deterministic-scenario-resolution",
-      "title": "Execute the scenario circuits through their kernels: Follow it down",
+      "title": "Execute and inspect the application or terminal: Follow it down",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/execute",
       "beat": "sidefx-deterministic-scenario-resolution/execute/drill/saved",
@@ -2209,6 +2251,11 @@
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
+        "name": "source-review",
+        "digest": "sha256:2504c3476b0edf7b3692f78b25481ec818295518ea98adb67560d75362526d6c"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
         "name": "scene",
         "digest": "sha256:db3447b73268f83ef5b2bcbf428f3096b38225648a6a0b6f023191ff33b9bbd8"
       },
@@ -2242,7 +2289,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:ca5b11659384509f7c894396e2ecca7fd04b8f14bb11d22d9aeab70337c2dd2a"
+        "digest": "sha256:39568974c7b588384a6e09044f5c7d51f115827da36ae3ec310224e8e2cd1f1c"
       }
     ]
   },
@@ -2320,16 +2367,16 @@
   "totals": {
     "scenes": 4,
     "chapters": 10,
-    "beats": 42,
+    "beats": 43,
     "sej": 0,
-    "served": 42,
+    "served": 43,
     "owed": 0,
     "agent": 9,
-    "hooks": 33,
+    "hooks": 34,
     "screens": 10,
     "captures": 48,
     "panels": 4,
-    "contracts": 19,
+    "contracts": 20,
     "styles": 1,
     "kernels": 48
   }
