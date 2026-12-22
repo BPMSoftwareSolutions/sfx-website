@@ -53,7 +53,7 @@
     "bind-feature-obligation"
    ],
    "beats": [
-    "transform#ask/account-for-steps",
+    "transform#see/account-for-steps",
     "publish#moved/moved"
    ]
   },

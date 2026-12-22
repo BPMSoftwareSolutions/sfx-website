@@ -29,7 +29,29 @@
       {
        "click": "transform"
       }
-     ]
+     ],
+     "shows": {
+      "source": "3f75fd1971feebb73a6ec0cb25f4a673e15dad10e07828e5da848aea6009fcff",
+      "given": {
+       "glyph": "canvas",
+       "label": "Project code",
+       "value": "{project} · {revision} · {digest}"
+      },
+      "when": {
+       "glyph": "wand",
+       "label": "Request sent",
+       "value": "{question}"
+      },
+      "then": {
+       "glyph": "sparkle",
+       "label": "Repository scope",
+       "value": "{circuits} circuits · {steps} steps · {found} behaviors"
+      },
+      "require": {
+       "state.resolved.length": 1,
+       "observed": "@found"
+      }
+     }
     },
     {
      "id": "read-behavior",
@@ -51,6 +73,34 @@
         "kind": "reading"
        }
       ]
+     },
+     "shows": {
+      "source": "4feef08cd5ce2260821d6d8ff8537168fc72c0d7576bad28270ae423cdc18da7",
+      "given": {
+       "glyph": "canvas",
+       "label": "Project code",
+       "value": "{project} · {revision} · {digest}"
+      },
+      "when": {
+       "glyph": "braces",
+       "label": "Public actions",
+       "value": "{found} discovered",
+       "list": "controls",
+       "style": "tags"
+      },
+      "then": {
+       "glyph": "history",
+       "label": "Recorded behavior",
+       "value": "{observed} of {found} observed",
+       "meter": [
+        "observed",
+        "found"
+       ]
+      },
+      "require": {
+       "observed": "@found",
+       "controls.length": "@found"
+      }
      }
     },
     {
@@ -73,6 +123,32 @@
         "kind": "assembly"
        }
       ]
+     },
+     "shows": {
+      "source": "a6da0b8c835afc27e05368a13b46c6c807a185c4d3ce8991db7ddae721c5a52b",
+      "given": {
+       "glyph": "braces",
+       "label": "Shared function · src-main-make",
+       "value": "{shared.src-main-make.length} behaviors",
+       "list": "shared.src-main-make",
+       "style": "tags"
+      },
+      "when": {
+       "glyph": "assembly",
+       "label": "Responsibilities",
+       "value": "{scenarios} scenarios · {calls} typed calls"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "One path through a circuit",
+       "value": "{pathName}",
+       "list": "pathSteps",
+       "style": "chain"
+      },
+      "require": {
+       "shared.src-main-make.length": 6,
+       "pathSteps.length": 5
+      }
      }
     },
     {
@@ -101,32 +177,31 @@
         "kind": "inferred"
        }
       ]
-     }
-    },
-    {
-     "id": "account-for-steps",
-     "serves": {
-      "scenario": "account-for-steps",
-      "subjects": [
-       "drawing.drag-item",
-       "drawing.open-drawing",
-       "editor.start-editor"
-      ]
      },
-     "do": [
-      {
-       "turn": "agent"
+     "shows": {
+      "source": "4e809188031b87302ba9f07c4e23fead5333dfd19a18ddf1133177971ddb453d",
+      "given": {
+       "glyph": "question",
+       "label": "Unexplained action",
+       "value": "{proposal.action} · {proposal.source}"
+      },
+      "when": {
+       "glyph": "derive",
+       "label": "Case · nudge · align · observed",
+       "value": "{proposal.action}",
+       "list": "comparisons",
+       "style": "table"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Default confirmed",
+       "value": "{recommended} · {trial}"
+      },
+      "require": {
+       "kept": "@proposal.default",
+       "trial": "PROPOSED",
+       "comparisons.length": "@proposal.cases.length"
       }
-     ],
-     "by": "agent",
-     "agent": {
-      "glyph": "route",
-      "says": "Every step is accounted for: {claimed} of {steps}, each by the feature it serves.",
-      "evidence": [
-       {
-        "kind": "coverage"
-       }
-      ]
      }
     },
     {
@@ -155,6 +230,31 @@
         "kind": "verdicts"
        }
       ]
+     },
+     "shows": {
+      "source": "94338b2466a9d332a4feb0ea55344b98c510ed1dd7bc246c1e124fef067dff58",
+      "given": {
+       "glyph": "comparison",
+       "label": "Feature candidates",
+       "value": "{action} · {candidates} matching features",
+       "list": "options",
+       "style": "table"
+      },
+      "when": {
+       "glyph": "fixture",
+       "label": "Distinguishing cases",
+       "value": "{differences} differences across {comparedCases} cases"
+      },
+      "then": {
+       "glyph": "question",
+       "label": "Decision needed",
+       "value": "Which feature should {action} serve?"
+      },
+      "require": {
+       "candidates": 2,
+       "disposition": "AMBIGUOUS",
+       "differences": 0
+      }
      }
     }
    ]
@@ -176,7 +276,34 @@
       {
        "click": "cand:drawing.add-one-container"
       }
-     ]
+     ],
+     "shows": {
+      "source": "657eecb25212748032a8a951f143df6d1c630419ed2b607cb0cce2e75a63b7b9",
+      "given": {
+       "glyph": "pointer",
+       "label": "Selected control",
+       "value": "{action} · {chip}"
+      },
+      "when": {
+       "glyph": "fixture",
+       "label": "Matching outcomes",
+       "value": "{comparedCases} cases",
+       "list": "caseResults",
+       "style": "table"
+      },
+      "then": {
+       "glyph": "comparison",
+       "label": "Add an item or create a group",
+       "value": "{candidates} matches",
+       "list": "options",
+       "style": "table"
+      },
+      "require": {
+       "candidates": 2,
+       "caseResults.length": 3,
+       "differences": 0
+      }
+     }
     },
     {
      "id": "choose-container",
@@ -190,7 +317,30 @@
       {
        "click": "choose:+ Container|drawing.add-one-container"
       }
-     ]
+     ],
+     "shows": {
+      "source": "7814dc1bf4c2d28a30ee0d3e1f284a5442a215febc2dccd44ad74e73d9e6058d",
+      "given": {
+       "glyph": "comparison",
+       "label": "Same evidence",
+       "value": "{comparedCases} cases · {differences} differences"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Make a group",
+       "value": "{action} → {title}"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Feature identity",
+       "value": "{decision} · {disposition}"
+      },
+      "require": {
+       "decision": "drawing.add-one-container",
+       "disposition": "RETAINED",
+       "unassigned": 0
+      }
+     }
     }
    ]
   },
@@ -198,6 +348,59 @@
    "id": "see",
    "title": "See what it made",
    "beats": [
+    {
+     "id": "account-for-steps",
+     "serves": {
+      "scenario": "account-for-steps",
+      "subjects": [
+       "drawing.drag-item",
+       "drawing.open-drawing",
+       "editor.start-editor"
+      ]
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "route",
+      "says": "Every step is accounted for: {claimed} of {steps}, each by the feature it serves.",
+      "evidence": [
+       {
+        "kind": "coverage"
+       }
+      ]
+     },
+     "shows": {
+      "source": "92a7df612a812bfe4612bc7791a9afa2c3ce84acfcbbe129f0a51d7fb4f4e42f",
+      "given": {
+       "glyph": "assembly",
+       "label": "Responsibilities",
+       "value": "{resolved} behaviors · {scenarios} named scenarios"
+      },
+      "when": {
+       "glyph": "link",
+       "label": "Operations → source",
+       "value": "{bindings.length} bound ranges"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Code coverage",
+       "value": "{claimed} of {steps} steps bound",
+       "meter": [
+        "claimed",
+        "steps"
+       ]
+      },
+      "require": {
+       "claimed": "@steps",
+       "unassigned": 0,
+       "open": 0
+      }
+     }
+    },
     {
      "id": "inspect-assembly",
      "serves": {
@@ -208,7 +411,37 @@
       {
        "click": "top"
       }
-     ]
+     ],
+     "shows": {
+      "source": "d9f017ad08d33d3a13992f4bbb53f1b25e7170aaa93b6764afe46c7edb08a38b",
+      "given": {
+       "glyph": "check-circle",
+       "label": "Features assigned",
+       "value": "{resolved} of {found} behaviors",
+       "meter": [
+        "resolved",
+        "found"
+       ]
+      },
+      "when": {
+       "glyph": "assembly",
+       "label": "Assembly",
+       "value": "{chips} circuits · {calls} calls"
+      },
+      "then": {
+       "glyph": "link",
+       "label": "Save operation → provider",
+       "value": "{calls} connections",
+       "list": "edges",
+       "style": "table"
+      },
+      "require": {
+       "resolved": "@found",
+       "open": 0,
+       "edges.length": "@calls",
+       "state.view": "assembly"
+      }
+     }
     },
     {
      "id": "inspect-drag",
@@ -222,7 +455,31 @@
       {
        "click": "chip:drawing.drag-item"
       }
-     ]
+     ],
+     "shows": {
+      "source": "f30c03dc31a3b42e3d5f7530ac9217f9cef917bd56f9bc65f93b4ce1fe1d5523",
+      "given": {
+       "glyph": "move",
+       "label": "Pointer gesture",
+       "value": "{functions.length} source functions"
+      },
+      "when": {
+       "glyph": "route",
+       "label": "Open circuit",
+       "value": "{title}"
+      },
+      "then": {
+       "glyph": "link",
+       "label": "Operation → source",
+       "value": "{functions.length} linked functions",
+       "list": "functions",
+       "style": "table"
+      },
+      "require": {
+       "functions.length": 5,
+       "state.chip": "drawing.drag-item"
+      }
+     }
     },
     {
      "id": "inspect-move",
@@ -239,7 +496,39 @@
       {
        "click": "trigger:Move right"
       }
-     ]
+     ],
+     "shows": {
+      "source": "bd57058c50418faa138b99731e506f274c79b4b17b4d3b2e421da7b0ca4ecd63",
+      "given": {
+       "glyph": "comparison",
+       "label": "Model recommendation",
+       "value": "{proposal.candidates.length} alternatives · {recommended} by default"
+      },
+      "when": {
+       "glyph": "derive",
+       "label": "Case · nudge · align · observed",
+       "value": "{proposal.action}",
+       "list": "comparisons",
+       "style": "table"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Only supported prediction",
+       "value": "{recommended}",
+       "diagram": {
+        "field": "proposal.cases.0.observed",
+        "effect": "move-selected",
+        "start": 8,
+        "end": 65,
+        "boundary": 270
+       }
+      },
+      "require": {
+       "kept": "@proposal.default",
+       "state.chip": "@proposal.default",
+       "trial": "PROPOSED"
+      }
+     }
     },
     {
      "id": "distinguish-move",
@@ -257,7 +546,39 @@
       {
        "click": "tie:4"
       }
-     ]
+     ],
+     "shows": {
+      "source": "efa02f598fad7c13203259e4458005f54a21b383df999a69a9fde1782b9598bb",
+      "given": {
+       "glyph": "pointer",
+       "label": "Selected item",
+       "value": "{distinguishing}"
+      },
+      "when": {
+       "glyph": "derive",
+       "label": "Case · nudge · align · observed",
+       "value": "{proposal.action}",
+       "list": "comparisons",
+       "style": "table"
+      },
+      "then": {
+       "glyph": "move",
+       "label": "One step right",
+       "value": "{observedMove}",
+       "diagram": {
+        "field": "proposal.cases.0.observed",
+        "effect": "move-selected",
+        "start": 8,
+        "end": 65,
+        "boundary": 270
+       }
+      },
+      "require": {
+       "state.tie": "4",
+       "proposal.cases.0.observed": "move-selected",
+       "kept": "@proposal.default"
+      }
+     }
     },
     {
      "id": "transform-savings",
@@ -269,7 +590,38 @@
       {
        "click": "gain"
       }
-     ]
+     ],
+     "shows": {
+      "source": "7a0eb55f3aa3397a4a2d1430ea775d63a877b12d8898ee93191be34d1e1a9155",
+      "given": {
+       "glyph": "route",
+       "label": "Code coverage",
+       "value": "{claimed} of {steps} steps bound",
+       "meter": [
+        "claimed",
+        "steps"
+       ]
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Manual work → engineer actions",
+       "value": "{gain.before} checks and decisions → {gain.here} actions",
+       "meter": [
+        "gain.here",
+        "gain.before"
+       ]
+      },
+      "then": {
+       "glyph": "sparkle",
+       "label": "Agent work",
+       "value": "{gain.compared} comparisons · {gain.placed} steps placed"
+      },
+      "require": {
+       "unassigned": 0,
+       "state.focus": "gain",
+       "gain.placed": "@claimed"
+      }
+     }
     }
    ]
   }

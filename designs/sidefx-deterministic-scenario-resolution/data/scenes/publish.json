@@ -67,7 +67,38 @@
       {
        "click": "publish"
       }
-     ]
+     ],
+     "shows": {
+      "source": "469ce901698f9fed1a947b9070cfe6b2c6bb448e229d6a4bde840bb2a525b9c4",
+      "given": {
+       "glyph": "shield",
+       "label": "Fixtures",
+       "value": "{held} of {cases} reached the expected outcome",
+       "meter": [
+        "held",
+        "cases"
+       ]
+      },
+      "when": {
+       "glyph": "check-circle",
+       "label": "Pattern approved",
+       "value": "{state.published.length} approval · {revision}"
+      },
+      "then": {
+       "glyph": "cloud",
+       "label": "Verified features",
+       "value": "{manifest.length} of {scenarios} included",
+       "meter": [
+        "manifest.length",
+        "scenarios"
+       ]
+      },
+      "require": {
+       "manifest.length": "@scenarios",
+       "misses": 0,
+       "state.published.length": 1
+      }
+     }
     },
     {
      "id": "persist-features",
@@ -89,6 +120,29 @@
         "kind": "published"
        }
       ]
+     },
+     "shows": {
+      "source": "81346c01eef9d6b3f761915462eb176945edc05712369857e8af26d883bc3e84",
+      "given": {
+       "glyph": "check-circle",
+       "label": "Approved revision",
+       "value": "{revision} · {semantic}"
+      },
+      "when": {
+       "glyph": "contract",
+       "label": "Catalogue",
+       "value": "{manifest.length} declared features · {drafted} drafts"
+      },
+      "then": {
+       "glyph": "cloud",
+       "label": "Circuits and binding",
+       "value": "{stored} objects in {published.store} · {location}"
+      },
+      "require": {
+       "manifest.length": "@scenarios",
+       "drafted": 0,
+       "misses": 0
+      }
      }
     },
     {
@@ -101,7 +155,31 @@
       {
        "click": "tile:published"
       }
-     ]
+     ],
+     "shows": {
+      "source": "4bbb951916e50ed37b34bf6228c42c09b62413a3bb97ce502426378e90850958",
+      "given": {
+       "glyph": "cloud",
+       "label": "Published revision",
+       "value": "{revision} · {semantic}"
+      },
+      "when": {
+       "glyph": "history",
+       "label": "Storage root",
+       "value": "{storeRoot}"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Circuit / digest.json",
+       "value": "{manifest.length} stored circuits",
+       "list": "manifest",
+       "style": "table"
+      },
+      "require": {
+       "state.focus": "tile:published",
+       "manifest.length": "@scenarios"
+      }
+     }
     },
     {
      "id": "inspect-spec",
@@ -118,7 +196,32 @@
       {
        "click": "decl:drawing.drag-item"
       }
-     ]
+     ],
+     "shows": {
+      "source": "31c0d942f9ea9185ec069bbcf552432c8df854bd519e3e9e1baa48686f8280e5",
+      "given": {
+       "glyph": "move",
+       "label": "Declared feature",
+       "value": "{title} · {drafted} drafts"
+      },
+      "when": {
+       "glyph": "contract",
+       "label": "Catalogue entry",
+       "value": "{spec.id}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Scenario",
+       "value": "{spec.title}",
+       "list": "clauses",
+       "style": "table"
+      },
+      "require": {
+       "state.focus": "decl:drawing.drag-item",
+       "drafted": 0,
+       "clauses.length": 3
+      }
+     }
     }
    ]
   },
@@ -158,6 +261,34 @@
         "kind": "followed"
        }
       ]
+     },
+     "shows": {
+      "source": "0ff93d561ede7a04e43435c2a50909ee8ced0abaae72dd350a74ecea5a87cafa",
+      "given": {
+       "glyph": "braces",
+       "label": "Code moved",
+       "value": "{revisionFrom} → {revision}"
+      },
+      "when": {
+       "glyph": "move",
+       "label": "Source location",
+       "value": "{moved.from} → {moved.to}"
+      },
+      "then": {
+       "glyph": "shield",
+       "label": "Fixtures",
+       "value": "{held} of {cases} reached the expected outcome",
+       "meter": [
+        "held",
+        "cases"
+       ]
+      },
+      "require": {
+       "sameMeaning": true,
+       "newBinding": true,
+       "held": "@cases",
+       "state.verified.length": 2
+      }
      }
     },
     {
@@ -170,7 +301,30 @@
       {
        "click": "tile:binding"
       }
-     ]
+     ],
+     "shows": {
+      "source": "572b5c92f60a6b6da11ea0a182943f641fbcb29185b1ff6631ae2b81b7f52c77",
+      "given": {
+       "glyph": "move",
+       "label": "Source location",
+       "value": "{moved.from} → {moved.to}"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Meaning",
+       "value": "{oldSemantic} → {semantic}"
+      },
+      "then": {
+       "glyph": "link",
+       "label": "Binding",
+       "value": "{oldBinding} → {binding}"
+      },
+      "require": {
+       "state.focus": "tile:binding",
+       "sameMeaning": true,
+       "newBinding": true
+      }
+     }
     },
     {
      "id": "follow-apply",
@@ -187,7 +341,30 @@
       {
        "click": "part:operation:apply"
       }
-     ]
+     ],
+     "shows": {
+      "source": "fe02fa3d9dfa0073588b70c70adc6de96b64f2740181a313198cca1dcf3a296e",
+      "given": {
+       "glyph": "move",
+       "label": "Previous source",
+       "value": "{moved.from}"
+      },
+      "when": {
+       "glyph": "braces",
+       "label": "Operation",
+       "value": "{title} → {state.op}"
+      },
+      "then": {
+       "glyph": "link",
+       "label": "Same content · new source",
+       "value": "{moved.to} · {movedDigest}"
+      },
+      "require": {
+       "state.op": "apply",
+       "moved.operation": "@state.op",
+       "newBinding": true
+      }
+     }
     },
     {
      "id": "publish-binding",
@@ -199,7 +376,31 @@
       {
        "click": "publish"
       }
-     ]
+     ],
+     "shows": {
+      "source": "5ef44d9ae650961b9069c6e2559dc62699a037ef70296a8e142148338d45b28a",
+      "given": {
+       "glyph": "shield",
+       "label": "Verified · unchanged",
+       "value": "{scenarios} circuits · {oldSemantic} = {semantic}"
+      },
+      "when": {
+       "glyph": "cloud",
+       "label": "Published revision",
+       "value": "{revision} · {binding}"
+      },
+      "then": {
+       "glyph": "link",
+       "label": "New binding only",
+       "value": "{stored} object · {location}"
+      },
+      "require": {
+       "sameMeaning": true,
+       "newBinding": true,
+       "stored": 1,
+       "misses": 0
+      }
+     }
     },
     {
      "id": "publish-savings",
@@ -211,7 +412,33 @@
       {
        "click": "gain"
       }
-     ]
+     ],
+     "shows": {
+      "source": "8039c7f483f46ff07fec361492fee7944a4a7d926867bf5a9180318065b692d9",
+      "given": {
+       "glyph": "link",
+       "label": "Published binding",
+       "value": "{revision} · {binding}"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Manual work → engineer actions",
+       "value": "{gain.before} checks and decisions → {gain.here} actions",
+       "meter": [
+        "gain.here",
+        "gain.before"
+       ]
+      },
+      "then": {
+       "glyph": "cloud",
+       "label": "Publication record",
+       "value": "{gain.checked} binding checks · {gain.proved} fixture runs"
+      },
+      "require": {
+       "state.focus": "gain",
+       "stored": 1
+      }
+     }
     }
    ]
   }

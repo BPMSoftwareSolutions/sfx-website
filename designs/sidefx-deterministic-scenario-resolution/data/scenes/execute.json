@@ -73,7 +73,30 @@
       {
        "click": "execute"
       }
-     ]
+     ],
+     "shows": {
+      "source": "323ea870450894c5810e520d36ec031f7f994a6a1a455a07afe49fba89c63638",
+      "given": {
+       "glyph": "layers",
+       "label": "Current drawing",
+       "value": "{given}"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Execute",
+       "value": "{entry} · {revision}"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Published circuit",
+       "value": "{entry} · {entryDigest} → {result}"
+      },
+      "require": {
+       "recorded": true,
+       "state.executed.length": 1,
+       "result": "saved"
+      }
+     }
     },
     {
      "id": "execute-providers",
@@ -100,6 +123,31 @@
         "kind": "trace"
        }
       ]
+     },
+     "shows": {
+      "source": "7272700a9568c304d60ddbf99e44938b857148f2889aa5e571595e6c5e08ad06",
+      "given": {
+       "glyph": "layers",
+       "label": "Current drawing",
+       "value": "{given}"
+      },
+      "when": {
+       "glyph": "layers",
+       "label": "Page result",
+       "value": "{answers.1} · {rows} rows"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Call · kernel · response",
+       "value": "{visits} visits including {entry}",
+       "list": "route",
+       "style": "table"
+      },
+      "require": {
+       "kernels": 2,
+       "called": "capture → check → write → readback",
+       "recorded": true
+      }
      }
     },
     {
@@ -115,7 +163,30 @@
       {
        "click": "wire:ide.save-drawing|readback"
       }
-     ]
+     ],
+     "shows": {
+      "source": "4fcd8b601105213807541da3e93f44a62d9d2514b1f7b53096ccc8e7f86aaa29",
+      "given": {
+       "glyph": "cloud",
+       "label": "Write acknowledged",
+       "value": "{answers.3} · {write}"
+      },
+      "when": {
+       "glyph": "history",
+       "label": "Readback",
+       "value": "{answers.4} · {readback}"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Digests match",
+       "value": "{entry} → {result}"
+      },
+      "require": {
+       "equal": true,
+       "result": "saved",
+       "state.focus": "wire:ide.save-drawing|readback"
+      }
+     }
     }
    ]
   },
@@ -135,7 +206,32 @@
       {
        "click": "chip:ide.save-drawing"
       }
-     ]
+     ],
+     "shows": {
+      "source": "149cae9e8099b75e0106349106d9aca4ab71d22ff4f9bcd5114d8c9738492c2f",
+      "given": {
+       "glyph": "check-circle",
+       "label": "File status",
+       "value": "{result} · {readback}"
+      },
+      "when": {
+       "glyph": "route",
+       "label": "Open circuit",
+       "value": "{title} · {kernel}"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Call · kernel · response",
+       "value": "{visits} visits including {entry}",
+       "list": "route",
+       "style": "table"
+      },
+      "require": {
+       "called": "capture → check → write → readback",
+       "state.chip": "ide.save-drawing",
+       "equal": true
+      }
+     }
     },
     {
      "id": "inspect-capture",
@@ -150,7 +246,32 @@
       {
        "click": "part:operation:capture"
       }
-     ]
+     ],
+     "shows": {
+      "source": "1c6db4d415afd8364ea739ae1b15445c0734412f2bb804c96ae0f2731ec787f8",
+      "given": {
+       "glyph": "layers",
+       "label": "Drawing",
+       "value": "{rows} items"
+      },
+      "when": {
+       "glyph": "link",
+       "label": "Provider call",
+       "value": "{entry} → {title}"
+      },
+      "then": {
+       "glyph": "history",
+       "label": "Collection order",
+       "value": "{rows} rows · {answers.1}",
+       "list": "rowVisits",
+       "style": "table"
+      },
+      "require": {
+       "rowVisits.length": "@rows",
+       "state.chip": "drawing.capture-drawing",
+       "rows": 4
+      }
+     }
     },
     {
      "id": "trace-collect",
@@ -164,7 +285,32 @@
       {
        "click": "part:operation:collect"
       }
-     ]
+     ],
+     "shows": {
+      "source": "22d2d3f1c3b5d3830d50bc4a62381d5c7ffa499ce89bec482178c73c3d72b938",
+      "given": {
+       "glyph": "layers",
+       "label": "Capture",
+       "value": "{rows} rows"
+      },
+      "when": {
+       "glyph": "braces",
+       "label": "Project code",
+       "value": "{state.op} · {kernel}"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Executed steps",
+       "value": "{sequence.length} calls in {rowVisits.0.1}",
+       "list": "sequence",
+       "style": "tags"
+      },
+      "require": {
+       "state.op": "collect",
+       "rowVisits.length": "@rows",
+       "recorded": true
+      }
+     }
     },
     {
      "id": "inspect-kernel",
@@ -178,7 +324,30 @@
       {
        "click": "mech:src-main-each-line-192|operation:read-1"
       }
-     ]
+     ],
+     "shows": {
+      "source": "d1243c89618611f740d014516a7d4e4a18e352a9b2a22d5bfc6b1dd757844feb",
+      "given": {
+       "glyph": "route",
+       "label": "Executed in Collect",
+       "value": "{step} · {hits} visits"
+      },
+      "when": {
+       "glyph": "braces",
+       "label": "Expression",
+       "value": "{source} → {step}"
+      },
+      "then": {
+       "glyph": "plug",
+       "label": "Provider → kernel",
+       "value": "{host} → {kernel}"
+      },
+      "require": {
+       "step": "read-1",
+       "hits": "@rows",
+       "kernel": "node-page"
+      }
+     }
     },
     {
      "id": "execute-during-drag",
@@ -196,7 +365,33 @@
       {
        "click": "run:busy"
       }
-     ]
+     ],
+     "shows": {
+      "source": "399e5a2969a3fefdeb775a40ecf2cdbd651c9c59294d0b50cb1e0a0af1cee4bc",
+      "given": {
+       "glyph": "layers",
+       "label": "Current drawing",
+       "value": "{given}"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Execute",
+       "value": "{entry} → {answers.1}"
+      },
+      "then": {
+       "glyph": "finding",
+       "label": "No file operations",
+       "value": "{result} · {visits} visits",
+       "list": "route",
+       "style": "table"
+      },
+      "require": {
+       "called": "capture",
+       "visits": 2,
+       "result": "refused",
+       "answers.1": "drag-active"
+      }
+     }
     },
     {
      "id": "saved",
@@ -208,7 +403,33 @@
       {
        "click": "gain"
       }
-     ]
+     ],
+     "shows": {
+      "source": "e4b32127a6202b0fac3660a9a1ee9e2081ff63d0b39bdfdbf6a2515b3b533a28",
+      "given": {
+       "glyph": "history",
+       "label": "Recorded calls",
+       "value": "{visits} visits in this run · {gain.traced} across both runs"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Manual work → engineer actions",
+       "value": "{gain.before} checks and decisions → {gain.here} actions",
+       "meter": [
+        "gain.here",
+        "gain.before"
+       ]
+      },
+      "then": {
+       "glyph": "pointer",
+       "label": "Visits traced automatically",
+       "value": "{gain.traced} visits"
+      },
+      "require": {
+       "state.focus": "gain",
+       "gain.traced": 7
+      }
+     }
     }
    ]
   }

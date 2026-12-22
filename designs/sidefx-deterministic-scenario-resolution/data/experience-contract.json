@@ -218,22 +218,6 @@
     ]
    },
    {
-    "id": "account-for-steps",
-    "title": "Account for every step",
-    "given": [
-     "each responsibility has a name"
-    ],
-    "when": [
-     "the binding service connects operations to code"
-    ],
-    "then": [
-     "every step belongs to a feature"
-    ],
-    "providers": [
-     "bind-feature-obligation"
-    ]
-   },
-   {
     "id": "exception",
     "title": "Identify the one choice",
     "given": [
@@ -280,6 +264,22 @@
     ],
     "providers": [
      "retain-scenario-identity"
+    ]
+   },
+   {
+    "id": "account-for-steps",
+    "title": "Account for every step",
+    "given": [
+     "each responsibility has a name"
+    ],
+    "when": [
+     "the binding service connects operations to code"
+    ],
+    "then": [
+     "every step belongs to a feature"
+    ],
+    "providers": [
+     "bind-feature-obligation"
     ]
    },
    {

@@ -52,12 +52,6 @@ Feature: Transform, verify, publish and execute a repository’s canonical featu
     When the inference model proposes alternatives and justifies a default
     Then the resolver confirms the choice against every case
 
-  @scenario:account-for-steps @providers:bind-feature-obligation
-  Scenario: Account for every step
-    Given each responsibility has a name
-    When the binding service connects operations to code
-    Then every step belongs to a feature
-
   @scenario:exception @providers:resolve-scenario-obligation,transformation-agent
   Scenario: Identify the one choice
     Given two features fit the same behavior
@@ -75,6 +69,12 @@ Feature: Transform, verify, publish and execute a repository’s canonical featu
     Given the evidence supports either choice
     When the engineer chooses to make a group
     Then the identity service keeps that choice while the evidence holds
+
+  @scenario:account-for-steps @providers:bind-feature-obligation
+  Scenario: Account for every step
+    Given each responsibility has a name
+    When the binding service connects operations to code
+    Then every step belongs to a feature
 
   @scenario:inspect-assembly @providers:console-layout-js
   Scenario: Follow the connections

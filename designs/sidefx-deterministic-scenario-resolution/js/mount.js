@@ -29,14 +29,19 @@ const cam = camera(app, D.look.camera);
 new ResizeObserver(() => cam.frame()).observe(app);
 
 const hooks = { speed: 1, guard: /** @type {any} */ (null), onDispatch: /** @type {any} */ (null) };
-let shownSaid = 0;
+let shownStep = '';
 function render() {
   app.querySelectorAll('.split-handle').forEach((h) => h.remove());
   morph(app, shellHtml(D, S));
   resizable(document.body, D.look.panels, { key: 'sr-panels', words: D.surface.panels });
   cam.frame();
-  // The agent's newest turn, in sight as it lands.
-  if (S.said.length !== shownSaid) { [...app.querySelectorAll('.sr-dock .rp-item')].at(-1)?.scrollIntoView({ block: 'end' }); shownSaid = S.said.length; }
+  // Keep the active step and its evidence above earlier conversation.
+  const step = app.querySelector('.sr-show')?.getAttribute('data-scenario') ?? '';
+  if (step !== shownStep) {
+    app.querySelector('.sr-dock')?.scrollTo(0, 0);
+    app.querySelector('.sr-talk details')?.removeAttribute('open');
+    shownStep = step;
+  }
   requestAnimationFrame(() => cam.frame());
 }
 /** @param {string} t @param {Element | null} [from] */

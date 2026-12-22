@@ -203,7 +203,8 @@
        "required": [
         "id",
         "serves",
-        "do"
+        "do",
+        "shows"
        ],
        "properties": {
         "id": {
@@ -342,6 +343,56 @@
            }
           }
          }
+        },
+        "shows": {
+         "type": "object",
+         "description": "The three visible parts of this scenario and the comparisons their evidence must satisfy. Source pins the exact caption and ordered providers reviewed for this visual.",
+         "additionalProperties": false,
+         "required": [
+          "source",
+          "given",
+          "when",
+          "then",
+          "require"
+         ],
+         "properties": {
+          "source": {
+           "type": "string",
+           "pattern": "^[a-f0-9]{64}$"
+          },
+          "given": {
+           "$ref": "#/$defs/visual"
+          },
+          "when": {
+           "$ref": "#/$defs/visual"
+          },
+          "then": {
+           "$ref": "#/$defs/visual"
+          },
+          "require": {
+           "type": "object",
+           "minProperties": 1,
+           "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[a-zA-Z0-9_.-]+$"
+           },
+           "additionalProperties": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "integer"
+             },
+             {
+              "type": "boolean"
+             }
+            ]
+           }
+          }
+         }
         }
        }
       }
@@ -408,6 +459,107 @@
      "type": "boolean",
      "description": "Whether the revision ends executed through its kernels."
     }
+   }
+  }
+ },
+ "$defs": {
+  "visual": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "glyph",
+    "label",
+    "value"
+   ],
+   "properties": {
+    "glyph": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "value": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "pattern": "\\{[a-zA-Z0-9_.-]+\\}"
+    },
+    "list": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "pattern": "^[a-zA-Z0-9_.-]+$"
+    },
+    "style": {
+     "enum": [
+      "table",
+      "chain",
+      "tags"
+     ]
+    },
+    "meter": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[a-zA-Z0-9_.-]+$"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "diagram": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "field",
+      "effect",
+      "start",
+      "end",
+      "boundary"
+     ],
+     "properties": {
+      "field": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "pattern": "^[a-zA-Z0-9_.-]+$"
+      },
+      "effect": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      "start": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 274
+      },
+      "end": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 274
+      },
+      "boundary": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 274
+      }
+     }
+    }
+   },
+   "dependentRequired": {
+    "list": [
+     "style"
+    ],
+    "style": [
+     "list"
+    ]
    }
   }
  }

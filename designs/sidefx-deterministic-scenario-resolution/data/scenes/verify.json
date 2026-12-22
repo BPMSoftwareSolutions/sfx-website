@@ -63,7 +63,36 @@
       {
        "click": "verify"
       }
-     ]
+     ],
+     "shows": {
+      "source": "7a97cb80434fedc47265326cb4881f4fe5110d77de17123ebaf4f61a98d9c5e7",
+      "given": {
+       "glyph": "route",
+       "label": "Code coverage",
+       "value": "{claimed} of {steps} steps bound",
+       "meter": [
+        "claimed",
+        "steps"
+       ]
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Verification requested",
+       "value": "{scenarios} circuits · {cases} fixtures"
+      },
+      "then": {
+       "glyph": "shield",
+       "label": "Kernel runs",
+       "value": "{cases} fixtures",
+       "list": "kernelCounts",
+       "style": "table"
+      },
+      "require": {
+       "unassigned": 0,
+       "state.ranFixtures": true,
+       "held": "@cases"
+      }
+     }
     },
     {
      "id": "check-outcomes",
@@ -85,6 +114,35 @@
         "kind": "proof"
        }
       ]
+     },
+     "shows": {
+      "source": "0fa91975f80e329bf5c2cf2f64677002db696b4b48cb256229ff443894d8ce13",
+      "given": {
+       "glyph": "fixture",
+       "label": "Run complete",
+       "value": "{cases} cases · {rules} resolver checks"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Expected vs actual",
+       "value": "{misses} mismatches",
+       "list": "outcomes",
+       "style": "tags"
+      },
+      "then": {
+       "glyph": "shield",
+       "label": "Fixtures",
+       "value": "{held} of {cases} reached the expected outcome",
+       "meter": [
+        "held",
+        "cases"
+       ]
+      },
+      "require": {
+       "misses": 0,
+       "held": "@cases",
+       "rules": "@fixtures"
+      }
      }
     }
    ]
@@ -105,7 +163,33 @@
       {
        "click": "chip:drawing.drag-item"
       }
-     ]
+     ],
+     "shows": {
+      "source": "5cd2b73124b8c2bcbe8353c07a7541e751827bd0d61e68a71944da1efcdc8dd1",
+      "given": {
+       "glyph": "move",
+       "label": "Drag cases",
+       "value": "{title} · {proves.length} cases"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Kernel",
+       "value": "{kernel}"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Case · outcome · kernel",
+       "value": "{proves.length} results on the circuit",
+       "list": "proves",
+       "style": "table"
+      },
+      "require": {
+       "state.chip": "drawing.drag-item",
+       "proves.length": 2,
+       "kernel": "node-page",
+       "misses": 0
+      }
+     }
     },
     {
      "id": "drop-in-group",
@@ -119,7 +203,37 @@
       {
        "click": "run:drop-group"
       }
-     ]
+     ],
+     "shows": {
+      "source": "b33b290b1b9746c2779dc976b602d9ba553402b8c8943a11e9a1c428659b6a8c",
+      "given": {
+       "glyph": "pointer",
+       "label": "Pointer down",
+       "value": "{given}"
+      },
+      "when": {
+       "glyph": "move",
+       "label": "Release over the group",
+       "value": "{title} · {kernel}"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Item inside the group",
+       "value": "{selected}",
+       "diagram": {
+        "field": "selected",
+        "effect": "grouped",
+        "start": 14,
+        "end": 205,
+        "boundary": 156
+       }
+      },
+      "require": {
+       "selected": "grouped",
+       "runCase": "drop-group",
+       "kernel": "node-page"
+      }
+     }
     },
     {
      "id": "verify-mismatch",
@@ -136,7 +250,31 @@
       {
        "click": "run:mismatch"
       }
-     ]
+     ],
+     "shows": {
+      "source": "bc719ebf41988ae334d9fd0e4ee36ea0cba5cf8a5593f1766342600393449641",
+      "given": {
+       "glyph": "cloud",
+       "label": "Write acknowledged",
+       "value": "{answers.3} · {write}"
+      },
+      "when": {
+       "glyph": "history",
+       "label": "Readback",
+       "value": "{answers.4} · {readback}"
+      },
+      "then": {
+       "glyph": "finding",
+       "label": "Digests differ",
+       "value": "{entry} → {result}"
+      },
+      "require": {
+       "equal": false,
+       "result": "unverified",
+       "answers.3": "kept",
+       "answers.4": "read"
+      }
+     }
     }
    ]
   },
@@ -157,7 +295,32 @@
       {
        "click": "fixture:open-competitor-reversed"
       }
-     ]
+     ],
+     "shows": {
+      "source": "7baa645dd168ce94d6749bf86a82956d9408e1839e64d1b780e93c12cfc1c4ab",
+      "given": {
+       "glyph": "question",
+       "label": "Missing observation",
+       "value": "{missing} · {first}"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Reversed declarations",
+       "value": "{state.fixture}",
+       "list": "candidatesInOrder",
+       "style": "table"
+      },
+      "then": {
+       "glyph": "fixture",
+       "label": "Same disposition",
+       "value": "{first} → {reversed}"
+      },
+      "require": {
+       "first": "@reversed",
+       "reversed": "INCOMPLETE",
+       "missing": "partial"
+      }
+     }
     },
     {
      "id": "verify-savings",
@@ -169,7 +332,37 @@
       {
        "click": "gain"
       }
-     ]
+     ],
+     "shows": {
+      "source": "d1cdd7a5bf46cfe31e491b62e23c8ce084ba232c42c4925051e4130403763f5a",
+      "given": {
+       "glyph": "shield",
+       "label": "Fixtures",
+       "value": "{held} of {cases} reached the expected outcome",
+       "meter": [
+        "held",
+        "cases"
+       ]
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Manual work → engineer actions",
+       "value": "{gain.before} checks and decisions → {gain.here} actions",
+       "meter": [
+        "gain.here",
+        "gain.before"
+       ]
+      },
+      "then": {
+       "glyph": "shield",
+       "label": "Verification record",
+       "value": "{gain.proved} fixture checks · {gain.compared} comparisons"
+      },
+      "require": {
+       "state.focus": "gain",
+       "gain.proved": "@cases"
+      }
+     }
     }
    ]
   }
