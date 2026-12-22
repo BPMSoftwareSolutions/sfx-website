@@ -359,7 +359,7 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/sej-engine.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:1d283a89c3b2ac8cac13cdaf8b6802a16afdede60f3c56b0284f0be1d167ad1e`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:7abe40f4536b58eacd8cbd871c7ee9377aaf684e15950b7a782ebc1680aab9e7`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|

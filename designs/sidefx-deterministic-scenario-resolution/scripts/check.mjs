@@ -21,9 +21,14 @@
  *     by a beat; each feature's story is the service's consumer; and what realizes each side of the service, and each provider of a feature,
  *     is what a need is met by;
  *   - every consumer downstream of the experience holds a consumer contract, the agents and models included: each side's `by` and each
- *     provider has one, every scenario is served by one, and the flow from the features' inputs to their outcomes is derived from the
- *     contracts they consume and produce (every contract consumed is an input or produced, every contract produced is consumed or is an
- *     outcome, and every consumer stands on a path from an input to an outcome);
+ *     provider has one, a consumer serves exactly the scenarios whose captions name it, a feature's providers are exactly the ones its
+ *     captions name, each of its consumer's kind, and the flow is derived from the contracts they consume and produce (every contract
+ *     consumed is an input or produced, every contract produced is consumed or is an outcome; within each scene every provider stands on a
+ *     path from its input to its outcome, which has one producer and reaches the engineer through a micro frontend serving the scene);
+ *   - every contract a consumer names has its schema in contracts/flow, one per id: a versioned one requires its own contractId, a
+ *     scene's request is exactly its feature's input, its outcome's statuses exactly its feature's outcomes; every example holds, and the
+ *     scenarios document, resolution record, assembly, inferences and outputs the design computes hold theirs; every word a model labels a
+ *     scenario with is the project's own, its feature's or a plain word data/wording.json lists;
  *   - nothing the data holds (an obligation, a scenario, a disposition, an act, a fixture, a revision, an action, a case, a change or a
  *     glyph) is written in the design's code;
  *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
@@ -38,7 +43,7 @@ import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
 import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
 import { bufferOf, projectFiles } from '../js/project-files.js';
-import { sha256 } from '../../circuit-maintenance/js/declaration.js';
+import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { visualFindings } from '../../circuit-maintenance/js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
@@ -216,9 +221,11 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   if (E.executed) ok(s.executed.includes(s.rev) && !!s.run, `${id} ends unexecuted at ${s.rev}`);
   const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
   if (doc) {
-    // What sfx-platform keeps is held to the design's contracts: the scenarios document and the resolution beside it.
-    holds('document', doc, `${id}'s scenarios document`);
-    holds('resolution', R.record(s), `${id}'s resolution record`);
+    // What sfx-platform keeps is held to the flow contracts its consumers name: the scenarios document, the resolution beside it and the assembly.
+    holds('flow/project-scenarios.v1', doc, `${id}'s scenarios document`);
+    holds('flow/project-resolution.v1', R.record(s), `${id}'s resolution record`);
+    const A = R.assembly(s);
+    holds('flow/project-assembly.v1', { contractId: 'project-assembly.v1', revision: doc.revision, scenarios: sha256(canonical(doc)), edges: A.edges, open: A.open, broken: A.broken, calls: A.calls }, `${id}'s assembly`);
     ok(doc.coverage.claimed + doc.unassigned.reduce((k, /** @type {any} */ u) => k + u.steps, 0) === doc.coverage.steps && doc.unassigned.every((/** @type {any} */ u) => kinds.has(u.kind)), `${id} ends with a step neither claimed nor given its reason by rule`);
     if (E.unassigned != null) ok(doc.unassigned.reduce((k, /** @type {any} */ u) => k + u.steps, 0) === E.unassigned, `${id} ends with ${doc.coverage.unassigned} steps no feature accounts for, not ${E.unassigned}`);
     if (E.scenarios) ok(JSON.stringify(doc.scenarios.map((/** @type {any} */ x) => x.id).sort()) === JSON.stringify([...E.scenarios].sort()), `${id} ends with scenarios ${doc.scenarios.map((/** @type {any} */ x) => x.id).join(', ')}, not ${E.scenarios.join(', ')}`);
@@ -438,20 +445,81 @@ for (const rec of D.inference.inferences) {
   ok(cs.some((c) => c.kind === 'agent'), 'the agents involved hold consumer contracts');
   for (const c of cs) for (const x of c.serves) ok(scen.has(x), `${c.id} serves ${x}, which no feature has a scenario for`);
   for (const [x, F] of scen) ok(cs.some((c) => c.serves.includes(x)), `no consumer serves ${F}'s scenario ${x}`);
-  // Each feature has its own input and outcome: the flow runs from every feature's input to every feature's outcome.
+  // A consumer serves exactly the scenarios whose captions name it, and a feature's providers are exactly the ones its captions name, each of its consumer's kind.
+  for (const c of cs) for (const x of c.serves) ok(FS.some((F) => F.scenarios.some((/** @type {any} */ sc) => sc.id === x && sc.providers.includes(c.id))), `${c.id} serves ${x}, whose caption doesn't name it`);
+  for (const F of FS) {
+    const tagged = new Set(F.scenarios.flatMap((/** @type {any} */ x) => x.providers)), table = new Set(F.providers.map((/** @type {any} */ p) => p.id));
+    ok(tagged.size === table.size && [...tagged].every((p) => table.has(p)), `${F.id}'s providers are ${[...table].join(', ')}, and its captions name ${[...tagged].join(', ')}`);
+    for (const p of F.providers) ok(cs.find((c) => c.id === p.id)?.kind === p.kind, `${F.id} names ${p.id} a ${p.kind}, and its consumer contract says ${cs.find((c) => c.id === p.id)?.kind}`);
+  }
+  // Each feature has its own input and outcome, and every contract consumed is an input or produced, every contract produced consumed or an outcome.
   const IN = new Set(FS.map((F) => F.input.contract)), OUT = new Set(FS.map((F) => F.outcomeContract)), made = new Set(cs.flatMap((c) => c.produces)), read = new Set(cs.flatMap((c) => c.consumes));
+  ok(IN.size === FS.length && OUT.size === FS.length, 'every feature has an input contract and an outcome contract of its own');
   for (const c of cs) for (const k of c.consumes) ok(IN.has(k) || made.has(k), `${c.id} consumes ${k}, which no consumer produces and isn't a feature's input`);
   for (const c of cs) for (const k of c.produces) ok(OUT.has(k) || read.has(k), `${c.id} produces ${k}, which no consumer consumes and isn't a feature's outcome`);
-  for (const F of FS) ok(read.has(F.input.contract), `no consumer reads ${F.id}'s input ${F.input.contract}`);
-  for (const F of FS) ok(cs.some((c) => c.side === 'micro-frontend' && c.produces.includes(F.outcomeContract)), `${F.id}'s outcome ${F.outcomeContract} reaches no one through the micro frontend`);
-  // Every consumer stands on a path from an input to an outcome: reached from an input, and reaching an outcome.
-  const walk = (/** @type {Set<string>} */ start, /** @type {'consumes' | 'produces'} */ inn, /** @type {'consumes' | 'produces'} */ out) => {
-    const have = new Set(start), on = new Set();
-    for (let grew = true; grew;) { grew = false; for (const c of cs) if (!on.has(c.id) && c[inn].some((/** @type {string} */ k) => have.has(k))) { on.add(c.id); c[out].forEach((/** @type {string} */ k) => have.add(k)); grew = true; } }
-    return on;
-  };
-  const down = walk(IN, 'consumes', 'produces'), up = walk(OUT, 'produces', 'consumes');
-  for (const c of cs) ok(down.has(c.id) && up.has(c.id), `${c.id} stands on no path from a feature's input to an outcome`);
+  for (const F of FS) {
+    // Within its scene: a provider fires on any one contract that is the scene's input or produced in the scene (reading the rest by identity and digest),
+    // producing the input is where the path starts and consuming or producing the outcome where it ends, and every provider stands on a path.
+    const mine = new Set(F.scenarios.map((/** @type {any} */ x) => x.id)), S = cs.filter((c) => c.serves.some((/** @type {string} */ x) => mine.has(x)));
+    const down = new Set(S.filter((c) => c.produces.includes(F.input.contract)).map((c) => c.id)), have = new Set([F.input.contract]);
+    for (let grew = true; grew;) { grew = false; for (const c of S) if (!down.has(c.id) && c.consumes.some((/** @type {string} */ k) => have.has(k))) { down.add(c.id); c.produces.forEach((/** @type {string} */ k) => have.add(k)); grew = true; } }
+    const up = new Set(S.filter((c) => c.consumes.includes(F.outcomeContract) || c.produces.includes(F.outcomeContract)).map((c) => c.id)), need = new Set([F.outcomeContract]);
+    for (const c of S) if (up.has(c.id)) c.consumes.forEach((/** @type {string} */ k) => need.add(k));
+    for (let grew = true; grew;) { grew = false; for (const c of S) if (!up.has(c.id) && c.produces.some((/** @type {string} */ k) => need.has(k))) { up.add(c.id); c.consumes.forEach((/** @type {string} */ k) => need.add(k)); grew = true; } }
+    for (const c of S) ok(down.has(c.id) && up.has(c.id), `${F.id}: ${c.id} stands on no path from ${F.input.contract} to ${F.outcomeContract}${down.has(c.id) ? '' : ' (nothing it consumes reaches it)'}${up.has(c.id) ? '' : ' (nothing it produces reaches the outcome)'}`);
+    ok(S.some((c) => c.side === 'micro-frontend' && (c.consumes.includes(F.outcomeContract) || c.produces.includes(F.outcomeContract))), `${F.id}'s outcome ${F.outcomeContract} reaches the engineer through no micro frontend serving its scene`);
+    ok(cs.filter((c) => c.produces.includes(F.outcomeContract)).length === 1, `${F.id}'s outcome ${F.outcomeContract} has one producer, the consumer that decides it`);
+  }
+}
+
+// ---------------------------------------------------------------- every contract a consumer names has its schema
+// contracts/flow/<id>.draft.schema.json, one per id: a versioned one requires its own contractId; a scene's request is exactly its feature's input fields;
+// a scene's outcome states exactly its feature's outcomes; every example holds, and what has no example is held as the design computes it.
+{
+  const X = D.experience, FS = /** @type {any[]} */ (X.features).map((f) => f.feature), cs = /** @type {any[]} */ (X.consumers);
+  const named = new Set([...FS.flatMap((F) => [F.input.contract, F.outcomeContract]), ...cs.flatMap((c) => [...c.consumes, ...c.produces])]);
+  const dirOf = path.join(DESIGN, 'contracts/flow'), files = fs.readdirSync(dirOf).filter((/** @type {string} */ f) => f.endsWith('.draft.schema.json'));
+  const flow = new Map(files.map((/** @type {string} */ f) => [f.replace('.draft.schema.json', ''), JSON.parse(fs.readFileSync(path.join(dirOf, f), 'utf8'))]));
+  for (const id of named) ok(flow.has(id), `${id} is named by a consumer and has no contracts/flow/${id}.draft.schema.json`);
+  for (const id of flow.keys()) ok(named.has(id), `contracts/flow/${id} is named by no consumer or feature`);
+  const constOf = (/** @type {any} */ s) => s.properties?.contractId?.const ?? s.allOf?.map((/** @type {any} */ x) => x.properties?.contractId?.const).find(Boolean);
+  const requires = (/** @type {any} */ s) => s.required?.includes('contractId') || s.allOf?.some((/** @type {any} */ x) => x.required?.includes('contractId'));
+  for (const [id, s] of flow) {
+    ok(s.$id === `https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/flow/${id}.draft.json`, `contracts/flow/${id}'s $id names another contract`);
+    if (/\.v\d+$/.test(id)) ok(constOf(s) === id && requires(s), `${id} must require its own contractId`);
+    const v = ajv.getSchema(s.$id);
+    for (const e of s.examples ?? []) ok(v?.(e), `${id}'s example breaks it: ${ajv.errorsText(v?.errors)}`);
+  }
+  const bare = (/** @type {any} */ x) => JSON.stringify(x, (k, v) => (k === 'description' ? undefined : v));
+  for (const F of FS) {
+    const r = flow.get(F.input.contract), o = flow.get(F.outcomeContract);
+    if (r) {
+      const fields = Object.keys(r.properties ?? {}).filter((k) => k !== 'contractId');
+      ok(r.additionalProperties === false && bare(fields) === bare(F.input.fields.map((/** @type {any} */ f) => f.name)), `${F.input.contract} carries ${fields.join(', ')}, and ${F.id}'s input is ${F.input.fields.map((/** @type {any} */ f) => f.name).join(', ')}`);
+      for (const f of F.input.fields) ok(bare(r.properties[f.name]) === bare(f.schema), `${F.input.contract}'s ${f.name} differs from ${F.id}'s input`);
+      ok(bare([...r.required].sort()) === bare(['contractId', ...F.input.fields.filter((/** @type {any} */ f) => f.required !== false).map((/** @type {any} */ f) => f.name)].sort()), `${F.input.contract} requires other fields than ${F.id}'s input`);
+      ok((r.examples ?? []).length > 0, `${F.input.contract} has no example`);
+    }
+    if (o) {
+      ok(bare(o.properties?.status?.enum) === bare(F.outcomes.map((/** @type {any} */ x) => x.id)), `${F.outcomeContract}'s statuses aren't ${F.id}'s outcomes`);
+      ok((o.examples ?? []).length > 0, `${F.outcomeContract} has no example`);
+    }
+  }
+  // What the design computes, and the contracts with no example, are held to the contracts the consumers name.
+  for (const rec of D.inference.inferences) holds('flow/scenario-inference.v1', { ...rec, contractId: 'scenario-inference.v1' }, `the inference for ${rec.action}`);
+  for (const rec of D.output.records) holds('flow/run-output.v1', { ...rec, contractId: 'run-output.v1' }, `the output of ${rec.run}`);
+  for (const [id, s] of flow) ok((s.examples ?? []).length || ['project-scenarios.v1', 'project-resolution.v1', 'project-assembly.v1', 'scenario-inference.v1', 'run-output.v1', 'sej-source', 'feature-spec'].includes(id), `${id} has neither an example nor a computed record held to it`);
+  // The integration plan binds every consumer in one section, so none is left out of what sfx-platform holds.
+  const plan = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/integration/plans/scenario-resolution.json'), 'utf8'));
+  const all = cs.map((c) => c.id).sort().join(' ');
+  ok(Object.values(plan.binds.sections).some((/** @type {any} */ s) => [...(s.consumers ?? [])].sort().join(' ') === all), 'no section of the integration plan binds every consumer of the experience contract');
+  // Every word of a model's label is the project's own, its feature's, or a plain word the wording data lists.
+  const words = (/** @type {string} */ t) => t.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  const vocab = new Set([...D.project.from.files.flatMap((/** @type {any} */ f) => words(fs.readFileSync(path.join(DESIGN, f.file), 'utf8'))), ...D.wording.plain]);
+  for (const [id, { label }] of Object.entries(D.wording.scenarios)) {
+    const o = D.obligations.obligations.find((/** @type {any} */ x) => x.id === id), own = new Set(words(JSON.stringify([o?.title, o?.spec?.title, o?.spec?.story]))), off = words(label).filter((w) => !vocab.has(w) && !own.has(w));
+    ok(!!o && !off.length, `the wording of ${id} uses ${off.join(', ')}, which neither the project nor its feature says`);
+  }
 }
 
 // ---------------------------------------------------------------- nothing the data holds is written in code

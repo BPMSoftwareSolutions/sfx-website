@@ -236,7 +236,7 @@ export function contextOf(D) {
       if (here) return { ...seen(range.circuit, here), holds: true };
       const there = Object.entries(w.sources).flatMap(([id, src]) => { const run = rangeOf(src, range); return run ? [seen(id, run)] : []; });
       if (there.length === 1) return { ...there[0], holds: true, moved: range.circuit };
-      return { ...range, holds: false, found: null, ...(there.length > 1 ? { ambiguous: there.map((x) => x.circuit) } : {}) };
+      return { ...range, holds: false, found: null, ...(there.length > 1 ? { ambiguous: there.map((/** @type {any} */ x) => x.circuit) } : {}) };
     });
   }
 
@@ -329,7 +329,7 @@ export function contextOf(D) {
     const unassigned = Object.entries(w.sources).map(([c, src]) => ({ circuit: c, steps: /** @type {any} */ (src).steps.filter((/** @type {any} */ st) => !claimed.get(c)?.has(st.name)).map((/** @type {any} */ st) => st.name) })).filter((x) => x.steps.length).map((x) => ({ ...x, kind: kindOf(x.circuit) }));
     const n = (/** @type {Map<string, Set<string>>} */ m) => [...m.values()].reduce((k, v) => k + v.size, 0);
     const semantic = sha256(canonical(scenarios.map((x) => ({ obligation: x.obligation, actions: x.actions, outcomes: x.outcomes.map((/** @type {any} */ o) => o.id), operations: x.operations.map((/** @type {any} */ o) => o.id) }))));
-    const binding = sha256(canonical(scenarios.map((x) => ({ obligation: x.obligation, at: x.operations.map((/** @type {any} */ o) => ({ id: o.id, at: o.at })) }))));
+    const binding = sha256(canonical(scenarios.map((/** @type {any} */ x) => ({ obligation: x.obligation, at: x.operations.map((/** @type {any} */ o) => ({ id: o.id, at: o.at })) }))));
     return {
       contractId: D.ruleset.document, revision: w.digest, proposed: { command: D.ruleset.command, rules: D.ruleset.digest }, scenarios,
       unassigned: unassigned.map((x) => ({ at: x.circuit, steps: x.steps.length, kind: x.kind })),

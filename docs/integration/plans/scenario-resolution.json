@@ -122,7 +122,8 @@
      "publish/publish",
      "execute/execute",
      "transform/inspect-assembly",
-     "debug/reproduce-issue"
+     "debug/reproduce-issue",
+     "transform/inspect-responsibility"
     ],
     "consumers": [
      "transformation-agent",
@@ -162,7 +163,9 @@
      "transform/inspect-assembly",
      "verify/verify",
      "publish/publish",
-     "execute/execute"
+     "execute/execute",
+     "transform/inspect-responsibility",
+     "transform/word-scenarios"
     ],
     "consumers": [
      "transformation-agent",
@@ -171,7 +174,10 @@
     ],
     "contracts": [
      "surface",
-     "assembly"
+     "assembly",
+     "repository-transformation-request.v1",
+     "repository-transformation-result.v1",
+     "project-assembly.v1"
     ]
    },
    "2. Every scenario is the canonical chip": {
@@ -208,7 +214,8 @@
      "transform/decompose",
      "transform/infer",
      "transform/exception",
-     "transform/account-for-steps"
+     "transform/account-for-steps",
+     "transform/word-scenarios"
     ],
     "consumers": [
      "transformation-agent",
@@ -225,7 +232,15 @@
      "inference",
      "resolution",
      "wording",
-     "evidence"
+     "evidence",
+     "repository-transformation-result.v1",
+     "project-facts.v1",
+     "observation-request.v1",
+     "project-observations.v1",
+     "scenario-inference.v1",
+     "scenario-wording.v1",
+     "project-resolution.v1",
+     "project-scenarios.v1"
     ]
    },
    "5. Every action gets an explicit answer, never a score": {
@@ -233,7 +248,9 @@
      "transform/compare-alternatives",
      "transform/check-default",
      "transform/distinguish-alternatives",
-     "verify/rules"
+     "verify/rules",
+     "transform/decompose",
+     "transform/infer"
     ],
     "consumers": [
      "resolve-scenario-obligation",
@@ -259,7 +276,9 @@
      "scenarios-sej-js"
     ],
     "contracts": [
-     "obligations"
+     "obligations",
+     "feature-obligation.v1",
+     "feature-spec"
     ]
    },
    "7. What the engineer decides is kept": {
@@ -272,7 +291,9 @@
      "retain-scenario-identity"
     ],
     "contracts": [
-     "acts"
+     "acts",
+     "identity-choice.v1",
+     "accepted-identity.v1"
     ]
    },
    "8. The scenarios document carries its meaning and its binding": {
@@ -297,7 +318,9 @@
      "bound-kernel"
     ],
     "contracts": [
-     "evidence"
+     "evidence",
+     "observation-request.v1",
+     "project-observations.v1"
     ]
    },
    "10. A run lights the topology and never redraws it": {
@@ -333,14 +356,14 @@
      "verify/rules"
     ],
     "consumers": [
-     "transformation-agent",
      "verify-scenario",
      "bound-kernel",
      "resolve-scenario-obligation"
     ],
     "contracts": [
      "scenario-verification-request.v1",
-     "fixtures"
+     "fixtures",
+     "scenario-verification.v1"
     ]
    },
    "13. The scenes are replayed against Project code": {
@@ -424,12 +447,12 @@
     "consumers": [
      "publish-project-scenarios",
      "declare-feature-obligation",
-     "retain-scenario-identity",
      "bind-feature-obligation",
      "verify-scenario"
     ],
     "contracts": [
-     "publication-request.v1"
+     "scenario-publication-request.v1",
+     "published-scenarios.v1"
     ]
    },
    "20. Execute runs a published circuit through its kernels": {
@@ -452,11 +475,13 @@
     "consumers": [
      "run-scenario-circuit",
      "invocation-join",
-     "scenarios-sej-js",
      "ide-js"
     ],
     "contracts": [
-     "scenario-run-request.v1"
+     "scenario-run-request.v1",
+     "scenario-run.v1",
+     "run-output.v1",
+     "scenario-execution-result.v1"
     ]
    },
    "21. Every consumer holds a consumer contract": {
@@ -481,7 +506,8 @@
      "scenarios-sej-js",
      "console-layout-js",
      "ide-js",
-     "invocation-join"
+     "invocation-join",
+     "sej-editor"
     ]
    },
    "22. Any part of a circuit traces to its original lines": {
@@ -499,6 +525,56 @@
     "contracts": [
      "source-review",
      "component-source.v1"
+    ]
+   },
+   "23. Every contract a consumer names has its schema, and each scene ends on its own outcome": {
+    "scenarios": [
+     "transform/transform",
+     "transform/exception",
+     "verify/verify",
+     "publish/publish",
+     "execute/execute",
+     "debug/verify-fix",
+     "debug/apply-fix"
+    ],
+    "consumers": [
+     "transformation-agent",
+     "verify-scenario",
+     "publish-project-scenarios",
+     "run-scenario-circuit",
+     "invocation-join",
+     "ide-js"
+    ],
+    "contracts": [
+     "repository-transformation-request.v1",
+     "repository-transformation-result.v1",
+     "scenario-verification-request.v1",
+     "scenario-verification.v1",
+     "scenario-publication-request.v1",
+     "published-scenarios.v1",
+     "scenario-run-request.v1",
+     "scenario-execution-result.v1",
+     "scenario-debug-request.v1",
+     "scenario-debug-result.v1",
+     "project-scenarios.v1",
+     "component-source.v1",
+     "scenario-run.v1",
+     "working-project.v1",
+     "scenario-repair.v1",
+     "project-facts.v1",
+     "project-observations.v1",
+     "sej-source",
+     "feature-obligation.v1",
+     "scenario-inference.v1",
+     "project-resolution.v1",
+     "scenario-wording.v1",
+     "observation-request.v1",
+     "accepted-identity.v1",
+     "identity-choice.v1",
+     "feature-spec",
+     "run-output.v1",
+     "circuit-selection.v1",
+     "project-assembly.v1"
     ]
    },
    "Step 1: the governing documents, in sfx-platform": {
@@ -590,7 +666,8 @@
     ],
     "contracts": [
      "scenario-debug-request.v1",
-     "scenario-repair.v1"
+     "scenario-repair.v1",
+     "scenario-debug-result.v1"
     ]
    },
    "The SEJ project in the editor": {
@@ -884,6 +961,12 @@
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
    "count": "/features/4/feature/scenarios",
+   "form": "word"
+  },
+  "flow-contracts": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "folder": "contracts/flow",
+   "count": "",
    "form": "word"
   }
  }
