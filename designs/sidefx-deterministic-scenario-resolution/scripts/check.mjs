@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
-import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
+import { beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
 import { visualFindings } from '../js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
@@ -153,11 +153,24 @@ for (const [id, scene] of Object.entries(D.scenes)) {
           `${id} ${b.id}: the available artifacts must belong to this run`);
       }
     }
+    if (s.issue) {
+      const x = data.issue;
+      ok(x && x.reproduced && html.includes('data-diagnosis=') && html.includes(x.expected) && html.includes(x.failure),
+        `${id} ${b.id}: retain the failing comparison while debugging`);
+      ok(targets(D, s).has('publish') === x.ready && !s.published.includes(s.rev),
+        `${id} ${b.id}: publication must be separate and gated on successful regression checks`);
+      if (x.proposed) ok(html.includes('class="sr-diff"') && x.affected.every((/** @type {string} */ k) => html.includes(k)),
+        `${id} ${b.id}: show the proposed change and affected consumers`);
+      if (x.applied) ok(x.failedDigest !== x.workingDigest && s.published.includes(s.issue.spec.baseline),
+        `${id} ${b.id}: isolate the working revision and retain the original`);
+    }
     if (s.review) {
       const review = data.review;
       ok(s.sel === `part:${review.component}` && s.chip === s.review.scenario.obligation && html.includes(`data-original="${review.component}"`) && review.linked,
         `${id} ${b.id}: source must appear alongside the selected circuit component`);
       for (const x of review.spans) {
+        if (!x.held) ok(html.includes('data-baseline="true"') && html.includes(D.review.words.baseline),
+          `${id} ${b.id}: label the original commit when a working edit has changed its content`);
         const [from, to] = x.lines;
         const excerpt = html.split(`href="${x.link}"`)[1]?.split('</details>')[0] ?? '';
         const lines = [...excerpt.matchAll(/sr-source-line selected" data-line="(\d+)"/g)].map(m => Number(m[1]));
@@ -221,6 +234,46 @@ for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.i
   for (const a of D.acts) ok(D.needs.some((/** @type {any} */ x) => x.by.includes(a.by)), `act ${a.id} is met by ${a.by}, which no need names`);
 }
 for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
+
+// Exercise edited external answers independently of the narrated example.
+// Keep the original fixture and verification intact across retries and the suite.
+{
+  const suite = D.assembly.runs.suite;
+  const scene = D.uses.find((/** @type {any} */ u) => D.scenes[u.scene].ends.executed).scene;
+  const baseline = JSON.stringify([D.assembly.runs, D.output.records, D.obligations.cases]);
+  const first = suite.cases.find((/** @type {any} */ c) => c.id === c.onMatch);
+  const state = apply(D, initial(D, scene), 'execute');
+  const copy = apply(D, state, 'trial:' + first.id);
+  const earlier = typeIn(copy, 'input:trial-answer', 'a', D);
+  const latest = typeIn(earlier, 'input:trial-answer', 'ab', D);
+  ok(!latest.trial.matches && latest.trial.record.file.text === 'ab' &&
+    latest.trial.record.inputDigest !== earlier.trial.record.inputDigest && latest.trial.record.root !== earlier.trial.record.root,
+    'each edit must execute its own input and replace the returned bytes');
+  const invalid = typeIn(latest, 'input:trial-request', '', D);
+  ok(invalid.trial.invalid && !invalid.trial.trace && !invalid.trial.record && startIntegrated(D, invalid, true) === invalid,
+    'invalid input clears output and cannot launch a suite');
+  const restored = apply(D, invalid, 'restore');
+  ok(!restored.trial.dirty && restored.trial.matches && restored.trial.record.inputDigest === copy.trial.record.inputDigest &&
+    restored.trial.record.run !== copy.trial.record.run, 'reset must rerun the original case');
+  let live = startIntegrated(D, latest, true);
+  const paused = apply(D, live, 'freeze');
+  ok(advanceIntegrated(D, paused) === paused, 'pausing an integrated run must hold the event');
+  live = apply(D, paused, 'freeze');
+  const events = [];
+  while (live.playback) {
+    const { event } = live.playback;
+    if (event.count && !event.complete) events.push(live.trial.trace.visits[event.count - 1].id);
+    else if (!event.count) ok(event.frame.image && event.frame.facts, 'a gesture must have its application frame');
+    live = advanceIntegrated(D, live);
+  }
+  const visits = live.batch.flatMap((/** @type {any} */ r) => r.trace.visits);
+  ok(JSON.stringify(events) === JSON.stringify(visits.map((/** @type {any} */ v) => v.id)) &&
+    visits.every((/** @type {any} */ v) => v.kernel && v.returned === v.variant.outcome), 'animated calls must correspond to executed kernel visits in order');
+  ok(live.batch.length === suite.cases.length && live.batch.every((/** @type {any} */ c) => c.matches === (c.id !== first.id)) &&
+    new Set(live.batch.map((/** @type {any} */ c) => c.record.run)).size === suite.cases.length, 'a difference must survive the remaining isolated cases');
+  ok(baseline === JSON.stringify([D.assembly.runs, D.output.records, D.obligations.cases]) && proofOf(D, state) === proofOf(D, live),
+    'fixture edits and integrated runs must leave the baseline and proof intact');
+}
 
 // A CLI uses the same output contract. Verify literal streams, empty output and non-zero status independently of the UI recording.
 {

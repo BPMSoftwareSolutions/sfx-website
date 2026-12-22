@@ -8,13 +8,13 @@
       "coding-agent",
       "frontend-kernel"
     ],
-    "about": "In Project code, the engineer asks the SideFX agent to transform a whole repository into canonical features and executable, monotonic scenario circuits. Verify checks each outcome and its downstream consumers with computational fixtures. Publish declares the verified features through the catalogue and persists the features and circuits in cloud storage by digest. Execute runs a published circuit on the engineer’s input through its bound kernels. Each scene traces to the service’s experience contract."
+    "about": "The agent transforms the entire repository into canonical features and monotonic circuits. Verify checks computational fixtures, downstream handoffs and source. Publish stores the verified features and circuits in cloud storage. Execute runs current inputs or editable fixtures and streams UI or terminal effects. Debug reproduces failures, traces the cause to source and verifies isolated repairs."
   },
   "designs": [
     {
       "id": "sidefx-deterministic-scenario-resolution",
-      "scenes": 4,
-      "digest": "sha256:4a838da8b54542df532539195fcdd2c208d282a4174ac34f600466c1d3c3bc89",
+      "scenes": 5,
+      "digest": "sha256:f903ca61f9a629be358f05d8d1ae96448e783d71ab6bce127d86c7242778f06e",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -86,17 +86,31 @@
               "trace-handoff",
               "inspect-kernel",
               "inspect-refusal",
-              "review-execution",
               "run-fixture",
               "edit-fixture",
               "invalid-fixture",
               "reset-fixture",
               "run-integrated",
-              "compare-fixtures"
+              "compare-fixtures",
+              "review-execution"
+            ]
+          },
+          {
+            "scene": "debug",
+            "feature": "debug-scenario-circuit.v1",
+            "source": "data/features/debug-scenario-circuit.v1.feature",
+            "scenarios": [
+              "reproduce-issue",
+              "locate-divergence",
+              "propose-fix",
+              "apply-fix",
+              "retry-failure",
+              "verify-fix",
+              "review-debugging"
             ]
           }
         ],
-        "digest": "sha256:adc59754f2ffa83c1176ae5802fb7c07a978dfdabd7858a119c3647c658042a9"
+        "digest": "sha256:fa299949ff4dbba8ab529e03cd110c971acb51500ffd3aff1f66b305f28ff2e5"
       }
     }
   ],
@@ -147,17 +161,302 @@
           "size": 560
         }
       ],
-      "screens": 11
+      "screens": 14
     }
   ],
   "scenes": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Debug a failing scenario and verify a fix",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:895fecbf2532984838581f50bede7282363e523fb23f3db43bad7611634bc201",
+      "chapters": [
+        {
+          "id": "diagnose",
+          "title": "Reproduce and locate",
+          "screen": "sidefx-deterministic-scenario-resolution/debug/diagnose",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+              "hooks": [
+                "debug"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "reproduce-issue",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given a fixture exposed an unexpected outcome\nWhen the scenario runner repeats the original input\nThen the run overlay shows the expected and observed effects",
+                "providers": [
+                  "run-scenario-circuit",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "issue.action",
+                    "issue.input",
+                    "issue.unit"
+                  ],
+                  "when": [
+                    "issue.failedRevision",
+                    "issue.kernel"
+                  ],
+                  "then": [
+                    "issue.expected",
+                    "issue.failure",
+                    "issue.input",
+                    "issue.after",
+                    "issue.unit"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+              "hooks": [
+                "part:operation:check"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "locate-divergence",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given the same failure occurred again\nWhen the engineer selects the first divergent operation in the circuit view\nThen the scenario reader identifies its provider and original source",
+                "providers": [
+                  "ide-js",
+                  "scenarios-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "issue.failure",
+                    "issue.after",
+                    "issue.unit"
+                  ],
+                  "when": [
+                    "issue.operation",
+                    "issue.source"
+                  ],
+                  "then": [
+                    "issue.provider",
+                    "issue.path",
+                    "issue.line",
+                    "review.shortCommit"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "title": "Review and apply",
+          "screen": "sidefx-deterministic-scenario-resolution/debug/fix",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+              "hooks": [
+                "proposal"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "propose-fix",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given a source change explains the failure\nWhen the SideFX agent proposes a fix\nThen the engineer sees the change and which consumers it affects",
+                "providers": [
+                  "transformation-agent"
+                ],
+                "visuals": {
+                  "given": [
+                    "issue.path",
+                    "issue.line",
+                    "issue.bad",
+                    "issue.unit"
+                  ],
+                  "when": [
+                    "issue.bad",
+                    "issue.good",
+                    "issue.unit"
+                  ],
+                  "then": [
+                    "issue.affected.length",
+                    "issue.names"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+              "hooks": [
+                "repair"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "apply-fix",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given the engineer approves the proposed change\nWhen the SideFX agent applies it\nThen the circuit view shows a working revision and preserves the failing one",
+                "providers": [
+                  "transformation-agent",
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "issue.bad",
+                    "issue.good",
+                    "issue.unit"
+                  ],
+                  "when": [
+                    "issue.workingRevision",
+                    "issue.workingDigest"
+                  ],
+                  "then": [
+                    "issue.failedRevision",
+                    "issue.failedDigest",
+                    "issue.after",
+                    "issue.unit"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+              "hooks": [
+                "retry"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "retry-failure",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given a working revision contains the fix\nWhen the scenario runner repeats the unchanged fixture\nThen the run overlay compares both results against the original expectation",
+                "providers": [
+                  "run-scenario-circuit",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "issue.workingRevision",
+                    "issue.good",
+                    "issue.unit"
+                  ],
+                  "when": [
+                    "issue.action",
+                    "issue.input",
+                    "issue.unit",
+                    "issue.kernel"
+                  ],
+                  "then": [
+                    "issue.failure",
+                    "issue.actual",
+                    "issue.expected"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "regression",
+          "title": "Check for regressions",
+          "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+              "hooks": [
+                "verify"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "verify-fix",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given the original case now passes\nWhen the verifier reruns every affected scenario and downstream consumer\nThen the engineer sees whether the fix is ready for publication",
+                "providers": [
+                  "verify-scenario"
+                ],
+                "visuals": {
+                  "given": [
+                    "issue.actual",
+                    "issue.repairedCount",
+                    "issue.unit"
+                  ],
+                  "when": [
+                    "issue.affectedChecks",
+                    "issue.names"
+                  ],
+                  "then": [
+                    "issue.passed",
+                    "issue.total",
+                    "issue.status"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "review-debugging",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given a repair has been checked\nWhen the engineer opens the comparison in the circuit view\nThen the engineer sees the checks performed and the manual work avoided",
+                "providers": [
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "issue.passed",
+                    "issue.workingRevision"
+                  ],
+                  "when": [
+                    "gain.before",
+                    "gain.here"
+                  ],
+                  "then": [
+                    "gain.proved",
+                    "gain.compared"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "sidefx-deterministic-scenario-resolution/execute",
       "design": "sidefx-deterministic-scenario-resolution",
       "title": "Execute the integrated circuit and watch the application respond",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:8ae46fa89eb7e74c9d602c732ccbfd1158400234caf7bb8ba37cda2039f69b59",
+      "digest": "sha256:28733167bfb93c8e3bcd6e7d03d90e8402985155ed35c764cd75ce14d170b941",
       "chapters": [
         {
           "id": "run",
@@ -487,35 +786,6 @@
                   ]
                 }
               }
-            },
-            {
-              "id": "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
-              "hooks": [
-                "gain"
-              ],
-              "keys": [],
-              "sej": 0,
-              "serves": {
-                "scenario": "review-execution",
-                "subjects": [],
-                "caption": "Given the run recorded each call\nWhen the engineer opens the comparison\nThen the run overlay shows how many visits the engineer avoided tracing",
-                "providers": [
-                  "invocation-join"
-                ],
-                "visuals": {
-                  "given": [
-                    "visits",
-                    "gain.traced"
-                  ],
-                  "when": [
-                    "gain.before",
-                    "gain.here"
-                  ],
-                  "then": [
-                    "gain.traced"
-                  ]
-                }
-              }
             }
           ]
         },
@@ -742,6 +1012,35 @@
                     "working.expected",
                     "working.observed",
                     "working.verdict"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "review-execution",
+                "subjects": [],
+                "caption": "Given the run recorded each call\nWhen the engineer opens the comparison\nThen the run overlay shows how many visits the engineer avoided tracing",
+                "providers": [
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "suiteVisits",
+                    "gain.traced"
+                  ],
+                  "when": [
+                    "gain.before",
+                    "gain.here"
+                  ],
+                  "then": [
+                    "gain.traced"
                   ]
                 }
               }
@@ -1880,6 +2179,50 @@
   ],
   "screens": [
     {
+      "id": "sidefx-deterministic-scenario-resolution/debug/diagnose",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Debug a failing scenario and verify a fix: Reproduce and locate",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/debug",
+      "beat": "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/fix",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Debug a failing scenario and verify a fix: Review and apply",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/debug",
+      "beat": "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/debug/fix@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/fix@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/debug/fix@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/fix@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Debug a failing scenario and verify a fix: Check for regressions",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/debug",
+      "beat": "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/debug/regression@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/regression@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/debug/regression@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/regression@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/debug/regression@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/debug/regression@web-light-390"
+      ]
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/execute/run",
       "design": "sidefx-deterministic-scenario-resolution",
       "title": "Execute the integrated circuit and watch the application respond: Execute",
@@ -1899,7 +2242,7 @@
       "title": "Execute the integrated circuit and watch the application respond: Follow it down",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/execute",
-      "beat": "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+      "beat": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
       "captures": [
         "sidefx-deterministic-scenario-resolution/execute/drill@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/execute/drill@web-light-1600",
@@ -1913,7 +2256,7 @@
       "title": "Execute the integrated circuit and watch the application respond: Run computational fixtures",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/execute",
-      "beat": "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+      "beat": "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
       "captures": [
         "sidefx-deterministic-scenario-resolution/execute/trials@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/execute/trials@web-light-1600",
@@ -2043,6 +2386,102 @@
     }
   ],
   "captures": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/diagnose@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/diagnose",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/diagnose@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/diagnose",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/diagnose@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/diagnose",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/diagnose@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/diagnose",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/fix@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/fix",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/fix@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/fix",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/fix@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/fix",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/fix@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/fix",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/regression@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/regression@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/regression@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/regression@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
     {
       "id": "sidefx-deterministic-scenario-resolution/execute/run@web-dark-1600",
       "screen": "sidefx-deterministic-scenario-resolution/execute/run",
@@ -2396,6 +2835,22 @@
       "height": 1000
     },
     {
+      "id": "sidefx-deterministic-scenario-resolution/debug/regression@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/regression@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/execute/trials@web-dark-390",
       "screen": "sidefx-deterministic-scenario-resolution/execute/trials",
       "client": "web",
@@ -2485,7 +2940,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "project",
-        "digest": "sha256:b72e9370b9badf32e98373b2621326cdac9a0f8c3a0846d33b096c50cd2a4a6a"
+        "digest": "sha256:1ff94c1e02764932a23aab6002d8e95eedac23cc6773e93a64f4d297df9987cc"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -2540,7 +2995,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "surface",
-        "digest": "sha256:0b771586ed617cdef3402b9bda2bc91eab134d9b440698470d840e85de046510"
+        "digest": "sha256:d99809befab9de9a689c2626fc75418c6db0375e33b65b2f0bd504318eea559d"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -2561,13 +3016,18 @@
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "fit",
         "digest": "sha256:3fadd15f468694e3f47269558d6336f41f56c184d2792b6f572a9f2c4371923c"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "run-output",
+        "digest": "sha256:e441ffc19ae0b30e259206dca7575a768f729fde03be165bd6b195392147358e"
       }
     ],
     "styles": [
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:39568974c7b588384a6e09044f5c7d51f115827da36ae3ec310224e8e2cd1f1c"
+        "digest": "sha256:85401654b8a6c8ad830a4620bea7f9faf1aa79f37d49479291810de7d08f9761"
       }
     ]
   },
@@ -2656,17 +3116,31 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -2676,13 +3150,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -2726,7 +3200,8 @@
         "verify/verify",
         "publish/publish",
         "execute/execute",
-        "transform/inspect-assembly"
+        "transform/inspect-assembly",
+        "debug/reproduce-issue"
       ],
       "consumers": [
         "transformation-agent",
@@ -2735,6 +3210,7 @@
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
@@ -2814,17 +3290,31 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -2834,13 +3324,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -2922,17 +3412,31 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -2942,13 +3446,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3214,7 +3718,7 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures"
       ]
     },
@@ -3264,19 +3768,33 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [
         "needs"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -3286,13 +3804,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3404,13 +3922,20 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [
@@ -3419,6 +3944,13 @@
         "taken"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -3428,13 +3960,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3516,13 +4048,20 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [
@@ -3530,6 +4069,13 @@
         "fit"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -3539,13 +4085,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3641,7 +4187,7 @@
         "surface"
       ],
       "beats": [
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
@@ -3693,19 +4239,33 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [
         "scene"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -3715,13 +4275,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3878,13 +4438,20 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [
         "transformation-agent",
@@ -3908,6 +4475,13 @@
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -3917,13 +4491,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4031,17 +4605,31 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -4051,13 +4639,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4139,17 +4727,31 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -4159,13 +4761,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4247,13 +4849,20 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [
@@ -4261,6 +4870,13 @@
         "look"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -4270,13 +4886,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4358,19 +4974,33 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [
         "scene"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -4380,13 +5010,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4468,17 +5098,31 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -4488,13 +5132,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4576,17 +5220,31 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -4596,13 +5254,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4684,13 +5342,20 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [
         "inference-model",
@@ -4698,6 +5363,13 @@
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -4707,13 +5379,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4795,17 +5467,31 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -4815,13 +5501,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4903,13 +5589,20 @@
         "execute/trace-handoff",
         "execute/inspect-kernel",
         "execute/inspect-refusal",
-        "execute/review-execution",
         "execute/run-fixture",
         "execute/edit-fixture",
         "execute/invalid-fixture",
         "execute/reset-fixture",
         "execute/run-integrated",
-        "execute/compare-fixtures"
+        "execute/compare-fixtures",
+        "execute/review-execution",
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
       ],
       "consumers": [
         "propose-project-scenarios",
@@ -4926,6 +5619,13 @@
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
@@ -4935,13 +5635,13 @@
         "sidefx-deterministic-scenario-resolution/execute/drill/trace-handoff",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-kernel",
         "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
-        "sidefx-deterministic-scenario-resolution/execute/drill/review-execution",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/edit-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/invalid-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/reset-fixture",
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
+        "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4975,6 +5675,40 @@
         "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
         "sidefx-deterministic-scenario-resolution/verify/rule/rules",
         "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings"
+      ]
+    },
+    {
+      "heading": "Debug a failure and verify the repair",
+      "anchor": "debug-a-failure-and-verify-the-repair",
+      "scenarios": [
+        "debug/reproduce-issue",
+        "debug/locate-divergence",
+        "debug/propose-fix",
+        "debug/apply-fix",
+        "debug/retry-failure",
+        "debug/verify-fix",
+        "debug/review-debugging"
+      ],
+      "consumers": [
+        "run-scenario-circuit",
+        "invocation-join",
+        "ide-js",
+        "scenarios-js",
+        "transformation-agent",
+        "verify-scenario"
+      ],
+      "contracts": [
+        "scenario-debug-request.v1",
+        "scenario-repair.v1"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
+        "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging"
       ]
     }
   ],
@@ -5012,19 +5746,19 @@
     ]
   },
   "totals": {
-    "scenes": 4,
-    "chapters": 11,
-    "beats": 49,
+    "scenes": 5,
+    "chapters": 14,
+    "beats": 56,
     "sej": 0,
-    "served": 49,
+    "served": 56,
     "owed": 0,
     "agent": 9,
-    "hooks": 40,
-    "screens": 11,
-    "captures": 52,
+    "hooks": 45,
+    "screens": 14,
+    "captures": 66,
     "panels": 4,
-    "contracts": 20,
+    "contracts": 21,
     "styles": 1,
-    "kernels": 52
+    "kernels": 66
   }
 }

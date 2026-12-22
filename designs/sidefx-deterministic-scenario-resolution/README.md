@@ -1,6 +1,6 @@
 # Transform a repository into scenario circuits
 
-The SideFX agent transforms the whole repository into canonical features and executable scenario circuits. The engineer verifies the flow, publishes to cloud storage and executes the circuits through their bound kernels. Execute accepts project input, a working copy of a computational fixture or the entire integrated circuit’s fixture set. The engineer sees the application or terminal respond as the calls happen.
+The SideFX agent transforms the whole repository into canonical features and executable scenario circuits. The engineer verifies the flow, publishes to cloud storage and executes the circuits through their bound kernels. Execute accepts project input, a working copy of a computational fixture or the entire integrated circuit’s fixture set. The engineer sees the application or terminal respond as the calls happen. Debug traces unexpected results to source and verifies a fix on a separate revision.
 
 ## The engineer’s experience contract
 
@@ -14,11 +14,11 @@ The SideFX agent transforms the whole repository into canonical features and exe
 
 The [owner’s original statement](experience-contract/owner's%20original%20statement.md) puts the engineer’s experience first. The [review](experience-contract/review.md#1-the-complete-contractual-hierarchy) traces it down to physical effects and back. The [adopted rules](experience-contract/README.md#apply-the-same-rule-at-every-entry) apply to the design, the agent and the code it modernizes.
 
-The four scenes describe one service, `repository-transformation`. Each scene has a canonical feature of its own that describes the engineer’s task there: `transform-repository.v1`, `verify-repository.v1`, `publish-repository.v1` and `execute-scenario-circuit.v1`. The features the agent discovers in the repository each describe what their own consumers need.
+The five scenes describe one service, `repository-transformation`. The engineer’s goals have distinct canonical features named `transform-repository.v1`, `verify-repository.v1`, `publish-repository.v1`, `execute-scenario-circuit.v1` and `debug-scenario-circuit.v1`. The features discovered in the repository describe what their own consumers need.
 
 ## The scenes
 
-The engineer’s four goals, in order, are [Transform](#1-transform), [Verify](#2-verify), [Publish](#3-publish) and [Execute](#4-execute). Each takes one request from the engineer. The feature, scenario, revision and circuit identities connect all four. The engineer can inspect the details at any point.
+Start with [Transform](#1-transform), then [Verify](#2-verify), [Publish](#3-publish) and [Execute](#4-execute). The fifth scene, [Debug](#5-debug), is available when verification or execution exposes an issue. It can start before publication. Feature, scenario, revision, fixture and invocation identities connect the work.
 
 ### 1. Transform
 
@@ -76,7 +76,7 @@ The [Verify feature](data/features/verify-repository.v1.feature) requires a link
 | Grouped outcome | Lines 160–162 show the item being added to the group. |
 | Drop operation | Lines 147–170 show the entire function beside the grouped result. |
 
-These examples use the imported page adapter. The [project record](data/project.json) distinguishes the project path `src/main.js` from its source in `sfx-platform`, `tools/frontend-kernel/page/editor/main.js`. The [source ranges](data/source-review.json) narrow the imported functions to the statements behind individual inputs and outcomes. Where several functions contribute, show all their locations. If the binding no longer identifies the original content, report that the source is unavailable. Never point at an unrelated line or the latest branch. A source link helps a reviewer inspect the implementation. The fixtures still determine the verification result.
+These examples use the imported page adapter. The [project record](data/project.json) distinguishes the project path `src/main.js` from its source in `sfx-platform`, `tools/frontend-kernel/page/editor/main.js`. The [source ranges](data/source-review.json) narrow the imported functions to the statements behind individual inputs and outcomes. Where several functions contribute, show all their locations. When a recorded edit traces to a specific original range, label that range **Original revision** and distinguish it from the working change. If the binding and edit history cannot establish the source, report the range as unavailable. Never point at an unrelated line or the latest branch. A source link helps a reviewer inspect the implementation. The fixtures still determine the verification result.
 
 ### 3. Publish
 
@@ -122,7 +122,25 @@ Inspecting a provider preserves the output. Selecting another run replaces the c
 
 Verify establishes whether a revision meets its obligations. Execute lets the engineer experiment with that published revision and see what each invocation does. A previous verdict, recorded trace or publication alone cannot establish a fresh run.
 
-## One example through all four scenes
+### 5. Debug
+
+```gherkin
+Given a check or execution exposed an unexpected effect
+When the engineer asks SideFX to debug the failing scenario
+Then the engineer can trace the first difference to its source and review a fix
+And the same case and affected consumers verify the fix on a separate revision
+```
+
+The [Debug feature](data/features/debug-scenario-circuit.v1.feature) owns reproduction, diagnosis, repair and regression checking. A refusal that matches its contract is an expected outcome. An observed difference is evidence to investigate.
+
+1. **Reproduce.** Pin the failing revision and circuit by digest. Keep the input, external answers, expected result and observed effects. Replay the same case through the bound kernels in isolation.
+2. **Find the first difference.** Follow the first incorrect effect to the responsible operation, provider and binding. Link the original code at its imported commit. Distinguish that source from any local change.
+3. **Review the fix.** Show why the proposed edit addresses the cause, the exact before and after code and the affected consumers. Apply the reviewed change to a separate working revision. Preserve the original fixture, expected outcome, failure and publication.
+4. **Prove the repair.** Repeat the unchanged case and compare both actual results with the original expectation. Recheck the affected responsibilities, their downstream consumers and the regression set. Keep the evidence under the new revision.
+
+**Debug ends with `FIX_VERIFIED` only when the original failure is resolved and all required checks hold.** Otherwise keep `ISSUE_OPEN`, identify the missing or failing evidence and block publication. The engineer can return to the existing Publish flow once the repair is verified. Applying a change grants no approval to publish.
+
+## One example through all five scenes
 
 In the drawing project, one canonical feature is [Save a drawing to its project file](data/obligations.json). The engineer needs the file to contain exactly the drawing on screen. That obligation yields one Save scenario with three possible outcomes. These [recorded cases](assembly-review/observations.json) show what its computational fixtures must distinguish.
 
@@ -139,6 +157,8 @@ Here `refused` is a declared result of the editor’s Save operation. Its fixtur
 Publish stores the **Save** feature and its circuits alongside the rest of the verified transformation. In Execute, the drawing session and file name supply the input. The Node kernel coordinates Save. The page kernel captures the drawing. Save checks the file, writes it and reads it back through the file providers on Node. It compares the returned bytes before reporting success. During a drag, capture declines and neither file provider should run.
 
 **Try it in the [Execute fixture editor](prototype.html?scene=execute&at=10&play=0).** Change the drawing name and watch the destination change. Enter different bytes in **Readback override** and inspect **File bytes**. The observed outcome becomes **Unverified**. Switch to **Dragging** to see the active drag, the two visits and the absence of a file. Enter a slash in the name to see validation clear the result. Choose **Reset**, then **Run all fixtures**. The integrated Save circuit covers Save, Capture, Read and Write. Its three cases take five, two and five visits. The repository-wide Verify count also includes other scenarios. Watch the editor and calls together, pause or resume, and select any completed result to inspect it.
+
+In the [Debug scene](data/scenes/debug.json), the same 64-item fixture exposes a regression in revision 2. The editor adds a circle, leaving 65 items. Select **Check availability** to follow the shared operation to the page provider and original source at `src/main.js` line 60. **Propose fix** shows how the changed limit affects both shape and container creation. **Apply to working revision** restores the original bound in revision 3. **Rerun original fixture** shows 64 items and the expected capacity outcome. **Verify** checks six cases across both consumers and all 24 project cases in total. The original publication remains at revision 1. The [recorded observations](data/evidence.json) and [revision edits](data/edits) supply this example.
 
 ## How the model selects a default
 
@@ -160,11 +180,11 @@ The [resolver check](scripts/check.mjs) repeats the trial in both candidate orde
 
 ## How each step gets its caption
 
-**The engineering process is independent of the example repository.** A change of project, language, framework or interface must leave the four engineering features intact. Their scenario IDs, titles, Given, When, Then and provider tags express reusable responsibilities. The sample project supplies the actual operations, data, sources and outcomes through its own subject features, scene bindings, fixtures and run evidence.
+**The engineering process is independent of the example repository.** A change of project, language, framework or interface must leave the five engineering features intact. Their scenario IDs, titles, Given, When, Then and provider tags express reusable responsibilities. The sample project supplies the actual operations, data, sources and outcomes through its own subject features, scene bindings, fixtures and run evidence.
 
 For example, `inspect-refusal` requires the engineer to see the refusal and which effects it prevented. The drawing fixture supplies the active gesture, the selected rectangle and the absence of file access. Replacing that project changes those facts. The governing scenario stays the same.
 
-[Transform](data/features/transform-repository.v1.feature), [Verify](data/features/verify-repository.v1.feature), [Publish](data/features/publish-repository.v1.feature) and [Execute](data/features/execute-scenario-circuit.v1.feature) each have a canonical feature file. It describes the scene’s goal, inputs, event, outcomes and providers, followed by the scenarios in playback order. **One player step is exactly one tagged scenario.** The Gherkin summaries above describe each scene’s goal. The player reads its steps directly from the feature file.
+[Transform](data/features/transform-repository.v1.feature), [Verify](data/features/verify-repository.v1.feature), [Publish](data/features/publish-repository.v1.feature), [Execute](data/features/execute-scenario-circuit.v1.feature) and [Debug](data/features/debug-scenario-circuit.v1.feature) each have a canonical feature file. It describes the scene’s goal, inputs, event, outcomes and providers, followed by the scenarios in playback order. **One player step is exactly one tagged scenario.** The Gherkin summaries above describe each scene’s goal. The player reads its steps directly from the feature file.
 
 ```gherkin
 @scenario:infer @providers:inference-model,resolve-scenario-obligation
@@ -205,7 +225,7 @@ node docs/integration/scripts/coverage.mjs
 
 ## What it holds to
 
-The [experience contract](data/experience-contract.json) names the service, its canonical feature and its downstream consumers. Follow an input to the work it starts, then follow each result to the next consumer. Use the same identities to trace the evidence back to the engineer. A scene may demonstrate several scenarios. The four scene names describe the engineer’s goals. They place no limit on the number of scenarios, features, providers or fixtures.
+The [experience contract](data/experience-contract.json) names the service, its canonical feature and its downstream consumers. Follow an input to the work it starts, then follow each result to the next consumer. Use the same identities to trace the evidence back to the engineer. A scene may demonstrate several scenarios. The five scene names describe the engineer’s goals. They place no limit on the number of scenarios, features, providers or fixtures.
 
 | What to check | Evidence that establishes it |
 |---|---|
@@ -232,12 +252,13 @@ The [consumer contracts](data/experience-contract.json) describe how the service
 | Verify | `verify-scenario` runs the fixtures on the bound kernels. The `bound-kernel` role separates setup, event and probes according to the project binding. Recorded invocations and results light the corresponding calls. The resolver also runs on its own [fixtures](data/fixtures.json) in both declaration orders. `ide-js` keeps the selected component and result in view while `scenarios-js` resolves the original source for code review. |
 | Publish | `declare-feature-obligation` declares the verified features under the approved pattern. `retain-scenario-identity` preserves each accepted choice. `publish-project-scenarios` persists the features and circuits by digest and returns the publication record. |
 | Execute | `ide-js` supplies the input mode, circuit and working copy. `run-scenario-circuit` runs the selected cases through their kernels. `invocation-join` pairs each visit with application frames or terminal events by fixture, revision, input and invocation. |
+| Debug | `run-scenario-circuit` reproduces the issue. `scenarios-js` locates the source. The agent proposes an isolated change in `scenario-repair.v1`. `verify-scenario` checks the repair and its consumers. `ide-js` and `invocation-join` keep both results visible. |
 
 The [scenarios document](contracts/document.draft.schema.json) and [resolution record](contracts/resolution.draft.schema.json) show what the agent derived and why. Verification requires the fixture results. Publication requires evidence of persistence. The [use cases](data/uses.json), [scenes](data/scenes), [backend needs](data/needs.json) and [integration plan](../../docs/scenario-resolution-integration.md) must follow the experience contract.
 
 ## Where the six earlier scenes belong
 
-The following IDs identify earlier prototype demonstrations. They have no authority over the four-scene experience.
+The following IDs identify earlier prototype demonstrations. They have no authority over the five-scene experience.
 
 | Earlier demonstration | Work the agent does within the experience |
 |---|---|
@@ -258,7 +279,7 @@ The [research](research.md), [resolution proposal](SideFX-Deterministic-Scenario
 
 ## Run it
 
-The prototype uses recorded and simulated data. It calls no live model, admits no estate run and writes nothing to cloud storage. Start the local server from the repository root, then open [Transform](prototype.html?scene=transform), [Verify](prototype.html?scene=verify), [Publish](prototype.html?scene=publish) or [Execute](prototype.html?scene=execute) at the address it prints.
+The prototype uses recorded and simulated data. It calls no live model, admits no estate run and writes nothing to cloud storage. Start the local server from the repository root, then open [Transform](prototype.html?scene=transform), [Verify](prototype.html?scene=verify), [Publish](prototype.html?scene=publish), [Execute](prototype.html?scene=execute) or [Debug](prototype.html?scene=debug) at the address it prints.
 
 ```sh
 node designs/sidefx-deterministic-scenario-resolution/scripts/serve.mjs

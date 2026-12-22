@@ -137,6 +137,17 @@ body { overflow: hidden; }
 .sr-suite .seg-b { flex: 1 1 auto; justify-content: center; }
 .sr-suite .tone-green, .sr-verdict .tone-green { color: var(--green); }
 .sr-suite .tone-amber, .sr-verdict .tone-amber, #sr-invalid { color: var(--amber); }
+.sr-diagnostic { display: grid; gap: 7px; padding: 10px 12px; margin-bottom: 8px; background: var(--panel); border: 1px solid var(--line2); border-radius: 9px; font-size: 13px; }
+.sr-debug-status, .sr-site, .sr-affected { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; }
+.sr-debug-status span, .sr-affected { color: var(--ink2); }
+.sr-diagnostic b { color: var(--ink); }
+.sr-diagnostic .tone-amber { color: var(--amber); }
+.sr-diagnostic .tone-green { color: var(--green); }
+.sr-site { justify-content: flex-start; color: var(--blue); }
+.sr-diff { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(310px,100%),1fr)); gap: 6px; }
+.sr-diff > div { padding: 7px 10px; border-radius: 5px; color: var(--amber); background: var(--bg2); border-left: 3px solid; }
+.sr-diff > div + div { color: var(--green); }
+.sr-diff code { display: block; overflow-wrap: anywhere; margin-top: 3px; font: 13px/1.45 Consolas, monospace; }
 .sr-working { display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow: auto; }
 .sr-working .sr-trial { background: var(--panel); border: 1px solid var(--line2); border-radius: 10px; flex: none; }
 .sr-working .sr-canvas { height: auto; }
