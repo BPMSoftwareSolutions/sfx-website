@@ -47,6 +47,7 @@ When the engineer asks the agent to verify the revision
 Then every computational fixture runs through its designated kernel to its declared outcome
 And the run establishes the effects each downstream consumer depends on
 And the engineer can inspect the expected and observed results on the same circuit
+And the engineer can select a component to compare it with the original code
 ```
 
 The [verification scopes](experience-contract/review.md#4-formal-verification-becomes-compositional) connect an individual calculation to the engineer’s goal.
@@ -63,6 +64,19 @@ The [verification scopes](experience-contract/review.md#4-formal-verification-be
 **Verify is complete when all required fixtures reach their declared outcomes and the handoffs hold.** The agent checks normal, refused, uncertain, interrupted and concurrent paths where they apply. Only provider answers may be mocked. The kernel executes each case. A missed outcome, an unanswered call or a run stopped by a contract check fails verification. The agent shows the counterexample on the circuit, repairs the problem within its authority and reruns the affected scenarios and their consumers. A failing revision cannot be published.
 
 Evidence follows the same revision, feature and scenario identities back to the engineer’s goal. A passing fixture establishes its case. Exhaustive exploration covers its stated bounds. A formal claim states the property, assumptions, domain, method and evidence. Matching legacy behavior alone cannot establish that the intended experience was delivered.
+
+#### Review a circuit against the original code
+
+The [Verify feature](data/features/verify-repository.v1.feature) shows a team reviewing the **Dropped on a group** fixture. Select a component on the transformed circuit. The circuit stays on that case, the selection lights up and the dock shows the matching code. The engineer can open the lines on GitHub or copy a link to use in the team’s code review. Each link pins the repository, commit, file and line range.
+
+| Selection | What the team can check |
+|---|---|
+| Pointer input | The code records the pointer ID and captures the pointer at lines 98–103. |
+| Page provider | Five functions support the drag. Each has its own source range and review link. |
+| Grouped outcome | Lines 160–162 show the item being added to the group. |
+| Drop operation | Lines 147–170 show the entire function. Selecting Drop keeps the fixture result visible. Opening the steps behind Drop is a separate choice. |
+
+These examples use the imported page adapter. The [project record](data/project.json) distinguishes the project path `src/main.js` from its source in `sfx-platform`, `tools/frontend-kernel/page/editor/main.js`. The [source ranges](data/source-review.json) narrow the imported functions to the statements behind individual inputs and outcomes. Where several functions contribute, show all their locations. If the binding no longer identifies the original content, report that the source is unavailable. Never point at an unrelated line or the latest branch. A source link helps a reviewer inspect the implementation. The fixtures still determine the verification result.
 
 ### 3. Publish
 
@@ -193,7 +207,7 @@ The [consumer contracts](data/experience-contract.json) describe how the service
 | Scene | How the work reaches the engineer |
 |---|---|
 | Transform | `read-code-into-circuit` supplies facts and SEJ. The agent and `propose-project-scenarios` use observations and candidate responsibilities. `resolve-scenario-obligation` applies the rule. `bind-feature-obligation` binds operations by content. Project code draws the resulting features and typed calls. |
-| Verify | `verify-scenario` runs the fixtures on the bound kernels. The page kernel separates setup, event and probes. Recorded invocations and results light the corresponding calls. The resolver also runs on its own [fixtures](data/fixtures.json) in both declaration orders. |
+| Verify | `verify-scenario` runs the fixtures on the bound kernels. The page kernel separates setup, event and probes. Recorded invocations and results light the corresponding calls. The resolver also runs on its own [fixtures](data/fixtures.json) in both declaration orders. `ide-js` keeps the selected component and result in view while `scenarios-js` resolves the original source for code review. |
 | Publish | `declare-feature-obligation` declares the verified features under the approved pattern. `retain-scenario-identity` preserves each accepted choice. `publish-project-scenarios` persists the features and circuits by digest and returns the publication record. |
 | Execute | `run-scenario-circuit` consumes the published revision and SEJ. It runs the supplied input through the bound kernels. `invocation-join` links the resulting `scenario-run.v1` visits to the declared calls so the engineer can inspect the run. |
 

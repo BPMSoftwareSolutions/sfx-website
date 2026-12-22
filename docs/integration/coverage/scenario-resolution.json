@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 4,
-      "digest": "sha256:975d996da35112df5a737baa7128a1c8c370a09e54fda0dc94f1b635ddd2e671",
+      "digest": "sha256:c718245d22d0ac796784d679e743aa7e57cfb7b243671a5f4a9e2aba12509ae4",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -47,6 +47,10 @@
               "check-outcomes",
               "verify-drag",
               "drop-in-group",
+              "review-input",
+              "review-provider",
+              "review-outcome",
+              "review-operation",
               "verify-mismatch",
               "rules",
               "verify-savings"
@@ -85,7 +89,7 @@
             ]
           }
         ],
-        "digest": "sha256:94dd4b4b4c1a2ebf9f616e061b743cddb20073db20b1996c0983184e58baf60a"
+        "digest": "sha256:621ac27178cbfaaf9aa031851557f4d7658f3e28fe92365b4e2b27f3ae365197"
       }
     }
   ],
@@ -1211,10 +1215,10 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/verify",
       "design": "sidefx-deterministic-scenario-resolution",
-      "title": "Verify every scenario with computational fixtures",
+      "title": "Verify circuits against fixtures and the original code",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:ac7045903eace909ba3db06d6f794532d7f9cf088ddfc838a75d5342c587240b",
+      "digest": "sha256:1b9f95d44e33b6d3d599b72b6fb62cad0834ba21dac86182ab2713afe62b678a",
       "chapters": [
         {
           "id": "verify",
@@ -1346,6 +1350,138 @@
                   ],
                   "then": [
                     "selected"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/review-input",
+              "hooks": [
+                "part:field:pointer"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "review-input",
+                "subjects": [
+                  "drawing.drag-item"
+                ],
+                "caption": "Given the drag circuit has a pointer input\nWhen the engineer selects that input in the circuit view\nThen the scenario reader shows where the original code captures the pointer",
+                "providers": [
+                  "ide-js",
+                  "scenarios-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "title",
+                    "selected"
+                  ],
+                  "when": [
+                    "review.component"
+                  ],
+                  "then": [
+                    "review.path",
+                    "review.range",
+                    "review.shortCommit"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/review-provider",
+              "hooks": [
+                "part:provider:embody"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "review-provider",
+                "subjects": [
+                  "drawing.drag-item"
+                ],
+                "caption": "Given the drag circuit uses five functions\nWhen the engineer selects the page provider in the circuit view\nThen the scenario reader links each function to its original lines",
+                "providers": [
+                  "embody",
+                  "ide-js",
+                  "scenarios-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "title",
+                    "selected"
+                  ],
+                  "when": [
+                    "review.component"
+                  ],
+                  "then": [
+                    "review.count",
+                    "spans"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/review-outcome",
+              "hooks": [
+                "part:variant:grouped"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "review-outcome",
+                "subjects": [
+                  "drawing.drag-item"
+                ],
+                "caption": "Given the fixture placed the item inside a group\nWhen the engineer selects the grouped outcome in the circuit view\nThen the scenario reader highlights the line that adds the item to the group",
+                "providers": [
+                  "ide-js",
+                  "scenarios-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "title",
+                    "selected"
+                  ],
+                  "when": [
+                    "review.component"
+                  ],
+                  "then": [
+                    "review.path",
+                    "review.range",
+                    "review.shortCommit"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/verify/cases/review-operation",
+              "hooks": [
+                "part:operation:drop"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "review-operation",
+                "subjects": [
+                  "drawing.drag-item"
+                ],
+                "caption": "Given the team is reviewing the drag circuit\nWhen the engineer selects Drop in the circuit view\nThen the scenario reader gives the team a link to the exact file and lines at the original commit",
+                "providers": [
+                  "ide-js",
+                  "scenarios-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "title",
+                    "selected"
+                  ],
+                  "when": [
+                    "review.component"
+                  ],
+                  "then": [
+                    "review.path",
+                    "review.range",
+                    "review.shortCommit"
                   ]
                 }
               }
@@ -1566,7 +1702,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/verify/verify",
       "design": "sidefx-deterministic-scenario-resolution",
-      "title": "Verify every scenario with computational fixtures: Verify",
+      "title": "Verify circuits against fixtures and the original code: Verify",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/verify",
       "beat": "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
@@ -1580,7 +1716,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/verify/cases",
       "design": "sidefx-deterministic-scenario-resolution",
-      "title": "Verify every scenario with computational fixtures: See each case",
+      "title": "Verify circuits against fixtures and the original code: See each case",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/verify",
       "beat": "sidefx-deterministic-scenario-resolution/verify/cases/verify-mismatch",
@@ -1594,7 +1730,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/verify/rule",
       "design": "sidefx-deterministic-scenario-resolution",
-      "title": "Verify every scenario with computational fixtures: Prove the rule",
+      "title": "Verify circuits against fixtures and the original code: Prove the rule",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/verify",
       "beat": "sidefx-deterministic-scenario-resolution/verify/rule/verify-savings",
@@ -2019,7 +2155,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "project",
-        "digest": "sha256:d720aeb952125462ffaf2bf62eae8050c53196a02fd20112a1405f820b89fb91"
+        "digest": "sha256:b72e9370b9badf32e98373b2621326cdac9a0f8c3a0846d33b096c50cd2a4a6a"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -2064,7 +2200,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "scene",
-        "digest": "sha256:db3447b73268f83ef5b2bcbf428f3096b38225648a6a0b6f023191ff33b9bbd8"
+        "digest": "sha256:26d51155556bd4b6f673ddc167960642572ce41420df36f2637535e09f8c0c34"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -2096,7 +2232,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:8e4da04622551d7e336da15fe3d1a102ede8abd656537aede4e21a8e0fec7d66"
+        "digest": "sha256:21013df9d6e6c51c477c82337f89a45291ca313f5d931b88a61252eaa3134b8a"
       }
     ]
   },
@@ -2174,12 +2310,12 @@
   "totals": {
     "scenes": 4,
     "chapters": 10,
-    "beats": 38,
+    "beats": 42,
     "sej": 0,
-    "served": 38,
+    "served": 42,
     "owed": 0,
     "agent": 9,
-    "hooks": 29,
+    "hooks": 33,
     "screens": 10,
     "captures": 48,
     "panels": 4,

@@ -78,12 +78,6 @@ Feature: Verify the transformed circuits against the original code and computati
     When the file reader returns different bytes
     Then Save’s comparison reports an unverified file
 
-  @scenario:trace-source @providers:ide-js,read-code-into-circuit
-  Scenario: Check a part against the original code
-    Given Move right’s circuit has passed its fixtures
-    When the engineer opens Move it right in the circuit view
-    Then the code reader’s recorded lines locate its original code for review
-
   @scenario:rules @providers:resolve-scenario-obligation
   Scenario: Check declaration order
     Given one candidate still lacks evidence

@@ -512,8 +512,8 @@
   {
    "id": "mechanic",
    "code": "OA7",
-   "label": "Mechanic circuit",
-   "about": "The project's own circuits behind an operation, at full size, the steps its range claims lit, and in a run the steps the kernel ran."
+   "label": "Operation steps",
+   "about": "See the steps behind the operation in the project code. During a run, the steps the kernel ran light up."
   },
   {
    "id": "provider",
@@ -597,8 +597,8 @@
   "band": "For you to decide",
   "bandNone": "Every step serves a feature",
   "open": "Open circuit",
-  "exec": "Open complete execution circuit",
-  "execAbout": "Every operation of the Event drawn as the project's own circuits it is bound to, at full size.",
+  "exec": "Show all operation steps",
+  "execAbout": "See the project code steps behind every operation in this circuit.",
   "chipEnd": "{identity} · {actions}",
   "memberEnd": "Declared · {kind} {action}",
   "runEnd": "{result} · {n} visits",

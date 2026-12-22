@@ -38,6 +38,27 @@ body { overflow: hidden; }
 .sr-latest .ic { flex: none; color: var(--violet); }
 .sr-talk summary { cursor: pointer; padding: 7px 0; color: var(--ink3); }
 .sr-ask { width: 100%; padding: 9px; background: var(--panel); border: 1px solid var(--line); color: inherit; border-radius: 8px; font: inherit; resize: vertical; }
+
+/* The original file stays beside its circuit. Every range names its own commit. */
+.sr-original { min-width: 0; overflow-wrap: anywhere; }
+.sr-original h4 { margin: 6px 0 8px; color: var(--ink2); }
+.sr-src { margin: 4px 0; background: var(--panel); border: 1px solid var(--line2); border-radius: 8px; min-width: 0; }
+.sr-src[open] { border-color: color-mix(in srgb, var(--blue) 44%, var(--line)); }
+.sr-src summary { padding: 8px 10px; font-weight: 600; font-size: 12.5px; cursor: pointer; color: var(--ink); }
+.sr-src summary::marker { color: var(--blue); }
+.sr-origin { font-size: 12px; color: var(--ink2); padding: 0 10px; font-variant-numeric: tabular-nums; }
+.sr-source-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 6px 10px; }
+.sr-source-tools .sr-review, .sr-source-tools .tb { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; }
+.sr-source-tools .sr-review { color: var(--blue); text-decoration: none; }
+.sr-source-tools .sr-review:hover { text-decoration: underline; }
+.sr-source-tools .ic { width: 14px; height: 14px; }
+.sr-source-tools input { width: 100%; min-width: 0; }
+.sr-source-code { margin: 0; padding: 5px 0; background: var(--bg); border-radius: 0 0 8px 8px; max-height: 15em; overflow: auto; font: 12px/1.65 Consolas, monospace; }
+.sr-source-line { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); white-space: pre-wrap; border-left: 2px solid transparent; padding-right: 6px; }
+.sr-source-line code { font: inherit; overflow-wrap: anywhere; }
+.sr-source-line i { font-style: normal; text-align: right; padding-right: 10px; color: var(--ink3); user-select: none; }
+.sr-source-line.selected { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 11%, transparent); }
+.sr-source-line.selected i { color: var(--blue); }
 @media (max-height: 840px) {
   .sr-phase { padding: 6px 0; }
   .sr-phase:not(:last-child)::before { top: 32px; bottom: -6px; }

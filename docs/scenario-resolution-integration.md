@@ -78,7 +78,7 @@ Today, Project code draws a converted project as a circuit for each function of 
 3. **Publish** (decision 19). On the engineer's approval of the pattern, the catalogue declares the features, each identity is retained, and the features and their circuits are stored in cloud storage by digest.
 4. **Execute** (decision 20). A published circuit runs on the engineer's input through the kernels its bindings name, and the run lights its path on the same assembly.
 
-The next verb stands as the one primary button wherever the engineer is, on the assembly, a chip and the mechanic lens. Project code has a view bar with <!--fact:views-->two<!--/fact--> views (<!--fact:view-ids-->`assembly` and `rules`<!--/fact-->):
+The next verb stands as the one primary button wherever the engineer is, on the assembly, a chip and the operation steps. Project code has a view bar with <!--fact:views-->two<!--/fact--> views (<!--fact:view-ids-->`assembly` and `rules`<!--/fact-->):
 
 1. **Assembly.** It opens at OA2, the circuit assembly: every scenario the resolution writes, and every member the assembly declares, is the ontology's canonical chip, the one `wideView` draws, laid out on the estate grid. Every call one chip makes to another is a typed connection out of a pin over the calling operation. Anything left for the engineer stands on one band beneath, never as an edge. After Transform the band says nothing is left unresolved. A run lights the paths it took, with counts and outcomes, and the topology doesn't move. Every level beneath is reached by pressing a part of the chip: OA3 to OA8, as decision 3 says.
 2. **Rules.** The deciding rule's own circuit, run on its fixtures, each reaching the disposition it declares.
@@ -143,7 +143,7 @@ Keep the shared engine, project documents and sandboxed page verification. The f
 
 Assembly and Rules are views of Project code (`/circuit/agent?frontend=project&project=<id>`), glyphs as the design's `data/surface.json` `views` lists them. The view bar stands on the board's head. The address gains `view=<id>`, so each view has its own address and Back returns to it. The trail reads Coding agent, Project code, the project and the view. The design's shell words (`data/surface.json` `shell`) are its own pages'. The IDE draws its bar, rail and trail from `navigation.json` as today.
 
-Project code opens on Assembly at OA2. Before the revision is transformed, the board says so (`data/surface.json` `verbs.empty` and `verbs.emptyLine`), Transform stands as its one button, and the dock offers it as the suggested request (`verbs.suggest`). When Transform lands, the board is the assembly. The next verb stands as the one primary button on the assembly, on a chip and on the mechanic lens, worded and glyphed by `verbs` (the design's `js/view.js` `verbOf`):
+Project code opens on Assembly at OA2. Before the revision is transformed, the board says so (`data/surface.json` `verbs.empty` and `verbs.emptyLine`), Transform stands as its one button, and the dock offers it as the suggested request (`verbs.suggest`). When Transform lands, the board is the assembly. The next verb stands as the one primary button on the assembly, on a chip and in the operation steps, worded and glyphed by `verbs` (the design's `js/view.js` `verbOf`):
 
 - Transform, until the revision is transformed;
 - none, while a choice is left for the engineer;
@@ -171,11 +171,15 @@ Each level beneath the assembly is reached by pressing a part of the chip, never
 - **OA3, Capability circuit.** The chip at full size, its Event's operations inline.
 - **OA4, Scenario network.** The cases the chip declares, a cell for each, beside the chip.
 - **OA5, Scenario cell.** A case pressed runs on the chip through the kernel: the path it took lit, the variant it reached. A run's own visit answers it where one was kept (decision 10).
-- **OA6, Event execution.** An operation pressed. One that invokes another capability opens that capability's chip in its place, with the path back above. One bound to the project's own circuits goes down to OA7.
-- **OA7, Mechanic circuit.** The project's circuits behind the operation, at full size, the steps its ranges claim lit, and in a run the steps the kernel ran. **Open complete execution circuit** gives every bound circuit of the chip at once.
+- **OA6, Event execution.** During Verify, selecting an operation keeps its circuit and fixture result visible for source review. Following the call opens the called capability. Opening the operation’s steps reveals the code behind it.
+- **OA7, Operation steps.** Publish follows the steps behind Apply to their new location. Execute lights the steps Collect ran. **Show all operation steps** opens the steps for every bound operation on the circuit.
 - **OA8, Provider realization.** A step pressed: its SEJ, its provider and the kernel that runs it.
 
 Every level above the one open stays on the path as a crumb with its code, and pressing it goes back. The <!--fact:steps-->778<!--/fact--> steps stay inspectable this way, and the reading is never drawn in their place.
+
+**Source review in Verify.** The [canonical feature](../designs/sidefx-deterministic-scenario-resolution/data/features/verify-repository.v1.feature) governs selection. `ide-js` keeps the selected component, active case and observed result on the same circuit. `scenarios-js` resolves `component-source.v1` from the imported revision and its bindings. For every contributing span, return the original repository, immutable commit, file, first and last lines. Resolve paths per module, including adapter code outside the project repository. Show the matching code and offer a permalink to those lines for team review. If a binding cannot be proven against the original content, mark the source unavailable.
+
+Replay the four review scenarios by selecting the pointer input, page provider, grouped outcome and Drop operation. Check the highlighted lines and the destinations of both Open and Copy link against the imported bytes. The provider must expose all five ranges. Selecting Drop must leave the grouped case visible. The separate action to inspect operation steps is optional.
 
 **Reason:** the review: “Granularity must be revealable through drill-down circuit components on the main chip. Not some side menu of granular circuits, like the current implementation subscribes to.” And `docs/observation-altitudes.md`, the hierarchy sfx-platform already declares.
 
@@ -549,7 +553,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 
 The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
 
-This plan's coverage map names every scene of the design, with every chapter, beat and hook, the screens they end on, and the captures each screen needs: both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width. It also names the <!--fact:panels-->four<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->38<!--/fact--> beats and <!--fact:captures-->48<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
+This plan's coverage map names every scene of the design, with every chapter, beat and hook, the screens they end on, and the captures each screen needs: both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width. It also names the <!--fact:panels-->four<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->42<!--/fact--> beats and <!--fact:captures-->48<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
 
 1. **Adopt the map** with the design, as `docs/coverage/scenario-resolution.json`.
 2. **Write the evidence as each step lands,** with `SFX_COVERAGE=scenario-resolution`:
@@ -561,12 +565,12 @@ This plan's coverage map names every scene of the design, with every chapter, be
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/scenario-resolution.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:5bfdc98e1d3aaaf084d1dbfb21c72242e394c2056d5f1ba36d0035976547652c`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:2adad016d970515b7851361f273acdbf7b8fa2cfad6a0f84133398aa5a8c3058`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
-| `sidefx-deterministic-scenario-resolution` | Project code, the coding agent's IDE for a project (`/circuit/agent?frontend=project&project=<id>`) | `live-circuit/circuit/agent/frontend/resolution.test.mjs` | 4 | 10 | 38 | 0 | 9 | 29 |
-| **All** | | | 4 | 10 | 38 | 0 | 9 | 29 |
+| `sidefx-deterministic-scenario-resolution` | Project code, the coding agent's IDE for a project (`/circuit/agent?frontend=project&project=<id>`) | `live-circuit/circuit/agent/frontend/resolution.test.mjs` | 4 | 10 | 42 | 0 | 9 | 33 |
+| **All** | | | 4 | 10 | 42 | 0 | 9 | 33 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 
@@ -575,9 +579,9 @@ This plan's coverage map names every scene of the design, with every chapter, be
 | `sidefx-deterministic-scenario-resolution/execute`: Execute the scenario circuits through their kernels | `run` · `drill` | 9 | 0 | 1 |
 | `sidefx-deterministic-scenario-resolution/publish`: Publish the canonical features to cloud storage | `publish` · `moved` | 9 | 0 | 2 |
 | `sidefx-deterministic-scenario-resolution/transform`: Transform the project into scenario circuits | `ask` · `decide` · `see` | 13 | 0 | 5 |
-| `sidefx-deterministic-scenario-resolution/verify`: Verify every scenario with computational fixtures | `verify` · `cases` · `rule` | 7 | 0 | 1 |
+| `sidefx-deterministic-scenario-resolution/verify`: Verify circuits against fixtures and the original code | `verify` · `cases` · `rule` | 11 | 0 | 1 |
 
-**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` serves `repository-transformation` at `sha256:94dd4b4b4c1a2ebf9f616e061b743cddb20073db20b1996c0983184e58baf60a`. Each of its 38 steps demonstrates a scenario in its scene’s feature. `transform` reads `data/features/transform-repository.v1.feature`, `verify` reads `data/features/verify-repository.v1.feature`, `publish` reads `data/features/publish-repository.v1.feature`, `execute` reads `data/features/execute-scenario-circuit.v1.feature`. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` serves `repository-transformation` at `sha256:621ac27178cbfaaf9aa031851557f4d7658f3e28fe92365b4e2b27f3ae365197`. Each of its 42 steps demonstrates a scenario in its scene’s feature. `transform` reads `data/features/transform-repository.v1.feature`, `verify` reads `data/features/verify-repository.v1.feature`, `publish` reads `data/features/publish-repository.v1.feature`, `execute` reads `data/features/execute-scenario-circuit.v1.feature`. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 

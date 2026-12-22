@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
-import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, visualData, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
+import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
 import { visualFindings } from '../js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
@@ -91,6 +91,31 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   ok(spoken.length === 0, `${id}: narration\n    ${spoken.map((x) => JSON.stringify(x)).join('\n    ')}`);
   let s = initial(D, id);
   const start = s;
+  // Source review must work on the whole transformed repository, including components outside the narrated example.
+  if (scene.start?.reviewSource) {
+    const circuits = R.document(start).scenarios;
+    ok(circuits.length > 0, `${id}: no transformed circuits to inspect`);
+    for (const sc of circuits) {
+      const chip = apply(D, start, `chip:${sc.obligation}`);
+      const parts = [...targets(D, chip)].filter(t => t.startsWith('part:'));
+      ok(parts.length > 0, `${sc.id}: no selectable components`);
+      for (const t of parts) {
+        const selected = apply(D, chip, t), part = t.slice(5);
+        const spans = spansOf(D, chip, sc, part);
+        ok(selected.sel === t && selected.chip === chip.chip && !selected.op && selected.review?.component === part && spans.length > 0,
+          `${sc.id} / ${part}: source review lost its circuit or source`);
+        for (const x of spans) {
+          const project = D.project.from, f = project.files.find((/** @type {any} */ file) => file.path === x.path);
+          const origin = f.origin ?? { ...project, path: f.path }, first = origin.first ?? 1;
+          const [from, to] = x.lines, url = new URL(x.link);
+          const lines = D.code[x.path].split('\n').slice(from - first, to - first + 1);
+          ok(url.origin === 'https://github.com' && url.pathname === `/${origin.repo}/blob/${origin.commit}/${origin.path}` &&
+            url.hash === `#L${from}-L${to}` && from >= first && lines.length === to - from + 1 && lines.join('').trim(),
+            `${sc.id} / ${part}: wrong repository, revision, path or line range in ${x.link}`);
+        }
+      }
+    }
+  }
   for (const [k, b] of beats.entries()) {
     s = begin(D, s, k);
     if (b.agent) {
@@ -111,7 +136,19 @@ for (const [id, scene] of Object.entries(D.scenes)) {
     // Every element the screen draws for pressing does something when pressed: what is displayed is selectable, and pressed shows its data.
     // (The tab already open is the one press allowed to change nothing; the camera and the theme act on the page, not the state.)
     const html = shellHtml(D, s);
-    const problems = visualFindings(b, visualData(D, s));
+    const data = visualData(D, s), problems = visualFindings(b, data);
+    if (scene.start?.reviewSource && s.review) {
+      const review = data.review;
+      ok(s.sel === `part:${review.component}` && !s.op && !s.exec && html.includes(`data-original="${review.component}"`) && review.linked,
+        `${id} ${b.id}: source must appear alongside the selected circuit component`);
+      for (const x of review.spans) {
+        const [from, to] = x.lines;
+        const excerpt = html.split(`href="${x.link}"`)[1]?.split('</details>')[0] ?? '';
+        const lines = [...excerpt.matchAll(/sr-source-line selected" data-line="(\d+)"/g)].map(m => Number(m[1]));
+        ok(excerpt.includes('data-copy-source') && lines.length === to - from + 1 && lines.every((n, i) => n === from + i),
+          `${id} ${b.id}: highlighted lines and copy action must match ${x.link}`);
+      }
+    }
     ok(problems.length === 0, `${id} ${b.id}: ${problems.join(', ')}`);
     const visual = html.split(`<section class="sr-show" data-scenario="${b.id}">`)[1]?.split('</section>')[0] ?? '';
     const phases = [...visual.matchAll(/data-visual="(\w+)"/g)].map(m => m[1]);

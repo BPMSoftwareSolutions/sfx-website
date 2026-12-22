@@ -2,10 +2,11 @@
  "$schema": "../../contracts/scene.draft.schema.json",
  "id": "verify",
  "use": "verify",
- "title": "Verify every scenario with computational fixtures",
+ "title": "Verify circuits against fixtures and the original code",
  "about": "The engineer verifies each scenario through its kernels and follows components to the exact original code with the team. The same circuit retains the fixture result while the engineer inspects the source.",
  "start": {
   "view": "assembly",
+  "reviewSource": true,
   "rev": "r1",
   "observed": [
    "r1"
@@ -300,13 +301,16 @@
       },
       "when": {
        "glyph": "pointer",
-       "label": "Page provider",
+       "label": "Selected provider",
        "value": "{review.component}"
       },
       "then": {
        "glyph": "braces",
        "label": "Original source",
-       "value": "{review.count} functions · {review.path}"
+       "value": "{review.count} functions",
+       "list": "spans",
+       "style": "table",
+       "columns": ["File", "Lines", "Operation"]
       },
       "require": {
        "selected": "grouped",
@@ -393,6 +397,7 @@
       "require": {
        "selected": "grouped",
        "review.component": "operation:drop",
+       "state.sel": "part:operation:drop",
        "review.path": "src/main.js",
        "review.from": 147,
        "review.to": 170,
@@ -439,61 +444,6 @@
        "result": "unverified",
        "answers.3": "kept",
        "answers.4": "read"
-      }
-     }
-    }
-   ]
-  },
-  {
-   "id": "code",
-   "title": "Check against the code",
-   "beats": [
-    {
-     "id": "trace-source",
-     "serves": {
-      "scenario": "trace-source",
-      "subjects": [
-       "drawing.move-selected-item"
-      ]
-     },
-     "do": [
-      {
-       "click": "chip:drawing.move-selected-item"
-      },
-      {
-       "click": "part:operation:move"
-      }
-     ],
-     "shows": {
-      "source": "45cc41fefedd89d08c2ed246d5f9beee581c14d9ed7acbacd97ac12728384daf",
-      "given": {
-       "glyph": "shield",
-       "label": "Fixtures passed",
-       "value": "{title} · {proves.length} cases held"
-      },
-      "when": {
-       "glyph": "pointer",
-       "label": "Part opened",
-       "value": "{spans.0.2}"
-      },
-      "then": {
-       "glyph": "braces",
-       "label": "Original code at {commit}",
-       "value": "{spanCount} places · {linked} with a review link",
-       "list": "spans",
-       "style": "table",
-       "columns": [
-        "File",
-        "Lines",
-        "Operation"
-       ]
-      },
-      "require": {
-       "state.chip": "drawing.move-selected-item",
-       "state.sel": "part:operation:move",
-       "misses": 0,
-       "spanCount": 2,
-       "linked": 1
       }
      }
     }

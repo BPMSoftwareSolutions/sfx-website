@@ -36,10 +36,12 @@ function render() {
   resizable(document.body, D.look.panels, { key: 'sr-panels', words: D.surface.panels });
   cam.frame();
   // Keep the active step and its evidence above earlier conversation.
-  const step = app.querySelector('.sr-show')?.getAttribute('data-scenario') ?? '';
+  const step = [app.querySelector('.sr-show')?.getAttribute('data-scenario'), S.review?.scenario.id, S.review?.component, S.review?.circuit].join('|');
   if (step !== shownStep) {
     app.querySelector('.sr-dock')?.scrollTo(0, 0);
     app.querySelector('.sr-talk details')?.removeAttribute('open');
+    app.querySelectorAll('.sr-src').forEach((el, i) => el.toggleAttribute('open', i === 0));
+    app.querySelectorAll('.sr-source-code').forEach(el => el.scrollTo(0, 0));
     shownStep = step;
   }
   requestAnimationFrame(() => cam.frame());
@@ -52,7 +54,26 @@ function dispatch(t, from = null) {
   render();
   hooks.onDispatch?.(t);
 }
-app.addEventListener('click', (ev) => {
+app.addEventListener('click', async (ev) => {
+  const copy = /** @type {HTMLElement | null} */ (/** @type {Element} */ (ev.target).closest('[data-copy-source]'));
+  if (copy) {
+    const link = copy.closest('.sr-src')?.querySelector('a');
+    if (!link) return;
+    const label = /** @type {HTMLElement} */ (copy.querySelector('span'));
+    try {
+      await navigator.clipboard.writeText(link.href);
+      label.textContent = D.review.words.copied;
+      setTimeout(() => { label.textContent = D.review.words.copy; }, 1600);
+    } catch {
+      const field = document.createElement('input');
+      field.readOnly = true;
+      field.value = link.href;
+      field.setAttribute('aria-label', D.review.words.manual);
+      copy.replaceWith(field);
+      field.select();
+    }
+    return;
+  }
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));
   if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
   const t = /** @type {string} */ (el.dataset.t ?? el.getAttribute('data-t'));
