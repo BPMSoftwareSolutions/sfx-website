@@ -22,33 +22,19 @@ Start with [Transform](#1-transform), then [Verify](#2-verify), [Publish](#3-pub
 
 ### 1. Transform
 
-```gherkin
-Given the entire repository at a specific revision
-When the engineer asks the SideFX agent to transform the code
-Then every behavior belongs to a named scenario of a canonical feature
-And every code step is accounted for by the responsibility it serves
-And each scenario has executable SEJ and bindings to the kernels that run its providers
-And the engineer can follow each scenario from its input to the consumer of its outcome
-```
+[Read how the agent accounts for repository behavior and produces connected files](data/features/transform-repository.v1.feature).
 
 The agent reads the code into SEJ and inventories public behavior and effects. It identifies who needs each result, the preconditions, the responsibility and the independently testable outcome. A thousand-line method might yield thirty scenarios. One scenario might cross several files. The responsibilities determine the count. A helper stays visible beneath the operation it serves.
 
 A **monotonic scenario circuit** moves forward from its input through one event and its provider calls. Each invocation reaches exactly one of the scenario’s declared outcomes. Each connection shows who supplies a value, which operation consumes it and under what condition. The path ends at a downstream consumer, a declared external boundary or a terminal effect.
 
-The result opens on the connected features. The agent works out the bindings, including behavior that starts without a button press. When a declaration is missing, the [inference model must select and justify a default](#how-the-model-selects-a-default). Only a business choice that evidence cannot settle comes back to the engineer, once, with both consequences. The agent keeps that choice while the evidence holds.
+Files opens the executable project and keeps the imported code beside it. Assembly shows how the same scenarios connect. The agent works out the bindings, including behavior that starts without a button press. When a declaration is missing, the [inference model must select and justify a default](#how-the-model-selects-a-default). Only a business choice that evidence cannot settle comes back to the engineer, once, with both consequences. The agent keeps that choice while the evidence holds.
 
 **Transform is complete when every behavior and every step has a traceable responsibility and every resulting circuit can run through its bound kernels.** A diagram without executable SEJ or a provider without a kernel leaves the work incomplete. The same holds for sampled code, hidden gaps and unclaimed steps.
 
 ### 2. Verify
 
-```gherkin
-Given the transformed revision and the expected outcomes of its scenarios
-When the engineer asks the agent to verify the revision
-Then every computational fixture runs through its designated kernel to its declared outcome
-And the run establishes the effects each downstream consumer depends on
-And the engineer can inspect the expected and observed results on the same circuit
-And the engineer can select a component to compare it with the original code
-```
+[Read how the engineer checks the transformed revision against fixtures and original source](data/features/verify-repository.v1.feature).
 
 The [verification scopes](experience-contract/review.md#4-formal-verification-becomes-compositional) connect an individual calculation to the engineer’s goal.
 
@@ -80,13 +66,7 @@ These examples use the imported page adapter. The [project record](data/project.
 
 ### 3. Publish
 
-```gherkin
-Given the verified canonical features and scenario circuits for this revision
-When the engineer approves the pattern and publishes once
-Then the API capability catalogue declares each canonical feature with its Gherkin specification
-And SideFX persists every canonical feature and its scenario circuits in cloud storage
-And the engineer can reopen the published revision and trace each circuit to its feature and evidence
-```
+[Read which files and evidence must be present before publication](data/features/publish-repository.v1.feature).
 
 The engineer’s approval covers the pattern across the verified features. The [API capability catalogue](../../docs/authoring-flight-foundation.md#the-api-capability-catalogue-authors-the-estate-only-stores) composes the declarations. The estate stores them as given. The published result identifies the revision, features and circuits by digest, with [references to the evidence](../../docs/composition-by-reference.md).
 
@@ -96,13 +76,7 @@ When code moves, the agent follows each binding by content, transforms the new r
 
 ### 4. Execute
 
-```gherkin
-Given a published scenario circuit with its bindings and computational fixtures
-When the engineer runs project input, edits a fixture or runs the complete fixture set
-Then SideFX runs that circuit’s SEJ through the kernel or kernels its bindings specify
-And each provider’s result reaches the operation that consumes it
-And the application or terminal responds beside the active path in real time
-```
+[Read how to run a circuit from its file and observe the application](data/features/execute-scenario-circuit.v1.feature).
 
 SideFX resolves the selected feature, scenario and circuit by identity and digest. Project mode uses the engineer’s input or current project state and calls the bound providers directly. Fixture mode starts from an isolated working copy of the declared inputs and external answers. Both modes run the integrated circuit through the kernels named by its bindings. Internal providers actually consume their callers’ requests and return their results. Only the declared external boundaries can supply controlled answers in a fixture.
 
@@ -124,12 +98,7 @@ Verify establishes whether a revision meets its obligations. Execute lets the en
 
 ### 5. Debug
 
-```gherkin
-Given a check or execution exposed an unexpected effect
-When the engineer asks SideFX to debug the failing scenario
-Then the engineer can trace the first difference to its source and review a fix
-And the same case and affected consumers verify the fix on a separate revision
-```
+[Read how to trace an unexpected result, edit the SEJ and test the repair](data/features/debug-scenario-circuit.v1.feature).
 
 The [Debug feature](data/features/debug-scenario-circuit.v1.feature) owns reproduction, diagnosis, repair and regression checking. A refusal that matches its contract is an expected outcome. An observed difference is evidence to investigate.
 
@@ -139,6 +108,27 @@ The [Debug feature](data/features/debug-scenario-circuit.v1.feature) owns reprod
 4. **Prove the repair.** Repeat the unchanged case and compare both actual results with the original expectation. Recheck the affected responsibilities, their downstream consumers and the regression set. Keep the evidence under the new revision.
 
 **Debug ends with `FIX_VERIFIED` only when the original failure is resolved and all required checks hold.** Otherwise keep `ISSUE_OPEN`, identify the missing or failing evidence and block publication. The engineer can return to the existing Publish flow once the repair is verified. Applying a change grants no approval to publish.
+
+## Work in the transformed project
+
+Start every change in the [canonical feature files](data/features). They define the observable behavior, the providers responsible for it and the captions. Change the scenarios first, then update the contract projection, scene actions, visible evidence and checks together. A caption alone cannot establish that a scenario works.
+
+**Files** opens the original repository at its imported commit. After Transform, the Explorer keeps that code read-only alongside the project that will be published. **SEJ is the executable source of truth after transformation.** The feature still defines the required behavior. The original implementation remains available as evidence.
+
+| In the Explorer | What the engineer can inspect |
+| --- | --- |
+| Original repository | The pinned source and separately identified source references. Compare source opens the corresponding original lines beside the selected SEJ operation. |
+| `features/` | The canonical Gherkin linked from the selected circuit. |
+| `circuits/` | One `.sej.json` file per scenario circuit. Expand the active file’s declared calls, open a callee and return through a caller. Two calls to the same file remain distinct. |
+| `bindings/` | Executable provider definitions shared by the operations that use them. A binding supports a responsibility and does not introduce another scenario. |
+| `fixtures/` | Inputs, expectations and case identities for the circuit. Use Execute to vary the data in isolation. |
+| `project.json` | The publication manifest with paths and content digests. It links each circuit to its feature, fixtures and calls. The imported repository stays outside this set. |
+
+**Edit and run.** Open an SEJ tab and use IntelliSense or Ctrl+Space. The suggestion identifies its basis in the schema, provider declaration or original source. Accept with Enter or Tab. A working edit invalidates the previous result. Ctrl+S saves the draft in this session. Run fixture evaluates the current circuit against the selected case. A passing case alone cannot approve a revision for publication.
+
+**Step through a fixture.** Debug file or F5 pauses on the first executed operation. F11 enters a declared call, F10 advances past an operation and Shift+F11 returns to the caller. F5 continues. The highlighted step, active line, stack, input, provider and returned value follow the same invocation. Each return resumes after the call, even when the same file is invoked again.
+
+**What the prototype proves.** The local player reconstructs the project from pinned declarations, imports and observed bindings. The first transformed revision has ten scenario files. The later repair example has eleven. Both expose 31 executable binding files. The editor runs scenario definitions through the shared fixture engine using recorded provider answers. The repair example accepts the exact reviewed change and replays its recorded revision. An unsupported binding change requires new evidence. Working edits stay in memory and seeking a scene reconstructs its recorded state. The [platform integration](../../docs/scenario-resolution-integration.md#the-sej-project-in-the-editor) must supply durable edits, live kernel control, fresh effects and cloud publication.
 
 ## One example through all five scenes
 
@@ -236,7 +226,7 @@ The [experience contract](data/experience-contract.json) names the service, its 
 | The engineer can inspect the result | Follow a feature’s circuit to its specification, SEJ, operations, providers and kernels. A run lights the calls it took on the same topology. Keep the order and count of repeated calls, including both reads in Save. Show time or work saved only when the underlying measurements support the comparison. |
 | Every scene is accountable | Every [beat](contracts/scene.draft.schema.json) shows its own feature scenario, names the providers driving the effects and identifies the obligations it touches. Every obligation has a beat. Each visible status requires its own evidence. |
 
-**Assembly and Rules are views within Project code.** After Transform, Assembly shows each scenario as the [canonical chip](data/surface.json) with its input, event, operations, providers, kernels and outcomes. Open a part to see the work behind it and the evidence in the dock. During Verify, Rules shows how the resolver performs on its own fixtures. Neither view adds a scene or requires an extra action to complete the transformation.
+**Files, Assembly and Rules share Project code.** Files opens the working project. After Transform, Assembly shows each scenario as the [canonical chip](data/surface.json) with its input, event, operations, providers, kernels and outcomes. Open a part to see the work behind it and the evidence in the dock. During Verify, Rules shows how the resolver performs on its own fixtures. No view adds a scene or requires an extra action to complete the transformation.
 
 **A function alone cannot establish a scenario.** Each circuit must identify the experience it serves, the input and event, the responsibility, the promised outcome and the consumer that needs it. The engineer can follow a declared call to another canonical scenario. A selected operation, its implementation, original lines, provider and kernel all stay on the owning circuit. Never open a separate mechanic circuit (OA7). A list of instructions cannot establish that a consumer received the promised result.
 

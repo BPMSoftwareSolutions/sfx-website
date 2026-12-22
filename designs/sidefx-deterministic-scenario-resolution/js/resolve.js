@@ -268,6 +268,13 @@ export function contextOf(D) {
   };
   /** The scenarios document: one scenario for each obligation an action resolved to, every step claimed or unassigned with its reason. @param {any} s */
   function document(s) {
+    // Tabs, cursor moves, fixture navigation and working edits share the
+    // immutable baseline. Recompute only when a resolution input changes.
+    const key = JSON.stringify([s.rev,s.inScope,s.supplied,s.members,s.observed,s.accepted,s.drafted]);
+    return once('document|'+key, () => buildDocument(s));
+  }
+  /** @param {any} s */
+  function buildDocument(s) {
     const w = world(s.rev), rd = reading(s.rev), res = resolution(s), decls = declarations(s), resolvedTo = new Map();
     // An obligation stands in the document when an action resolves to it, or when an action accepted for it waits on new evidence.
     for (const x of res) for (const id of D.ruleset.resolved.includes(x.disposition) ? x.ids : s.accepted[x.trigger.action] ? [s.accepted[x.trigger.action]] : []) { if (!resolvedTo.has(id)) resolvedTo.set(id, []); resolvedTo.get(id).push(x); }

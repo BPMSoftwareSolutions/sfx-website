@@ -16,7 +16,7 @@
  * invocation and timeline. Debug follows a reproduced regression to its source, applies a reviewed change on a working revision
  * and reruns the affected checks before offering publication.
  *
- * Two views. Assembly is the circuit assembly (OA2): one canonical chip for each scenario, the same chip the ontology draws, every call
+ * Files is the executable project, alongside two inspection views. Assembly is the circuit assembly (OA2): one canonical chip for each scenario, the same chip the ontology draws, every call
  * between chips a typed connection from a pin over the calling operation, every run an overlay on the same topology, and what is left for
  * the engineer to decide a band beneath, never an edge. Every level beneath is reached by pressing a part of the chip, on the same canvas (data/surface.json levels): the chip
  * open (OA3), its cases (OA4) each a cell run on it (OA5), its operations inline (OA6), and their providers and kernels (OA8).
@@ -37,6 +37,8 @@ import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../circuit-maintena
 import { captionOf, gherkinOf } from '../../circuit-maintenance/js/feature.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { inputsOf, runCopy, eventsOf } from './trials.js';
+import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles } from './project-files.js';
+import { editorHtml } from './editor.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
@@ -75,6 +77,7 @@ export function initial(D, id) {
   const st0 = D.scenes[id].start ?? {};
   return {
     scene: id, at: 0, view: st0.view ?? D.surface.views[0].id, rev: st0.rev ?? D.project.revisions[0].id,
+    ide: /** @type {any} */ (openWorkspace(D, st0.file ?? D.surface.workspace.entry)),
     landed: [...(st0.landed ?? [st0.rev ?? D.project.revisions[0].id])], observed: [...(st0.observed ?? [])], resolved: [...(st0.resolved ?? [])],
     inScope: [...(st0.inScope ?? [])], supplied: [...(st0.supplied ?? [])], accepted: { ...(st0.accepted ?? {}) }, worded: st0.worded ?? true,
     members: [...(st0.members ?? D.assembly.members)], drafted: [...(st0.drafted ?? [])], verified: [...(st0.verified ?? [])], published: [...(st0.published ?? [])], executed: [...(st0.executed ?? [])],
@@ -146,6 +149,7 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
   const x = press(D, s, t);
+  if (x.ide.enabled && t.startsWith('part:operation:')) x.ide = { ...x.ide, focus:t.slice('part:operation:'.length) };
   if (x === s || t === 'agent' || t === 'output:zoom') return x;
   const scenario = t.startsWith('part:') && x.sel === t && s.chip ? chipSc(D, s) : null;
   const review = scenario ? { scenario, component: t.slice(5) } : null;
@@ -164,9 +168,10 @@ function press(D, s, t) {
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
   const R = ctx(D);
   switch (kind) {
+    case 'ide': return workspaceAction(D,s,workspaceApi(D,s),id);
     case 'agent': return { ...s, dock: !s.dock };
     case 'ask': return { ...s, said: [...s.said, { you: true, says: s.form.ask ?? '' }], form: { ...s.form, ask: '' } };
-    case 'view': return { ...s, ...SHUT, view: id, trigger: null, quiet: false };
+    case 'view': return { ...s, ...SHUT, ide: { ...s.ide, enabled:false }, view: id, trigger: null, quiet: false };
     case 'discover': {
       // Conversion's own discovery, which nobody presses: the revision observed through the page kernel unless a revision with the same SEJ
       // already was (its evidence answers), then every action resolved by rule, and the assembly opens.
@@ -197,7 +202,7 @@ function press(D, s, t) {
       }
       const acc = D.inference.accounts.map((/** @type {any} */ a) => a.obligation);
       x = { ...x, members: [...new Set([...x.members, ...acc])], drafted: [...new Set([...x.drafted, ...acc])] };
-      return { ...x, ...SHUT, trigger: null, dock: true, quiet: false, runs: [...x.runs, ...rerun(D, x)] };
+      return { ...x, ...SHUT, ide:openWorkspace(D,D.surface.workspace.entry), trigger: null, dock: true, quiet: false, runs: [...x.runs, ...rerun(D, x)] };
     }
     case 'debug': {
       const spec = D.project.repairs.find((/** @type {any} */ x) => x.failure === s.rev);
@@ -208,9 +213,9 @@ function press(D, s, t) {
     }
     case 'proposal': return s.issue?.located ? { ...s, issue: { ...s.issue, proposed: true } } : s;
     case 'repair': {
-      if (!s.issue?.proposed || s.rev !== s.issue.spec.failure) return s;
+      if (!matchesRepair(D,s) || s.rev !== s.issue.spec.failure) return s;
       const { spec } = s.issue, x = apply(D, s, 'land:' + spec.candidate);
-      return { ...x, issue: { ...s.issue, applied: true }, chip: spec.obligation, run: null };
+      return { ...x, ide:{...s.ide, edits:{}, saved:{}, message:'', suggestions:[]}, issue: { ...s.issue, applied: true }, chip: spec.obligation, run: null };
     }
     case 'retry': {
       const { spec } = s.issue;
@@ -228,7 +233,7 @@ function press(D, s, t) {
       const k = D.assembly.runs.traces.find((/** @type {any} */ x) => R.trace(s, x.test));
       if (!k) return s;
       const x = apply(D, { ...s, ...SHUT, view: D.surface.views[0].id, trigger: null, run: null, executed: [...new Set([...s.executed, s.rev])] }, `run:${k.test}`);
-      return { ...x, presses: s.presses };
+      return { ...x, ide:{...x.ide,enabled:false}, presses: s.presses };
     }
     case 'publish': {
       if (verbOf(D, s) !== 'publish') return s;
@@ -236,7 +241,7 @@ function press(D, s, t) {
       const acc = { ...s.accepted };
       for (const r of resOf(D, s)) if (r.disposition === D.ruleset.proposes) acc[r.trigger.action] = r.ids[0];
       const n = docOf(D, s)?.scenarios.length ?? 0;
-      return { ...s, accepted: acc, drafted: [], published: [...new Set([...s.published, s.rev])], runs: [...s.runs, `publish|${s.rev}|${n}`] };
+      return { ...s, ide:{...s.ide,enabled:false}, accepted: acc, drafted: [], published: [...new Set([...s.published, s.rev])], runs: [...s.runs, `publish|${s.rev}|${n}`] };
     }
     case 'land': {
       const x = { ...s, ...SHUT, rev: id, landed: [...new Set([...s.landed, id])], edit: { from: s.rev, to: id }, trigger: null };
@@ -248,6 +253,7 @@ function press(D, s, t) {
     case 'top': return { ...s, ...SHUT, trigger: null };
     case 'up': { const path = [...s.trail, s.chip], k = Number(id); return { ...s, ...SHUT, chip: path[k], trail: path.slice(0, k), trigger: s.trigger }; }
     case 'chip': {
+      s={ ...s, ide:{...s.ide,enabled:false} };
       if (s.chip === id) return { ...s, sel: null, facet: null, tie: null };
       const keep = resAt(D, s)?.candidates.some((/** @type {any} */ c) => c.id === id);
       return { ...s, ...SHUT, view: D.surface.views[0].id, chip: id, trigger: keep ? s.trigger : null };
@@ -286,7 +292,7 @@ function press(D, s, t) {
     case 'tie': return s.tie === id ? { ...s, tie: null } : { ...s, tie: id, sel: null, facet: null };
     case 'part': return s.sel === t ? { ...s, sel: null } : open({ ...s, sel: t, focus: null, facet: null, tie: null });
     case 'tile': case 'wire': case 'kind': case 'decl': return s.focus === t ? { ...s, focus: null } : open({ ...s, focus: t, sel: null });
-    case 'gain': return s.focus === 'gain' ? { ...s, focus: null } : open({ ...s, focus: 'gain', sel: null });
+    case 'gain': s={...s,ide:{...s.ide,enabled:false}}; return s.focus === 'gain' ? { ...s, focus: null } : open({ ...s, focus: 'gain', sel: null });
     case 'worded': return { ...s, worded: !s.worded };
     case 'fixtures': return { ...s, ranFixtures: true, runs: [...s.runs, ...D.fixtures.fixtures.map((/** @type {any} */ f) => `fixture|${f.id}`)] };
     case 'fixture': return s.fixture === id ? { ...s, fixture: null } : open({ ...s, fixture: id, sel: null, focus: null });
@@ -300,6 +306,7 @@ const rerun = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).resolution(s).map((
 
 /** @param {any} s @param {string} t @param {string} text */
 export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
+  if (t === 'input:sej') return editBuffer(s,text);
   if (t.startsWith('input:trial-') && s.trial) {
     const x = reviseTrial(D, s, t.slice('input:trial-'.length), text);
     const action = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
@@ -387,12 +394,13 @@ const followedOf = (D, s) => [...ctx(D).declarations(s), ...ctx(D).members(s)].f
  * every fixture holds, Execute once published where a run is kept at the revision's SEJ; none while something is left to decide. @param {any} D @param {any} s
  */
 function verbOf(D, s) {
+  if (Object.keys(s.ide.edits).length) return matchesRepair(D,s) ? 'repair' : null;
   const issue = issueOf(D, s);
   if (!issue && D.project.repairs?.some((/** @type {any} */ spec) => spec.failure === s.rev)) return 'debug';
   if (issue && !issue.ready) {
     if (!issue.located) return null;
     if (!issue.proposed) return 'proposal';
-    if (!issue.applied) return 'repair';
+    if (!issue.applied) return null;
     if (!issue.retried) return 'retry';
     return issue.originalHeld && !issue.checked ? 'verify' : null;
   }
@@ -643,8 +651,8 @@ function sourceHtml(D, s) {
  * for it (a called capability its visit's result, an adapter and the probe the chip's own result, its last visit's); elsewhere each step
  * answers what the case observed on the action the chip resolved from. @param {any} D @param {any} s @param {any} sc @param {string} c
  */
-function caseRunOf(D, s, sc, c, selected = /** @type {any} */ (null)) {
-  const R = ctx(D), d = declOf(D, sc.obligation), src = scenarioSej(D, sc), X = D.ruleset.scenario, K = kernelsOf(D, sc);
+function caseRunOf(D, s, sc, c, selected = /** @type {any} */ (null), edited = /** @type {any} */ (null)) {
+  const R = ctx(D), d = declOf(D, sc.obligation), src = edited?.source ?? scenarioSej(D, sc), X = D.ruleset.scenario, K = kernelsOf(D, sc);
   const trial = s.trial?.id === c ? s.trial : null;
   const tr = trial ? trial.trace : s.resolved.includes(s.rev) ? R.trace(s, c) : null;
   const visit = selected ?? tr?.visits.filter((/** @type {any} */ v) => v.obligation === sc.obligation).at(-1) ?? null;
@@ -652,7 +660,7 @@ function caseRunOf(D, s, sc, c, selected = /** @type {any} */ (null)) {
   if (visit) {
     for (const op of sc.operations) {
       const kid = tr.visits.find((/** @type {any} */ v) => v.parent === visit.id && v.via === op.id);
-      if (kid) answers[op.id] = { [X.change]: kid.returned ?? kid.result }; else if (!op.invokes) answers[op.id] = { [X.change]: visit.result };
+      if (kid) answers[op.id] = { [X.change]: edited?.returns[op.id] ?? kid.returned ?? kid.result }; else if (!op.invokes) answers[op.id] = { [X.change]: visit.result };
     }
     answers[X.observe] = { [X.change]: visit.result };
   } else {
@@ -842,7 +850,7 @@ function chipDrawing(D, s, sc) {
 function top(D, s) {
   const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = place(D), v = D.surface.views.find((/** @type {any} */ x) => x.id === s.view);
   const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(GL.code)}<span>${esc(D.surface.code)}</span></span>`, `<span class="crumb">${icon(D.project.glyph)}<span>${esc(D.project.name)}</span></span>`];
-  crumbs.push(`<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`);
+  crumbs.push(`<span class="crumb here">${icon(s.ide.enabled ? GL.files : v.glyph)}<span>${esc(s.ide.enabled ? D.surface.workspace.words.files : v.label)}</span></span>`);
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
     + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label)}">${crumbs.join(`<i class="sep">${icon(GL.trail)}</i>`)}</nav>`
     + `<div class="top-acts">${btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)}`
@@ -850,10 +858,14 @@ function top(D, s) {
 }
 /** @param {any} D @param {any} s */
 function viewbar(D, s) {
-  const seg = D.shell.places.map((/** @type {any} */ x) => `<span class="seg-b${x.id === D.surface.place ? ' on' : ''}" title="${esc(x.title)}">${icon(x.glyph)}${x.id === D.surface.place ? `<span>${esc(x.label)}</span>` : `<span class="sr">${esc(x.label)}</span>`}</span>`).join('');
-  const views = D.surface.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${v.id === s.view ? ' on' : ''}`, v.about)).join('');
+
+  const views = D.surface.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${!s.ide.enabled && v.id === s.view ? ' on' : ''}`, v.about)).join('');
   const now = D.surface.views.find((/** @type {any} */ v) => v.id === s.view).about;
-  return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg">${views}</div><p class="hint" title="${esc(now)}">${esc(now)}</p></div>`;
+  const word = D.surface.workspace.words.files;
+  const tab = btn('ide:files', icon(GL.files)+`<span>${esc(word)}</span>`, 'seg-b'+(s.ide.enabled?' on':''),word);
+  const command = s.ide.enabled ? verbBtn(D,s) : '';
+  const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
+  return `<div class="viewbar"><div class="seg">${tab}${views}</div><span class="hint">${esc(s.ide.enabled ? D.project.name + ' / ' + ctx(D).world(s.rev).label : now)}</span>${gain}${command}</div>`;
 }
 
 /** The tiles every view stands on: what each counts, worked out from the resolution; each opens its record. @param {any} D @param {any} s */
@@ -1271,7 +1283,7 @@ export function visualData(D, s) {
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
   const review = reviewOf(D, s), spans = review?.spans ?? [];
   return {
-    ...factsOf(D, s), gain: gainOf(D, s), state: s, output: outputOf(D, s), shared, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
+    ...factsOf(D, s), gain: gainOf(D, s), state: s, output: outputOf(D, s), shared, workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
     suiteVisits: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.trace.visits.length, 0),
     motionFrames: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + eventsOf(D, b).filter((/** @type {any} */ e) => !e.count).length, 0),
     part: s.sel?.startsWith('part:') ? s.sel.slice(5).split(':').slice(1).join(':') : undefined,
@@ -1332,7 +1344,7 @@ function dock(D, s) {
   const turns = s.said.map((/** @type {any} */ t) => (t.you ? `<li class="rp-item sr-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item sr-turn"><div class="sr-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => `<div class="sr-ev"><p class="sr-q">${icon(e.glyph)} ${esc(e.label)} <code>${esc(e.from)}</code></p>${json(D, e.value)}</div>`).join('')}</li>`)).join('');
   const V = D.surface.verbs, suggest = s.resolved.includes(s.rev) ? '' : `<p class="ed-note">${icon(GL.agent)}<span>${esc(V.suggest)}</span></p><span class="opts">${btn('transform', `${icon(GL.transform)}<span>${esc(V.transform.asks)}</span>`, 'act', V.transform.about)}</span>`;
   const ask = `${suggest}<textarea class="sr-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
-  const ev = s.quiet ? '' : evidenceHtml(D, s);
+  const ev = s.quiet || s.ide.enabled ? '' : evidenceHtml(D, s);
   const beat = s.showing && beatsOf(D.scenes[s.scene])[s.at - 1];
   const show = beat?.shows && (!s.trial || !visualFindings(beat, visualData(D, s)).length) ? visualHtml(beat, visualData(D, s), esc) : '';
   const latest = show && beat.agent ? `<div class="sr-latest">${icon(beat.agent.glyph)}<span>${esc(s.said.at(-1)?.says)}</span></div>` : '';
@@ -1497,7 +1509,43 @@ function page(D, s) {
   return s.view === D.surface.views[1].id ? rulesPage(D, s) : assemblyPage(D, s);
 }
 
+/** Use the same sources, bindings and fixture kernels as the assembly.
+ * @param {any} D @param {any} s */
+export function workspaceApi(D, s) {
+  const R = ctx(D);
+  return {
+    doc: docOf(D, s), world: R.world(s.rev), issue: issueOf(D, s), spec:s.issue?.spec,
+    declaration: (/** @type {any} */ sc) => declOf(D, sc.obligation),
+    fixture: (/** @type {string} */ id) => caseOf(D, id),
+    sej: (/** @type {any} */ sc) => scenarioSej(D, sc),
+    trace: (/** @type {string} */ id) => R.trace(s,id),
+    span: (/** @type {any} */ sc, /** @type {string} */ focus) => {
+      const op = sc.operations.find((/** @type {any} */ o)=>o.id===focus) ?? sc.operations[0];
+      const span = op && spansOf(D,s,sc,'operation:'+op.id)[0];
+      return span && { ...span, operation:op.label, step:op.id };
+    },
+    run: (/** @type {any} */ sc, /** @type {string} */ id, /** @type {any} */ source, /** @type {any} */ visit, /** @type {any} */ returns) =>
+      caseRunOf(D,{...s,trial:null},sc,id,visit,{source,returns}),
+  };
+}
+
+/** Only use a recorded working revision for that exact SEJ content.
+ * @param {any} D @param {any} s */
+function matchesRepair(D, s) {
+  const spec = s.issue?.spec;
+  if (!spec || !s.issue.proposed) return false;
+  const P = D.surface.workspace.paths, path = P.bindings+'/'+spec.source+P.sej;
+  if (!s.ide.edits[path] || Object.keys(s.ide.edits).length !== 1) return false;
+  const file = bufferOf(D,projectFiles(D,workspaceApi(D,s)),s.ide,path);
+  return !file.error && canonical(file.value) === canonical(ctx(D).world(spec.candidate).sources[spec.source]);
+}
+
 /** The whole page. @param {any} D @param {any} s */
 export function shellHtml(D, s) {
-  return `<div id="sr" class="app sr-app">${top(D, s)}${viewbar(D, s)}<main class="stage sr-stage${s.dock ? ' has-dock' : ''}">${page(D, s)}${s.dock ? dock(D, s) : ''}</main></div>`;
+  const editing = s.ide.enabled;
+  const output = editing && s.executed.includes(s.rev) && s.run && !Object.keys(s.ide.edits).length &&
+    s.ide.file === D.surface.workspace.entry && !s.ide.frames.length && !s.ide.message;
+  const editor = editing ? editorHtml(D,s,workspaceApi(D,s),diagnosticHtml(D,s)) : '';
+  const main = editing ? (output ? besideOutput(D,s,editor) : editor) : page(D,s);
+  return `<div id="sr" class="app sr-app${editing?' sr-editing':''}">${top(D,s)}${viewbar(D,s)}<main class="stage sr-stage${s.dock?' has-dock':''}">${main}${s.dock ? dock(D,s) : ''}</main></div>`;
 }

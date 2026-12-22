@@ -120,6 +120,9 @@
      },
      "do": [
       {
+       "click": "ide:files"
+      },
+      {
        "click": "ide:run"
       }
      ],

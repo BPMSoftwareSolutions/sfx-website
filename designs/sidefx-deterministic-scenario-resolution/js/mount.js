@@ -28,9 +28,76 @@ const beats = beatsOf(scene);
 let S = seek(D, sceneId, Number(q.get('at') ?? 0) || 0);
 document.title = `${scene.title} · ${D.surface.title}`;
 const cam = camera(app, D.look.camera);
-new ResizeObserver(() => cam.frame()).observe(app);
+new ResizeObserver(() => { cam.frame(); syncEditors(); }).observe(app);
 
 const hooks = { speed: 1, guard: /** @type {any} */ (null), onDispatch: /** @type {any} */ (null) };
+// The textarea owns selection and scroll. Its painted text and gutter follow it.
+const positions = new WeakMap();
+/** @param {HTMLTextAreaElement} input */
+function alignCode(input) {
+  const pane = /** @type {HTMLElement} */ (input.closest('.ed-code'));
+  const paint = /** @type {HTMLElement} */ (pane.querySelector('.ed-paint'));
+  const numbers = /** @type {HTMLElement} */ (pane.querySelector('.ed-gutter'));
+  paint.style.width = input.clientWidth+'px';
+  paint.style.height = input.clientHeight+'px';
+  paint.scrollTop = numbers.scrollTop = input.scrollTop;
+  paint.scrollLeft = input.scrollLeft;
+  const menu = /** @type {HTMLElement | null} */ (pane.querySelector('.ed-complete'));
+  if (menu) {
+    const line = pane.querySelector('.ed-line.ed-here');
+    const top = line ? line.getBoundingClientRect().bottom - input.getBoundingClientRect().top : 0;
+    menu.style.top = Math.max(0,Math.min(top, input.clientHeight - menu.offsetHeight))+'px';
+    menu.querySelector('.picked')?.scrollIntoView({block:'nearest'});
+  }
+}
+/** @param {HTMLTextAreaElement} input */
+function statusLine(input) {
+  const label = app.querySelector('[data-editor-line]');
+  const first = Number(input.closest('.ed-code')?.querySelector('.ed-gutter span')?.textContent ?? 1);
+  if (label) label.textContent = D.surface.workspace.words.line+' '+(first + input.value.slice(0,input.selectionStart).split('\n').length-1);
+}
+let activeFile = '';
+function syncEditors() {
+  for (const el of app.querySelectorAll('.ed-code textarea')) {
+    const input = /** @type {HTMLTextAreaElement} */ (el);
+    const pane = /** @type {HTMLElement} */ (el.closest('.ed-code'));
+    const key = [pane.dataset.path,pane.dataset.position,pane.dataset.line].join('|');
+    if (positions.get(el)!==key) {
+      const n = Number(pane.dataset.line), height = parseFloat(getComputedStyle(el).lineHeight);
+      if (document.activeElement!==el || n>=0) {
+        input.scrollTop = n<0 ? 0 : Math.max(0,n*height-Math.floor(input.clientHeight/height/3)*height);
+        input.scrollLeft = 0;
+        const highlighted = pane.querySelector('.ed-here.ed-line');
+        if (highlighted && highlighted.scrollWidth>input.clientWidth && pane.querySelector('.ed-complete')) {
+          input.scrollLeft = highlighted.scrollWidth - input.clientWidth + 4;
+        }
+      }
+      pane.closest('.ed-main')?.querySelector('.ed-flow .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+      positions.set(el,key);
+    }
+    alignCode(input);
+  }
+  const path = app.querySelector('.ed-tab.active button')?.getAttribute('title') ?? '';
+  if (path!==activeFile) {
+    for (const selector of ['.ed-tab.active','.ed-file.on','.ed-file.on + .ed-links']) {
+      app.querySelector(selector)?.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+    activeFile=path;
+  }
+  const line = app.querySelector('.ed-pane .ed-gutter .ed-here');
+  const label = app.querySelector('[data-editor-line]');
+  if (line && label) label.textContent = D.surface.workspace.words.line+' '+line.textContent;
+  if (document.activeElement instanceof HTMLTextAreaElement && document.activeElement.closest('.ed-code')) statusLine(document.activeElement);
+}
+app.addEventListener('scroll',ev=>{
+  if(ev.target instanceof HTMLTextAreaElement && ev.target.closest('.ed-code')) alignCode(ev.target);
+},true);
+document.addEventListener('selectionchange',()=>{
+  if (document.activeElement instanceof HTMLTextAreaElement && document.activeElement.closest('.ed-code')) statusLine(document.activeElement);
+});
+app.addEventListener('change',ev=>{
+  if (ev.target instanceof HTMLSelectElement && ev.target.hasAttribute('data-editor-fixture')) dispatch('ide:fixture:'+ev.target.value);
+});
 let shownStep = '';
 function render() {
   app.querySelectorAll('.split-handle').forEach((h) => h.remove());
@@ -46,7 +113,8 @@ function render() {
     app.querySelectorAll('.sr-source-code').forEach(el => el.scrollTo(0, 0));
     shownStep = step;
   }
-  requestAnimationFrame(() => cam.frame());
+  syncEditors();
+  requestAnimationFrame(() => { cam.frame(); syncEditors(); });
 }
 /** @param {string} t @param {Element | null} [from] */
 async function dispatch(t, from = null) {
@@ -108,6 +176,11 @@ app.addEventListener('click', async (ev) => {
 });
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
+  if (el instanceof HTMLTextAreaElement && !el.readOnly && el.closest('.ed-code')) {
+    S = typeIn(S,'input:sej',el.value,D);
+    render();
+    return;
+  }
   if (el.dataset.form) {
     S = typeIn(S, `input:${el.dataset.form}`, el.value, D);
     if (el.dataset.form.startsWith('trial-')) render();
@@ -115,6 +188,23 @@ app.addEventListener('input', (ev) => {
 });
 document.addEventListener('keydown', (ev) => {
   const tag = /** @type {HTMLElement} */ (ev.target).tagName;
+  if (tag === 'SELECT') return;
+  if (S.ide.enabled && tag !== 'INPUT' && (tag !== 'TEXTAREA' || /** @type {Element} */ (ev.target).closest('.ed-code'))) {
+    const input = /** @type {HTMLTextAreaElement|null} */ (app.querySelector('.ed-code textarea'));
+    const ctrl = ev.ctrlKey || ev.metaKey;
+    const suggest = S.ide.suggestions.length;
+    const shortcut = ctrl && ev.code==='Space' && input && !input.readOnly ? 'suggest:'+input.selectionStart :
+      ctrl && ev.key.toLowerCase()==='s' ? 'save' : ev.key==='F5' ? (S.ide.frames.length?'resume':'debug') :
+      ev.key==='F10' ? 'over' : ev.key==='F11' ? (ev.shiftKey?'out':'into') :
+      suggest && ev.key==='Escape' ? 'dismiss' : suggest && ev.key==='ArrowDown' ? 'next' :
+      suggest && ev.key==='ArrowUp' ? 'previous' : suggest && ['Enter','Tab'].includes(ev.key) ? 'accept:'+S.ide.pick : '';
+    if (shortcut && (shortcut.startsWith('suggest:') || ['dismiss','next','previous'].includes(shortcut) ||
+        app.querySelector('[data-t="ide:'+shortcut+'"]'))) {
+      ev.preventDefault();
+      dispatch('ide:'+shortcut);
+      return;
+    }
+  }
   if (ev.key === 'Escape' && document.body.classList.contains('sr-expanded')) { cam.command('expand', app.querySelector('.sr-over .sr-canvas')); return; }
   // A part of a drawing with the keyboard's focus is pressed with Enter or Space, as a button is.
   const on = /** @type {HTMLElement} */ (ev.target).closest?.('svg [data-t], .tile[data-t], .chip[data-t], .sr-card-i[data-t]');

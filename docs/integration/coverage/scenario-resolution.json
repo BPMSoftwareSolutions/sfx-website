@@ -8,13 +8,13 @@
       "coding-agent",
       "frontend-kernel"
     ],
-    "about": "The agent transforms the entire repository into canonical features and monotonic circuits. Verify checks computational fixtures, downstream handoffs and source. Publish stores the verified features and circuits in cloud storage. Execute runs current inputs or editable fixtures and streams UI or terminal effects. Debug reproduces failures, traces the cause to source and verifies isolated repairs."
+    "about": "The agent transforms the entire repository into canonical features and monotonic circuits. Verify checks computational fixtures, downstream handoffs and source. Publish stores the verified features and circuits in cloud storage. Execute runs current inputs or editable fixtures and streams UI or terminal effects. Debug reproduces failures, traces the cause to source and verifies isolated repairs. The canonical features govern a file workspace with editable SEJ, source comparison, context-aware completion and stepping through integrated calls."
   },
   "designs": [
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 5,
-      "digest": "sha256:f903ca61f9a629be358f05d8d1ae96448e783d71ab6bce127d86c7242778f06e",
+      "digest": "sha256:779df7c2fd3b49deee340989784fb425c43dd8eef010c8eb105a6794d2857f0a",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -24,6 +24,9 @@
             "source": "data/features/transform-repository.v1.feature",
             "scenarios": [
               "transform",
+              "browse-projects",
+              "open-circuit-file",
+              "follow-file-call",
               "read-behavior",
               "decompose",
               "infer",
@@ -44,6 +47,7 @@
             "source": "data/features/verify-repository.v1.feature",
             "scenarios": [
               "verify",
+              "compare-source-files",
               "check-outcomes",
               "inspect-fixtures",
               "inspect-effect",
@@ -61,6 +65,7 @@
             "feature": "publish-repository.v1",
             "source": "data/features/publish-repository.v1.feature",
             "scenarios": [
+              "inspect-project-files",
               "publish",
               "persist-features",
               "inspect-publication",
@@ -78,6 +83,7 @@
             "source": "data/features/execute-scenario-circuit.v1.feature",
             "scenarios": [
               "execute",
+              "run-file",
               "execute-providers",
               "check-delivery",
               "inspect-output",
@@ -103,14 +109,21 @@
               "reproduce-issue",
               "locate-divergence",
               "propose-fix",
+              "inspect-sej",
+              "assist-edit",
+              "edit-sej",
               "apply-fix",
               "retry-failure",
               "verify-fix",
+              "pause-file",
+              "step-into",
+              "step-over",
+              "step-out",
               "review-debugging"
             ]
           }
         ],
-        "digest": "sha256:fa299949ff4dbba8ab529e03cd110c971acb51500ffd3aff1f66b305f28ff2e5"
+        "digest": "sha256:f401e8101eb5eb406879e3451a8864f18c4a16b53a21b65d30cb1d98d7c583de"
       }
     }
   ],
@@ -121,7 +134,7 @@
       "address": "/circuit/agent?frontend=project&project=<id>",
       "page": "live-circuit/circuit/agent/js/ide.js",
       "stylesheet": "live-circuit/circuit/agent/frontend.css",
-      "reach": "Coding agent in the rail, a project opened in Project code, then Assembly or Rules in the view bar, the board given the whole view. Each scene opens on the revision, view and project its start names.",
+      "reach": "Open Project code from the coding agent. Files shows the imported source and the transformed SEJ project. Assembly and Rules share the view bar. Each scene opens its declared file or view and revision.",
       "circuits": true,
       "panels": [
         {
@@ -161,7 +174,7 @@
           "size": 560
         }
       ],
-      "screens": 14
+      "screens": 15
     }
   ],
   "scenes": [
@@ -171,7 +184,7 @@
       "title": "Debug a failing scenario and verify a fix",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:895fecbf2532984838581f50bede7282363e523fb23f3db43bad7611634bc201",
+      "digest": "sha256:5f7f3cd98c6fedeebae09895a0c3bc890f2ffac3ade011298fc278ed987a3307",
       "chapters": [
         {
           "id": "diagnose",
@@ -297,6 +310,105 @@
               }
             },
             {
+              "id": "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+              "hooks": [
+                "ide:binding"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "inspect-sej",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given the proposed repair affects a bound operation\nWhen the engineer follows the binding\nThen the project editor opens its SEJ file at the affected step",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "issue.operation",
+                    "issue.provider"
+                  ],
+                  "when": [
+                    "issue.source",
+                    "workspace.focus"
+                  ],
+                  "then": [
+                    "workspace.file",
+                    "workspace.value"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+              "hooks": [
+                "ide:suggest"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "assist-edit",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given a step has a declared constraint\nWhen the engineer requests IntelliSense in the project editor\nThen the suggested value identifies its source",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.value",
+                    "issue.unit"
+                  ],
+                  "when": [
+                    "workspace.file",
+                    "workspace.focus"
+                  ],
+                  "then": [
+                    "workspace.suggestion",
+                    "workspace.suggestionSource"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
+              "hooks": [
+                "ide:accept:0"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "edit-sej",
+                "subjects": [
+                  "drawing.add-one-selected-item",
+                  "drawing.add-one-container"
+                ],
+                "caption": "Given the engineer selected a suggested change\nWhen the project editor validates the edit\nThen the working SEJ shows the new value and the original remains unchanged",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "issue.bad",
+                    "issue.unit"
+                  ],
+                  "when": [
+                    "workspace.file",
+                    "workspace.value"
+                  ],
+                  "then": [
+                    "workspace.digest",
+                    "workspace.problems"
+                  ]
+                }
+              }
+            },
+            {
               "id": "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
               "hooks": [
                 "repair"
@@ -346,7 +458,7 @@
                   "drawing.add-one-selected-item",
                   "drawing.add-one-container"
                 ],
-                "caption": "Given a working revision contains the fix\nWhen the scenario runner repeats the unchanged fixture\nThen the run overlay compares both results against the original expectation",
+                "caption": "Given a working revision contains the fix\nWhen the scenario runner tests the edited SEJ with the same fixture\nThen the run overlay compares both results with the expectation",
                 "providers": [
                   "run-scenario-circuit",
                   "invocation-join"
@@ -412,9 +524,157 @@
                   ]
                 }
               }
+            }
+          ]
+        },
+        {
+          "id": "stepping",
+          "title": "Step through connected files",
+          "screen": "sidefx-deterministic-scenario-resolution/debug/stepping",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+              "hooks": [
+                "ide:open:circuits/save-drawing.sej.json",
+                "ide:debug"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "pause-file",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing",
+                  "project.read-file",
+                  "project.write-file"
+                ],
+                "caption": "Given an integrated circuit has a fixture\nWhen the engineer starts debugging from the project editor\nThen the scenario runner pauses at the first call with its inputs",
+                "providers": [
+                  "sej-editor",
+                  "run-scenario-circuit"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.fixture",
+                    "workspace.file"
+                  ],
+                  "when": [
+                    "workspace.focus",
+                    "workspace.provider"
+                  ],
+                  "then": [
+                    "workspace.input",
+                    "workspace.depth"
+                  ]
+                }
+              }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+              "id": "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+              "hooks": [
+                "ide:into"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "step-into",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing",
+                  "project.read-file",
+                  "project.write-file"
+                ],
+                "caption": "Given execution is paused on a declared call\nWhen the engineer steps into it in the project editor\nThen the run overlay follows the active step into the called file",
+                "providers": [
+                  "sej-editor",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.caller"
+                  ],
+                  "when": [
+                    "workspace.file",
+                    "workspace.depth"
+                  ],
+                  "then": [
+                    "workspace.focus",
+                    "workspace.provider"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+              "hooks": [
+                "ide:over"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "step-over",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing",
+                  "project.read-file",
+                  "project.write-file"
+                ],
+                "caption": "Given the current operation can return a value\nWhen the engineer steps over it in the project editor\nThen the run overlay shows the returned value and highlights the next operation",
+                "providers": [
+                  "sej-editor",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.last"
+                  ],
+                  "when": [
+                    "workspace.returned"
+                  ],
+                  "then": [
+                    "workspace.focus",
+                    "workspace.file"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+              "hooks": [
+                "ide:out"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "step-out",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing",
+                  "project.read-file",
+                  "project.write-file"
+                ],
+                "caption": "Given a called circuit has completed its work\nWhen the engineer steps out in the project editor\nThen the run overlay restores the caller’s file and shows the response",
+                "providers": [
+                  "sej-editor",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.last"
+                  ],
+                  "when": [
+                    "workspace.file",
+                    "workspace.depth"
+                  ],
+                  "then": [
+                    "workspace.returned",
+                    "workspace.focus"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
               "hooks": [
                 "gain"
               ],
@@ -456,7 +716,7 @@
       "title": "Execute the integrated circuit and watch the application respond",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:28733167bfb93c8e3bcd6e7d03d90e8402985155ed35c764cd75ce14d170b941",
+      "digest": "sha256:6afa51afc25db15cd07b1267372dec252c275860da5ce633cd58f590f471bf44",
       "chapters": [
         {
           "id": "run",
@@ -494,6 +754,42 @@
                     "output.file",
                     "output.status",
                     "output.visit"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/execute/run/run-file",
+              "hooks": [
+                "ide:files",
+                "ide:run"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "run-file",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing",
+                  "project.read-file",
+                  "project.write-file"
+                ],
+                "caption": "Given the current SEJ file has a computational fixture\nWhen the engineer chooses Run in the project editor\nThen the scenario runner tests that exact version and shows its result",
+                "providers": [
+                  "sej-editor",
+                  "run-scenario-circuit"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.file",
+                    "workspace.digest"
+                  ],
+                  "when": [
+                    "workspace.fixture"
+                  ],
+                  "then": [
+                    "workspace.outcome",
+                    "workspace.runDigest"
                   ]
                 }
               }
@@ -1055,13 +1351,48 @@
       "title": "Publish the canonical features to cloud storage",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:6b4cbb17b99a331f2755093457f6b2766a70bae76d2015bf627d0f9f5826d498",
+      "digest": "sha256:0417abc6f36b54f65948ec4a901dcae42868d0709e1ca5539c79b5a428a6849d",
       "chapters": [
         {
           "id": "publish",
           "title": "Publish",
           "screen": "sidefx-deterministic-scenario-resolution/publish/publish",
           "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
+              "hooks": [
+                "ide:open:project.json"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "inspect-project-files",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing",
+                  "project.read-file",
+                  "project.write-file"
+                ],
+                "caption": "Given the transformed project has passed verification\nWhen the engineer opens the publication manifest\nThen the project editor lists the feature and SEJ files with their digests",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "revision",
+                    "workspace.circuits"
+                  ],
+                  "when": [
+                    "workspace.file",
+                    "workspace.count"
+                  ],
+                  "then": [
+                    "workspace.features",
+                    "workspace.digest"
+                  ]
+                }
+              }
+            },
             {
               "id": "sidefx-deterministic-scenario-resolution/publish/publish/publish",
               "hooks": [
@@ -1357,7 +1688,7 @@
       "title": "Transform the project into scenario circuits",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:31bb071c86ed1d05ff1420a96442bd09831d2b494c68bfc11fa908a92f444365",
+      "digest": "sha256:2a086a927d3bdd4f34d04e568e652fd7d1e18852e8c79aaf6275978f638163d0",
       "chapters": [
         {
           "id": "ask",
@@ -1391,6 +1722,107 @@
                     "circuits",
                     "steps",
                     "found"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+              "hooks": [
+                "ide:open:repository/src/index.ts"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "browse-projects",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing",
+                  "project.read-file",
+                  "project.write-file"
+                ],
+                "caption": "Given the repository has been transformed\nWhen the engineer opens the original code\nThen the project editor shows both file trees and the original source",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "project",
+                    "revision"
+                  ],
+                  "when": [
+                    "workspace.file",
+                    "workspace.lines"
+                  ],
+                  "then": [
+                    "workspace.circuits",
+                    "workspace.features"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+              "hooks": [
+                "ide:open:circuits/save-drawing.sej.json"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "open-circuit-file",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing",
+                  "project.read-file",
+                  "project.write-file"
+                ],
+                "caption": "Given each circuit has its own SEJ file\nWhen the engineer opens a circuit from the transformed project\nThen the project editor shows its executable steps and linked feature",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.circuits"
+                  ],
+                  "when": [
+                    "workspace.file"
+                  ],
+                  "then": [
+                    "workspace.feature",
+                    "workspace.steps"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
+              "hooks": [
+                "ide:follow:capture"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "follow-file-call",
+                "subjects": [
+                  "ide.save-drawing",
+                  "drawing.capture-drawing",
+                  "project.read-file",
+                  "project.write-file"
+                ],
+                "caption": "Given a circuit calls another circuit\nWhen the engineer follows that call in the tree\nThen the project editor opens the target file and identifies the caller",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.caller"
+                  ],
+                  "when": [
+                    "workspace.via"
+                  ],
+                  "then": [
+                    "workspace.file",
+                    "workspace.steps"
                   ]
                 }
               }
@@ -1803,7 +2235,7 @@
       "title": "Verify circuits against fixtures and the original code",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:e7aaf9db832263347a0c52d0f4f30d9fd81bff36c9fd0e6ce5a50075f80f404d",
+      "digest": "sha256:d66e6a52f121efb2c4b9b2a1f71e8bdaffe71dda2395ec1a3b498aa2ef460056",
       "chapters": [
         {
           "id": "verify",
@@ -1836,6 +2268,37 @@
                   "then": [
                     "cases",
                     "kernelCounts"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
+              "hooks": [
+                "ide:compare"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "compare-source-files",
+                "subjects": [
+                  "drawing.drag-item"
+                ],
+                "caption": "Given a transformed operation has a source binding\nWhen the engineer opens its original implementation\nThen the project editor shows the corresponding source lines beside the SEJ",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.file"
+                  ],
+                  "when": [
+                    "workspace.source",
+                    "workspace.range"
+                  ],
+                  "then": [
+                    "workspace.commit",
+                    "workspace.operation"
                   ]
                 }
               }
@@ -2212,14 +2675,28 @@
       "title": "Debug a failing scenario and verify a fix: Check for regressions",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/debug",
-      "beat": "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+      "beat": "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
       "captures": [
         "sidefx-deterministic-scenario-resolution/debug/regression@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/debug/regression@web-light-1600",
         "sidefx-deterministic-scenario-resolution/debug/regression@desktop-dark-1600",
-        "sidefx-deterministic-scenario-resolution/debug/regression@desktop-light-1600",
-        "sidefx-deterministic-scenario-resolution/debug/regression@web-dark-390",
-        "sidefx-deterministic-scenario-resolution/debug/regression@web-light-390"
+        "sidefx-deterministic-scenario-resolution/debug/regression@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/stepping",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Debug a failing scenario and verify a fix: Step through connected files",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/debug",
+      "beat": "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/debug/stepping@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/stepping@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/debug/stepping@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/stepping@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/debug/stepping@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/debug/stepping@web-light-390"
       ]
     },
     {
@@ -2477,6 +2954,38 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/debug/regression@desktop-light-1600",
       "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/stepping@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/stepping",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/stepping@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/stepping",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/stepping@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/stepping",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/stepping@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/stepping",
       "client": "desktop",
       "theme": "light",
       "width": 1600,
@@ -2835,16 +3344,16 @@
       "height": 1000
     },
     {
-      "id": "sidefx-deterministic-scenario-resolution/debug/regression@web-dark-390",
-      "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "id": "sidefx-deterministic-scenario-resolution/debug/stepping@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/stepping",
       "client": "web",
       "theme": "dark",
       "width": 390,
       "height": 844
     },
     {
-      "id": "sidefx-deterministic-scenario-resolution/debug/regression@web-light-390",
-      "screen": "sidefx-deterministic-scenario-resolution/debug/regression",
+      "id": "sidefx-deterministic-scenario-resolution/debug/stepping@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/stepping",
       "client": "web",
       "theme": "light",
       "width": 390,
@@ -2990,12 +3499,12 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "scene",
-        "digest": "sha256:db3447b73268f83ef5b2bcbf428f3096b38225648a6a0b6f023191ff33b9bbd8"
+        "digest": "sha256:879ad35055c5a8b6ad7a568b62be1a7d35e7734779d51b0bf36dad11b68dc9ce"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "surface",
-        "digest": "sha256:d99809befab9de9a689c2626fc75418c6db0375e33b65b2f0bd504318eea559d"
+        "digest": "sha256:5ca18cf6ea481616f9d57d9ed29e8bfca1a7782375c360acc7694d04100a445a"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3027,7 +3536,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:85401654b8a6c8ad830a4620bea7f9faf1aa79f37d49479291810de7d08f9761"
+        "digest": "sha256:7a2e406182ed8b4e08f58fb7e50c261f85e64cd06fd86af814765f4a5585b512"
       }
     ]
   },
@@ -3075,6 +3584,9 @@
       "anchor": "what-the-owner-asked-for",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -3088,6 +3600,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -3098,6 +3611,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -3108,6 +3622,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -3126,9 +3641,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -3137,11 +3659,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -3157,6 +3687,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3167,6 +3698,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -3180,6 +3714,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -3249,6 +3784,9 @@
       "anchor": "what-you-must-not-do",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -3262,6 +3800,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -3272,6 +3811,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -3282,6 +3822,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -3300,9 +3841,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -3311,11 +3859,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -3331,6 +3887,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3341,6 +3898,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -3354,6 +3914,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -3371,6 +3932,9 @@
       "anchor": "decisions",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -3384,6 +3948,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -3394,6 +3959,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -3404,6 +3970,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -3422,9 +3989,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -3433,11 +4007,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -3453,6 +4035,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3463,6 +4046,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -3476,6 +4062,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -3727,6 +4314,9 @@
       "anchor": "11-where-each-need-lands",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -3740,6 +4330,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -3750,6 +4341,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -3760,6 +4352,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -3778,9 +4371,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -3791,11 +4391,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -3811,6 +4419,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3821,6 +4430,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -3834,6 +4446,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -3881,6 +4494,9 @@
       "anchor": "13-the-scenes-are-replayed-against-project-code",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -3894,6 +4510,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -3904,6 +4521,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -3914,6 +4532,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -3932,9 +4551,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -3947,11 +4573,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -3967,6 +4601,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -3977,6 +4612,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -3990,6 +4628,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -4007,6 +4646,9 @@
       "anchor": "14-no-frozen-panels",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -4020,6 +4662,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -4030,6 +4673,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -4040,6 +4684,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -4058,9 +4703,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -4072,11 +4724,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -4092,6 +4752,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4102,6 +4763,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -4115,6 +4779,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -4198,6 +4863,9 @@
       "anchor": "18-every-beat-serves-the-experience-contract",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -4211,6 +4879,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -4221,6 +4890,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -4231,6 +4901,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -4249,9 +4920,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -4262,11 +4940,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -4282,6 +4968,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4292,6 +4979,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -4305,6 +4995,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -4397,6 +5088,9 @@
       "anchor": "21-every-consumer-holds-a-consumer-contract",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -4410,6 +5104,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -4420,6 +5115,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -4430,6 +5126,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -4448,9 +5145,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [
@@ -4478,11 +5182,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -4498,6 +5210,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4508,6 +5221,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -4521,6 +5237,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -4564,6 +5281,9 @@
       "anchor": "step-1-the-governing-documents-in-sfx-platform",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -4577,6 +5297,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -4587,6 +5308,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -4597,6 +5319,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -4615,9 +5338,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -4626,11 +5356,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -4646,6 +5384,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4656,6 +5395,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -4669,6 +5411,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -4686,6 +5429,9 @@
       "anchor": "files-in-sfx-platform",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -4699,6 +5445,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -4709,6 +5456,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -4719,6 +5467,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -4737,9 +5486,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -4748,11 +5504,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -4768,6 +5532,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4778,6 +5543,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -4791,6 +5559,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -4808,6 +5577,9 @@
       "anchor": "everything-the-design-draws",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -4821,6 +5593,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -4831,6 +5604,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -4841,6 +5615,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -4859,9 +5634,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -4873,11 +5655,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -4893,6 +5683,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -4903,6 +5694,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -4916,6 +5710,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -4933,6 +5728,9 @@
       "anchor": "coverage-every-scene-and-screen-traced-and-proved",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -4946,6 +5744,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -4956,6 +5755,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -4966,6 +5766,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -4984,9 +5785,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -4997,11 +5805,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -5017,6 +5833,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -5027,6 +5844,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -5040,6 +5860,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -5057,6 +5878,9 @@
       "anchor": "tests",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -5070,6 +5894,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -5080,6 +5905,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -5090,6 +5916,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -5108,9 +5935,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -5119,11 +5953,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -5139,6 +5981,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -5149,6 +5992,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -5162,6 +6008,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -5179,6 +6026,9 @@
       "anchor": "order-of-work",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -5192,6 +6042,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -5202,6 +6053,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -5212,6 +6064,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -5230,9 +6083,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -5241,11 +6101,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -5261,6 +6129,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -5271,6 +6140,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -5284,6 +6156,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -5301,6 +6174,9 @@
       "anchor": "live-verification",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -5314,6 +6190,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -5324,6 +6201,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -5334,6 +6212,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -5352,9 +6231,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [
@@ -5366,11 +6252,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -5386,6 +6280,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -5396,6 +6291,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -5409,6 +6307,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -5426,6 +6325,9 @@
       "anchor": "done",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -5439,6 +6341,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -5449,6 +6352,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -5459,6 +6363,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -5477,9 +6382,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [],
@@ -5488,11 +6400,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -5508,6 +6428,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -5518,6 +6439,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -5531,6 +6455,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -5548,6 +6473,9 @@
       "anchor": "what-it-costs",
       "scenarios": [
         "transform/transform",
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
         "transform/read-behavior",
         "transform/decompose",
         "transform/infer",
@@ -5561,6 +6489,7 @@
         "transform/distinguish-alternatives",
         "transform/transform-savings",
         "verify/verify",
+        "verify/compare-source-files",
         "verify/check-outcomes",
         "verify/inspect-fixtures",
         "verify/inspect-effect",
@@ -5571,6 +6500,7 @@
         "verify/verify-counterexample",
         "verify/rules",
         "verify/verify-savings",
+        "publish/inspect-project-files",
         "publish/publish",
         "publish/persist-features",
         "publish/inspect-publication",
@@ -5581,6 +6511,7 @@
         "publish/publish-binding",
         "publish/publish-savings",
         "execute/execute",
+        "execute/run-file",
         "execute/execute-providers",
         "execute/check-delivery",
         "execute/inspect-output",
@@ -5599,9 +6530,16 @@
         "debug/reproduce-issue",
         "debug/locate-divergence",
         "debug/propose-fix",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
         "debug/apply-fix",
         "debug/retry-failure",
         "debug/verify-fix",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
         "debug/review-debugging"
       ],
       "consumers": [
@@ -5622,11 +6560,19 @@
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging",
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
         "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
         "sidefx-deterministic-scenario-resolution/execute/run/check-delivery",
         "sidefx-deterministic-scenario-resolution/execute/run/inspect-output",
@@ -5642,6 +6588,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-publication",
@@ -5652,6 +6599,9 @@
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-binding",
         "sidefx-deterministic-scenario-resolution/publish/moved/publish-savings",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
         "sidefx-deterministic-scenario-resolution/transform/ask/read-behavior",
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
@@ -5665,6 +6615,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
         "sidefx-deterministic-scenario-resolution/verify/verify/check-outcomes",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-fixtures",
         "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
@@ -5708,7 +6659,55 @@
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/retry-failure",
         "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
-        "sidefx-deterministic-scenario-resolution/debug/regression/review-debugging"
+        "sidefx-deterministic-scenario-resolution/debug/stepping/review-debugging"
+      ]
+    },
+    {
+      "heading": "The SEJ project in the editor",
+      "anchor": "the-sej-project-in-the-editor",
+      "scenarios": [
+        "transform/browse-projects",
+        "transform/open-circuit-file",
+        "transform/follow-file-call",
+        "verify/compare-source-files",
+        "publish/inspect-project-files",
+        "execute/run-file",
+        "debug/inspect-sej",
+        "debug/assist-edit",
+        "debug/edit-sej",
+        "debug/pause-file",
+        "debug/step-into",
+        "debug/step-over",
+        "debug/step-out",
+        "verify/verify",
+        "publish/publish"
+      ],
+      "consumers": [
+        "sej-editor",
+        "verify-scenario",
+        "run-scenario-circuit",
+        "invocation-join",
+        "publish-project-scenarios"
+      ],
+      "contracts": [
+        "working-project.v1"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
+        "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
+        "sidefx-deterministic-scenario-resolution/debug/fix/edit-sej",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/pause-file",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-into",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-over",
+        "sidefx-deterministic-scenario-resolution/debug/stepping/step-out",
+        "sidefx-deterministic-scenario-resolution/execute/run/run-file",
+        "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/transform/ask/browse-projects",
+        "sidefx-deterministic-scenario-resolution/transform/ask/open-circuit-file",
+        "sidefx-deterministic-scenario-resolution/transform/ask/follow-file-call",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify",
+        "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files"
       ]
     }
   ],
@@ -5747,18 +6746,18 @@
   },
   "totals": {
     "scenes": 5,
-    "chapters": 14,
-    "beats": 56,
+    "chapters": 15,
+    "beats": 69,
     "sej": 0,
-    "served": 56,
+    "served": 69,
     "owed": 0,
     "agent": 9,
-    "hooks": 45,
-    "screens": 14,
-    "captures": 66,
+    "hooks": 59,
+    "screens": 15,
+    "captures": 70,
     "panels": 4,
     "contracts": 21,
     "styles": 1,
-    "kernels": 66
+    "kernels": 70
   }
 }

@@ -44,6 +44,6 @@
  "folder": "folder",
  "next": "chev-right",
  "back": "arrow-up",
- "saveFile": "save",
+ "saveFile": "file",
  "pause": "pause"
 }

@@ -144,7 +144,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       const tr = s.trial?.trace ?? R.trace(s, s.run), result = data.output;
       const invocation = s.trial?.record.run ?? s.run;
       ok(result && result.run === invocation && result.record.revision === tr?.revision && result.visit === tr?.visits[0]?.id &&
-        html.includes(`data-run="${invocation}" data-visit="${result.visit}" data-view="${result.view}"`) && html.includes('class="sr-canvas"'),
+        html.includes(`data-run="${invocation}" data-visit="${result.visit}" data-view="${result.view}"`) && (s.ide.enabled ? html.includes('class="ed-flow"') && html.includes('class="ed-code"') : html.includes('class="sr-canvas"')),
         `${id} ${b.id}: expected this run’s output beside its circuit`);
       if (result?.kind === 'ui') {
         ok(html.includes(result.frame.image),
@@ -388,7 +388,7 @@ for (const rec of D.inference.inferences) {
     ...Object.keys(D.surface.changes), ...kinds,
   ]);
   /** @type {string[]} */ const found = [];
-  for (const f of ['js/view.js', 'js/trials.js', 'js/visual.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
+  for (const f of ['js/view.js', 'js/project-files.js', 'js/editor.js', 'js/trials.js', 'js/visual.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
     fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n').forEach((l, i) => {
       if (/^\s*(\/\/|\*)/.test(l)) return;
       for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"/g)) { const v = m[1] ?? m[2]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }

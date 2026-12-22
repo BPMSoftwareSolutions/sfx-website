@@ -112,7 +112,7 @@ export const inlineOf = (D, v) => `<code class="ca-json" data-language="json">${
 /** One line of text in colour, inline. @param {any} D @param {string} language @param {string} text */
 export const lineOf = (D, language, text) => spans(tokensOf(D, language, text)[0] ?? []);
 /** Each line of a text in colour, read as the whole text reads (a comment or a string that spans lines keeps its colour on each). @param {any} D @param {string} language @param {string} text */
-export const linesOf = (D, language, text) => tokensOf(D, language, text).map(spans);
+export const linesOf = (D, language, text) => tokensOf(D, language, text).map(tokens => spans(tokens, 0, Infinity, false));
 
 /**
  * A text's lines in colour, with the editor's indentation guides and no breaks of the editor's own, joined as the text joins them: what a
