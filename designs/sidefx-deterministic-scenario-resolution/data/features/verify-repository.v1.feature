@@ -68,9 +68,9 @@ Feature: Verify the transformed circuits against the original code and computati
 
   @scenario:review-operation @providers:ide-js,scenarios-js
   Scenario: Share the original Drop operation in code review
-    Given the team is reviewing the drag circuit
+    Given the drag circuit shows the grouped result
     When the engineer selects Drop in the circuit view
-    Then the scenario reader gives the team a link to the exact file and lines at the original commit
+    Then the scenario reader links the original lines beside the result for team review
 
   @scenario:verify-mismatch @providers:read-project-file,harness
   Scenario: Reject a mismatched readback

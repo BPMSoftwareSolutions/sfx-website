@@ -571,13 +571,13 @@
       "id": "review-operation",
       "title": "Share the original Drop operation in code review",
       "given": [
-       "the team is reviewing the drag circuit"
+       "the drag circuit shows the grouped result"
       ],
       "when": [
        "the engineer selects Drop in the circuit view"
       ],
       "then": [
-       "the scenario reader gives the team a link to the exact file and lines at the original commit"
+       "the scenario reader links the original lines beside the result for team review"
       ],
       "providers": [
        "ide-js",
@@ -827,15 +827,15 @@
      },
      {
       "id": "follow-apply",
-      "title": "Find the steps behind Apply",
+      "title": "Trace Apply after the code moves",
       "given": [
-       "the steps behind Apply have moved"
+       "the code for Apply has moved"
       ],
       "when": [
-       "the engineer opens that operation"
+       "the engineer selects Apply on the circuit"
       ],
       "then": [
-       "the scenario reader locates those steps in their new location"
+       "the scenario reader shows the same behavior bound to its new location"
       ],
       "providers": [
        "scenarios-js"
@@ -1022,34 +1022,36 @@
      },
      {
       "id": "trace-collect",
-      "title": "Find the steps that ran",
+      "title": "Return the drawing to Save",
       "given": [
-       "Capture needs the drawing’s rows"
+       "Save requested a snapshot of the drawing"
       ],
       "when": [
-       "the page provider collects the rows"
+       "the page provider collects the items in order"
       ],
       "then": [
-       "the steps it ran light up in the project code"
+       "Capture returns one row per item to Save"
       ],
       "providers": [
-       "embody"
+       "embody",
+       "capture-drawing"
       ]
      },
      {
       "id": "inspect-kernel",
-      "title": "Identify the kernel",
+      "title": "Trace the rows back to their kernel",
       "given": [
-       "the page kernel ran a step in Collect"
+       "Save received the drawing’s rows"
       ],
       "when": [
-       "the engineer inspects its expression"
+       "the engineer selects the page provider"
       ],
       "then": [
-       "the page provider appears beside the kernel that ran it"
+       "the run overlay shows which kernel supplied those rows to Save"
       ],
       "providers": [
-       "embody"
+       "embody",
+       "invocation-join"
       ]
      },
      {

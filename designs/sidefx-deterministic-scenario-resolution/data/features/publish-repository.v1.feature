@@ -61,10 +61,10 @@ Feature: Publish the verified features and their circuits to cloud storage
     Then only the binding digest has changed
 
   @scenario:follow-apply @providers:scenarios-js
-  Scenario: Find the steps behind Apply
-    Given the steps behind Apply have moved
-    When the engineer opens that operation
-    Then the scenario reader locates those steps in their new location
+  Scenario: Trace Apply after the code moves
+    Given the code for Apply has moved
+    When the engineer selects Apply on the circuit
+    Then the scenario reader shows the same behavior bound to its new location
 
   @scenario:publish-binding @providers:publish-project-scenarios
   Scenario: Reuse the stored circuits

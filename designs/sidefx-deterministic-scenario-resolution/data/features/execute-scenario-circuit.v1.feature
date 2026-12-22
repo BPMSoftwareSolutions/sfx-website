@@ -50,17 +50,17 @@ Feature: Execute a published scenario circuit through its kernels
     When the engineer follows the call to Capture
     Then the result shows the drawing’s rows in order
 
-  @scenario:trace-collect @providers:embody
-  Scenario: Find the steps that ran
-    Given Capture needs the drawing’s rows
-    When the page provider collects the rows
-    Then the steps it ran light up in the project code
+  @scenario:trace-collect @providers:embody,capture-drawing
+  Scenario: Return the drawing to Save
+    Given Save requested a snapshot of the drawing
+    When the page provider collects the items in order
+    Then Capture returns one row per item to Save
 
-  @scenario:inspect-kernel @providers:embody
-  Scenario: Identify the kernel
-    Given the page kernel ran a step in Collect
-    When the engineer inspects its expression
-    Then the page provider appears beside the kernel that ran it
+  @scenario:inspect-kernel @providers:embody,invocation-join
+  Scenario: Trace the rows back to their kernel
+    Given Save received the drawing’s rows
+    When the engineer selects the page provider
+    Then the run overlay shows which kernel supplied those rows to Save
 
   @scenario:execute-during-drag @providers:capture-drawing
   Scenario: Refuse a save during a drag
