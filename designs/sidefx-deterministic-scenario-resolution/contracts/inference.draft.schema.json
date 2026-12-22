@@ -5,24 +5,118 @@
  "description": "Within conversion, for an action the resolver answers without a match, the agent infers competing responsibilities from its observed effects, each a candidate obligation drafted in its six facets (data/obligations.json), and names the case that tells them apart. The resolver tries every candidate by rule on the same cases; only the governing process admits the one it leaves standing (data/acts.json admit). The agent decides nothing: it proposes candidates and the fixtures that distinguish them. The owner, 2026-12-22: “we figure out what those responsibilities are and the obligations, whether that is trying to fulfill. And we establish what the upstream, downstream flow should be, right, agentically.”",
  "type": "object",
  "additionalProperties": false,
- "required": ["about", "simulated", "by", "inferences"],
+ "required": [
+  "about",
+  "simulated",
+  "by",
+  "inferences",
+  "accounts"
+ ],
  "properties": {
-  "$schema": { "type": "string" },
-  "about": { "type": "string", "minLength": 1, "maxLength": 1500 },
-  "simulated": { "const": true },
-  "by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "What infers, by the id a need names it under." },
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1500
+  },
+  "simulated": {
+   "const": true
+  },
+  "by": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80,
+   "description": "What infers, by the id a need names it under."
+  },
   "inferences": {
    "type": "array",
    "minItems": 1,
    "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["action", "from", "candidates", "tells"],
+    "required": [
+     "action",
+     "from",
+     "candidates",
+     "tells"
+    ],
     "properties": {
-     "action": { "type": "string", "minLength": 1, "maxLength": 80 },
-     "from": { "type": "string", "minLength": 1, "maxLength": 600, "description": "What the inference read: the action's observed effects and its source, by what they are." },
-     "candidates": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$", "maxLength": 120 }, "description": "Competing explanations, each an obligation in data/obligations.json." },
-     "tells": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "The case whose expected outcomes differ between the candidates: the fixture that tells them apart." }
+     "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "from": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "description": "What the inference read: the action's observed effects and its source, by what they are."
+     },
+     "candidates": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+       "maxLength": 120
+      },
+      "description": "Competing explanations, each an obligation in data/obligations.json."
+     },
+     "tells": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80,
+      "description": "The case whose expected outcomes differ between the candidates: the fixture that tells them apart."
+     }
+    }
+   }
+  },
+  "accounts": {
+   "type": "array",
+   "minItems": 1,
+   "description": "Each behavior no action starts (a gesture, an entry the page offers, the page starting), with the feature the agent drafts for it in data/obligations.json: a member of the assembly from then on, bound to the circuits the behavior reaches, so every step is accounted for.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "trigger",
+     "obligation",
+     "from"
+    ],
+    "properties": {
+     "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "action"
+      ],
+      "properties": {
+       "kind": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 40
+       },
+       "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       }
+      }
+     },
+     "obligation": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     },
+     "from": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     }
     }
    }
   }

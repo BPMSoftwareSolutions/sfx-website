@@ -69,6 +69,6 @@ The principle is held by contracts and checks, so prose alone never carries it:
 
 ## Where it stands
 
-- [Deterministic scenario resolution](../designs/sidefx-deterministic-scenario-resolution/README.md) is the first design that holds it. It is a view of the service `scenario-resolution`, whose feature `review-converted-project.v1` has nine scenarios. Every beat of its six scenes serves one of them. Discovery runs within conversion, a model infers candidate responsibilities, the rule tries them on the cases that tell them apart, and the governing process admits the survivor.
+- [Transform a repository into scenario circuits](../designs/sidefx-deterministic-scenario-resolution/README.md#the-scenes) applies the principle to three goals in SideFX. The engineer asks the agent to **Transform** the entire repository into canonical features and monotonic scenario circuits, **Verify** each outcome and its downstream use with computational fixtures, then **Publish** the verified features and circuits to cloud storage. Discovery and deterministic resolution are the agent’s work within that experience.
 - [Foundry](../designs/sidefx-foundry/README.md)'s approval modernization decomposes `WorkbenchService.approve` into six responsibilities, each with what it requires and what it establishes, down to the approving engineer who consumes the result.
 - The coverage maps in [docs/integration/coverage](integration/coverage) count every other design plan by plan, as `owed`.

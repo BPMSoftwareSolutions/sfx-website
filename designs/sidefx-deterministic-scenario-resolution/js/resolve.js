@@ -34,6 +34,10 @@ export function contextOf(D) {
   const once = (/** @type {string} */ k, /** @type {() => any} */ f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
   const P = D.project, rules = P.reading;
   const revOf = (/** @type {string} */ id) => { const r = P.revisions.find((/** @type {any} */ x) => x.id === id); if (!r) throw new Error(`no revision ${id}`); return r; };
+  /** The revisions a revision stands on, itself first. @param {string} id */
+  const lineage = (id) => once(`lineage|${id}`, () => { const out = []; for (let r = revOf(id); r; r = r.from ? revOf(r.from) : null) out.push(r.id); return out; });
+  /** The binding a declaration gives the project at a revision: the latest made at it, or at a revision it stands on. @param {string} rev @param {any} d */
+  const bindingAt = (rev, d) => [...d.bindings].reverse().find((/** @type {any} */ b) => b.project === P.id && lineage(rev).includes(b.since)) ?? null;
 
   /** A revision's circuits, its modules' ports and exports, and its digest. @param {string} id */
   function world(id) {
@@ -209,10 +213,12 @@ export function contextOf(D) {
       return { run: r, disposition: r.outcome, ids: r.result?.ids ?? [], candidates: r.result?.candidates ?? [], verdicts: r.result?.verdicts ?? [] };
     });
   }
-  /** Every trigger the state resolves (each one observed), with its facts and the resolver's answer. @param {any} s */
+  /** The actions a member of the assembly serves: each is started by what its binding declares, so the rule never resolves it. @param {any} s */
+  const served = (s) => new Set(members(s).map((/** @type {any} */ d) => bindingAt(s.rev, d)?.trigger?.action).filter(Boolean));
+  /** Every trigger the state resolves (each one observed and served by no member), with its facts and the resolver's answer. @param {any} s */
   function resolution(s) {
-    const decls = declarations(s), rd = reading(s.rev);
-    const observed = rd.triggers.filter((/** @type {any} */ t) => t.kind === 'control' || (evidenceAt(s) && observations(/** @type {string} */ (evidenceAt(s)))?.[t.action]));
+    const decls = declarations(s), rd = reading(s.rev), by = served(s);
+    const observed = rd.triggers.filter((/** @type {any} */ t) => !by.has(t.action) && (t.kind === 'control' || (evidenceAt(s) && observations(/** @type {string} */ (evidenceAt(s)))?.[t.action])));
     return observed.map((/** @type {any} */ t) => { const facts = factsOf(s, t); return { trigger: t, facts, ...run(facts, decls) }; });
   }
 
@@ -236,7 +242,7 @@ export function contextOf(D) {
     /** @type {Map<string, Set<string>>} */ const claimed = new Map();
     const claim = (/** @type {string} */ c, /** @type {any[]} */ steps) => { if (!claimed.has(c)) claimed.set(c, new Set()); for (const st of steps) claimed.get(c)?.add(st.name); };
     const scenarios = [...resolvedTo.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, xs]) => {
-      const d = decls.find((/** @type {any} */ o) => o.id === id), b = d.bindings.find((/** @type {any} */ x) => x.project === P.id);
+      const d = decls.find((/** @type {any} */ o) => o.id === id), b = bindingAt(s.rev, d);
       const actions = xs.map((/** @type {any} */ x) => x.trigger.action).sort();
       const operations = (b?.operations ?? []).map((/** @type {any} */ op) => {
         const at = op.receives && !op.at ? xs.flatMap((/** @type {any} */ x) => x.trigger.roots.map((/** @type {string} */ r) => ({ circuit: r }))) : (op.bound ?? []).map((/** @type {any} */ a) => ({ circuit: a.circuit, ...(a.from ? { from: a.from } : {}), ...(a.to ? { to: a.to } : {}) }));
@@ -249,13 +255,13 @@ export function contextOf(D) {
     // The members the assembly declares: each a scenario of its own, every operation bound by content or calling another by contract.
     for (const d of members(s)) {
       if (resolvedTo.has(d.id)) continue;
-      const b = d.bindings.find((/** @type {any} */ x) => x.project === P.id);
+      const b = bindingAt(s.rev, d);
       const operations = (b?.operations ?? []).map((/** @type {any} */ op) => {
         const at = (op.bound ?? []).filter((/** @type {any} */ a) => a.holds).map((/** @type {any} */ a) => ({ circuit: a.circuit, ...(a.from ? { from: a.from } : {}), ...(a.to ? { to: a.to } : {}) }));
         for (const a of at) claim(a.circuit, rangeOf(w.sources[a.circuit], a) ?? []);
         return { id: op.id, label: op.label, does: op.does, basis: 'declared', at, ...(op.invokes ? { invokes: op.invokes } : {}), ...(op.adapter ? { adapter: op.adapter } : {}), ...((op.bound ?? []).some((/** @type {any} */ a) => !a.holds) ? { broken: true } : {}) };
       });
-      scenarios.push({ ...scenarioOf(d, operations), identity: 'declared', basis: 'declared', actions: [b.trigger.action], trigger: b.trigger, kernel: b.kernel, stands: [] });
+      scenarios.push({ ...scenarioOf(d, operations), identity: (s.drafted ?? []).includes(d.id) ? 'proposed' : 'declared', basis: 'declared', actions: [b.trigger.action], trigger: b.trigger, kernel: b.kernel, stands: [] });
     }
     scenarios.sort((a, b) => a.obligation.localeCompare(b.obligation));
     // Every step no operation claims, by circuit, with its reason by rule.
@@ -283,10 +289,14 @@ export function contextOf(D) {
       answers: resolution(s).map((x) => ({ action: x.trigger.action, trigger: { kind: x.trigger.kind, at: x.trigger.at, roots: x.trigger.roots }, facts: x.facts, disposition: x.disposition, ids: x.ids, candidates: x.candidates, verdicts: x.verdicts, kernel: x.run.kernel })),
     };
   }
-  /** Coverage: how many triggers the reading found and observed (discovery), and how many observed resolved (resolution). @param {any} s */
+  /**
+   * Coverage: how many triggers the reading found and observed (discovery), and how many observed resolved (resolution); a trigger a
+   * member of the assembly serves is observed and resolved by its declaration. @param {any} s
+   */
   function coverage(s) {
-    const rd = reading(s.rev), res = resolution(s), resolved = res.filter((x) => D.ruleset.resolved.includes(x.disposition));
-    return { found: rd.triggers.length, observed: res.length, resolved: resolved.length, accepted: res.filter((x) => x.disposition === D.ruleset.kept).length };
+    const rd = reading(s.rev), res = resolution(s), resolved = res.filter((x) => D.ruleset.resolved.includes(x.disposition)), by = served(s);
+    const members = rd.triggers.filter((/** @type {any} */ t) => by.has(t.action)).length;
+    return { found: rd.triggers.length, observed: res.length + members, resolved: resolved.length + members, accepted: res.filter((x) => x.disposition === D.ruleset.kept).length, members };
   }
 
   /**
@@ -338,5 +348,5 @@ export function contextOf(D) {
     });
   }
 
-  return { D, once, world, reading, observations, evidenceAt, declarations, members, boundOf, rangeOf, factsOf, run, resolution, document, record, coverage, reach, assembly, trace };
+  return { D, once, world, bindingAt, reading, observations, evidenceAt, declarations, members, boundOf, rangeOf, factsOf, run, resolution, document, record, coverage, reach, assembly, trace };
 }

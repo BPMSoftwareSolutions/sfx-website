@@ -158,6 +158,98 @@
      "the save is reported unverified"
     ]
    }
+  },
+  {
+   "id": "drop-free",
+   "label": "Dropped in space",
+   "glyph": "move",
+   "given": "One item, dragged to an empty place.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 1
+     },
+     {
+      "pointer": "down",
+      "on": "[data-name]"
+     },
+     {
+      "pointer": "move",
+      "by": [
+       40,
+       0
+      ]
+     },
+     {
+      "pointer": "up"
+     }
+    ],
+    "expect": [
+     "the item stands 40 to the right",
+     "saveDrawing has the same rows"
+    ]
+   }
+  },
+  {
+   "id": "drop-group",
+   "label": "Dropped on a group",
+   "glyph": "layers",
+   "given": "An item and a group, the item dropped on the group.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 2
+     },
+     {
+      "pointer": "down",
+      "on": "[data-name]"
+     },
+     {
+      "pointer": "up",
+      "on": "[data-group]"
+     }
+    ],
+    "expect": [
+     "the item is inside the group",
+     "the group was lit while it accepted the item"
+    ]
+   }
+  },
+  {
+   "id": "open-saved",
+   "label": "A saved drawing",
+   "glyph": "external",
+   "given": "Three saved rows.",
+   "fixture": {
+    "given": [
+     {
+      "call": "openDrawing",
+      "rows": 3
+     }
+    ],
+    "expect": [
+     "saveDrawing returns the same three rows, in order"
+    ]
+   }
+  },
+  {
+   "id": "page-load",
+   "label": "The page loads",
+   "glyph": "restart",
+   "given": "A fresh page.",
+   "fixture": {
+    "given": [
+     {
+      "page": "load"
+     }
+    ],
+    "expect": [
+     "the board stands",
+     "every control answers its first press"
+    ]
+   }
   }
  ],
  "obligations": [
@@ -2031,6 +2123,559 @@
      ]
     }
    ]
+  },
+  {
+   "id": "drawing.drag-item",
+   "title": "Drag an item",
+   "glyph": "move",
+   "kept": "inferred",
+   "spec": {
+    "id": "drawing.drag-item.v1",
+    "title": "Drag an item to a new place or into a group",
+    "status": "proposed-for-review",
+    "story": {
+     "as": "the person drawing",
+     "want": "to drag an item where I want it",
+     "soThat": "the drawing is laid out the way I mean it"
+    },
+    "purpose": "Move the item the pointer holds to where it is dropped, or into the group it is dropped on, lighting the group that accepts it while the pointer is over it.",
+    "input": {
+     "contract": "drag-request.v1",
+     "fields": [
+      {
+       "name": "item",
+       "type": "string",
+       "says": "The item the pointer holds.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "pointer",
+       "type": "object",
+       "says": "Where the pointer went down, moved and came up.",
+       "schema": {
+        "type": "object"
+       }
+      },
+      {
+       "name": "target",
+       "type": "string",
+       "says": "What it is dropped on, if anything.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "drag-requested",
+     "responsibility": "Follow the pointer from down to up, and place the item where it ends."
+    },
+    "outcomeContract": "drag-result.v1",
+    "outcomes": [
+     {
+      "id": "dragged",
+      "classification": "success",
+      "says": "The item stands where it was dropped."
+     },
+     {
+      "id": "grouped",
+      "classification": "success",
+      "says": "The item is inside the group it was dropped on."
+     }
+    ],
+    "providers": [
+     {
+      "id": "embody",
+      "step": "drag",
+      "kind": "platform",
+      "says": "Realize the page operations in the page kernel."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "drag-item",
+      "title": "Drag an item",
+      "given": [
+       "An item in the drawing, held by the pointer."
+      ],
+      "when": [
+       "The pointer moves and comes up."
+      ],
+      "then": [
+       "The item stands where it was dropped, or inside the group it was dropped on."
+      ]
+     }
+    ],
+    "levels": []
+   },
+   "identity": {
+    "namespace": "drawing",
+    "feature": "drawing.drag-item.v1",
+    "owner": "drawing editor",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "drag-item",
+    "event": "drag-requested",
+    "consumer": "the person drawing",
+    "product": "drag-result.v1"
+   },
+   "contracts": {
+    "input": "drag-request.v1",
+    "request": "item",
+    "variants": [
+     {
+      "outcome": "dragged",
+      "id": "dragged",
+      "label": "Dragged",
+      "classification": "success",
+      "change": "moved-by-pointer",
+      "says": "The item stands where it was dropped."
+     },
+     {
+      "outcome": "grouped",
+      "id": "grouped",
+      "label": "Grouped",
+      "classification": "success",
+      "change": "dropped-into-group",
+      "says": "The item is inside the group it was dropped on."
+     }
+    ],
+    "invariants": [
+     "Only the held item moves.",
+     "A group is lit only while it accepts the item."
+    ]
+   },
+   "policies": {
+    "scope": "local",
+    "invocation": "gesture",
+    "policy": "drawing.update-local.v1",
+    "allowed": [
+     "drawing.update",
+     "page.listen",
+     "pointer.capture"
+    ],
+    "required": [],
+    "permissions": "Moves the held item within the open drawing only."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "drop-free",
+      "variant": "dragged"
+     },
+     {
+      "case": "drop-group",
+      "variant": "grouped"
+     }
+    ],
+    "request": "drop-free",
+    "probe": "embody"
+   },
+   "bindings": [
+    {
+     "project": "tiny-svg-editor",
+     "since": "r1",
+     "by": "the agent’s inference within conversion, drafted for publishing",
+     "status": "proposed",
+     "kernel": "node-page",
+     "trigger": {
+      "kind": "gesture",
+      "action": "Drag an item"
+     },
+     "requests": {
+      "Drag an item": "item"
+     },
+     "operations": [
+      {
+       "id": "pick",
+       "label": "Pick up",
+       "glyph": "pointer",
+       "does": "Take the item under the pointer and capture the pointer.",
+       "at": [
+        {
+         "circuit": "src-main-start"
+        }
+       ]
+      },
+      {
+       "id": "light",
+       "label": "Light the group",
+       "glyph": "eye",
+       "does": "Light the group under the pointer while it accepts the item.",
+       "at": [
+        {
+         "circuit": "src-main-highlight"
+        }
+       ]
+      },
+      {
+       "id": "accepts",
+       "label": "Accepts",
+       "glyph": "layers",
+       "does": "Decide whether the group under the pointer can hold the item.",
+       "at": [
+        {
+         "circuit": "src-main-accepts-group"
+        }
+       ]
+      },
+      {
+       "id": "follow",
+       "label": "Follow",
+       "glyph": "move",
+       "does": "Move the item with the pointer.",
+       "at": [
+        {
+         "circuit": "src-main-drag"
+        }
+       ]
+      },
+      {
+       "id": "drop",
+       "label": "Drop",
+       "glyph": "check",
+       "does": "Place the item where the pointer comes up, inside the group that accepts it.",
+       "at": [
+        {
+         "circuit": "src-main-finish"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drawing.open-drawing",
+   "title": "Open a drawing",
+   "glyph": "external",
+   "kept": "inferred",
+   "spec": {
+    "id": "drawing.open-drawing.v1",
+    "title": "Open a saved drawing in the page",
+    "status": "proposed-for-review",
+    "story": {
+     "as": "the IDE",
+     "want": "to open a saved drawing in the page",
+     "soThat": "the person picks up where they left off"
+    },
+    "purpose": "Replace the drawing with the rows given, each an item, in order.",
+    "input": {
+     "contract": "open-request.v1",
+     "fields": [
+      {
+       "name": "rows",
+       "type": "array",
+       "says": "The saved rows, in drawing order.",
+       "schema": {
+        "type": "array",
+        "maxItems": 64
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "open-requested",
+     "responsibility": "Clear the board, then add each row as an item, in order."
+    },
+    "outcomeContract": "open-result.v1",
+    "outcomes": [
+     {
+      "id": "opened",
+      "classification": "success",
+      "says": "The page shows exactly the rows given, in order."
+     }
+    ],
+    "providers": [
+     {
+      "id": "embody",
+      "step": "add",
+      "kind": "platform",
+      "says": "Realize the page operations in the page kernel."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "open-drawing",
+      "title": "Open a drawing",
+      "given": [
+       "A saved drawing’s rows."
+      ],
+      "when": [
+       "The IDE opens them."
+      ],
+      "then": [
+       "The page shows each row as an item, in order."
+      ]
+     }
+    ],
+    "levels": []
+   },
+   "identity": {
+    "namespace": "drawing",
+    "feature": "drawing.open-drawing.v1",
+    "owner": "drawing editor",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "open-drawing",
+    "event": "open-requested",
+    "consumer": "the IDE",
+    "product": "open-result.v1"
+   },
+   "contracts": {
+    "input": "open-request.v1",
+    "request": "rows",
+    "variants": [
+     {
+      "outcome": "opened",
+      "id": "opened",
+      "label": "Opened",
+      "classification": "success",
+      "change": "replaced-from-rows",
+      "says": "The page shows exactly the rows given, in order."
+     }
+    ],
+    "invariants": [
+     "Rows keep drawing order."
+    ]
+   },
+   "policies": {
+    "scope": "local",
+    "invocation": "entry",
+    "policy": "drawing.update-local.v1",
+    "allowed": [
+     "drawing.update"
+    ],
+    "required": [],
+    "permissions": "Replaces the open drawing only."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "open-saved",
+      "variant": "opened"
+     }
+    ],
+    "request": "open-saved",
+    "probe": "embody"
+   },
+   "bindings": [
+    {
+     "project": "tiny-svg-editor",
+     "since": "r1",
+     "by": "the agent’s inference within conversion, drafted for publishing",
+     "status": "proposed",
+     "kernel": "node-page",
+     "trigger": {
+      "kind": "entry",
+      "action": "openDrawing"
+     },
+     "requests": {
+      "openDrawing": "rows"
+     },
+     "operations": [
+      {
+       "id": "clear",
+       "label": "Clear the board",
+       "glyph": "minus",
+       "does": "Remove every item the page shows.",
+       "at": [
+        {
+         "circuit": "src-main-open-drawing"
+        }
+       ]
+      },
+      {
+       "id": "add",
+       "label": "Add each row",
+       "glyph": "layers",
+       "does": "Add each saved row as an item, in order, with its attributes.",
+       "at": [
+        {
+         "circuit": "src-main-each-line-212"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "editor.start-editor",
+   "title": "Start the editor",
+   "glyph": "restart",
+   "kept": "inferred",
+   "spec": {
+    "id": "editor.start-editor.v1",
+    "title": "Start the editor when the page loads",
+    "status": "proposed-for-review",
+    "story": {
+     "as": "the person drawing",
+     "want": "the editor ready as soon as the page opens",
+     "soThat": "every control works from the first press"
+    },
+    "purpose": "Load the library, build the board and bind every control and gesture before the first press.",
+    "input": {
+     "contract": "start-request.v1",
+     "fields": [
+      {
+       "name": "page",
+       "type": "string",
+       "says": "The page the editor starts in.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "page-started",
+     "responsibility": "Build the board and bind every control and gesture before the first press."
+    },
+    "outcomeContract": "start-result.v1",
+    "outcomes": [
+     {
+      "id": "ready",
+      "classification": "success",
+      "says": "The board stands, and every control and gesture is bound."
+     }
+    ],
+    "providers": [
+     {
+      "id": "embody",
+      "step": "board",
+      "kind": "platform",
+      "says": "Realize the page operations in the page kernel."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "start-editor",
+      "title": "Start the editor",
+      "given": [
+       "A page that has just loaded."
+      ],
+      "when": [
+       "The editor starts."
+      ],
+      "then": [
+       "The board stands, and every control and gesture is bound."
+      ]
+     }
+    ],
+    "levels": []
+   },
+   "identity": {
+    "namespace": "editor",
+    "feature": "editor.start-editor.v1",
+    "owner": "drawing editor",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "start-editor",
+    "event": "page-started",
+    "consumer": "the person drawing",
+    "product": "start-result.v1"
+   },
+   "contracts": {
+    "input": "start-request.v1",
+    "request": "page",
+    "variants": [
+     {
+      "outcome": "ready",
+      "id": "ready",
+      "label": "Ready",
+      "classification": "success",
+      "change": "board-ready",
+      "says": "The board stands, and every control and gesture is bound."
+     }
+    ],
+    "invariants": [
+     "No control answers before it is bound."
+    ]
+   },
+   "policies": {
+    "scope": "local",
+    "invocation": "start",
+    "policy": "editor.start-local.v1",
+    "allowed": [
+     "drawing.update",
+     "page.listen"
+    ],
+    "required": [],
+    "permissions": "Builds the open page only."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "page-load",
+      "variant": "ready"
+     }
+    ],
+    "request": "page-load",
+    "probe": "embody"
+   },
+   "bindings": [
+    {
+     "project": "tiny-svg-editor",
+     "since": "r1",
+     "by": "the agent’s inference within conversion, drafted for publishing",
+     "status": "proposed",
+     "kernel": "node-page",
+     "trigger": {
+      "kind": "start",
+      "action": "initialize"
+     },
+     "requests": {
+      "initialize": "page"
+     },
+     "operations": [
+      {
+       "id": "library",
+       "label": "Load the library",
+       "glyph": "layers",
+       "does": "Run the library’s module as it loads.",
+       "at": [
+        {
+         "circuit": "src-index-initialize"
+        }
+       ]
+      },
+      {
+       "id": "board",
+       "label": "Build the board",
+       "glyph": "assembly",
+       "does": "Build the board and register each control and gesture.",
+       "at": [
+        {
+         "circuit": "src-main-initialize"
+        }
+       ]
+      },
+      {
+       "id": "controls",
+       "label": "Make each control",
+       "glyph": "pointer",
+       "does": "Make each button the board offers, with its label.",
+       "at": [
+        {
+         "circuit": "src-main-button"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ],
  "supplied": [
@@ -2082,6 +2727,63 @@
        },
        {
         "circuit": "src-index-sel"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "start-rebind",
+   "kind": "binding",
+   "obligation": "editor.start-editor",
+   "action": "initialize",
+   "glyph": "bind-unchecked",
+   "says": "Revision 4 binds each control to its callback on a new line, so the start’s own steps changed while what it does didn’t. The agent binds Build the board to them again, by their content at revision 4, and proves the start again.",
+   "binding": {
+    "project": "tiny-svg-editor",
+    "since": "r4",
+    "by": "the agent, binding again at revision 4",
+    "status": "proposed",
+    "kernel": "node-page",
+    "trigger": {
+     "kind": "start",
+     "action": "initialize"
+    },
+    "requests": {
+     "initialize": "page"
+    },
+    "operations": [
+     {
+      "id": "library",
+      "label": "Load the library",
+      "glyph": "layers",
+      "does": "Run the library’s module as it loads.",
+      "at": [
+       {
+        "circuit": "src-index-initialize"
+       }
+      ]
+     },
+     {
+      "id": "board",
+      "label": "Build the board",
+      "glyph": "assembly",
+      "does": "Build the board and register each control and gesture.",
+      "at": [
+       {
+        "circuit": "src-main-initialize"
+       }
+      ]
+     },
+     {
+      "id": "controls",
+      "label": "Make each control",
+      "glyph": "pointer",
+      "does": "Make each button the board offers, with its label.",
+      "at": [
+       {
+        "circuit": "src-main-button"
        }
       ]
      }

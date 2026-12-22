@@ -1,39 +1,7 @@
 {
  "$schema": "../contracts/acts.draft.schema.json",
- "about": "What an open resolution calls for, each beside the answer it settles. Every one is an authored change the API capability catalogue makes and the estate stores: a binding supplied, a candidate admitted, a choice kept. A model may infer candidates (data/inference.json); none of these asks one, and only the governing process admits.",
+ "about": "What comes back to the engineer: only the choice no evidence can make, beside the answer it settles. The agent binds what a declaration lacks and drafts what it infers, and publishing declares them; nothing here asks the engineer to fix the conversion.",
  "acts": [
-  {
-   "id": "supply-binding",
-   "glyph": "binding",
-   "label": "Bind to {obligation}",
-   "about": "Supply the binding the declaration lacks: this action's request, and the ranges of the project's circuits that discharge it. Authored through the catalogue and kept by the estate with the declaration.",
-   "when": {
-    "dispositions": [
-     "INCOMPLETE"
-    ],
-    "action": "Paint it red",
-    "obligation": "drawing.restyle-selected-item"
-   },
-   "does": {
-    "supply": "restyle-binding"
-   },
-   "by": "bind-feature-obligation"
-  },
-  {
-   "id": "admit-candidate",
-   "glyph": "contract",
-   "label": "Admit {obligation}",
-   "about": "Admit the responsibility the rule left standing among the candidates the agent inferred: the catalogue declares it in its six facets from the feature spec the agent drafted, and the estate stores it. Only then does this project, or any other, resolve against it. The agent infers; it never admits.",
-   "when": {
-    "dispositions": [
-     "NO_MATCH"
-    ]
-   },
-   "does": {
-    "admit": true
-   },
-   "by": "declare-feature-obligation"
-  },
   {
    "id": "choose-obligation",
    "glyph": "pin",

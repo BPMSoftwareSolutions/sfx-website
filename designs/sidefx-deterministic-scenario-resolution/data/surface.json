@@ -124,8 +124,8 @@
  },
  "dock": {
   "title": "Project code agent",
-  "mode": "Resolves by rule, words only what is settled",
-  "about": "Ask the agent to resolve the project's scenarios, observe a revision again, or declare the obligation an action serves. It works on the screens you're looking at; the resolver decides, and a model only words what the resolver already settled.",
+  "mode": "Transforms, verifies and publishes with you",
+  "about": "Ask the agent to transform the project. It reads, decomposes, infers and accounts for every step, verifies every scenario through its kernel, and brings back only what no evidence can decide. You publish.",
   "ask": "Ask the agent…",
   "send": "Send",
   "you": "You"
@@ -137,9 +137,10 @@
   "none": "Not yet",
   "steps": "{claimed} of {steps}",
   "stepsRead": "{steps}",
-  "rules": "{digest}",
   "digest": "{digest}",
-  "full": "{label} · {digest}"
+  "full": "{label} · {digest}",
+  "proof": "{held} of {cases}",
+  "published": "{digest}"
  },
  "tiles": [
   {
@@ -155,7 +156,7 @@
    "shows": "discovery",
    "glyph": "search",
    "label": "Discovered",
-   "about": "How many triggers the reading rules found, and how many of them the observer has pressed on the cases in scope. It measures what the next observation adds, never what resolution missed.",
+   "about": "How many public behaviors the reading rules found, and how many the agent observed: every control, entry, gesture and start.",
    "from": "data/project.json /reading"
   },
   {
@@ -163,32 +164,32 @@
    "shows": "resolution",
    "glyph": "derive",
    "label": "Resolved",
-   "about": "Of the actions observed, how many the resolver settled: proposed for one obligation, or retained where one was accepted. Every other answer is explicit and says why.",
+   "about": "Of the behaviors observed, how many stand for a feature: proposed by the rule, kept where accepted, or served by a feature the assembly declares. Anything else is an exception that comes back once.",
    "from": "js/resolve.js resolution"
   },
   {
    "id": "steps",
    "shows": "steps",
    "glyph": "route",
-   "label": "Steps claimed",
-   "about": "Every step of the revision's circuits, claimed by an operation of a resolved scenario or unassigned with its reason.",
+   "label": "Steps accounted",
+   "about": "Every step of the revision’s circuits, accounted for by the operation of the feature it serves.",
    "from": "js/resolve.js document"
   },
   {
-   "id": "rules",
-   "shows": "rules",
+   "id": "proof",
+   "shows": "proof",
    "glyph": "checklist",
-   "label": "Rule set",
-   "about": "The resolver the catalogue keeps, named by the digest of its SEJ: the same facts and declarations always reach the same disposition.",
-   "from": "data/ruleset.json"
+   "label": "Fixtures hold",
+   "about": "Every case of every scenario, run through its kernel when the agent verified the revision: how many reach the outcome they declare. A case that misses it fails, and is never counted as a pass.",
+   "from": "js/view.js proofOf"
   },
   {
-   "id": "semantic",
-   "shows": "semantic",
+   "id": "published",
+   "shows": "published",
    "glyph": "digest",
-   "label": "Meaning",
-   "about": "The digest of what the scenarios mean: each obligation, the actions it serves, its outcomes and its operations. Wording, names and where steps stand don't move it.",
-   "from": "js/resolve.js document"
+   "label": "Published",
+   "about": "The meaning’s digest of what was published to cloud storage at this revision: every canonical feature and its scenario circuits, each stored by its digest.",
+   "from": "js/view.js publicationOf"
   },
   {
    "id": "binding",
@@ -261,8 +262,6 @@
    "discovery": "js/resolve.js reading: the reading rules over the revision",
    "resolution": "data/sej/resolve-scenario-obligation.json, run by fixtureRunOf through the node kernel",
    "steps": "js/resolve.js document: operations' ranges claimed, the rest by rule",
-   "rules": "data/ruleset.json, the resolver's SEJ digested",
-   "semantic": "js/resolve.js document: the scenarios' meaning, digested",
    "binding": "js/resolve.js document: every range's content, digested",
    "gain": "js/view.js gainOf, from the runs this scene kept",
    "declaration": "The estate keeps it; the catalogue authored it (declare-feature-obligation)",
@@ -277,7 +276,9 @@
    "kind": "js/resolve.js document: the reading rules' kinds",
    "trace": "assembly-review/observations.json, recorded through sfx-platform's page kernel, held to its bytes; js/resolve.js trace",
    "mech": "The revision's SEJ, as sfx-platform's reader wrote it",
-   "read": "js/resolve.js world: every source circuit of the revision"
+   "proof": "js/view.js proofOf: every case of every scenario run by fixtureRunOf through its kernel",
+   "published": "js/view.js publicationOf: the catalogue’s declarations and the circuits’ digests, as cloud storage keeps them",
+   "inferred": "data/inference.json, the agent’s inference, each candidate tried by rule"
   },
   "kinds": {
    "reading": {
@@ -344,6 +345,21 @@
     "glyph": "pointer",
     "label": "The run {case}, visit by visit",
     "from": "assembly-review/observations.json /traces"
+   },
+   "inferred": {
+    "glyph": "contract",
+    "label": "What the agent inferred, and what the rule kept",
+    "from": "data/inference.json"
+   },
+   "proof": {
+    "glyph": "checklist",
+    "label": "Every fixture at {revision}, run through its kernel",
+    "from": "js/view.js proofOf"
+   },
+   "published": {
+    "glyph": "digest",
+    "label": "What was published to cloud storage at {revision}",
+    "from": "js/view.js publicationOf"
    }
   },
   "facet": "The {facet} facet, as the declaration gives it",
@@ -356,7 +372,7 @@
  "gain": {
   "word": "Saves",
   "tile": "{n} judgements",
-  "about": "What this scene saved you: every facet the resolver compared on its runs, every step its scenarios placed, every bound range checked by content and every visit of a run held to the call it came through, beside the presses it took. Pressed, the records behind it.",
+  "about": "What this scene saved you: every facet the rule compared, every step the agent accounted for, every bound range checked by content, every fixture run through its kernel and every feature published, beside the presses it took. Pressed, the records behind it.",
   "before": "Before",
   "here": "Here",
   "by": "{n} by hand",
@@ -366,7 +382,9 @@
   "placed": "{n} steps you don't place by hand",
   "checked": "{n} bound ranges you don't check by hand",
   "press": "{n} press, simulated",
-  "traced": "{n} visits you don't trace by hand"
+  "traced": "{n} visits you don't trace by hand",
+  "proved": "{n} fixtures you don’t run by hand",
+  "stored": "{n} features you don’t declare and store by hand"
  },
  "review": {
   "lede": "Deterministic scenario resolution replaces the model that groups a project's events into scenarios. A converted project opens on its circuit assembly: every scenario is the canonical chip the ontology draws, every call between chips is typed by contract, and what is still unresolved stands on a boundary, never as an edge. Each public action is resolved against the declared obligations by a versioned rule set written as SEJ and run by the kernel, and the answer is explicit, never a score. Granularity is reached by drilling down on the chip itself, from the assembly to a step's provider, and the runs the kernel recorded light paths over the same topology.",
@@ -579,24 +597,15 @@
   "title": "Circuit assembly",
   "line": "{revision} · {chips} chips · {calls} typed calls · {open} unresolved",
   "board": "{chips} canonical chips · {calls} typed calls",
-  "read": "As Project code draws it today",
-  "readLine": "{circuits} circuits · {steps} steps, one per function of the page, none of them a scenario",
-  "readBoard": "{circuits} function circuits · {steps} steps",
-  "showRead": "As read",
-  "showAssembly": "Assembly",
-  "showAbout": "The same revision, as Project code draws it today beside the assembly the resolution writes.",
-  "accept": "Accept the proposals",
-  "acceptAbout": "Keep every proposed scenario as declared: each action's obligation becomes its accepted identity, retained until evidence contradicts it.",
   "notResolved": "Not resolved",
-  "unresolved": "{n} actions found. Discovery runs within this conversion, answers each by rule and opens the assembly.",
   "noCandidates": "No declaration in scope shares this action's identity, policy and effects.",
   "declared": "{title} declares",
   "observedBy": "{action} observed",
   "expected": "Expected",
   "observed": "Observed",
   "tieLine": "Tied on {obligation} · {n} facets · run in {kernel}",
-  "band": "Unresolved boundaries",
-  "bandNone": "Nothing unresolved",
+  "band": "For you to decide",
+  "bandNone": "Every step is accounted for, and nothing is left unresolved",
   "open": "Open circuit",
   "exec": "Open complete execution circuit",
   "execAbout": "Every operation of the Event drawn as the project's own circuits it is bound to, at full size.",
@@ -619,7 +628,7 @@
   "candidate": "Candidate",
   "candidateLine": "Not in the assembly yet: {action} is {disposition}",
   "inferred": "Inferred",
-  "trialLine": "Inferred for {action} and tried by rule: {verdict}. Only the catalogue's authoring admits it.",
+  "trialLine": "Inferred for {action} and tried by rule: {verdict}. Publishing declares it through the catalogue.",
   "steps": "{circuit} · {from} → {to}",
   "whole": "{circuit} · whole circuit",
   "ran": "{n} of {of} steps ran",
@@ -631,6 +640,30 @@
   "observedCall": "Observed in the run",
   "boundary": "Unresolved boundary",
   "facets": "Six facets govern this chip",
-  "stepsN": "{n} steps"
+  "stepsN": "{n} steps",
+  "drafted": "Drafted by the agent"
+ },
+ "verbs": {
+  "transform": {
+   "label": "Transform",
+   "about": "Ask the agent to transform the project into canonical features and scenario circuits. It reads the code, decomposes every behavior into the responsibilities it serves, infers what no feature explains and accounts for every step.",
+   "asks": "Transform this project into canonical features and scenario circuits."
+  },
+  "verify": {
+   "label": "Verify",
+   "about": "Ask the agent to verify every scenario: each fixture runs through its kernel to the outcome it declares, and the deciding rule runs on its own fixtures."
+  },
+  "publish": {
+   "label": "Publish",
+   "about": "Publish the verified features once, approving the pattern for all of them: the catalogue declares each canonical feature, and its scenario circuits are persisted in cloud storage, each by its digest."
+  },
+  "empty": "{project} at {revision} hasn’t been transformed yet. Ask the agent, and it comes back as canonical features and scenario circuits, with every step accounted for.",
+  "emptyLine": "{project} · {revision} · not transformed yet",
+  "suggest": "Suggested"
+ },
+ "publish": {
+  "store": "Cloud storage",
+  "at": "projects/{project}/{kind}/{digest}.json",
+  "same": "The meaning is unchanged from {revision}: only the new binding is stored."
  }
 }

@@ -1,60 +1,139 @@
-# Deterministic scenario resolution
+# Transform a repository into scenario circuits
 
-A converted project's public actions are resolved into scenarios by rule, never by a model. The research is [research.md](research.md) and the product decision is [SideFX-Deterministic-Scenario-Resolution.md](SideFX-Deterministic-Scenario-Resolution.md). Their offline qualification is kept as it was delivered, in [qualification](qualification/README.md).
+In SideFX, an engineer asks the AI agent to **Transform** an entire repository into canonical features and scenario circuits, **Verify** the flow to downstream consumers, then **Publish** the verified features and circuits to cloud storage.
 
-It's the first design under [Scenario-Driven Architecture](../../docs/scenario-driven-architecture.md), where the experience is the first upstream contract. The design is a view of the service `scenario-resolution`, declared in [data/experience-contract.json](data/experience-contract.json): an engineer responsible for a modernization reviews a converted project whose meaning is settled by rule. Every beat of every scene names the scenario of its canonical feature it demonstrates, and its caption speaks that scenario's language.
+## The engineer’s experience contract
 
-Today, Project code's proposal asks a model which events belong together, at most four scenarios each tied to an event port, and draws each function of the page as a circuit of its own: 31 circuits and 778 steps for the drawing project. This design replaces that step, and what it opens on. Its review is [assembly-review/review.md](assembly-review/review.md), and the review that put the experience upstream of it is [experience-contract/review.md](experience-contract/review.md).
+The owner set the goal on 2026-12-22.
 
-- **Discovery within conversion.** Nothing waits on a press. When a revision is read into SEJ, its actions are observed on their cases and resolved in the same run, and again on every revision landed.
-- **The resolver.** It is a versioned rule set written as SEJ ([data/sej/resolve-scenario-obligation.json](data/sej/resolve-scenario-obligation.json)) and run through the kernel. It reads each action's facts and the obligations declared in scope, each declared in six facets: identity, intent, contracts, policies, evidence and bindings. Every action gets an explicit answer, never a score: `PROPOSED`, `RETAINED`, `AMBIGUOUS`, `INCOMPLETE`, `NO_MATCH`, `CONFLICT`, `STALE`, `INVALID_RULESET` or `NO_PROFILE`.
-- **The scenarios document.** It is written from those answers, beside the members the assembly declares (the IDE's save and the project's file reads and writes, which no button presses). Every step of the revision is either claimed by an operation or given its reason by rule. What an operation depends on is declared (the capability it invokes, the adapter that discharges it, the change it waits on), never read from its position.
-- **The circuit assembly.** The default reveal after conversion. Every scenario is the canonical chip the ontology draws, every call between chips a typed connection, and what is still unresolved stands on a boundary beneath, never as an edge. Runs the page kernel recorded light paths over the same topology.
-- **The model's part.** For an action no declaration explains, a model infers candidate responsibilities, each a draft obligation with the cases that tell it from the others ([data/inference.json](data/inference.json)). The rule tries them for that action's tie-out only, and only the catalogue's authoring admits one. A model also words labels once the meaning is settled. With every model off, the meaning's digest is the same.
+> As an engineer, I want my AI agent to successfully transform an entire repository of code to canonical features, monotonic scenario circuits, with an upstream-to-downstream-consumer flow that is formally verifiable with computational fixtures. There should be very little friction in this process. I shouldn't see all these unresolved steps and meaningless circuits.
 
-It is two views of Project code, the coding agent's IDE for a project (`/circuit/agent?frontend=project`), drawn in circuit maintenance's shell:
-- **Assembly.** It opens at OA2, the circuit assembly; *As read* shows the same revision as Project code draws it today. Pressing a chip, or a part of it, goes down one level at a time: OA3 the capability circuit, OA4 its scenario network (the cases it declares), OA5 one scenario cell run through the kernel, OA6 the Event's operations, OA7 the project's own circuits behind an operation, and OA8 a step's provider and kernel. Every level above stays a crumb on the path. The six facets light the parts of the one chip they govern. An open action is tied on its candidate chip, one numbered tie for each facet.
-- **Rules.** The resolver's own circuit, run on its fixtures.
+**The first screen starts with code.** In Project code, the engineer selects a repository and revision and asks the SideFX agent to transform it. The agent takes responsibility for discovering behavior, explaining it, testing competing explanations and repairing gaps. The engineer can follow any result back to the code without having to classify functions, wire circuits or work through a queue of unresolved steps.
 
-This is a design, under [AGENTS.md rule 7](../../AGENTS.md). It draws what should be and shows it working by simulation. It calls no model, admits no run and touches nothing outside this folder. What the backend can't do yet is drawn working and recorded as a need ([data/needs.json](data/needs.json)), never left out.
+The [owner’s original statement](experience-contract/owner's%20original%20statement.md) puts the engineer’s experience first. The [review](experience-contract/review.md#1-the-complete-contractual-hierarchy) traces it down to physical effects and back. The [adopted rules](experience-contract/README.md#apply-the-same-rule-at-every-entry) apply to the design, the agent and the code it modernizes.
 
-## Run it
-
-```
-node designs/sidefx-deterministic-scenario-resolution/scripts/serve.mjs            http://127.0.0.1:4433/designs/sidefx-deterministic-scenario-resolution/, and every scene's address
-node designs/sidefx-deterministic-scenario-resolution/scripts/check.mjs            every check, in about thirty seconds
-node designs/sidefx-deterministic-scenario-resolution/scripts/look.mjs <out-dir>   screenshots as a person sees them (a walk, not a check); --only review,beats-resolve,…
-```
-
-Simulated data only: no sign-in, no estate, no model called, no run admitted.
+The [experience contract](data/experience-contract.json) describes one service. In Project code the engineer asks for a transformation, inspects the result and publishes it. The agent, kernels and API capability catalogue carry out that request. The canonical feature describing **the engineer’s task** governs the three scenes. The canonical features **discovered in the repository** each describe what their own consumers need.
 
 ## The scenes
 
-Every use case in [data/uses.json](data/uses.json) is a scene, and each scene ends on what it saved the person.
+The design requires exactly three scenes, in order. They follow the same repository revision from the first request to the stored result. Each scene can demonstrate several scenarios. Each beat names its scenario in `serves`, and its caption uses the language of that scenario’s Given, When or Then.
 
-| Scene | What it shows |
+### 1. Transform
+
+```gherkin
+Given the entire repository at a specific revision and the engineer's authorization
+When the engineer asks the SideFX agent to transform the code
+Then every behavior belongs to a named scenario of a canonical feature
+And every code step is accounted for by the responsibility it serves
+And the engineer can follow each scenario from its input to the consumer of its outcome
+```
+
+The agent reads the code into SEJ and inventories public behavior and effects. It identifies who needs each result, the preconditions, the responsibility and the independently testable outcome. A thousand-line method might yield thirty scenarios. One scenario might cross several files. The responsibilities determine the count. A helper stays visible beneath the operation it serves.
+
+A **monotonic scenario circuit** runs forward from one input through one event and its provider calls to exactly one outcome. Where the code branches to different outcomes, the agent gives each path its own scenario. Each connection shows who supplies a value, which operation consumes it and under what condition. The path ends at a downstream consumer, a declared external boundary or a terminal effect.
+
+The first result shows those features and connected circuits. If two explanations fit, the agent finds a fixture that distinguishes them and a versioned rule evaluates the evidence. Only a business choice the evidence cannot settle comes back to the engineer, once, with both consequences. The agent remembers the answer and finishes the transformation. Hiding an unaccounted step would still leave the transformation incomplete.
+
+### 2. Verify
+
+```gherkin
+Given the transformed revision and the expected outcomes of its scenarios
+When the agent runs the computational fixtures through the designated kernels
+Then each fixture reaches its declared outcome and checks the effects its consumers depend on
+And the engineer can inspect the expected and observed results on the same circuit
+```
+
+The [verification scopes](experience-contract/review.md#4-formal-verification-becomes-compositional) connect an individual calculation to the engineer’s goal.
+
+| Scope | What the fixtures and comparisons must establish |
 |---|---|
-| [resolve](prototype.html?scene=resolve) | The drawing project as Project code draws it today, then discovered within its conversion: the assembly of canonical chips, typed calls and the unresolved boundary. Five buttons are proposed for adding an item, as the qualification found, tied out on the chip. Paint it red is incomplete until its binding is supplied; Move right has no match: the agent infers two candidate responsibilities, the case with room to the right rules one out, and the person admits the other through the catalogue's authoring. Then the wording turned off with the meaning unchanged, and the proposals accepted. |
-| [assembly](prototype.html?scene=assembly) | The save flow, proposed until a run overlays it: a verified save, a readback mismatch and a save during a drag, recorded through the page kernel. The chip is drilled from the assembly to the capability it calls, the page's own circuits behind an operation, and how the kernel realizes one step. |
-| [ambiguous](prototype.html?scene=ambiguous) | The layout team declares its own container obligation. The container button now fits two obligations on every facet, so the resolver says ambiguous and leaves it on the boundary. The person settles it once on the chip, and the choice is kept as the button's identity. |
-| [counterexample](prototype.html?scene=counterexample) | A revision raises the drawing's capacity, and five buttons conflict with the obligation they were accepted for. The full drawing's case is the counterexample, run on the chip. The change is reverted, and the evidence kept for that digest answers the new revision without observing again. |
-| [stale](prototype.html?scene=stale) | A revision renames the buttons' callbacks. Every answer is stale until discovery observes the buttons again, then each is retained. The meaning's digest doesn't move, and each binding follows its content to its new place on the mechanic circuits under the chip. |
-| [rules](prototype.html?scene=rules) | The resolver itself, run on its seventeen fixtures through the kernel. These are the research's inventory cases in the six facets, some in both orders of declaration, each reaching the disposition it declares. |
+| Provider | The result satisfies the contract of the operation that called it. |
+| Scenario | The actual outcome and its effects meet the scenario’s postconditions. |
+| Connection | The upstream result supplies the downstream input under the declared condition. |
+| Composition | The combined paths fulfill the parent obligation, preserving call order, repeated checks and forbidden effects. |
+| Modernization | The agent compares the original and reconstructed behavior and records any authorized difference. |
+| Experience | The consumer receives the promised result, including the correct durable state and message. |
+
+The agent checks normal, refused, uncertain, interrupted and concurrent paths where they apply. A missed outcome is a counterexample. The agent shows the discrepancy, repairs it within its authority and reruns the affected scenarios and their consumers. A successful provider call alone cannot establish that the person got the promised result.
+
+Evidence follows the same revision, feature and scenario identities back to the engineer’s goal. A passing fixture establishes its case. Exhaustive exploration covers its stated bounds. A formal claim states the property, assumptions, domain, method and evidence. On a later revision the agent follows moved code by content, keeps prior evidence tied to its revision and rechecks the claims affected by the change.
+
+### 3. Publish
+
+```gherkin
+Given the verified canonical features and scenario circuits for this revision
+When the engineer publishes them under an approved pattern
+Then SideFX persists every canonical feature and its scenario circuits in cloud storage
+And the engineer can reopen the published revision and trace each circuit to its feature and evidence
+```
+
+The engineer approves a pattern once. The [API capability catalogue](../../docs/authoring-flight-foundation.md#the-api-capability-catalogue-authors-the-estate-only-stores) composes the declarations and the estate stores them as given. The published result identifies the revision, the stored features and their circuits by digest, with [references to the evidence](../../docs/composition-by-reference.md). If only the code location changes, the new binding can point to the same verified content.
+
+**Published** means both the feature definitions and the circuits can be retrieved from cloud storage. A local drawing, a passing verification run or an approval alone leaves that outcome unproven.
+
+## One example through all three scenes
+
+In the drawing project, the engineer asks the agent to transform the repository. One feature it finds is [Save a drawing to its project file](data/obligations.json). The editor consumes the result of capturing the drawing, writing the file and reading it back. The agent separates the three outcomes and verifies them against the [recorded runs](assembly-review/observations.json).
+
+| Given | When | Then | Evidence the engineer can inspect |
+|---|---|---|---|
+| A drawing is ready | The engineer saves it | The editor reports `saved` | The file read back has the same digest as the file written. |
+| A drag is active | The engineer saves it | The editor reports `refused` | Capture reports the active drag and no write occurs. |
+| The write was acknowledged | The editor reads back different content | The editor reports `unverified` | The two digests differ, so the editor cannot claim success. |
+
+The last two fixtures pass only if the circuit reaches the specified outcome and respects its effects. A test that stops at an unexpected error fails. Publishing preserves the **Save** feature and the circuits for all three outcomes alongside the other verified features of the revision. Saving the drawing itself is the behavior under test. Publishing stores the transformation.
+
+## Where the six earlier scenes belong
+
+The former scene IDs describe work inside the three goals. They no longer define the engineer’s navigation.
+
+| Former scene | Where the engineer encounters that work |
+|---|---|
+| `resolve` | **Transform** discovers actions, infers candidate responsibilities and resolves them by rule. |
+| `assembly` | **Transform** reveals the connected features. **Verify** lights the recorded path on that same drawing. |
+| `ambiguous` | **Transform** asks once for a business decision only when fixtures cannot distinguish the alternatives. |
+| `counterexample` | **Verify** shows the failed expectation, the agent’s repair and the rerun. |
+| `stale` | **Verify** rechecks the affected behavior. **Publish** keeps the revised binding to unchanged content. |
+| `rules` | **Verify** tests the resolver on its own fixtures, including reversed declaration order. |
+
+**Publish** supplies the missing final outcome. The engineer can leave Project code and later recover the verified features and their circuits from cloud storage.
+
+## Run it
+
+This is a [design simulation](../../AGENTS.md). The prototype uses recorded and simulated data. It calls no live model, admits no estate run and writes nothing to cloud storage. The three scenes above define acceptance. The [use cases](data/uses.json) and [scene files](data/scenes) determine what the local player can demonstrate.
+
+From the repository root, start the design server with the following command. It prints the local review address and the available scene links.
+
+```sh
+node designs/sidefx-deterministic-scenario-resolution/scripts/serve.mjs
+```
+
+The [design check](scripts/check.mjs) replays the scenes against their contracts. The [walk tool](scripts/look.mjs) records screenshots in a chosen output directory.
+
+```sh
+node designs/sidefx-deterministic-scenario-resolution/scripts/check.mjs
+node designs/sidefx-deterministic-scenario-resolution/scripts/look.mjs <out-dir>
+```
+
+## How deterministic scenario resolution supports the engineer
+
+The [research](research.md), [resolution proposal](SideFX-Deterministic-Scenario-Resolution.md), [offline qualification](qualification/README.md) and [assembly review](assembly-review/review.md) explain the mechanics. The original reader produced 31 circuits and 778 steps for the drawing project. Those numbers measure the code underneath the features. The [experience contract](data/experience-contract.json) determines what opens in front of the engineer.
+
+- **Discovery runs inside Transform.** The agent observes actions on their cases during conversion and again as revisions land. The scenarios document includes operations initiated outside the page controls, such as the IDE’s save and the project’s file reads and writes.
+- **The resolver evaluates evidence.** The kernel runs the [versioned SEJ rule](data/sej/resolve-scenario-obligation.json) against the facts and six facets of each obligation in scope — identity, intent, contracts, policies, evidence and bindings. The [dispositions](data/dispositions.json) explain decisions and guide the agent’s next action. A model can propose explanations or improve wording. With the facts and declarations fixed, wording cannot change the decision.
+- **Assembly and Rules are inspection views.** After transformation, Assembly shows the canonical chips and typed calls. Pressing a chip reveals the capability, scenario network, one case, the event’s operations, the source circuits and the provider under its kernel (OA2 through OA8). Rules lets the engineer inspect the resolver’s own [fixtures](data/fixtures.json). Neither view requires a separate task.
 
 ## What it holds to
 
-1. **An action resolves by rule.** Every answer is a run of the resolver's SEJ, through `fixtureRunOf` and the node kernel ([js/resolve.js](js/resolve.js) `run`), on facts the reading rules found ([data/project.json](data/project.json) `reading`). The answer doesn't depend on names, the order of declarations or presentation. The check holds the resolver to the research's own result: on the first revision, it proposes the five controls the qualification matched, and the scenario claims the qualification's 213 of 778 steps.
-2. **Every answer is explicit, and accepted identities are kept.** One complete match is proposed and stays a proposal until the person accepts it. Two complete matches are ambiguous, and the person settles them once ([data/acts.json](data/acts.json)). An accepted identity is retained until evidence contradicts it, and a contradiction is a conflict, never a silent replacement.
-3. **Evidence belongs to a digest.** A revision is named by the digest of its SEJ ([data/edits](data/edits) apply to the taken revision through circuit maintenance's `applySejEdits`). What each case observed is kept by that digest, so a revision with the same SEJ reuses it, and any other revision is stale until it's observed.
-4. **A binding is checked by its content.** Each operation is bound to ranges of the project's circuits, and a range whose content moved is followed to its new place. The scenarios document carries two digests: its meaning, which leaves out labels and locations, and its binding, which is every range's content.
-5. **Every step is accounted for, and discovery is counted apart.** Every step is claimed by an operation or given its reason by the reading's assignment rules. Discovery (triggers observed of triggers found) and resolution (actions settled of actions observed) are separate tiles, so an action nobody found can't inflate resolution.
-6. **A verification stands on the chip.** An open action is tied on its candidate's chip: identity, policy, input, and then each case. A tie pressed opens expected beside observed over its two ends, with the verdict.
-7. **One chip, at every level.** The assembly, the chip opened, its cases, its Event, the circuits behind an operation and a step's provider are drilled into by pressing the chip's own parts, never chosen from a list ([data/surface.json](data/surface.json) `levels`). Every member and every resolved scenario is the same kind of chip, held to the same document contract.
-8. **Runs are recorded and held, then overlaid.** The assembly review's runs ([assembly-review/observations.json](assembly-review/observations.json), pinned in [data/assembly.json](data/assembly.json) by its bytes) are held visit by visit: each visit came through a call its parent declares and answered a variant its chip declares, with one root ([js/resolve.js](js/resolve.js) `trace`). They light the topology and never change it.
-9. **The code names nothing the data holds.** Obligations, scenarios, dispositions, acts, fixtures, revisions, actions, cases, changes and the reading's kinds are all data, and each glyph is a role in [data/glyphs.json](data/glyphs.json). The check fails on a literal of any of them in the code.
-10. **Every beat serves the experience contract.** Each beat names the feature's scenario it demonstrates and the obligations it touches (`serves`, required by [contracts/scene.draft.schema.json](contracts/scene.draft.schema.json)). The check holds it both ways: every beat serves a scenario of the feature, and every scenario and every obligation is demonstrated by a beat. The feature's story is for the service's consumer, and whatever realizes the service is what a need is met by. The player draws the reference beside the caption, the scenario in Gherkin (Given its input, When its event, Then its outcome), shown on hover or focus and never read out, and the review page shows each use case with the scenarios its scene demonstrates in the same Gherkin.
-11. **Inference proposes, the rule decides, and the governing process admits.** An inferred candidate is tried by the resolver for the tie-out of the action it was inferred for ([js/view.js](js/view.js) `resAt`), while the action keeps its own disposition and no other action reads the candidate. It becomes a declaration only by the act `admit-candidate` ([data/acts.json](data/acts.json)), by the catalogue's authoring.
-12. **The circuit, the shell, the dock and the player are the designs' own.** This design uses circuit maintenance's shell, lenses, tiles, chips, `ag-dock`, splitter, camera, layout, drawing, lights, SEJ strip and its estate grammar for the assembly, plus the scene player the designs share. [styles/sidefx-deterministic-scenario-resolution.css](styles/sidefx-deterministic-scenario-resolution.css) lays out only what those lack, and every fixed box it draws is declared in [data/fit.json](data/fit.json).
+1. **Resolve by rule.** The [reader](data/project.json) supplies the facts. The [resolver](js/resolve.js) runs its SEJ through `fixtureRunOf` and the Node kernel. The decision is independent of names, presentation and declaration order. In the [qualification](qualification/results/summary.json), five controls matched the add-item obligation, which accounted for 213 of 778 steps. That measures one obligation in isolation. The whole transformation must cover the remaining steps too.
+2. **Account for the entire revision.** Count observed triggers against discovered triggers, settled behaviors against observed behaviors, and steps bound to responsibilities against all steps. Include gestures, entry points and startup alongside controls. A reason why a step remains unassigned helps the agent repair the gap. That step still counts as unassigned.
+3. **Resolve exceptions once.** For [Move right](data/inference.json), a drawing with room to the right distinguishes a nudge from alignment to the edge. The rule tests the candidates for that action alone. If the evidence still supports both, the engineer [chooses once](data/acts.json). Keep the accepted identity while the evidence holds. Surface a contradiction with its counterexample.
+4. **Trace every binding by content.** Each operation names the source ranges it uses and the calls or changes it depends on. The scenarios document tracks meaning separately from binding. Wording and location do not determine meaning. A moved range can be found by its content. A changed range requires fresh evidence for the affected claims.
+5. **Keep evidence with its revision.** The digest of the SEJ names the revision. The shared `applySejEdits` applies [edits](data/edits) to the original. Observations can be reused when the same content recurs. Never relabel an earlier run as evidence of a later run.
+6. **Inspect evidence on the circuit.** Select a component to see its feature specification, SEJ, expected result, observed result and verdict. Each level opens from the same chip, with the path back visible ([surface levels](data/surface.json)). Each provider sits under the kernel that runs it.
+7. **Replay the actual calls.** The [assembly](data/assembly.json) pins the [recorded runs](assembly-review/observations.json) by digest. Each visit must follow a call its parent declares and return an outcome its chip declares, with one root per run. The [trace](js/resolve.js) lights those calls on the existing topology. Screen order and operation order alone create no dependencies.
+8. **Keep the design driven by contracts.** Obligations, fixtures, revisions, actions, cases and [glyphs](data/glyphs.json) are data. The design uses circuit maintenance’s shell, chips, dock, SEJ strip and shared scene player. The [stylesheet](styles/sidefx-deterministic-scenario-resolution.css) supplies the remaining layout with fixed boxes declared in [data/fit.json](data/fit.json).
+9. **Trace the experience in both directions.** Each [beat](contracts/scene.draft.schema.json) names its scenario and obligations. Every scenario and obligation must appear in a beat. The player shows the Gherkin reference on hover or focus, and the review page groups the scenarios under the goal they demonstrate. Every success indication requires evidence for that specific outcome. The review, player, [use cases](data/uses.json), [backend needs](data/needs.json) and [integration coverage](../../docs/integration/README.md) must agree on the same three scenes.
 
 ## What is real, and what is the design's
 
@@ -76,17 +155,15 @@ Every use case in [data/uses.json](data/uses.json) is a scene, and each scene en
 
 ## What the backend must add
 
-[data/needs.json](data/needs.json) lists each need, with the beats that rely on it and what meets it (`by`). Most of the foundation is already in sfx-platform at 6f74cd01: the reader, the feature spec, the project scenarios document, the scenario reader and the verifier all stay. What changes:
+[Backend needs](data/needs.json) connects each dependency to the beats it serves. The [integration plan](../../docs/scenario-resolution-integration.md) records the platform work. The acceptance criteria for that work come from the three scenes above. Earlier coverage of the six resolver demonstrations cannot establish that a repository was transformed, verified and published.
 
-- **Proposal.** `propose-project-scenarios` runs within conversion and resolves by rule instead of asking a model to group, and its question's cap of four scenarios, each tied to an event port, goes with it. For an action no declaration explains, it infers candidate responsibilities and tries them by rule, never admitting one.
-- **Project code.** It opens on the assembly, drawn with the estate grammar the console already uses, and draws every scenario as the canonical chip instead of an HTML card of its own. Execution relationships are the declared calls, never a sequence made from operation order. Recorded runs are joined to the chips by their invocations and overlaid.
-- **Resolver.** It becomes a capability of the catalogue, `resolve-scenario-obligation`.
-- **Authoring.** Declaring an obligation (an admitted candidate among them), binding it to a project and keeping an accepted identity are catalogue authoring, which the estate stores: `declare-feature-obligation`, `bind-feature-obligation` and `retain-scenario-identity`.
-- **Reader.** `read-code-into-circuit` answers each action's facts.
-- **Page kernel.** The page kernel (`node-page`) records each case's setup, probes and event apart, by digest.
-- **Scenario reader and document.** The scenario reader checks bindings by content, and the scenarios document carries its two digests.
+| Scene | What must happen behind Project code |
+|---|---|
+| Transform | `read-code-into-circuit` supplies the facts. `propose-project-scenarios` runs during conversion and proposes responsibilities and distinguishing fixtures without a fixed scenario limit. The catalogue’s `resolve-scenario-obligation` decides by rule. The scenario reader checks bindings by content. |
+| Verify | `verify-scenario` runs each scenario’s fixtures through its kernel. The page kernel (`node-page`) records setup, the event and probes separately by revision digest. Project code joins each invocation and result to its circuit so the engineer can trace the evidence. |
+| Publish | The catalogue authors the approved declarations and bindings through `declare-feature-obligation`, `bind-feature-obligation` and `retain-scenario-identity`. The storage operation must persist the features and their circuits in cloud storage and make both retrievable by identity and digest. |
 
-What sfx-platform keeps is held to this design's contracts at the end of every scene: the scenarios document as the resolution writes it ([contracts/document.draft.schema.json](contracts/document.draft.schema.json)) and the record of every action's answer kept beside it ([contracts/resolution.draft.schema.json](contracts/resolution.draft.schema.json)). The integration plan is [docs/scenario-resolution-integration.md](../../docs/scenario-resolution-integration.md).
+The [scenarios document](contracts/document.draft.schema.json) and [resolution record](contracts/resolution.draft.schema.json) describe what the agent derived and how it reached each decision. Proving publication also requires retrieving the stored artifacts for the verified revision.
 
 ## Cost
 

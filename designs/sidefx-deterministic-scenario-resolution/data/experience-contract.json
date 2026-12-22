@@ -1,16 +1,16 @@
 {
  "$schema": "../../circuit-maintenance/contracts/experience-contract.draft.schema.json",
- "about": "The first upstream contract of deterministic scenario resolution: what an engineer responsible for a modernization must be able to accomplish in Project code, the service that fulfils it and the canonical feature that speaks for it. Every scene is a view of this service, and each beat names the scenario it demonstrates (serves) and the subject obligations it touches, so every caption speaks this feature and every claim traces down to the drawing project's own features, circuits and evidence. The owner's statement and its rule are docs/scenario-driven-architecture.md.",
+ "about": "The engineer's experience contract, stated by the owner on 2026-12-22 and the first upstream contract of this design: an engineer's AI agent transforms an entire repository into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow formally verifiable by computational fixtures, with very little friction. The agent does the transformation; the engineer sees its result, approves by pattern and is asked only what no evidence can decide. Every scene is a view of this service, and each beat names the scenario it demonstrates (serves). The rule is docs/scenario-driven-architecture.md.",
  "service": {
-  "id": "scenario-resolution",
-  "title": "Review a converted project in Project code",
-  "consumer": "An engineer responsible for a modernization",
-  "goal": "See which user promises the converted project can still fulfill, what changed, what is supported and what still needs a decision before replacement.",
+  "id": "repository-transformation",
+  "title": "Transform a repository into canonical features",
+  "consumer": "An engineer",
+  "goal": "My AI agent transforms an entire repository of code into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures, with very little friction: no unresolved steps and no meaningless circuits.",
   "surface": "Project code, the coding agent's IDE for a project: its Assembly and Rules views",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "Project code opens on the circuit assembly after conversion and draws every answer, tie, run and decision on the canonical chip.",
+    "says": "Project code opens on the transformed repository: its canonical features as chips, each scenario a monotonic circuit traced to the consumers of its outcome, each fixture's result on it, every step accounted for, and nothing unresolved or meaningless drawn.",
     "by": [
      "ide-js",
      "console-layout-js",
@@ -20,7 +20,7 @@
    },
    {
     "side": "backend",
-    "says": "Conversion reads the project, discovers its obligations by rule, tries what a model infers on the cases that tell candidates apart and keeps what the governing process admits.",
+    "says": "The agent converts the repository, decomposes every behavior into the responsibilities it serves, infers what no declaration explains with the fixtures that tell the explanations apart, decides by rule, proves every scenario through the kernel, and the catalogue declares what the engineer approves by pattern.",
     "by": [
      "read-code-into-circuit",
      "propose-project-scenarios",
@@ -36,38 +36,37 @@
   "boundaries": "One logical service. Its micro frontend and backend realize two sides of this contract; where they deploy is not settled by it, and a boundary between them needs a reason of its own."
  },
  "feature": {
-  "id": "review-converted-project.v1",
-  "title": "Review the behavior of a converted project",
-  "status": "proposed-for-review",
+  "id": "transform-repository.v1",
+  "title": "Transform a repository into canonical features",
   "story": {
-   "as": "an engineer responsible for a modernization",
-   "want": "to see which user promises the converted project can still fulfill",
-   "soThat": "I can identify what changed, what is supported and what still needs a decision before replacement."
+   "as": "an engineer",
+   "want": "my AI agent to successfully transform an entire repository of code to canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures",
+   "soThat": "the whole repository is understood and proven with very little friction, and I never see unresolved steps or meaningless circuits."
   },
-  "purpose": "Discovery runs within conversion, and the review opens on the declared assembly. Trace each result to the obligation it serves, inspect conflicting evidence and retain the limits of the review. The review itself grants no authority to replace code.",
+  "purpose": "The agent does the transformation. It converts the repository, decomposes every behavior into the responsibilities it serves, infers and proves each one with computational fixtures, and accounts for every step. The engineer sees canonical features and their scenario circuits flowing from upstream to their downstream consumers, approves by pattern, and is asked only what no fixture can decide. A scenario circuit is monotonic: it runs forward from its input through its providers to exactly one outcome, and a branch in the code is two scenarios, never a branch inside one.",
   "input": {
-   "contract": "project-review-request.v1",
+   "contract": "repository-transformation-request.v1",
    "fields": [
     {
-     "name": "project",
+     "name": "repository",
      "type": "string",
-     "says": "The project under review.",
+     "says": "The repository to transform.",
      "schema": {
       "type": "string"
      }
     },
     {
-     "name": "revisionDigest",
+     "name": "revision",
      "type": "string",
-     "says": "The exact converted revision.",
+     "says": "The exact revision, by its digest.",
      "schema": {
       "type": "string"
      }
     },
     {
-     "name": "baselineRef",
+     "name": "authorization",
      "type": "string",
-     "says": "The accepted experience and contract revisions, or an explicit gap.",
+     "says": "The patterns the engineer has approved, or autopilot.",
      "schema": {
       "type": "string"
      }
@@ -75,172 +74,198 @@
    ]
   },
   "event": {
-   "id": "project-review-requested",
-   "responsibility": "Account for each in-scope experience obligation against this revision and identify the evidence or unresolved question behind each disposition."
+   "id": "repository-transformation-requested",
+   "responsibility": "Transform every behavior of the repository into scenarios of canonical features, each a monotonic circuit with its consumers traced and its outcome proven by computational fixtures through the kernel."
   },
-  "outcomeContract": "project-review-result.v1",
+  "outcomeContract": "repository-transformation-result.v1",
   "outcomes": [
    {
-    "id": "ACCOUNTED_FOR",
+    "id": "TRANSFORMED",
     "classification": "success",
-    "says": "All in-scope obligations have an attributable disposition and current evidence at the required strength. This does not authorize replacement."
+    "says": "Every behavior of the revision is a proven scenario of a canonical feature, every step is accounted for by the responsibility it serves, and every fixture reaches the outcome it declares."
    },
    {
-    "id": "OPEN",
+    "id": "EXCEPTION",
     "classification": null,
-    "says": "At least one obligation, binding or evidence requirement remains unsettled."
+    "says": "Only what no fixture can decide comes back: a business choice, once, with the evidence on both sides."
    },
    {
-    "id": "CONFLICT",
+    "id": "CONTRADICTED",
     "classification": "failure",
-    "says": "A witnessed behavior contradicts an accepted obligation."
+    "says": "A new revision contradicts an accepted scenario: shown with its counterexample and the agent's repair."
    }
   ],
   "providers": [
    {
     "id": "read-code-into-circuit",
-    "step": "observe",
-    "says": "Read the pinned source and its action inventory.",
+    "step": "read",
+    "says": "Read the repository into SEJ: every circuit, step and public behavior.",
     "kind": "capability"
    },
    {
     "id": "propose-project-scenarios",
-    "step": "discover",
-    "says": "Prepare candidate explanations for the observed actions.",
+    "step": "decompose",
+    "says": "Decompose behavior into the responsibilities it serves, and infer competing explanations with the fixtures that tell them apart.",
     "kind": "capability"
    },
    {
     "id": "resolve-scenario-obligation",
-    "step": "assess",
-    "says": "Assess each candidate against a versioned obligation.",
+    "step": "decide",
+    "says": "Decide by rule which explanation the evidence supports.",
     "kind": "capability"
    },
    {
     "id": "verify-scenario",
-    "step": "check",
-    "says": "Check the evidence supporting a scenario outcome.",
+    "step": "prove",
+    "says": "Run each scenario's fixtures through the kernel to the outcome it declares.",
     "kind": "platform"
+   },
+   {
+    "id": "declare-feature-obligation",
+    "step": "admit",
+    "says": "Declare what the engineer approved, through the catalogue's authoring.",
+    "kind": "capability"
    }
   ],
   "scenarios": [
    {
-    "id": "discover",
-    "title": "Identify the obligations in a project",
+    "id": "transform",
+    "title": "Transform the whole repository",
     "given": [
-     "the project's converted revision and its observable actions"
+     "a repository at an exact revision",
+     "the engineer's authorization"
     ],
     "when": [
-     "discovery compares each action with the declared obligations, within the conversion"
+     "the engineer asks the agent to transform it"
     ],
     "then": [
-     "each public action has an explicit disposition or a named gap"
+     "every behavior of the repository is a scenario of a canonical feature",
+     "every step of its code is accounted for by the responsibility it serves"
     ]
    },
    {
-    "id": "assembly",
-    "title": "Follow the products that fulfill a goal",
+    "id": "decompose",
+    "title": "Decompose code into monotonic scenarios",
     "given": [
-     "a revision with a complete or partial set of obligations and bindings"
+     "code that serves several responsibilities, or branches between outcomes"
     ],
     "when": [
-     "the engineer reviews the assembly for the selected experience"
+     "the agent decomposes it"
     ],
     "then": [
-     "each supported handoff is traceable at both ends",
-     "each missing relationship stays visible"
+     "each responsibility is a scenario with its own providers",
+     "each branch is a scenario of its own, running forward from its input to one outcome"
     ]
    },
    {
-    "id": "explain",
-    "title": "Inspect how a responsibility is fulfilled",
+    "id": "infer",
+    "title": "Explain what no declaration explains",
     "given": [
-     "a selected obligation or operation"
+     "a behavior no declared feature explains"
     ],
     "when": [
-     "the engineer opens it and follows its declared bindings"
+     "the agent infers the competing responsibilities and the fixtures that tell them apart"
     ],
     "then": [
-     "its consumer, implementation and supporting evidence are identifiable in their parent context"
+     "the rule keeps the explanation the fixtures support",
+     "it is proposed as a canonical feature, never left unresolved"
     ]
    },
    {
-    "id": "outcome",
-    "title": "Check the promised outcome",
+    "id": "flow",
+    "title": "Follow the flow from upstream to its consumers",
     "given": [
-     "a recorded case and an expected outcome defined independently of it"
+     "a transformed repository"
     ],
     "when": [
-     "the engineer compares the observed result with the governing postcondition"
+     "the engineer opens it"
     ],
     "then": [
-     "the review shows what held, what failed and what remains unobserved"
+     "it opens on its canonical features, each scenario traced from what starts it to the consumers of its outcome",
+     "no unresolved step and no unnamed circuit is drawn"
     ]
    },
    {
-    "id": "resolve-choice",
-    "title": "Distinguish competing obligations",
+    "id": "verify",
+    "title": "Prove every scenario with computational fixtures",
     "given": [
-     "an action that more than one obligation could explain"
+     "a scenario circuit and its fixtures"
     ],
     "when": [
-     "the candidates are tried on the cases that tell them apart, within the authorized scope"
+     "the fixtures run through the kernel"
     ],
     "then": [
-     "a unique match has its basis",
-     "a remaining business choice is explicit"
+     "each fixture reaches the outcome it declares",
+     "a fixture that does not is a failure the agent repairs, never a pass"
     ]
    },
    {
-    "id": "retain",
-    "title": "Preserve an accepted decision",
+    "id": "approve",
+    "title": "Approve by pattern",
     "given": [
-     "an authorized decision that identifies the obligation an action serves"
+     "features the agent has proven"
     ],
     "when": [
-     "the decision is bound to the selected project and revision"
+     "the engineer approves their pattern once"
     ],
     "then": [
-     "a later review recovers the decision and its scope"
+     "the catalogue declares them and the estate stores them",
+     "only an exception comes back to the engineer"
+    ]
+   },
+   {
+    "id": "exception",
+    "title": "Decide only what evidence cannot",
+    "given": [
+     "a behavior two declared features fit on every fixture"
+    ],
+    "when": [
+     "no fixture can tell them apart"
+    ],
+    "then": [
+     "the agent brings the business choice to the engineer once, with the evidence on both sides",
+     "the choice is kept for every later revision"
     ]
    },
    {
     "id": "revision",
-    "title": "Determine the effect of a revision",
+    "title": "Keep the transformation true as the code changes",
     "given": [
-     "a reviewed behavior whose code or dependencies have changed"
+     "a transformed repository and a new revision"
     ],
     "when": [
-     "the impacted obligations are checked against the new revision"
+     "the revision lands"
     ],
     "then": [
-     "the review separates changed meaning, moved bindings, stale evidence and confirmed conflict"
+     "the agent proves again only the scenarios the change touches",
+     "a moved binding is followed by its content",
+     "a contradiction is shown with its counterexample and the agent's repair"
     ]
    },
    {
     "id": "rules",
-    "title": "Check the decision rule",
+    "title": "Prove the deciding rule",
     "given": [
-     "the versioned resolver and the dispositions its cases expect"
+     "the versioned rule and its fixtures"
     ],
     "when": [
-     "the resolver runs on those cases, in either order of declarations"
+     "they run through the kernel, in either order of declarations"
     ],
     "then": [
-     "each observed disposition is compared with its expectation",
-     "the limits of its coverage are visible"
+     "each fixture reaches the decision it declares"
     ]
    },
    {
-    "id": "work",
-    "title": "Account for review work",
+    "id": "saved",
+    "title": "Show what the transformation saved",
     "given": [
-     "the review's retained measurements"
+     "the transformation's recorded evidence"
     ],
     "when": [
-     "the engineer inspects the measured work and its basis"
+     "the engineer reads what it saved"
     ],
     "then": [
-     "the review distinguishes the checks it performed from reuse and estimates"
+     "each count comes from recorded evidence, set beside the same work done by hand"
     ]
    }
   ],

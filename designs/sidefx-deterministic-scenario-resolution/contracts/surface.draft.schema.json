@@ -28,7 +28,9 @@
   "rules",
   "evidence",
   "gain",
-  "review"
+  "review",
+  "verbs",
+  "publish"
  ],
  "properties": {
   "$schema": {
@@ -160,8 +162,9 @@
     "none",
     "steps",
     "stepsRead",
-    "rules",
-    "digest"
+    "digest",
+    "proof",
+    "published"
    ],
    "additionalProperties": {
     "type": "string",
@@ -198,8 +201,8 @@
        "discovery",
        "resolution",
        "steps",
-       "rules",
-       "semantic",
+       "proof",
+       "published",
        "binding"
       ]
      },
@@ -320,7 +323,9 @@
     "compared",
     "placed",
     "checked",
-    "traced"
+    "traced",
+    "proved",
+    "stored"
    ],
    "additionalProperties": {
     "type": "string",
@@ -342,16 +347,7 @@
     "title",
     "line",
     "board",
-    "read",
-    "readLine",
-    "readBoard",
-    "showRead",
-    "showAssembly",
-    "showAbout",
-    "accept",
-    "acceptAbout",
     "notResolved",
-    "unresolved",
     "noCandidates",
     "declared",
     "observedBy",
@@ -394,7 +390,8 @@
     "observedCall",
     "boundary",
     "facets",
-    "stepsN"
+    "stepsN",
+    "drafted"
    ]
   },
   "levels": {
@@ -490,6 +487,139 @@
       "minLength": 1,
       "maxLength": 400
      }
+    }
+   }
+  },
+  "verbs": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "transform",
+    "verify",
+    "publish",
+    "empty",
+    "emptyLine",
+    "suggest"
+   ],
+   "description": "The engineer’s three verbs, each pressed once while the agent does the work behind it: transform the code into canonical features and scenario circuits, verify them with computational fixtures, publish them to cloud storage. The experience contract (data/experience-contract.json) is what they fulfil.",
+   "properties": {
+    "transform": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about",
+      "asks"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "verify": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "publish": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "empty": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "emptyLine": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "suggest": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    }
+   }
+  },
+  "publish": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "store",
+    "at",
+    "same"
+   ],
+   "description": "Where publishing persists what it publishes, and the words for a revision whose meaning is unchanged.",
+   "properties": {
+    "store": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "at": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "same": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
     }
    }
   }

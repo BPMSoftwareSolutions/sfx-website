@@ -1,14 +1,43 @@
 {
  "$schema": "../contracts/inference.draft.schema.json",
- "about": "The design's simulation of what the agent infers within conversion, where no declaration in scope explains an action. Each candidate is a responsibility the action's observed effects could be fulfilling, drafted as an obligation in six facets; the case named tells them apart. The resolver tries each by rule, and the person admits the survivor through the catalogue's authoring. Nothing here is a decision.",
+ "about": "The design’s simulation of what the agent infers within conversion. For an action no declaration in scope explains, each candidate is a responsibility its observed effects could be fulfilling, drafted as an obligation in six facets, and the case named tells them apart; the resolver tries each by rule and the agent drafts the one it keeps. For a behavior no action starts (a gesture, an entry the page offers, the page starting), the agent drafts the feature it serves, bound to the circuits it reaches, so every step is accounted for. Nothing here is a decision: the rule decides, and publishing declares.",
  "simulated": true,
  "by": "propose-project-scenarios",
  "inferences": [
   {
    "action": "Move right",
    "from": "Its observed effects (the selected item's position changes and nothing else, or nothing changes at the layer's edge) and its source, a nudge callback that measures the room before the edge.",
-   "candidates": ["drawing.move-selected-item", "drawing.align-selected-right"],
+   "candidates": [
+    "drawing.move-selected-item",
+    "drawing.align-selected-right"
+   ],
    "tells": "selected"
+  }
+ ],
+ "accounts": [
+  {
+   "trigger": {
+    "kind": "gesture",
+    "action": "Drag an item"
+   },
+   "obligation": "drawing.drag-item",
+   "from": "The gesture’s listeners (pointer down, up, cancel and capture lost) and the five circuits they reach: pick up, light the group, accepts, follow and drop."
+  },
+  {
+   "trigger": {
+    "kind": "entry",
+    "action": "openDrawing"
+   },
+   "obligation": "drawing.open-drawing",
+   "from": "The page’s export openDrawing, which the IDE calls with saved rows: it clears the board and adds each row in order."
+  },
+  {
+   "trigger": {
+    "kind": "start",
+    "action": "initialize"
+   },
+   "obligation": "editor.start-editor",
+   "from": "The modules’ starts: the library’s, and the page’s, which builds the board and makes and binds each control."
   }
  ]
 }

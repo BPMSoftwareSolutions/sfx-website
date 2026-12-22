@@ -32,5 +32,8 @@
  "member": "plug",
  "visit": "pointer",
  "mechanic": "cube",
- "up": "chev-right"
+ "up": "chev-right",
+ "transform": "wand",
+ "verify": "shield",
+ "publish": "cloud"
 }
