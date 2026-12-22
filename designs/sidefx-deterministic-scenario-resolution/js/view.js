@@ -138,7 +138,7 @@ export function begin(D, s, k) {
 }
 
 /** The presses that do the work. */
-const WORK = new Set(['transform', 'verify', 'publish', 'execute', 'choose', 'fixtures', 'run']);
+const WORK = new Set(['transform', 'verify', 'publish', 'execute', 'choose', 'fixtures', 'run', 'trial', 'condition', 'restore']);
 /** Nothing open beneath the assembly. */
 const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: null };
 
@@ -910,7 +910,7 @@ export function startIntegrated(D, s, animate) {
   const queue = D.assembly.runs.suite.cases.map((/** @type {any} */ c) => ({
     id: c.id, values: s.trial?.id === c.id ? s.trial.values : inputsOf(D, c.id)
   }));
-  let x = nextTrial(D, s, queue, []);
+  let x = nextTrial(D, { ...s, presses: s.presses + 1 }, queue, []);
   if (!animate) while (x.playback) x = advanceIntegrated(D, x);
   return x;
 }
@@ -1283,8 +1283,11 @@ export function gainOf(D, s) {
   const doc = docOf(D, s), d0 = s.resolved.includes(base.rev) && base.resolved.includes(base.rev) ? R.document(base) : null;
   const placed = Math.max(0, (doc?.coverage.claimed ?? 0) - (d0?.coverage.claimed ?? 0)) || (doc && !d0 ? doc.coverage.claimed : 0);
   const checked = doc ? [...R.declarations(s), ...R.members(s)].reduce((n, /** @type {any} */ d) => n + d.bindings.reduce((k, /** @type {any} */ b) => k + b.operations.reduce((j, /** @type {any} */ op) => j + (op.bound?.length ?? 0), 0), 0), 0) : 0;
+  // Count the completed suite once. Inspecting a case or typing partial
+  // inputs must never increase the number of visits credited to the set.
+  traced += s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ c) => n + c.trace.visits.length, 0) ?? 0;
   const before = compared + placed + checked + traced + proved + stored, here = s.presses - base.presses;
-  return { compared, placed, checked, traced, proved, stored, before, here, saved: before, records: { runs: fresh.length, compared, placed, checked, traced, proved, stored, presses: here } };
+  return { compared, placed, checked, traced, proved, stored, before, here, saved: before, records: { runs: fresh.length + (s.batch?.length ?? 0), compared, placed, checked, traced, proved, stored, presses: here } };
 }
 /** @param {any} D @param {any} s */
 function gainTile(D, s) {

@@ -1113,22 +1113,6 @@
       ]
      },
      {
-      "id": "review-execution",
-      "title": "Review the execution",
-      "given": [
-       "the run recorded each call"
-      ],
-      "when": [
-       "the engineer opens the comparison"
-      ],
-      "then": [
-       "the run overlay shows how many visits the engineer avoided tracing"
-      ],
-      "providers": [
-       "invocation-join"
-      ]
-     },
-     {
       "id": "run-fixture",
       "title": "Execute a computational fixture",
       "given": [
@@ -1228,6 +1212,22 @@
       ],
       "providers": [
        "ide-js",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "review-execution",
+      "title": "Review the execution",
+      "given": [
+       "the run recorded each call"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the run overlay shows how many visits the engineer avoided tracing"
+      ],
+      "providers": [
        "invocation-join"
       ]
      }

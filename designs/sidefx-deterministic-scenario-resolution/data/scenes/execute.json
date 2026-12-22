@@ -477,44 +477,6 @@
        "output.run": "@runCase"
       }
      }
-    },
-    {
-     "id": "review-execution",
-     "serves": {
-      "scenario": "review-execution",
-      "subjects": []
-     },
-     "do": [
-      {
-       "click": "gain"
-      }
-     ],
-     "shows": {
-      "source": "b6ad12de8c183bcbc55e937a87f96c2559f6a1d777184d7204080fd7fd35815b",
-      "given": {
-       "glyph": "history",
-       "label": "Recorded calls",
-       "value": "{visits} visits in this run · {gain.traced} across both runs"
-      },
-      "when": {
-       "glyph": "comparison",
-       "label": "Manual work → engineer actions",
-       "value": "{gain.before} checks and decisions → {gain.here} actions",
-       "meter": [
-        "gain.here",
-        "gain.before"
-       ]
-      },
-      "then": {
-       "glyph": "pointer",
-       "label": "Visits traced automatically",
-       "value": "{gain.traced} visits"
-      },
-      "require": {
-       "state.focus": "gain",
-       "gain.traced": 7
-      }
-     }
     }
    ]
   },
@@ -787,6 +749,45 @@
        "output.frame.facts.dragging": true,
        "called": "capture",
        "visits": 2
+      }
+     }
+    },
+    {
+     "id": "review-execution",
+     "serves": {
+      "scenario": "review-execution",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ],
+     "shows": {
+      "source": "b6ad12de8c183bcbc55e937a87f96c2559f6a1d777184d7204080fd7fd35815b",
+      "given": {
+       "glyph": "history",
+       "label": "Recorded calls",
+       "value": "{suiteVisits} integrated visits · {gain.traced} including the recordings"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Manual work → engineer actions",
+       "value": "{gain.before} checks and decisions → {gain.here} actions",
+       "meter": [
+        "gain.here",
+        "gain.before"
+       ]
+      },
+      "then": {
+       "glyph": "pointer",
+       "label": "Visits traced automatically",
+       "value": "{gain.traced} visits"
+      },
+      "require": {
+       "state.focus": "gain",
+       "gain.traced": 19,
+       "suiteVisits": 12
       }
      }
     }

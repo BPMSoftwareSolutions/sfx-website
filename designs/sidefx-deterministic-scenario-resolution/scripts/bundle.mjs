@@ -106,6 +106,25 @@ export function bundle() {
       throw Error(`The restored application does not match the verified file for ${t.test}`);
   }
   if (output.records.length !== traces.length) throw Error('Unmatched invocation output');
+  const suite = asm.runs.suite;
+  const cases = new Set(suite.cases.map((/** @type {any} */ c) => c.id));
+  const entry = obligations.obligations.find((/** @type {any} */ d) => d.intent.scenario === output.records[0].circuit);
+  if (!entry || cases.size !== suite.cases.length || cases.size !== entry.evidence.cases.length ||
+      !entry.evidence.cases.every((/** @type {any} */ c) => cases.has(c.case)))
+    throw Error('The integrated set must cover every fixture of its entry circuit exactly once');
+  for (const c of suite.cases) {
+    const r = output.records.find((/** @type {any} */ item) => item.run === c.id);
+    const visits = traces.find((/** @type {any} */ t) => t.test === c.id)?.visits;
+    if (!r || !visits || r.circuit !== entry.intent.scenario || !new RegExp(suite.request.pattern).test(r.input[suite.request.field]))
+      throw Error(`Missing fixture input for ${c.id}`);
+    if (r.file && (!cases.has(c.onMatch) || !cases.has(c.onDifference) || !r.payload ||
+        !visits.some((/** @type {any} */ v) => v.via === suite.write && v.digest === digest(r.payload)) ||
+        !visits.some((/** @type {any} */ v) => v.via === suite.read && v.id === r.file.visit) ||
+        (r.payload === r.file.text ? c.onMatch : c.onDifference) !== c.id))
+      throw Error(`Missing or inconsistent external response for ${c.id}`);
+    if (!r.file && (c.onMatch || r.payload || visits.some((/** @type {any} */ v) => [suite.read, suite.write].includes(v.via))))
+      throw Error(`Unexpected external effect for ${c.id}`);
+  }
   for (const t of traces) if (!obligations.cases.some((/** @type {any} */ c) => c.id === t.test)) throw new Error(`${asm.runs.file} runs ${t.test}, which no case declares`);
   for (const m of asm.members) if (!obligations.obligations.some((/** @type {any} */ o) => o.id === m)) throw new Error(`data/assembly.json names ${m}, which no obligation declares`);
   /** @type {Record<string, any>} */ const taken = {}, edits = {};

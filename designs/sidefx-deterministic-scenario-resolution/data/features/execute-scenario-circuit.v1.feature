@@ -77,12 +77,6 @@ Feature: Execute a published circuit on project input or computational fixtures 
     When the scenario runner executes the circuit
     Then the run overlay shows the refusal and which downstream effects were prevented
 
-  @scenario:review-execution @providers:invocation-join
-  Scenario: Review the execution
-    Given the run recorded each call
-    When the engineer opens the comparison
-    Then the run overlay shows how many visits the engineer avoided tracing
-
   @scenario:run-fixture @providers:ide-js,run-scenario-circuit
   Scenario: Execute a computational fixture
     Given a published circuit has computational fixtures
@@ -118,3 +112,9 @@ Feature: Execute a published circuit on project input or computational fixtures 
     Given all fixtures have finished running
     When the engineer selects a case in the circuit view
     Then the run overlay compares expected and actual outcomes beside that case’s output
+
+  @scenario:review-execution @providers:invocation-join
+  Scenario: Review the execution
+    Given the run recorded each call
+    When the engineer opens the comparison
+    Then the run overlay shows how many visits the engineer avoided tracing
