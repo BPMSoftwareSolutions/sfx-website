@@ -72,6 +72,442 @@
       "column": "Met by"
     }
   },
+  "binds": {
+    "design": "sidefx-foundry",
+    "never": "What you must not do",
+    "sections": {
+      "What the owner asked for": {
+        "scenarios": [
+          "*/*"
+        ]
+      },
+      "What you are building": {
+        "scenarios": [
+          "*/*"
+        ],
+        "consumers": [
+          "estate-foundry",
+          "repository-explorer",
+          "workspace-editor",
+          "circuit-view",
+          "modules-board",
+          "verification-board",
+          "foundry-agent"
+        ]
+      },
+      "Where sfx-platform stands, and what stays": {
+        "scenarios": [
+          "*/*"
+        ],
+        "consumers": [
+          "workspace-editor",
+          "circuit-view"
+        ]
+      },
+      "What you must not do": {
+        "scenarios": [
+          "*/*"
+        ]
+      },
+      "Decisions": {
+        "scenarios": [
+          "*/*"
+        ]
+      },
+      "1. A place of the one shell": {
+        "scenarios": [
+          "connect/estate-empty",
+          "connect/open-repository-record",
+          "open/open-snapshot",
+          "reconstruct/open-capability",
+          "reconstruct/ask-for-modules",
+          "replace/run-in-isolation",
+          "connect/browse-files"
+        ],
+        "consumers": [
+          "estate-foundry",
+          "repository-explorer",
+          "workspace-editor",
+          "circuit-view",
+          "modules-board",
+          "verification-board"
+        ],
+        "contracts": [
+          "surface",
+          "look"
+        ]
+      },
+      "2. GitHub is a source provider, through the vault": {
+        "scenarios": [
+          "connect/request-access",
+          "connect/grant-access",
+          "connect/list-repositories",
+          "connect/ask-agent",
+          "connect/read-repository",
+          "open/find-repository",
+          "open/open-snapshot"
+        ],
+        "consumers": [
+          "security-vault",
+          "list-source-repositories",
+          "read-source-repository",
+          "read-source-file",
+          "foundry-agent"
+        ],
+        "contracts": [
+          "org",
+          "repo",
+          "organization-connection.v1",
+          "vault-reference.v1",
+          "repository-listing.v1",
+          "repository-snapshot.v1",
+          "source-file.v1"
+        ]
+      },
+      "3. Every file is accounted for": {
+        "scenarios": [
+          "connect/read-repository",
+          "connect/browse-files",
+          "connect/inspect-area",
+          "connect/files-accounted"
+        ],
+        "consumers": [
+          "account-repository-files",
+          "find-ways-in"
+        ],
+        "contracts": [
+          "accounting",
+          "file-accounting.v1",
+          "ways-in.v1"
+        ]
+      },
+      "4. Java is written as SEJ by rule, every form credited": {
+        "scenarios": [
+          "reconstruct/open-capability",
+          "reconstruct/credit-rules",
+          "reconstruct/credit-plain",
+          "reconstruct/inspect-decided-value",
+          "reconstruct/inspect-request",
+          "reconstruct/inspect-table-update",
+          "reconstruct/inspect-outcome"
+        ],
+        "consumers": [
+          "parse-java-syntax",
+          "read-java-into-sej",
+          "read-collaborator-signatures",
+          "classify-personal-data"
+        ],
+        "contracts": [
+          "rules",
+          "syntax-tree.v1",
+          "sej-source.v1",
+          "collaborator-signatures.v1",
+          "classified-values.v1"
+        ]
+      },
+      "5. The model's share is kept by line": {
+        "scenarios": [
+          "reconstruct/credit-model"
+        ],
+        "consumers": [
+          "name-source-reading"
+        ],
+        "contracts": [
+          "model",
+          "model-reading.v1"
+        ]
+      },
+      "6. Modules are written by the writer, at a boundary with revisions": {
+        "scenarios": [
+          "reconstruct/ask-for-modules",
+          "reconstruct/write-modules",
+          "reconstruct/inspect-module",
+          "reconstruct/tie-merge-site",
+          "reconstruct/accept-merge",
+          "reconstruct/tie-split",
+          "reconstruct/decline-split"
+        ],
+        "consumers": [
+          "write-module-boundary",
+          "tie-module-proposals",
+          "modules-board"
+        ],
+        "contracts": [
+          "boundary",
+          "module-boundary.v1",
+          "proposal-ties.v1"
+        ]
+      },
+      "7. Every case runs on the original and on the circuit, and parity decides": {
+        "scenarios": [
+          "replace/cases-from-tests",
+          "replace/branch-case",
+          "replace/run-in-isolation",
+          "replace/tie-ends",
+          "replace/tie-rows",
+          "replace/trace-shared-cause",
+          "replace/explain-difference",
+          "replace/learn-rule",
+          "replace/every-case-holds",
+          "replace/inspect-handoff"
+        ],
+        "consumers": [
+          "derive-cases-from-tests",
+          "run-original-program",
+          "compare-original-and-circuit",
+          "learn-reading-rule",
+          "verification-board"
+        ],
+        "contracts": [
+          "cases",
+          "cases.v1",
+          "original-run.v1",
+          "parity.v1",
+          "reading-rule.v1"
+        ]
+      },
+      "8. Where each need lands": {
+        "scenarios": [
+          "*/*"
+        ],
+        "contracts": [
+          "needs"
+        ]
+      },
+      "9. The replacement keeps the method's head, and pins the composition": {
+        "scenarios": [
+          "replace/ready-to-replace",
+          "replace/authorize-replacement",
+          "replace/tests-on-both",
+          "replace/retired"
+        ],
+        "consumers": [
+          "commit-replacement"
+        ],
+        "contracts": [
+          "replacement-request.v1",
+          "replacement.v1",
+          "replacement-commit.v1"
+        ]
+      },
+      "10. The measures are worked out, never typed": {
+        "scenarios": [
+          "connect/inspect-source-coverage",
+          "connect/files-accounted",
+          "reconstruct/decline-split",
+          "replace/ready-to-replace",
+          "replace/retired"
+        ],
+        "consumers": [
+          "measure-modernization"
+        ],
+        "contracts": [
+          "measures.v1"
+        ]
+      },
+      "11. The scenes are replayed against the place": {
+        "scenarios": [
+          "*/*"
+        ],
+        "contracts": [
+          "scene",
+          "uses"
+        ]
+      },
+      "12. No frozen panels": {
+        "scenarios": [
+          "*/*"
+        ],
+        "contracts": [
+          "fit",
+          "look"
+        ]
+      },
+      "13. Every circuit stands its runtime kernels over its providers": {
+        "scenarios": [
+          "boundary/bind-step-to-kernel",
+          "boundary/cross-with-one-request",
+          "transform/inspect-provider-call",
+          "replace/run-in-isolation"
+        ],
+        "consumers": [
+          "invoke-bound-capability",
+          "java-provider-call",
+          "circuit-view"
+        ],
+        "contracts": [
+          "kernel-answer.v1",
+          "provider-profile.v1"
+        ]
+      },
+      "14. Only a coherent circuit is drawn": {
+        "scenarios": [
+          "transform/transform-function",
+          "reconstruct/ways-in-as-circuits",
+          "reconstruct/open-capability"
+        ],
+        "consumers": [
+          "circuit-view",
+          "find-ways-in"
+        ]
+      },
+      "15. The sidebar is the evidence of what is pressed": {
+        "scenarios": [
+          "connect/inspect-lane",
+          "connect/inspect-dependency",
+          "connect/browse-files",
+          "run/observe-launch",
+          "reconstruct/inspect-decided-value"
+        ],
+        "consumers": [
+          "estate-foundry",
+          "repository-explorer",
+          "circuit-view"
+        ]
+      },
+      "Step 1: the governing documents, in sfx-platform": {
+        "scenarios": [
+          "*/*"
+        ]
+      },
+      "Files, in sfx-platform": {
+        "scenarios": [
+          "*/*"
+        ],
+        "consumers": [
+          "estate-foundry",
+          "repository-explorer",
+          "workspace-editor",
+          "circuit-view",
+          "modules-board",
+          "verification-board"
+        ]
+      },
+      "16. The repository's explorer, on the right, as VS Code draws it, built from its contract": {
+        "scenarios": [
+          "connect/browse-files",
+          "open/read-source",
+          "open/save-change",
+          "open/reopen-change"
+        ],
+        "consumers": [
+          "repository-explorer"
+        ]
+      },
+      "17. Working in a repository, built from its contract": {
+        "scenarios": [
+          "open/find-repository",
+          "open/open-snapshot",
+          "open/read-source",
+          "open/start-working-copy",
+          "open/save-change",
+          "open/reopen-change",
+          "build/build-as-it-comes",
+          "build/read-build-failure",
+          "build/refuse-failed-build",
+          "build/tests-keep-build-failed",
+          "build/place-problem",
+          "build/explain-failure",
+          "build/attach-environment",
+          "build/rebuild-holds",
+          "build/artifact-ready",
+          "build/retest-unchanged",
+          "run/run-in-consumer",
+          "run/launch-original",
+          "run/observe-launch",
+          "run/change-argument",
+          "run/restart-page",
+          "resume/change-after-build",
+          "resume/runs-keep-revisions",
+          "resume/rebuild-new-digest",
+          "resume/rerun-new-artifact",
+          "resume/come-back",
+          "transform/transform-function",
+          "transform/read-sej",
+          "transform/inspect-step",
+          "transform/inspect-provider-call",
+          "transform/compare-with-original",
+          "boundary/bind-step-to-kernel",
+          "boundary/cross-with-one-request",
+          "boundary/no-target-no-call",
+          "defect/plant-wrong-answer",
+          "defect/trace-difference",
+          "defect/hold-on-real-answer",
+          "unverified/verify-on-kernel",
+          "unverified/drop-connection",
+          "unverified/keep-history",
+          "unverified/verify-again"
+        ],
+        "consumers": [
+          "workspace-editor",
+          "foundry-agent",
+          "make-working-copy",
+          "lock-dependencies",
+          "run-project-task",
+          "attach-environment-file",
+          "keep-run-identity",
+          "launch-in-consumer",
+          "parse-frontend-syntax",
+          "read-code-into-circuit",
+          "page-find",
+          "page-read-attribute",
+          "page-write-attribute",
+          "compare-circuit-parity",
+          "invoke-bound-capability"
+        ],
+        "contracts": [
+          "working-copy.v1",
+          "build-result.v1",
+          "launch-result.v1",
+          "selection-circuit.v1",
+          "bound-run.v1",
+          "comparison.v1"
+        ]
+      },
+      "Everything the design draws": {
+        "scenarios": [
+          "*/*"
+        ],
+        "contracts": [
+          "surface"
+        ]
+      },
+      "Coverage: every scene and screen, traced and proved": {
+        "scenarios": [
+          "*/*"
+        ]
+      },
+      "Tests": {
+        "scenarios": [
+          "*/*"
+        ]
+      },
+      "Order of work": {
+        "scenarios": [
+          "*/*"
+        ]
+      },
+      "Live verification": {
+        "scenarios": [
+          "*/*"
+        ],
+        "consumers": [
+          "foundry-agent",
+          "name-source-reading"
+        ]
+      },
+      "Done": {
+        "scenarios": [
+          "*/*"
+        ]
+      },
+      "What it costs": {
+        "scenarios": [
+          "*/*"
+        ]
+      }
+    }
+  },
   "captures": [
     {
       "screens": "all",

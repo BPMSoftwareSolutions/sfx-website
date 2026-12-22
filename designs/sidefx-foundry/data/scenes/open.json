@@ -15,28 +15,114 @@
       "title": "Open it, and read it",
       "beats": [
         {
-          "id": "find",
-          "say": "The estate lists a small TypeScript library, seven files that move and style shapes on a page. You press it, and its record shows what the provider holds for it.",
+          "id": "find-repository",
+          "serves": {
+            "scenario": "find-repository",
+            "subjects": []
+          },
           "do": [
-            { "click": "repo:tiny-svg-editor" }
-          ]
+            {
+              "click": "repo:tiny-svg-editor"
+            }
+          ],
+          "shows": {
+            "source": "652af9177f3131fc9444300dd70e5699ea9e6cd85297432fb2feeabc40c13334",
+            "given": {
+              "glyph": "list",
+              "label": "Listed",
+              "value": "{estate.listed} repositories"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{wsRepo}"
+            },
+            "then": {
+              "glyph": "folder",
+              "label": "Provider holds",
+              "value": "{wsRepo} at {wsCommit} on {wsRef} · {wsFiles} files"
+            },
+            "require": {
+              "state.focus": "repo:tiny-svg-editor"
+            }
+          }
         },
         {
-          "id": "open",
-          "say": "You open it to work in. Its files read straight from the provider, at the commit its main branch resolved to, and nothing's installed or built yet.",
+          "id": "open-snapshot",
+          "serves": {
+            "scenario": "open-snapshot",
+            "subjects": []
+          },
           "do": [
-            { "click": "work:tiny-svg-editor" },
-            { "hover": "status:copy" }
-          ]
+            {
+              "click": "work:tiny-svg-editor"
+            },
+            {
+              "hover": "status:copy"
+            }
+          ],
+          "shows": {
+            "source": "ef055abc614782691773501463c28d30dea04f738b301aff454794bbb002861a",
+            "given": {
+              "glyph": "route",
+              "label": "Branch",
+              "value": "{wsRef} at {wsCommit}"
+            },
+            "when": {
+              "glyph": "folder",
+              "label": "Opened",
+              "value": "{work.repo}"
+            },
+            "then": {
+              "glyph": "cloud",
+              "label": "Read from",
+              "value": "the {work.copy} snapshot at {work.commit} · {work.runs} runs"
+            },
+            "require": {
+              "view": "work",
+              "work.copy": "remote",
+              "work.runs": 0
+            }
+          }
         },
         {
-          "id": "read",
-          "say": "From the explorer, you open its source. It reads in colour, and the editor's other views say what they're waiting for.",
+          "id": "read-source",
+          "serves": {
+            "scenario": "read-source",
+            "subjects": []
+          },
           "do": [
-            { "click": "dir:src" },
-            { "click": "file:src/index.ts" },
-            { "hover": "mode:circuit" }
-          ]
+            {
+              "click": "dir:src"
+            },
+            {
+              "click": "file:src/index.ts"
+            },
+            {
+              "hover": "mode:circuit"
+            }
+          ],
+          "shows": {
+            "source": "8851de593c97fbf74c6d35da287177a7b309379ec805cfcf0536d3dcddca0dc0",
+            "given": {
+              "glyph": "folder",
+              "label": "Open",
+              "value": "{work.repo} at {work.commit}"
+            },
+            "when": {
+              "glyph": "file",
+              "label": "Opened",
+              "value": "{work.file}"
+            },
+            "then": {
+              "glyph": "eye",
+              "label": "Editor",
+              "value": "{work.mode} · {work.file}"
+            },
+            "require": {
+              "work.file": "src/index.ts"
+            }
+          }
         }
       ]
     },
@@ -45,35 +131,137 @@
       "title": "Change it, and keep the change",
       "beats": [
         {
-          "id": "type",
-          "say": "In the comment on translate, you add a line saying it adds to any transform the element already has. The first key you type makes the working copy, once, at that commit.",
+          "id": "start-working-copy",
+          "serves": {
+            "scenario": "start-working-copy",
+            "subjects": []
+          },
           "do": [
-            { "type": "input:edit:src/index.ts", "after": " * Apply a translate transform to an SVG element", "text": "\n * It adds to any transform the element already has." },
-            { "hover": "status:copy" }
-          ]
+            {
+              "type": "input:edit:src/index.ts",
+              "after": " * Apply a translate transform to an SVG element",
+              "text": "\n * It adds to any transform the element already has."
+            },
+            {
+              "hover": "status:copy"
+            }
+          ],
+          "shows": {
+            "source": "05d66b521f4e7086d8c5ec5d107958b3958521baf16c3ec42087829a8403c44d",
+            "given": {
+              "glyph": "cloud",
+              "label": "Snapshot",
+              "value": "{wsCommit}"
+            },
+            "when": {
+              "glyph": "pencil",
+              "label": "Typed in",
+              "value": "{work.file}"
+            },
+            "then": {
+              "glyph": "folders",
+              "label": "Working copy",
+              "value": "{work.copy} at {work.commit} · {work.unsaved} unsaved"
+            },
+            "require": {
+              "work.copy": "worktree",
+              "work.unsaved": 1
+            }
+          }
         },
         {
-          "id": "save",
-          "say": "Once it's saved, the explorer marks the file changed, and the status line counts one change.",
+          "id": "save-change",
+          "serves": {
+            "scenario": "save-change",
+            "subjects": []
+          },
           "do": [
-            { "click": "save" },
-            { "hover": "status:changes" }
-          ]
+            {
+              "click": "save"
+            },
+            {
+              "hover": "status:changes"
+            }
+          ],
+          "shows": {
+            "source": "49a486df9d3527f457183d812fcb9e83ff4bbbe1efd92ccd537d3c112b902ac9",
+            "given": {
+              "glyph": "pencil",
+              "label": "Editing",
+              "value": "{work.file}"
+            },
+            "when": {
+              "glyph": "check",
+              "label": "Saved",
+              "value": "{work.file}"
+            },
+            "then": {
+              "glyph": "difference",
+              "label": "Changed",
+              "value": "{work.changed} changed · {work.unsaved} unsaved",
+              "list": "work.changedFiles",
+              "style": "tags"
+            },
+            "require": {
+              "work.changed": 1,
+              "work.unsaved": 0
+            }
+          }
         },
         {
-          "id": "reopen",
-          "say": "Closed and opened again, the file still holds your change. Its diff against the commit shows exactly that one line.",
+          "id": "reopen-change",
+          "serves": {
+            "scenario": "reopen-change",
+            "subjects": []
+          },
           "do": [
-            { "click": "untab:src/index.ts" },
-            { "click": "file:src/index.ts" },
-            { "click": "change:src/index.ts" }
-          ]
+            {
+              "click": "untab:src/index.ts"
+            },
+            {
+              "click": "file:src/index.ts"
+            },
+            {
+              "click": "change:src/index.ts"
+            }
+          ],
+          "shows": {
+            "source": "df2ccb5ca69e5516ac0929b23971fb4dc6a1af7b02c3aa8845831df0240cc311",
+            "given": {
+              "glyph": "archive",
+              "label": "Kept",
+              "value": "{work.changed} changed in the working copy"
+            },
+            "when": {
+              "glyph": "file",
+              "label": "Reopened",
+              "value": "{work.file}"
+            },
+            "then": {
+              "glyph": "difference",
+              "label": "Diff",
+              "value": "{work.diff} against {work.commit}",
+              "list": "work.diffRows",
+              "style": "table",
+              "columns": [
+                "Line",
+                "Text"
+              ]
+            },
+            "require": {
+              "work.diff": "src/index.ts"
+            }
+          }
         }
       ]
     }
   ],
   "ends": {
     "view": "work",
-    "work": { "file": "src/index.ts", "diff": "src/index.ts", "made": true }
+    "work": {
+      "file": "src/index.ts",
+      "diff": "src/index.ts",
+      "made": true
+    }
   }
 }

@@ -116,9 +116,9 @@
               "additionalProperties": false,
               "required": [
                 "id",
-                "say",
+                "serves",
                 "do"
-              ],
+                              ],
               "properties": {
                 "id": {
                   "type": "string",
@@ -129,9 +129,30 @@
                     "agent"
                   ]
                 },
-                "say": {
-                  "type": "string",
-                  "minLength": 1
+                "serves": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "scenario",
+                    "subjects"
+                  ],
+                  "description": "The scenario of this scene’s canonical feature (data/features/<feature>.feature, read into data/experience-contract.json) this step demonstrates: one step is exactly one scenario, the step’s id and the scenario’s the same. The bundle writes its caption from the scenario’s Given, When and Then, with the providers its @providers tag names highlighted, and the line a voice says from the same clauses (circuit maintenance’s scripts/experience.mjs stepCaptions). A scene holds no caption of its own. The owner, 2026-12-22: “Each step in the scene is a scenario (give x, when y happens, then z is the outcome).”",
+                  "properties": {
+                    "scenario": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$",
+                      "maxLength": 80
+                    },
+                    "subjects": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+                        "maxLength": 120
+                      }
+                    }
+                  }
                 },
                 "do": {
                   "type": "array",
@@ -285,6 +306,56 @@
                     "pattern": "^r[0-9]+-b[0-9]+$"
                   },
                   "description": "The writings of the method this beat lands, each written by the writer (rules revision r, boundary revision b): the scene holds no SEJ, only which of the writer's writings it draws."
+                },
+                "shows": {
+                  "type": "object",
+                  "description": "What the screen shows for this step with the caption hidden: its Given, When and Then, each a value filled from the state the step leaves (js/view.js visualData) and drawn at the head of the dock by circuit maintenance’s js/visual.js, the providers its scenario names beside the work they did. `require` holds the comparisons that state must meet, and `source` pins the exact caption and ordered providers this visual was reviewed against, so a changed scenario stops the check until its visual is walked again. The owner, 2026-12-22: the application must visibly demonstrate the input, the provider action and the observed outcome even with captions hidden.",
+                  "additionalProperties": false,
+                  "required": [
+                    "source",
+                    "given",
+                    "when",
+                    "then",
+                    "require"
+                  ],
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "given": {
+                      "$ref": "#/$defs/visual"
+                    },
+                    "when": {
+                      "$ref": "#/$defs/visual"
+                    },
+                    "then": {
+                      "$ref": "#/$defs/visual"
+                    },
+                    "require": {
+                      "type": "object",
+                      "minProperties": 1,
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "pattern": "^[a-zA-Z0-9_.-]+$"
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -296,6 +367,119 @@
       "type": "object",
       "minProperties": 1,
       "description": "The state the scene ends at, complete: each member's value once its last beat is played."
+    }
+  },
+  "$defs": {
+    "visual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "glyph",
+        "label",
+        "value"
+      ],
+      "properties": {
+        "glyph": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\{[a-zA-Z0-9_.-]+\\}"
+        },
+        "list": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[a-zA-Z0-9_.-]+$"
+        },
+        "style": {
+          "enum": [
+            "table",
+            "chain",
+            "tags"
+          ]
+        },
+        "meter": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[a-zA-Z0-9_.-]+$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "diagram": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "effect",
+            "start",
+            "end",
+            "boundary"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[a-zA-Z0-9_.-]+$"
+            },
+            "effect": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 274
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 274
+            },
+            "boundary": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 274
+            }
+          }
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 2
+        }
+      },
+      "dependentRequired": {
+        "list": [
+          "style"
+        ],
+        "style": [
+          "list"
+        ],
+        "columns": [
+          "list"
+        ]
+      }
     }
   }
 }

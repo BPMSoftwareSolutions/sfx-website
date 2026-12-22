@@ -39,7 +39,7 @@ import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
 import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
 import { bufferOf, projectFiles } from '../js/project-files.js';
 import { sha256 } from '../../circuit-maintenance/js/declaration.js';
-import { visualFindings } from '../js/visual.js';
+import { visualFindings } from '../../circuit-maintenance/js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
 import { captionOf } from '../../circuit-maintenance/js/feature.js';
@@ -184,7 +184,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       }
     }
     ok(problems.length === 0, `${id} ${b.id}: ${problems.join(', ')}`);
-    const visual = html.split(`<section class="sr-show" data-scenario="${b.id}">`)[1]?.split('</section>')[0] ?? '';
+    const visual = html.split(`<section class="step-show" data-scenario="${b.id}">`)[1]?.split('</section>')[0] ?? '';
     const phases = [...visual.matchAll(/data-visual="(\w+)"/g)].map(m => m[1]);
     ok(phases.join(',') === 'given,when,then', `${id} ${b.id}: missing visual evidence for a clause`);
     for (const part of visual.split('data-visual="').slice(1)) {
@@ -466,7 +466,7 @@ for (const rec of D.inference.inferences) {
     ...Object.keys(D.surface.changes), ...kinds,
   ]);
   /** @type {string[]} */ const found = [];
-  for (const f of ['js/view.js', 'js/project-files.js', 'js/editor.js', 'js/trials.js', 'js/visual.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
+  for (const f of ['js/view.js', 'js/project-files.js', 'js/editor.js', 'js/trials.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
     fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n').forEach((l, i) => {
       if (/^\s*(\/\/|\*)/.test(l)) return;
       for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"/g)) { const v = m[1] ?? m[2]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }

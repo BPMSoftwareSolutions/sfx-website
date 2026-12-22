@@ -6,10 +6,33 @@
       "id": "foundry-place",
       "title": "The SideFX Foundry place in the one shell, with its six views",
       "for": "sfx-platform",
-      "by": [],
+      "by": [
+        "estate-foundry",
+        "repository-explorer",
+        "workspace-editor",
+        "circuit-view",
+        "modules-board",
+        "verification-board"
+      ],
       "beats": [
-        "connect#empty/open",
-        "open#snapshot/open"
+        "connect#empty/estate-empty",
+        "open#snapshot/open-snapshot"
+      ]
+    },
+    {
+      "id": "foundry-agent",
+      "title": "The SideFX agent in the dock: every turn held to its contract in the agent loop, acting only through the foundry’s capabilities, its words filled from their records",
+      "for": "sfx-platform",
+      "by": [
+        "foundry-agent"
+      ],
+      "beats": [
+        "build#diagnose/explain-failure",
+        "connect#accounted/list-repositories",
+        "connect#start/read-repository",
+        "reconstruct#modules/write-modules",
+        "replace#cases/cases-from-tests",
+        "replace#rule/explain-difference"
       ]
     },
     {
@@ -19,12 +42,13 @@
       "by": [
         "list-source-repositories",
         "read-source-repository",
-        "read-source-file"
+        "read-source-file",
+        "security-vault"
       ],
       "beats": [
-        "connect#empty/connect",
-        "connect#empty/grant",
-        "connect#accounted/list"
+        "connect#empty/request-access",
+        "connect#empty/grant-access",
+        "connect#accounted/list-repositories"
       ]
     },
     {
@@ -35,8 +59,8 @@
         "make-working-copy"
       ],
       "beats": [
-        "open#edit/type",
-        "build#fails/build"
+        "open#edit/start-working-copy",
+        "build#fails/build-as-it-comes"
       ]
     },
     {
@@ -47,7 +71,7 @@
         "lock-dependencies"
       ],
       "beats": [
-        "build#fails/build"
+        "build#fails/build-as-it-comes"
       ]
     },
     {
@@ -58,11 +82,11 @@
         "run-project-task"
       ],
       "beats": [
-        "build#fails/build",
-        "build#fails/exit",
-        "build#fails/tests",
-        "build#repaired/rebuild",
-        "build#repaired/retest"
+        "build#fails/build-as-it-comes",
+        "build#fails/read-build-failure",
+        "build#fails/tests-keep-build-failed",
+        "build#repaired/rebuild-holds",
+        "build#repaired/retest-unchanged"
       ]
     },
     {
@@ -73,7 +97,7 @@
         "attach-environment-file"
       ],
       "beats": [
-        "build#diagnose/attach"
+        "build#diagnose/attach-environment"
       ]
     },
     {
@@ -84,20 +108,22 @@
         "keep-run-identity"
       ],
       "beats": [
-        "build#repaired/artifact",
-        "open#edit/save"
+        "build#repaired/artifact-ready",
+        "open#edit/save-change"
       ]
     },
     {
       "id": "consumer-launch",
       "title": "A library launched in its consumer page: the build that holds supplying the artifact by digest, a fresh page for every launch in an isolated browser host with Stop and Restart, the operation called with the arguments as typed, and what the page observes (what the call returned, each attribute changed in order, the element's attributes after, its console) kept with the launch's identity",
       "for": "sfx-platform",
-      "by": [],
+      "by": [
+        "launch-in-consumer"
+      ],
       "beats": [
-        "run#launch/move",
-        "run#launch/observe",
-        "run#change/offset",
-        "run#change/restart"
+        "run#launch/launch-original",
+        "run#launch/observe-launch",
+        "run#change/change-argument",
+        "run#change/restart-page"
       ]
     },
     {
@@ -109,9 +135,9 @@
         "parse-frontend-syntax"
       ],
       "beats": [
-        "transform#transform/select",
-        "transform#transform/sej",
-        "transform#inspect/compose"
+        "transform#transform/transform-function",
+        "transform#transform/read-sej",
+        "transform#inspect/inspect-step"
       ]
     },
     {
@@ -124,8 +150,8 @@
         "page-write-attribute"
       ],
       "beats": [
-        "transform#inspect/write",
-        "transform#compare/both"
+        "transform#inspect/inspect-provider-call",
+        "transform#compare/compare-with-original"
       ]
     },
     {
@@ -136,9 +162,9 @@
         "compare-circuit-parity"
       ],
       "beats": [
-        "transform#compare/both",
-        "defect#plant/planted",
-        "unverified#drop/drop"
+        "transform#compare/compare-with-original",
+        "defect#plant/plant-wrong-answer",
+        "unverified#drop/drop-connection"
       ]
     },
     {
@@ -149,9 +175,9 @@
         "invoke-bound-capability"
       ],
       "beats": [
-        "boundary#bind/bind",
-        "boundary#bind/request",
-        "boundary#missing/missing"
+        "boundary#bind/bind-step-to-kernel",
+        "boundary#bind/cross-with-one-request",
+        "boundary#missing/no-target-no-call"
       ]
     },
     {
@@ -162,8 +188,8 @@
         "account-repository-files"
       ],
       "beats": [
-        "connect#start/read",
-        "connect#start/open"
+        "connect#start/read-repository",
+        "connect#start/open-repository-record"
       ]
     },
     {
@@ -174,7 +200,7 @@
         "parse-java-syntax"
       ],
       "beats": [
-        "reconstruct#read/three"
+        "reconstruct#read/credit-rules"
       ]
     },
     {
@@ -185,9 +211,9 @@
         "read-java-into-sej"
       ],
       "beats": [
-        "reconstruct#read/three",
-        "reconstruct#read/plain",
-        "reconstruct#selection/claim"
+        "reconstruct#read/credit-rules",
+        "reconstruct#read/credit-plain",
+        "reconstruct#selection/inspect-table-update"
       ]
     },
     {
@@ -198,8 +224,8 @@
         "name-source-reading"
       ],
       "beats": [
-        "reconstruct#read/model",
-        "reconstruct#read/status"
+        "reconstruct#read/credit-model",
+        "reconstruct#read/inspect-decided-value"
       ]
     },
     {
@@ -210,7 +236,7 @@
         "read-collaborator-signatures"
       ],
       "beats": [
-        "reconstruct#selection/admitted"
+        "reconstruct#selection/inspect-request"
       ]
     },
     {
@@ -221,8 +247,8 @@
         "find-ways-in"
       ],
       "beats": [
-        "connect#start/group",
-        "reconstruct#ways/desktop"
+        "connect#start/inspect-area",
+        "reconstruct#ways/ways-in-as-circuits"
       ]
     },
     {
@@ -233,8 +259,8 @@
         "java-provider-call"
       ],
       "beats": [
-        "reconstruct#selection/admitted",
-        "replace#run/all"
+        "reconstruct#selection/inspect-request",
+        "replace#run/run-in-isolation"
       ]
     },
     {
@@ -245,7 +271,7 @@
         "classify-personal-data"
       ],
       "beats": [
-        "reconstruct#selection/admitted"
+        "reconstruct#selection/inspect-request"
       ]
     },
     {
@@ -256,9 +282,9 @@
         "write-module-boundary"
       ],
       "beats": [
-        "reconstruct#modules/ask",
-        "reconstruct#modules/six",
-        "reconstruct#modules/merge"
+        "reconstruct#modules/ask-for-modules",
+        "reconstruct#modules/write-modules",
+        "reconstruct#modules/accept-merge"
       ]
     },
     {
@@ -269,9 +295,9 @@
         "tie-module-proposals"
       ],
       "beats": [
-        "reconstruct#modules/back",
-        "reconstruct#modules/split",
-        "reconstruct#modules/decline"
+        "reconstruct#modules/tie-merge-site",
+        "reconstruct#modules/tie-split",
+        "reconstruct#modules/decline-split"
       ]
     },
     {
@@ -282,8 +308,8 @@
         "derive-cases-from-tests"
       ],
       "beats": [
-        "replace#cases/open",
-        "replace#cases/branch"
+        "replace#cases/cases-from-tests",
+        "replace#cases/branch-case"
       ]
     },
     {
@@ -294,7 +320,7 @@
         "run-original-program"
       ],
       "beats": [
-        "replace#run/all"
+        "replace#run/run-in-isolation"
       ]
     },
     {
@@ -305,9 +331,9 @@
         "compare-original-and-circuit"
       ],
       "beats": [
-        "replace#run/ends",
-        "replace#run/rows",
-        "replace#run/second"
+        "replace#run/tie-ends",
+        "replace#run/tie-rows",
+        "replace#run/trace-shared-cause"
       ]
     },
     {
@@ -318,8 +344,8 @@
         "learn-reading-rule"
       ],
       "beats": [
-        "replace#rule/why",
-        "replace#rule/learn"
+        "replace#rule/explain-difference",
+        "replace#rule/learn-rule"
       ]
     },
     {
@@ -330,9 +356,9 @@
         "measure-modernization"
       ],
       "beats": [
-        "connect#accounted/source",
-        "replace#replace/ready",
-        "replace#replace/end"
+        "connect#accounted/inspect-source-coverage",
+        "replace#replace/ready-to-replace",
+        "replace#replace/retired"
       ]
     },
     {
@@ -343,8 +369,8 @@
         "commit-replacement"
       ],
       "beats": [
-        "replace#replace/authorize",
-        "replace#replace/tests"
+        "replace#replace/authorize-replacement",
+        "replace#replace/tests-on-both"
       ]
     }
   ]

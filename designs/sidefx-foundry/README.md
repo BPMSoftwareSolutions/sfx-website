@@ -8,6 +8,15 @@ sfx-platform builds it by [its integration plan](../../docs/foundry-integration.
 
 This is a design, under [AGENTS.md rule 7](../../AGENTS.md). It draws what should be and shows it working by simulation. It calls no model, admits no run and touches nothing outside this folder. What the backend can't do yet is drawn working and recorded as a need ([data/needs.json](data/needs.json)), never left out.
 
+## The experience contract comes first
+
+The foundry starts from [data/experience-contract.json](data/experience-contract.json), the first upstream contract ([the governing principle](../../docs/scenario-driven-architecture.md)). It serves an engineer who turns an organization's repositories into proved circuits and replaces the code they came from. Its micro frontend is the foundry's six views. Its backend is the SideFX agent, the model and every capability the screens call.
+
+- **One feature file for each scene.** [data/features](data/features) holds eleven, one for each scene. Each beat of a scene is one scenario of its feature, with the same id: Given its input, When its event, Then its outcome. Its `@providers` tag names the providers that drive its effects. `node designs/circuit-maintenance/scripts/experience.mjs designs/sidefx-foundry --write` reads them into the experience contract. The features name nothing of the example repository, so the same features hold for any repository.
+- **Captions are written from the feature, never typed.** A beat holds no words of its own. The bundle writes each caption from its scenario, marks the providers in it, and makes the spoken line from the same clauses. Narration is measured against the speech policy.
+- **The screen shows each clause with captions off.** Each beat's `shows` draws its Given, When and Then at the head of the dock as the beat lands. Each value is a field of the state (`visualData` in [js/view.js](js/view.js)), drawn by circuit maintenance's [js/visual.js](../circuit-maintenance/js/visual.js). Its `require` must hold on the screen, and its `source` pins it to its caption and providers. When a scenario changes, its evidence fails until it is checked again.
+- **Every downstream consumer holds a consumer contract.** That includes the agent, the model, the six views and every capability. Each says what it consumes and produces, which scenarios it serves and what it never does. Each stands on a path from a feature's input to its outcome. Each is met by a need ([data/needs.json](data/needs.json)) under the name it is published and bound by.
+
 ## Run it
 
 ```

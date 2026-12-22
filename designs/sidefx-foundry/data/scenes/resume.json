@@ -9,11 +9,49 @@
     "connected": true,
     "discovered": true,
     "work": {
-      "tabs": ["src/index.ts"], "file": "src/index.ts", "made": true, "installed": true, "attached": ["workspace-tsconfig"],
-      "ran": [{ "run": "build-configured", "rev": 1 }], "rev": 1, "panel": "terminal", "mode": "preview", "host": "running", "fresh": 0,
+      "tabs": [
+        "src/index.ts"
+      ],
+      "file": "src/index.ts",
+      "made": true,
+      "installed": true,
+      "attached": [
+        "workspace-tsconfig"
+      ],
+      "ran": [
+        {
+          "run": "build-configured",
+          "rev": 1
+        }
+      ],
+      "rev": 1,
+      "panel": "terminal",
+      "mode": "preview",
+      "host": "running",
+      "fresh": 0,
       "launched": [
-        { "launch": "move-48-22", "op": "translate", "args": { "target": "#r", "x": 48, "y": 22 }, "build": "build-configured", "rev": 1 },
-        { "launch": "move-48-60", "op": "translate", "args": { "target": "#r", "x": 48, "y": 60 }, "build": "build-configured", "rev": 1 }
+        {
+          "launch": "move-48-22",
+          "op": "translate",
+          "args": {
+            "target": "#r",
+            "x": 48,
+            "y": 22
+          },
+          "build": "build-configured",
+          "rev": 1
+        },
+        {
+          "launch": "move-48-60",
+          "op": "translate",
+          "args": {
+            "target": "#r",
+            "x": 48,
+            "y": 60
+          },
+          "build": "build-configured",
+          "rev": 1
+        }
       ]
     }
   },
@@ -23,40 +61,178 @@
       "title": "Change it, and build it again",
       "beats": [
         {
-          "id": "edit",
-          "say": "Back at the source, you add the line to translate's comment and save. The build that ran is from before your change now, so it's no longer what runs.",
+          "id": "change-after-build",
+          "serves": {
+            "scenario": "change-after-build",
+            "subjects": []
+          },
           "do": [
-            { "click": "mode:source" },
-            { "type": "input:edit:src/index.ts", "after": " * Apply a translate transform to an SVG element", "text": "\n * It adds to any transform the element already has." },
-            { "click": "save" },
-            { "hover": "status:artifact" }
-          ]
+            {
+              "click": "mode:source"
+            },
+            {
+              "type": "input:edit:src/index.ts",
+              "after": " * Apply a translate transform to an SVG element",
+              "text": "\n * It adds to any transform the element already has."
+            },
+            {
+              "click": "save"
+            },
+            {
+              "hover": "status:artifact"
+            }
+          ],
+          "shows": {
+            "source": "b163f118f8d79fba2d3a2aa23bcf9048969cea7b9c9c857756e6ad658f6c9c46",
+            "given": {
+              "glyph": "verified",
+              "label": "Built on",
+              "value": "{work.builtOn}"
+            },
+            "when": {
+              "glyph": "pencil",
+              "label": "Saved",
+              "value": "{work.file} · now {work.rev}"
+            },
+            "then": {
+              "glyph": "hourglass",
+              "label": "Artifact",
+              "value": "{work.artifact}"
+            },
+            "require": {
+              "work.artifact": "stale"
+            }
+          }
         },
         {
-          "id": "history",
-          "say": "The terminal keeps every run with the revision it ran on. Each launch keeps the artifact it ran, so earlier evidence reads as history.",
+          "id": "runs-keep-revisions",
+          "serves": {
+            "scenario": "runs-keep-revisions",
+            "subjects": []
+          },
           "do": [
-            { "hover": "ran:0" }
-          ]
+            {
+              "hover": "ran:0"
+            }
+          ],
+          "shows": {
+            "source": "7cfb8b65ca5b8de00714592f7e18573fc15bec4221fc4c4b50bb1f0e499a9ab6",
+            "given": {
+              "glyph": "pencil",
+              "label": "Source at",
+              "value": "{work.rev}"
+            },
+            "when": {
+              "glyph": "list",
+              "label": "Read",
+              "value": "the terminal at {work.rev}"
+            },
+            "then": {
+              "glyph": "archive",
+              "label": "Runs kept",
+              "value": "{work.runs}",
+              "list": "work.ranRows",
+              "style": "table",
+              "columns": [
+                "Command",
+                "Revision",
+                "Exit"
+              ]
+            },
+            "require": {
+              "work.artifact": "stale"
+            }
+          }
         },
         {
-          "id": "rebuild",
-          "say": "You build again, and it holds on this revision. Its JavaScript carries your comment, so the artifact's digest is new.",
+          "id": "rebuild-new-digest",
+          "serves": {
+            "scenario": "rebuild-new-digest",
+            "subjects": []
+          },
           "do": [
-            { "click": "task:build" },
-            { "hover": "ran:1" }
-          ]
+            {
+              "click": "task:build"
+            },
+            {
+              "hover": "ran:1"
+            }
+          ],
+          "shows": {
+            "source": "e1a74ebf233fd4efd1678db1310d144194adafff6e2fb83f675718cc995d30a4",
+            "given": {
+              "glyph": "pencil",
+              "label": "Source at",
+              "value": "{work.rev}"
+            },
+            "when": {
+              "glyph": "play",
+              "label": "Ran",
+              "value": "{work.lastCommand}"
+            },
+            "then": {
+              "glyph": "digest",
+              "label": "Held",
+              "value": "{work.artifactDigest} on {work.builtOn}"
+            },
+            "require": {
+              "work.artifact": "held"
+            }
+          }
         },
         {
-          "id": "rerun",
-          "say": "Run moves the shape just as before, since only a comment changed, and its record names the new artifact.",
+          "id": "rerun-new-artifact",
+          "serves": {
+            "scenario": "rerun-new-artifact",
+            "subjects": []
+          },
           "do": [
-            { "click": "mode:preview" },
-            { "type": "input:run:x", "text": "48" },
-            { "type": "input:run:y", "text": "60" },
-            { "click": "launch" },
-            { "click": "launched:2" }
-          ]
+            {
+              "click": "mode:preview"
+            },
+            {
+              "type": "input:run:x",
+              "text": "48"
+            },
+            {
+              "type": "input:run:y",
+              "text": "60"
+            },
+            {
+              "click": "launch"
+            },
+            {
+              "click": "launched:2"
+            }
+          ],
+          "shows": {
+            "source": "d7cd96bc6f0267ce314c5433902d914237fdb00831119906d3ce8ba376880865",
+            "given": {
+              "glyph": "verified",
+              "label": "Held",
+              "value": "{work.artifactDigest}"
+            },
+            "when": {
+              "glyph": "play",
+              "label": "Ran",
+              "value": "{work.launch}"
+            },
+            "then": {
+              "glyph": "target",
+              "label": "Observed",
+              "value": "{work.launchChanges} · build {work.launchBuild}",
+              "list": "work.launchRows",
+              "style": "table",
+              "columns": [
+                "Call",
+                "Build",
+                "Changed"
+              ]
+            },
+            "require": {
+              "work.artifact": "held"
+            }
+          }
         }
       ]
     },
@@ -65,20 +241,58 @@
       "title": "Leave, and come back",
       "beats": [
         {
-          "id": "leave",
-          "say": "You leave for the estate, and open the library to work in again. The working copy, your change and every run are where you left them.",
+          "id": "come-back",
+          "serves": {
+            "scenario": "come-back",
+            "subjects": []
+          },
           "do": [
-            { "click": "view:estate" },
-            { "click": "repo:tiny-svg-editor" },
-            { "click": "work:tiny-svg-editor" },
-            { "hover": "status:changes" }
-          ]
+            {
+              "click": "view:estate"
+            },
+            {
+              "click": "repo:tiny-svg-editor"
+            },
+            {
+              "click": "work:tiny-svg-editor"
+            },
+            {
+              "hover": "status:changes"
+            }
+          ],
+          "shows": {
+            "source": "cfeaf5107c6dcedcee041fc4e0ad01e368f02d33cd50146990fd9d24d0802d96",
+            "given": {
+              "glyph": "globe",
+              "label": "Left for",
+              "value": "the estate of {org}"
+            },
+            "when": {
+              "glyph": "folder",
+              "label": "Opened",
+              "value": "{work.repo}"
+            },
+            "then": {
+              "glyph": "archive",
+              "label": "As left",
+              "value": "{work.changed} changed · {work.runs} runs · {work.launches} launches"
+            },
+            "require": {
+              "view": "work"
+            }
+          }
         }
       ]
     }
   ],
   "ends": {
     "view": "work",
-    "work": { "rev": 2, "attached": ["workspace-tsconfig"], "file": "src/index.ts" }
+    "work": {
+      "rev": 2,
+      "attached": [
+        "workspace-tsconfig"
+      ],
+      "file": "src/index.ts"
+    }
   }
 }

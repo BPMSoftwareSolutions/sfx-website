@@ -12,6 +12,10 @@
  *   - Every case (data/cases.json) run on every writing through the Java kernel (fixtureRunOf), every provider's answer mocked from the case
  *     and held to its contract, and compared with what the original does: the outcome, the admissions sent and the rows written.
  *   - The measures (the intent's modernization dashboard), each worked out from the above.
+ *   - The experience contract, the first upstream contract (data/experience-contract.json, held to circuit maintenance's): the service the
+ *     scenes are views of, each scene's canonical feature read from its own .feature file (data/features), and every consumer downstream
+ *     of it with its consumer contract. Every step's caption is its scenario's Given, When and Then, and the line a voice says the same
+ *     clauses as sentences (circuit maintenance's scripts/experience.mjs): a scene holds no caption of its own.
  *
  *   import { bundle } from './bundle.mjs'   bundle() → bundle.json; throws on the first contract a document breaks
  */
@@ -27,6 +31,7 @@ import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
 import { writeMethod, writeModules, kebab } from '../js/writer.js';
 import { methodOf, typeOf } from '../js/java.js';
 import * as TypeScript from '../js/typescript.js';
+import { readExperience, stepCaptions } from '../../circuit-maintenance/scripts/experience.mjs';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DESIGNS = path.resolve(DESIGN, '..');
@@ -43,7 +48,7 @@ export function validator() {
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
   ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
   ajv.addFormat('uuid', /^[0-9a-f-]{36}$/);
-  for (const f of ['sej-source', 'feature-spec', 'panels', 'explorer', 'workspace'].map((n) => 'circuit-maintenance/contracts/' + n + '.draft.schema.json')) ajv.addSchema(read(f));
+  for (const f of ['sej-source', 'feature-spec', 'consumer-contract', 'experience-contract', 'panels', 'explorer', 'workspace'].map((n) => 'circuit-maintenance/contracts/' + n + '.draft.schema.json')) ajv.addSchema(read(f));
   for (const f of dir('contracts')) ajv.addSchema(mine('contracts/' + f));
   return ajv;
 }
@@ -161,6 +166,12 @@ export function bundle() {
   for (const [name, doc] of /** @type {[string, any][]} */ ([['surface', surface], ['look', look], ['uses', uses], ['needs', needs], ['org', org], ['repo', repo], ['accounting', accounting], ['rules', rules], ['model', model], ['cases', cases], ['boundary', boundary], ['fit', fit]])) hold(ajv, name, doc, `data/${name}`);
   /** @type {Record<string, any>} */ const scenes = {};
   for (const f of dir('data/scenes')) { const x = mine('data/scenes/' + f); hold(ajv, 'scene', x, 'data/scenes/' + f); scenes[x.id] = x; }
+  // The experience is upstream of every step: each scene's feature read from its .feature file, every step's caption and spoken line
+  // written from the scenario it serves, never typed (docs/scenario-driven-architecture.md).
+  const { experience, sources: featureFiles } = readExperience(DESIGN);
+  hold(ajv, 'https://www.sidefx.io/designs/circuit-maintenance/experience-contract.draft.json', experience, 'data/experience-contract.json');
+  const captions = stepCaptions(experience, Object.values(scenes), []);
+  for (const x of Object.values(scenes)) for (const c of x.chapters) for (const b of c.beats) Object.assign(b, captions.get(b.serves.scenario));
 
   // ---------------------------------------------------------------- the code, as copied
 
@@ -392,7 +403,7 @@ export function bundle() {
   // is its data, never a change to the words. Other {placeholders} are the screens' to fill as they draw.
   const names = { method: M.name, repo: repo.id, depends: subject.depends.repository, org: org.id, type: T.name, testFile: path.basename(subject.code.tests, path.extname(subject.code.tests)), duplicated: subject.measures.duplicated, shared: subject.measures.shared, shared_by: measures.loadShared.join(', '), learned: facts.learned, operationCount: repo.operations.length, sitesBefore: measures.identitySites.before, modules: facts.modules };
   const named = (/** @type {any} */ x) => typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (m, k) => (k in names ? String(/** @type {any} */ (names)[k]) : m)) : Array.isArray(x) ? x.map(named) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, named(v)])) : x;
-  return { subject, roles, facts: { ...facts, ...workspace.facts }, surface: named(surface), look, uses: uses.uses, needs: needs.needs, workspace: workspace.data, org: { id: org.id, taken: org.taken, by: org.by, provider: org.provider, capability: org.capability, lanes }, repository, explorer, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
+  return { subject, roles, facts: { ...facts, ...workspace.facts }, surface: named(surface), look, uses: uses.uses, needs: needs.needs, workspace: workspace.data, org: { id: org.id, taken: org.taken, by: org.by, provider: org.provider, capability: org.capability, lanes }, repository, explorer, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, experience, featureFiles, shell, cm, languages };
 }
 
 const n = (/** @type {number} */ v) => v.toLocaleString('en-US');

@@ -433,7 +433,11 @@
     "step": "Step {n} of {of}",
     "yourTurn": "Your turn: click the part that pulses",
     "ended": "End of the scene. Restart, step back, or keep working: the foundry is yours.",
-    "scenes": "Scenes"
+    "scenes": "Scenes",
+    "serves": "{feature} · {id}",
+    "gherkin": {
+      "scenario": "Scenario: {title}"
+    }
   },
   "panels": {
     "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",

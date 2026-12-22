@@ -8,7 +8,12 @@
     "view": "work",
     "connected": true,
     "discovered": true,
-    "work": { "tabs": ["src/index.ts"], "file": "src/index.ts" }
+    "work": {
+      "tabs": [
+        "src/index.ts"
+      ],
+      "file": "src/index.ts"
+    }
   },
   "chapters": [
     {
@@ -16,36 +21,157 @@
       "title": "Build it as it comes",
       "beats": [
         {
-          "id": "build",
-          "say": "You press Build, and the working copy's made at the commit. Its dependencies resolve to a lock it records, and the project's own build runs.",
+          "id": "build-as-it-comes",
+          "serves": {
+            "scenario": "build-as-it-comes",
+            "subjects": []
+          },
           "do": [
-            { "click": "task:build" }
-          ]
+            {
+              "click": "task:build"
+            }
+          ],
+          "shows": {
+            "source": "b424a34f5eff524ce121fd98bd64e98c5236728b83dc2a3efa79065559cc6bae",
+            "given": {
+              "glyph": "folders",
+              "label": "Working copy",
+              "value": "{work.commit} · {work.attached} attached"
+            },
+            "when": {
+              "glyph": "play",
+              "label": "Ran",
+              "value": "{work.lastCommand}"
+            },
+            "then": {
+              "glyph": "lock",
+              "label": "Resolved, then built",
+              "value": "{work.installed} · exit {work.lastExit}"
+            },
+            "require": {
+              "work.runs": 1,
+              "work.artifact": "failed"
+            }
+          }
         },
         {
-          "id": "exit",
-          "say": "It fails with exit two. The compiler can't read a configuration the build extends, and it still writes its output.",
+          "id": "read-build-failure",
+          "serves": {
+            "scenario": "read-build-failure",
+            "subjects": []
+          },
           "do": [
-            { "click": "panel:terminal" },
-            { "hover": "ran:0" }
-          ]
+            {
+              "click": "panel:terminal"
+            },
+            {
+              "hover": "ran:0"
+            }
+          ],
+          "shows": {
+            "source": "9e5086d4f9b5995e6ebf0626fa073101361ad47479d39fb03f56412ac1b37324",
+            "given": {
+              "glyph": "play",
+              "label": "Ran",
+              "value": "{work.lastCommand} on {work.builtOn}"
+            },
+            "when": {
+              "glyph": "list",
+              "label": "Opened",
+              "value": "the {work.panel}"
+            },
+            "then": {
+              "glyph": "alert",
+              "label": "Failed",
+              "value": "exit {work.failedExit} · {work.error} at {work.errorAt}"
+            },
+            "require": {
+              "work.panel": "terminal"
+            }
+          }
         },
         {
-          "id": "unrunnable",
-          "say": "A failed build never supplies what runs. The preview says so, even with the files it wrote sitting right there.",
+          "id": "refuse-failed-build",
+          "serves": {
+            "scenario": "refuse-failed-build",
+            "subjects": []
+          },
           "do": [
-            { "click": "mode:preview" },
-            { "hover": "status:artifact" }
-          ]
+            {
+              "click": "mode:preview"
+            },
+            {
+              "hover": "status:artifact"
+            }
+          ],
+          "shows": {
+            "source": "eabddce2462b5e26b80b196191bf8ff044f33566745113b9c5545de91f945bea",
+            "given": {
+              "glyph": "archive",
+              "label": "Wrote",
+              "value": "{work.emitted} files from a failed build"
+            },
+            "when": {
+              "glyph": "eye",
+              "label": "Opened",
+              "value": "the {work.mode}"
+            },
+            "then": {
+              "glyph": "refused",
+              "label": "Artifact",
+              "value": "{work.artifact} · nothing runs"
+            },
+            "require": {
+              "work.artifact": "failed",
+              "work.mode": "preview"
+            }
+          }
         },
         {
-          "id": "tests",
-          "say": "The tests still pass, four of four, because they never read that configuration. Passing tests don't turn a failed build green.",
+          "id": "tests-keep-build-failed",
+          "serves": {
+            "scenario": "tests-keep-build-failed",
+            "subjects": []
+          },
           "do": [
-            { "click": "task:test" },
-            { "click": "panel:tests" },
-            { "hover": "status:artifact" }
-          ]
+            {
+              "click": "task:test"
+            },
+            {
+              "click": "panel:tests"
+            },
+            {
+              "hover": "status:artifact"
+            }
+          ],
+          "shows": {
+            "source": "c401104e8a754df3abedd90f50d34e7b8fdf9d7ca8774b2268e0c4d9189db252",
+            "given": {
+              "glyph": "alert",
+              "label": "Build",
+              "value": "{work.error} · exit {work.failedExit}"
+            },
+            "when": {
+              "glyph": "flask",
+              "label": "Ran",
+              "value": "{work.lastCommand}"
+            },
+            "then": {
+              "glyph": "check-circle",
+              "label": "Tests",
+              "value": "{work.tests} passed · build {work.artifact}",
+              "list": "work.testRows",
+              "style": "table",
+              "columns": [
+                "Test",
+                "Result"
+              ]
+            },
+            "require": {
+              "work.testsPassed": "@work.testsTotal",
+              "work.artifact": "failed"
+            }
+          }
         }
       ]
     },
@@ -54,39 +180,142 @@
       "title": "Find out why",
       "beats": [
         {
-          "id": "problem",
-          "say": "You open the problem. It's placed on the line of the build configuration that names the file the compiler couldn't read.",
+          "id": "place-problem",
+          "serves": {
+            "scenario": "place-problem",
+            "subjects": []
+          },
           "do": [
-            { "click": "panel:problems" },
-            { "click": "problem:0" }
-          ]
+            {
+              "click": "panel:problems"
+            },
+            {
+              "click": "problem:0"
+            }
+          ],
+          "shows": {
+            "source": "dc809c5186bd84b344b2e220d0a02faa5a3447b882ad569699bbd332246b1898",
+            "given": {
+              "glyph": "alert",
+              "label": "Problem",
+              "value": "{work.problem}"
+            },
+            "when": {
+              "glyph": "list",
+              "label": "Opened from",
+              "value": "the {work.panel}"
+            },
+            "then": {
+              "glyph": "file",
+              "label": "Editor",
+              "value": "{work.file} at line {work.line}"
+            },
+            "require": {
+              "work.panel": "problems"
+            }
+          }
         },
         {
-          "id": "why",
+          "id": "explain-failure",
           "by": "agent",
-          "say": "The agent reads the configuration, the commit the library came from, and what the failed build wrote. It wrote old style modules for a package that declares itself a modern one.",
+          "serves": {
+            "scenario": "explain-failure",
+            "subjects": []
+          },
           "agent": {
             "glyph": "sparkle",
-            "set": { "focus": null },
+            "set": {
+              "focus": null
+            },
             "says": "This repository was imported from a larger one, and its build configuration extends {wsNamed}, a file only that larger one has. Without it the compiler falls back to its defaults, and wrote CommonJS for a package that says it's an ES module. The workspace can supply that file outside the tracked source.",
             "evidence": [
-              { "kind": "work-lines", "file": "tsconfig.build.json", "first": 1, "last": 3 },
-              { "kind": "work-commit" },
-              { "kind": "work-emitted", "run": "build-clean", "path": "dist/index.js", "lines": 8 },
-              { "kind": "work-lines", "file": "package.json", "first": 10, "last": 16 },
-              { "kind": "work-environment", "id": "workspace-tsconfig" }
+              {
+                "kind": "work-lines",
+                "file": "tsconfig.build.json",
+                "first": 1,
+                "last": 3
+              },
+              {
+                "kind": "work-commit"
+              },
+              {
+                "kind": "work-emitted",
+                "run": "build-clean",
+                "path": "dist/index.js",
+                "lines": 8
+              },
+              {
+                "kind": "work-lines",
+                "file": "package.json",
+                "first": 10,
+                "last": 16
+              },
+              {
+                "kind": "work-environment",
+                "id": "workspace-tsconfig"
+              }
             ]
           },
           "do": [
-            { "turn": "agent" }
-          ]
+            {
+              "turn": "agent"
+            }
+          ],
+          "shows": {
+            "source": "4b52e6549acd1e5360f3c3e5def5d83774e0677ea4f4a402b544009a257a7e6b",
+            "given": {
+              "glyph": "target",
+              "label": "Placed",
+              "value": "{work.file} at line {work.line}"
+            },
+            "when": {
+              "glyph": "sparkle",
+              "label": "Read",
+              "value": "{work.fix} · {work.commit} · {work.emitted} files written"
+            },
+            "then": {
+              "glyph": "info",
+              "label": "Explained",
+              "value": "{work.error} at {work.errorAt} · {dock.evidence} records"
+            },
+            "require": {
+              "state.dock": true
+            }
+          }
         },
         {
-          "id": "attach",
-          "say": "The fix belongs outside the repository. You attach the workspace configuration the problem offers, its digest's recorded, and the tracked source doesn't change.",
+          "id": "attach-environment",
+          "serves": {
+            "scenario": "attach-environment",
+            "subjects": []
+          },
           "do": [
-            { "click": "attach:workspace-tsconfig" }
-          ]
+            {
+              "click": "attach:workspace-tsconfig"
+            }
+          ],
+          "shows": {
+            "source": "a83303ace1a4738682f0ced5f602ce40359488e7bb10c60713c40b7a16efdd1b",
+            "given": {
+              "glyph": "key",
+              "label": "Offered",
+              "value": "{work.attachedPath} for {work.attachedAs}"
+            },
+            "when": {
+              "glyph": "plug",
+              "label": "Attached",
+              "value": "{work.attachedPath}"
+            },
+            "then": {
+              "glyph": "digest",
+              "label": "Recorded",
+              "value": "{work.attachedDigest} · {work.changed} tracked changes"
+            },
+            "require": {
+              "work.attached": 1,
+              "work.changed": 0
+            }
+          }
         }
       ]
     },
@@ -95,35 +324,141 @@
       "title": "Build it again",
       "beats": [
         {
-          "id": "rebuild",
-          "say": "You build again, and this time it exits clean. The JavaScript it writes is the file the pilot pinned, to the digest.",
+          "id": "rebuild-holds",
+          "serves": {
+            "scenario": "rebuild-holds",
+            "subjects": []
+          },
           "do": [
-            { "click": "task:build" },
-            { "hover": "ran:2" }
-          ]
+            {
+              "click": "task:build"
+            },
+            {
+              "hover": "ran:2"
+            }
+          ],
+          "shows": {
+            "source": "fdd329722f689c74874a4881dff1ef0efbe4b26773a19f4270b6887e5eb2e571",
+            "given": {
+              "glyph": "plug",
+              "label": "Attached",
+              "value": "{work.attachedPath}"
+            },
+            "when": {
+              "glyph": "play",
+              "label": "Ran",
+              "value": "{work.lastCommand}"
+            },
+            "then": {
+              "glyph": "verified",
+              "label": "Held",
+              "value": "exit {work.lastExit} · {work.artifactDigest}"
+            },
+            "require": {
+              "work.artifact": "held"
+            }
+          }
         },
         {
-          "id": "artifact",
-          "say": "Now there's something to run, the build that held on this revision. The preview lists every file it wrote, by digest.",
+          "id": "artifact-ready",
+          "serves": {
+            "scenario": "artifact-ready",
+            "subjects": []
+          },
           "do": [
-            { "click": "mode:preview" },
-            { "hover": "status:artifact" }
-          ]
+            {
+              "click": "mode:preview"
+            },
+            {
+              "hover": "status:artifact"
+            }
+          ],
+          "shows": {
+            "source": "1aeb9c0d684a82662bc56530b7e8f5d6ae4166805021f653feb30506a14172a1",
+            "given": {
+              "glyph": "verified",
+              "label": "Held on",
+              "value": "{work.builtOn}"
+            },
+            "when": {
+              "glyph": "eye",
+              "label": "Opened",
+              "value": "the {work.mode}"
+            },
+            "then": {
+              "glyph": "digest",
+              "label": "Wrote",
+              "value": "{work.emitted} files",
+              "list": "work.emittedRows",
+              "style": "table",
+              "columns": [
+                "File",
+                "Digest"
+              ]
+            },
+            "require": {
+              "work.artifact": "held",
+              "work.mode": "preview"
+            }
+          }
         },
         {
-          "id": "retest",
-          "say": "The tests pass again, four of four, and the status line shows the tracked source unchanged.",
+          "id": "retest-unchanged",
+          "serves": {
+            "scenario": "retest-unchanged",
+            "subjects": []
+          },
           "do": [
-            { "click": "task:test" },
-            { "click": "panel:tests" },
-            { "hover": "status:changes" }
-          ]
+            {
+              "click": "task:test"
+            },
+            {
+              "click": "panel:tests"
+            },
+            {
+              "hover": "status:changes"
+            }
+          ],
+          "shows": {
+            "source": "1e5abfa8bc1ae55bf0c2641de14f942dbf92c5b1c0738006675c07c3ca2f9fc5",
+            "given": {
+              "glyph": "verified",
+              "label": "Held on",
+              "value": "{work.builtOn}"
+            },
+            "when": {
+              "glyph": "flask",
+              "label": "Ran",
+              "value": "{work.lastCommand}"
+            },
+            "then": {
+              "glyph": "check-circle",
+              "label": "Tests",
+              "value": "{work.tests} · {work.changed} tracked changes",
+              "list": "work.testRows",
+              "style": "table",
+              "columns": [
+                "Test",
+                "Result"
+              ]
+            },
+            "require": {
+              "work.changed": 0,
+              "work.testsPassed": "@work.testsTotal"
+            }
+          }
         }
       ]
     }
   ],
   "ends": {
     "view": "work",
-    "work": { "attached": ["workspace-tsconfig"], "made": true, "installed": true }
+    "work": {
+      "attached": [
+        "workspace-tsconfig"
+      ],
+      "made": true,
+      "installed": true
+    }
   }
 }

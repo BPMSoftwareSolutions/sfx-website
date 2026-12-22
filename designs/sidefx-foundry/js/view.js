@@ -18,12 +18,13 @@ import { drawCircuit, cut } from '../../circuit-maintenance/js/draw.js';
 import { lightsOf } from '../../circuit-maintenance/js/lights.js';
 import { preview as sejPreview } from '../../circuit-maintenance/js/sej.js';
 import { revealOfDoc, linkedRevealHtmlOf, stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
-import { specOfPart } from '../../circuit-maintenance/js/feature.js';
+import { captionOf, specOfPart } from '../../circuit-maintenance/js/feature.js';
 import { paintOf, lineOf, linesOf as paintedLines, inlineOf, editOf } from '../../coding-agent/js/syntax.js';
 import { namedLayout } from '../../frontend-kernel/js/meaning.js';
 import { pressOf, recordOf, shownOf, targetsOf, viewOf } from '../../circuit-maintenance/js/explorer.js';
 import { copyOf as workCopy, fieldOf as workField, opened as workOpened, pressOf as workPress, problemsOf as workProblems, projectOf as workProject, stateOf as workState, targetsOf as workTargets } from '../../circuit-maintenance/js/workspace.js';
-import { workEvidence, workPage, workPart, workParts, workRecord } from './work.js';
+import { workEvidence, workFacts, workPage, workPart, workParts, workRecord } from './work.js';
+import { visualFindings, visualHtml } from '../../circuit-maintenance/js/visual.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -43,13 +44,16 @@ export function initial(D, id) {
     [D.explorer.panel.shown]: st[D.explorer.panel.shown] ?? true, open: /** @type {string[]} */ ([]), shut: /** @type {string[]} */ ([]),
     [D.workspace.doc.state]: st.work ? { ...workOpened(D.workspace.doc, workProject(D, D.workspace.doc)), ...st.work } : null,
     kase: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), learned: !!st.learned, authorized: false, replaced: false, pick: /** @type {string | null} */ (null), quiet: false, focus: /** @type {string | null} */ (null),
+    showing: false,
   };
 }
 
 /** As beat k begins: the agent's turn, when the beat is the agent's. @param {any} D @param {any} s @param {number} k */
 export function begin(D, s, k) {
   const b = beatsOf(D.scenes[s.scene])[k];
-  let x = { ...s, at: k + 1 };
+  // A beat that presses and types nothing (the agent's turn, a point at something) shows its evidence as it begins; else once its last press lands.
+  const still = !!b && !b.do.some((/** @type {any} */ a) => a.click || a.type);
+  let x = { ...s, at: k + 1, showing: still, ...(still ? { dock: true } : {}) };
   // The agent's words carry the bundle's facts ({files}, {held}, …), never a count typed into a scene.
   if (b?.agent) x = { ...x, ...(b.agent.set ?? {}), dock: true, said: [...x.said, { glyph: b.agent.glyph ?? GL.agent, says: fill(b.agent.says, D.facts), evidence: b.agent.evidence ?? [] }] };
   return x;
@@ -71,8 +75,15 @@ function reached(D, s) {
   return writingAt(D, rules, merges.length ? Math.max(...merges) : s.proposed ? modules : 1) ?? s.writing;
 }
 
-/** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
+/** The last press or typing of the beat under way: once it lands, the beat's evidence shows in the dock. @param {any} D @param {any} s */
+const lastAct = (D, s) => beatsOf(D.scenes[s.scene])[s.at - 1]?.do.filter((/** @type {any} */ a) => a.click || a.type).at(-1) ?? null;
+/** The state after a target is pressed, its beat's evidence showing when the press is the beat's last. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
+  const x = press(D, s, t), a = lastAct(D, s);
+  return a ? { ...x, showing: a.click === t, ...(a.click === t ? { dock: true } : {}) } : x;
+}
+/** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
+function press(D, s, t) {
   // The workspace's presses are its engine's, from its document (circuit maintenance's js/workspace.js): what changes, and whose record
   // the sidebar shows. Opening a repository to work in takes the page to Work.
   const WX = D.workspace.doc, ws = workPress(D, WX, s, t);
@@ -117,8 +128,11 @@ export function apply(D, s, t) {
     default: throw new Error(`no target ${t}`);
   }
 }
-/** @param {any} s @param {string} t @param {string} text */
-export const typeIn = (s, t, text) => ({ ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } });
+/** The state after a field is typed in, its beat's evidence showing when the typing is the beat's last act. @param {any} s @param {string} t @param {string} text @param {any} [D] */
+export const typeIn = (s, t, text, D) => {
+  const x = { ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } }, a = D ? lastAct(D, s) : null;
+  return a ? { ...x, showing: a.type === t, ...(a.type === t ? { dock: true } : {}) } : x;
+};
 /**
  * What a beat types leaves in its field: the text itself, else added to what the field holds (append), else put in after the first place the
  * field holds the anchor (after), as a person puts the caret there and types. A file's field holds the file as the editor has it.
@@ -157,7 +171,7 @@ export function seek(D, id, k) {
       if (!t) continue;
       if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
       if (a.click) s = apply(D, s, a.click);
-      else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a));
+      else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a), D);
     }
   }
   return { ...s, at: k };
@@ -364,8 +378,8 @@ function board(D, items, arrows, o = {}) {
 // ------------------------------------------------------------------ the measures: the modernization dashboard, every value worked out
 
 /** @param {any} D @param {any} s */
-function measuresOf(D, s) {
-  const M = D.measures, W = D.surface.measures, v = /** @type {Record<string, any>} */ ({});
+function measureValues(D, s) {
+  const M = D.measures, v = /** @type {Record<string, any>} */ ({});
   const verified = s.ran.includes(D.roles.final) || (s.learned && s.ran.length);
   v.source = s.view === 'estate' ? { v: `${s.read ? 1 : 0} / ${M.repositories}`, sub: fill(D.surface.measure.reposRead, { n: M.withProfile }) } : { v: `${n(M.placed)} / ${n(M.files)}`, sub: D.surface.measure.filesPlaced };
   v.behavior = { v: verified ? `${M.outcomes} / ${M.outcomes}` : s.read ? `${M.byTests} / ${M.outcomes}` : '·', sub: verified ? fill(D.surface.measure.cases, { tests: M.testCases, generated: M.generated }) : fill(D.surface.measure.byTests, { tests: M.tests }) };
@@ -375,6 +389,11 @@ function measuresOf(D, s) {
   v.dependency = { v: s.discovered ? `${M.operations}` : '·', sub: D.surface.measure.dependency };
   v.semantics = { v: s.read ? `${s.learned ? M.modelForms.after : M.modelForms.before}` : '·', sub: fill(D.surface.measure.semantics, { holes: M.holes }) };
   v.retirement = { v: s.replaced ? D.surface.measure.replaced : verified ? `${M.ready.held} / ${M.ready.cases}` : '·', sub: s.replaced ? D.surface.measure.retired : D.surface.measure.ready };
+  return v;
+}
+/** @param {any} D @param {any} s */
+function measuresOf(D, s) {
+  const M = D.measures, W = D.surface.measures, v = measureValues(D, s);
   // Beside a board, the measures are a row of icons that guide, each its value, what it says in full its popup's.
   // Each popup lists what the measure counts, item by item (the bundle's measures.evidence), beside what it reveals.
   const items = (/** @type {string} */ id) => v[id].v === '·' ? '' : `<span class="fy-items">${(M.evidence[id] ?? []).map((/** @type {string} */ x) => `<code>${esc(x)}</code>`).join('')}</span>`;
@@ -707,6 +726,13 @@ function modulesPage(D, s) {
   const props = `<div class="fy-props">${[merge, split].map((p) => `<div class="fy-prop">${guide(p.kind === 'merge' ? GL.merge : GL.split, `${W.kinds[p.kind]} · ${p.title}`, p.says, s.decisions[p.id] === 'accepted' ? 'tone-green' : '')}<span class="opts">${decide(p)}</span></div>`).join('')}</div>`;
   return `<div class="fy-page">${measuresOf(D, s)}${lens('green', GL.modules, W.title, fill(W.line, { n: mods.length, member: D.code.method.name, writing: fill(D.surface.inspect.writing, { rules: w.rules, boundary: w.boundary }) }), `${marks}<div class="fy-runh">${props}${camBar(D)}</div>${canvas(`modules-${s.writing}`, b.w, b.h, b.svg, W.title, s.tie ?? '')}`, 'fy-run fy-fill')}${merged ? stripOf(D, /** @type {string} */ (writingAt(D, w.rules, Math.min(...D.boundary.revisions.filter((/** @type {any} */ r) => r.modules).map((/** @type {any} */ r) => r.n)))), s.writing, W.strip) : ''}</div>`;
 }
+/** What a merge's check does at one of its sites in the method written whole: the call, the values it sends and the failure it meets. @param {any} D @param {number} l */
+function mergeSite(D, l) {
+  const whole = D.writings[D.roles.first], cr = whole.credits[whole.root], src = whole.sources[whole.root];
+  const nm = Object.entries(cr).find(([, c]) => c.lines?.[0] === l && String(/** @type {any} */ (c).rule).includes('call'))?.[0]?.slice('operation:'.length);
+  const st = src.steps.find((/** @type {any} */ x) => x.name === nm);
+  return { provider: st?.provider, request: st?.expression?.fields ?? {}, failure: D.model.fails[String(l)]?.outcome };
+}
 /**
  * A proposal's tie pressed, for the board to open over the chips it ends on: the merge's site against its first site, the call's provider,
  * request and failure at each; the split's order as written and as split, with the line that says why. @param {any} D @param {any} s
@@ -714,12 +740,11 @@ function modulesPage(D, s) {
  */
 function tieOfProposal(D, s, merge, split, siteOf) {
   const W = D.surface.modules, [pid, k] = [s.tie.slice(0, s.tie.lastIndexOf('-')), Number(s.tie.slice(s.tie.lastIndexOf('-') + 1))];
-  const whole = D.writings[D.roles.first];
   /** A value's own fields, each in colour. @param {Record<string, any>} o */
   const fields = (o) => Object.entries(o).map(([key, x]) => [key, inlineOf(D, x)]);
   if (pid === merge.id) {
     const line = merge.sites[k - 1], ref = merge.sites[0];
-    const at = (/** @type {number} */ l) => { const nm = Object.entries(whole.credits.approve).find(([, c]) => c.lines?.[0] === l && String(/** @type {any} */ (c).rule).includes('call'))?.[0]?.slice('operation:'.length); const st = whole.sources.approve.steps.find((/** @type {any} */ x) => x.name === nm); return { provider: st?.provider, request: st?.expression?.fields ?? {}, failure: D.model.fails[String(l)]?.outcome }; };
+    const at = (/** @type {number} */ l) => mergeSite(D, l);
     const end = (/** @type {number} */ l, /** @type {string} */ word) => ({ id: siteOf(l), head: esc(fill(word, { line: l })), rows: fields(at(l)) });
     return { title: fill(W.tieMerge, { n: k, line, ref }), tone: 'green', n: k, verdict: { glyph: GL.same, word: W.same }, ends: line === ref ? [end(ref, W.expected)] : [end(ref, W.expected), end(line, W.observed)] };
   }
@@ -791,6 +816,80 @@ function replacedHtml(D) {
 
 // ------------------------------------------------------------------ the dock: the foundry's agent, beside every view
 
+/**
+ * What a beat's caption speaks for, beside it on the player and never read out: the scenario of its scene's feature it demonstrates
+ * (data/features, read into data/experience-contract.json), as Gherkin in colour, Given its input, When its event, Then its outcome.
+ * @param {any} D @param {any} b
+ */
+export function servesHtml(D, b) {
+  const F = D.experience.features.map((/** @type {any} */ f) => f.feature).find((/** @type {any} */ f) => f.scenarios.some((/** @type {any} */ y) => y.id === b.serves?.scenario));
+  const x = F?.scenarios.find((/** @type {any} */ y) => y.id === b.serves?.scenario);
+  if (!x) return '';
+  const W = D.surface.player, gherkin = `<pre class="sej-out">${paintOf(D, 'gherkin', `${fill(W.gherkin.scenario, { title: x.title })}\n  ${captionOf(x).replaceAll('\n', '\n  ')}`)}</pre>`;
+  return guide(GL.serves, x.title, '', 'pl-ref', '', `<em>${esc(fill(W.serves, { feature: F.title, id: `${F.id}#${x.id}` }))}</em>${gherkin}`);
+}
+
+// ------------------------------------------------------------------ what a step shows: its Given, When and Then drawn from the state
+
+/**
+ * The values a step's evidence reads by field (its scene's `shows`, drawn by circuit maintenance's js/visual.js): the bundle's facts and
+ * what the screen holds now, each worked out from the state and the data the pages draw, never typed. A field the screen doesn't hold
+ * now is absent, so evidence that names it fails its check instead of drawing a stand-in.
+ * @param {any} D @param {any} s
+ */
+export function visualData(D, s) {
+  const R = D.repository, M = measureValues(D, s), [fk, ...fr] = String(s.focus ?? '').split(':'), fid = fr.join(':');
+  const lane = fk === 'lane' ? D.org.lanes.find((/** @type {any} */ l) => (l.language ?? 'none') === fid) : null, area = fk === 'area' ? R.areas.find((/** @type {any} */ a) => a.id === fid) : null;
+  const w = D.writings[s.writing], src = w.sources[srcOf(D, s)], cr = w.credits[srcOf(D, s)] ?? {}, rules = Object.entries(w.forms).filter(([k]) => k !== 'plain' && k !== 'model').reduce((a, [, v]) => a + Number(v), 0);
+  const [sk, ...sr] = String(s.sel ?? '').split(':'), sn = sr.join(':'), step = sk === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === sn) : null, oc = sk === 'variant' ? src.outcomes.find((/** @type {any} */ x) => x.id === sn) : null;
+  const credit = step ? cr[`operation:${sn}`] : oc ? cr[`outcome:${sn}`] : null, models = Object.values(cr).flatMap((/** @type {any} */ c) => [c, ...(c.catches ?? [])]).filter((/** @type {any} */ c) => c?.by === 'model');
+  const merge = D.boundary.proposals.find((/** @type {any} */ p) => p.kind === 'merge'), split = D.boundary.proposals.find((/** @type {any} */ p) => p.kind === 'split');
+  const tied = s.tie ? D.boundary.proposals.find((/** @type {any} */ p) => s.tie.startsWith(`${p.id}-`)) : null, mod = s.pick && s.view === 'modules' ? w.sources[s.pick] : null;
+  const P = D.parity[s.writing], ran = s.ran.includes(s.writing), k = s.kase ? D.cases.cases.find((/** @type {any} */ x) => x.id === s.kase) : null, lit = ran && k ? D.runs[s.writing][k.id] : null;
+  const member = s.view === 'verify' && s.tie && lit ? s.tie : null, rule = D.rules.revisions.find((/** @type {any} */ r) => r.learned);
+  const said = s.said.filter((/** @type {any} */ x) => !x.you), you = s.said.filter((/** @type {any} */ x) => x.you);
+  const fromTests = D.cases.cases.filter((/** @type {any} */ x) => x.from.test), fromBranches = D.cases.cases.filter((/** @type {any} */ x) => !x.from.test);
+  const test = fk === 'test' ? fid : null;
+  return {
+    ...D.facts, state: s, view: s.view, work: workFacts(D, s),
+    estate: { vault: s.granting || s.connected ? D.surface.estate.vault.ref : undefined, provider: D.org.provider, lister: D.org.by, taken: D.org.taken,
+      lanes: s.discovered ? D.org.lanes.length : undefined, listed: s.discovered ? D.org.lanes.reduce((n, /** @type {any} */ l) => n + l.repositories.length, 0) : undefined,
+      laneRows: s.discovered ? D.org.lanes.map((/** @type {any} */ l) => [l.language ?? D.surface.estate.noLanguage, String(l.repositories.length)]) : undefined },
+    lane: lane ? { language: lane.language ?? D.surface.estate.noLanguage, repositories: lane.repositories.length, profiles: lane.reads ? lane.reads.join(', ') : D.surface.estate.noProfile } : undefined,
+    measure: Object.fromEntries(Object.entries(M).map(([id, x]) => [id, x.v === '·' ? undefined : x.v])), measureSub: Object.fromEntries(Object.entries(M).map(([id, x]) => [id, x.sub])),
+    measureRows: Object.fromEntries(Object.entries(D.measures.evidence).map(([id, x]) => [id, /** @type {string[]} */ (x)])),
+    dep: fk === 'dep' ? { repository: fid, operations: R.operations.length, rows: R.operations.map((/** @type {any} */ o) => [o.op, String(o.files.length)]) } : undefined,
+    area: area ? { word: area.word, files: area.count, match: area.match, becomes: area.becomes } : undefined,
+    file: fk === 'file' ? { path: fid, name: fid.split('/').pop(), area: R.areas.find((/** @type {any} */ a) => a.files.includes(fid))?.word } : undefined,
+    reading: s.read ? { id: R.id, commit: R.commit, files: R.files, areas: R.areas.length, ways: R.ways.length, operations: R.operations.length, depends: R.depends.repository,
+      areaRows: R.areas.map((/** @type {any} */ a) => [a.word, String(a.count)]), wayRows: R.ways.map((/** @type {any} */ x) => [x.id, `${x.file.split('/').pop()}:${x.line}`]) } : undefined,
+    way: fk === 'way' || (s.pick && s.view === 'repository') ? R.ways.find((/** @type {any} */ x) => x.id === (s.pick ?? fid)) : undefined,
+    dock: { turns: said.length, you: you.length, says: said.at(-1)?.says, asked: you.at(-1)?.says, evidence: said.at(-1)?.evidence?.length },
+    inspect: { writing: s.writing, source: srcOf(D, s), steps: src.steps.length, outcomes: src.outcomes.length, byRule: rules, plain: Number(w.forms.plain ?? 0), model: Number(w.forms.model ?? 0), holes: w.holes.length,
+      modelRows: models.length ? [...new Map(models.filter((/** @type {any} */ c) => c.what === 'read').map((/** @type {any} */ c) => [c.line, [String(c.line), c.reads]])).values()] : undefined,
+      part: s.sel ?? undefined, step: step?.name, outcome: oc?.id, rule: credit?.rule, lines: credit?.lines ? `${credit.lines[0]}–${credit.lines[1] ?? credit.lines[0]}` : undefined,
+      catches: credit?.catches?.length, catchRows: credit?.catches?.length ? credit.catches.map((/** @type {any} */ c) => [c.by === 'model' ? String(c.line) : `${c.lines[0]}–${c.lines[1]}`, c.rule ?? c.by]) : undefined,
+      provider: step?.provider, line: s.line ?? undefined, transaction: credit?.transaction, answers: credit?.answers,
+      fields: step?.expression?.fields ? Object.keys(step.expression.fields).join(', ') : undefined, classifiedRows: step?.provider ? D.model.classified.map((/** @type {any} */ x) => [x.path, D.surface.inspect.classified[x.as]]) : undefined },
+    boundary: { proposed: s.proposed || undefined, count: s.proposed ? Object.keys(w.sources).length : undefined, writing: s.writing,
+      moduleRows: s.proposed ? Object.entries(w.sources).filter(([id]) => id !== w.root).map(([id, x]) => [id, String(/** @type {any} */ (x).steps.length)]) : undefined,
+      pick: mod ? s.pick : undefined, pickSteps: mod?.steps.length, pickOutcomes: mod?.outcomes.length,
+      tie: tied ? tied.id : undefined, tieKind: tied?.kind, tieSays: tied?.says,
+      ...(tied?.kind === 'merge' ? ((/** @type {number} */ l) => ((/** @type {any} */ x) => ({ siteLine: l, siteCall: x.provider, siteRequest: JSON.stringify(x.request), siteFailure: x.failure }))(mergeSite(D, l)))(tied.sites[Number(s.tie.slice(s.tie.lastIndexOf('-') + 1)) - 1]) : {}),
+      ...(tied?.kind === 'split' ? { orderLine: tied.reorders.line, orderFirst: tied.reorders.before, orderThen: tied.reorders.effect } : {}), sites: merge?.sites.length, siteRows: merge ? merge.sites.map((/** @type {number} */ l, /** @type {number} */ i) => [String(i + 1), String(l)]) : undefined,
+      merge: merge ? s.decisions[merge.id] : undefined, split: split ? s.decisions[split.id] : undefined, splitLines: split ? `${split.moves.lines[0]}–${split.moves.lines[1]}` : undefined },
+    verify: { writing: s.writing, ran: ran || undefined, cases: D.cases.cases.length, fromTests: fromTests.length, fromBranches: fromBranches.length, held: ran ? P.held : undefined, differ: ran ? P.differ.length : undefined,
+      caseRows: D.cases.cases.map((/** @type {any} */ x) => [x.id, x.from.test ?? `${x.from.lines[0]}–${x.from.lines[1]}`]),
+      branchRows: fromBranches.map((/** @type {any} */ x) => [x.id, JSON.stringify(Object.values(x.answers ?? x.given ?? {})[0] ?? null)]),
+      ...((/** @type {any} */ v) => v && typeof v === 'object' ? { stepMembers: Object.keys(v).length, stepRows: Object.entries(v).filter(([, x]) => x != null).map(([m, x]) => [m, JSON.stringify(x)]) } : {})(lit && step ? ((/** @type {any} */ y) => y ? y.answer ?? y.value ?? y.result : undefined)(lit.lit.steps.find((/** @type {any} */ y) => y.op === step.name)) : undefined),
+      kase: k?.id, answer: k?.answers ? Object.entries(k.answers).map(([l, a]) => `${l}: ${JSON.stringify(a)}`)[0] : undefined, originalEnds: k?.original.ends, circuitEnds: lit?.observed.ends,
+      member, original: member && k ? JSON.stringify(k.original[member]) : undefined, circuit: member && lit ? JSON.stringify(lit.observed[member]) : undefined, differences: lit ? lit.differences.length : undefined,
+      learned: s.learned ? rule?.learned : undefined, proposed: rule?.learned, provedBy: rule?.case, kernel: D.subject.kernel,
+      authorized: s.authorized || undefined, replaced: s.replaced ? D.replacement.file.split('/').pop() : undefined, replacedLines: `${D.replacement.lines[0]}–${D.replacement.lines[1]}`,
+      pins: D.replacement.pins ? Object.keys(D.replacement.pins).length : undefined, test, tests: D.replacement.tests.length },
+  };
+}
+
 /** @param {any} D @param {any} s */
 function dock(D, s) {
   const W = D.surface.dock;
@@ -798,7 +897,9 @@ function dock(D, s) {
   const turns = s.said.map((/** @type {any} */ t, /** @type {number} */ i) => t.you ? `<li class="rp-item fy-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item fy-turn"><div class="fy-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => turnEvidence(D, e)).join('')}</li>`).join('');
   const ask = `<textarea class="fy-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
   const ev = evidenceHtml(D, s);
-  return `<aside class="ag-dock fy-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.shell.dock.label)}">${head}${ev}<div class="fy-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;
+  // The step's Given, When and Then, drawn from the state above the record they came from, so the screen shows the scenario with captions off.
+  const beat = s.showing ? beatsOf(D.scenes[s.scene])[s.at - 1] : null, show = beat?.shows ? visualHtml(beat, visualData(D, s), esc) : '';
+  return `<aside class="ag-dock fy-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.shell.dock.label)}">${head}${show}${ev}<div class="fy-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;
 }
 
 /**

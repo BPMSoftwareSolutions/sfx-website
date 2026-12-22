@@ -26,7 +26,7 @@
  *   initial(D, id) · begin(D, s, k) · apply(D, s, t) · seek(D, id, k) · targets(D, s) · viaOf(D, s, t) · shellHtml(D, s) · factsOf(D, s) · gainOf(D, s)
  */
 import { checkedDefault, contextOf } from './resolve.js';
-import { fact, visualFindings, visualHtml } from './visual.js';
+import { fact, visualFindings, visualHtml } from '../../circuit-maintenance/js/visual.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';

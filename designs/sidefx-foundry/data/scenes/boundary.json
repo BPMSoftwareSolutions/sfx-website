@@ -54,8 +54,11 @@
       "title": "Send the compose step to Node",
       "beats": [
         {
-          "id": "bind",
-          "say": "You switch the circuit to run on Node. The step that composes the new transform now calls a capability on the Node kernel, and the kernel stands over it.",
+          "id": "bind-step-to-kernel",
+          "serves": {
+            "scenario": "bind-step-to-kernel",
+            "subjects": []
+          },
           "do": [
             {
               "click": "bind:node"
@@ -63,16 +66,68 @@
             {
               "hover": "wpart:provider:compose-transform"
             }
-          ]
+          ],
+          "shows": {
+            "source": "3abe9a5a08abf1253c4a39484578bdd9ed032d5ce81a424848647aaf1c169c11",
+            "given": {
+              "glyph": "nest",
+              "label": "Step",
+              "value": "{work.boundStep}"
+            },
+            "when": {
+              "glyph": "plug",
+              "label": "Bound to",
+              "value": "{work.kernel}"
+            },
+            "then": {
+              "glyph": "cube",
+              "label": "Kernel over",
+              "value": "{work.boundProvider} · {work.kernel}"
+            },
+            "require": {
+              "work.binding": "node"
+            }
+          }
         },
         {
-          "id": "request",
-          "say": "You run its first fixture as Compare. One request reaches Node with the empty transform and both offsets, and its answer becomes the shape's transform.",
+          "id": "cross-with-one-request",
+          "serves": {
+            "scenario": "cross-with-one-request",
+            "subjects": []
+          },
           "do": [
             {
               "click": "fixture:first-move-on-node"
             }
-          ]
+          ],
+          "shows": {
+            "source": "bd0a530f1755bf76f58e68d62ab89338de4c0245bb23fc545ac105b6ca7fae64",
+            "given": {
+              "glyph": "plug",
+              "label": "Bound",
+              "value": "{work.boundStep} on {work.kernel}"
+            },
+            "when": {
+              "glyph": "comparison",
+              "label": "Ran",
+              "value": "{work.fixture}"
+            },
+            "then": {
+              "glyph": "route",
+              "label": "Requests",
+              "value": "{work.calls} to {work.kernel}",
+              "list": "work.callRows",
+              "style": "table",
+              "columns": [
+                "Provider",
+                "Request",
+                "Answer"
+              ]
+            },
+            "require": {
+              "work.calls": 1
+            }
+          }
         }
       ]
     },
@@ -81,13 +136,37 @@
       "title": "A target the page doesn't hold",
       "beats": [
         {
-          "id": "missing",
-          "say": "With a target the page doesn't hold, the circuit ends before it composes anything, and no call leaves the page.",
+          "id": "no-target-no-call",
+          "serves": {
+            "scenario": "no-target-no-call",
+            "subjects": []
+          },
           "do": [
             {
               "click": "fixture:missing-on-node"
             }
-          ]
+          ],
+          "shows": {
+            "source": "6954a5bd97296954656ce2c1346d04a49d4fe67f7b5eb8c29022cbd8ec9ef880",
+            "given": {
+              "glyph": "target",
+              "label": "Fixture",
+              "value": "{work.fixture}"
+            },
+            "when": {
+              "glyph": "comparison",
+              "label": "Ran as",
+              "value": "{work.target}"
+            },
+            "then": {
+              "glyph": "stop",
+              "label": "Calls",
+              "value": "{work.calls} to {work.kernel} · {work.verdict}"
+            },
+            "require": {
+              "work.calls": 0
+            }
+          }
         }
       ]
     }

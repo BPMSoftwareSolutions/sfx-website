@@ -22,9 +22,12 @@
       "title": "Cases from its tests and its branches",
       "beats": [
         {
-          "id": "open",
+          "id": "cases-from-tests",
           "by": "agent",
-          "say": "The agent turns every assertion the tests make about approve into a case. Then it adds one for each branch no test reaches.",
+          "serves": {
+            "scenario": "cases-from-tests",
+            "subjects": []
+          },
           "agent": {
             "glyph": "flask",
             "says": "{cases} cases: {testCases} from {tests} tests, {generated} from branches no test reaches.",
@@ -44,16 +47,73 @@
             {
               "hover": "case:race-second"
             }
-          ]
+          ],
+          "shows": {
+            "source": "df4286715397283abe1c15e270332ffb2607db052b0de53a2d28ce9178f0a2b0",
+            "given": {
+              "glyph": "flask",
+              "label": "Tests",
+              "value": "{tests} tests"
+            },
+            "when": {
+              "glyph": "sparkle",
+              "label": "Found",
+              "value": "{verify.fromTests} cases from tests"
+            },
+            "then": {
+              "glyph": "list",
+              "label": "Cases",
+              "value": "{verify.cases} cases · {verify.fromBranches} from branches",
+              "list": "verify.caseRows",
+              "style": "table",
+              "columns": [
+                "Case",
+                "From"
+              ]
+            },
+            "require": {
+              "verify.cases": "@cases"
+            }
+          }
         },
         {
-          "id": "branch",
-          "say": "This case comes from a branch instead of a test. The Host answers, but its answer breaks the admitted contract.",
+          "id": "branch-case",
+          "serves": {
+            "scenario": "branch-case",
+            "subjects": []
+          },
           "do": [
             {
               "hover": "case:answer-breaks-contract"
             }
-          ]
+          ],
+          "shows": {
+            "source": "319f55ba0e98ec23176fe6fc5c67bce45e0a6841e9a7bb55847a32fd944bea5d",
+            "given": {
+              "glyph": "route",
+              "label": "No test reaches",
+              "value": "{verify.fromBranches} branches"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pointed at",
+              "value": "{firstDiffer}"
+            },
+            "then": {
+              "glyph": "braces",
+              "label": "Answer that reaches it",
+              "value": "{verify.fromBranches} cases",
+              "list": "verify.branchRows",
+              "style": "table",
+              "columns": [
+                "Case",
+                "Answer"
+              ]
+            },
+            "require": {
+              "view": "verify"
+            }
+          }
         }
       ]
     },
@@ -62,35 +122,114 @@
       "title": "Original and circuit, in isolation",
       "beats": [
         {
-          "id": "all",
-          "say": "You run every case. The original runs as its own application, and the circuit runs through the Java kernel, each with only its providers' answers mocked.",
+          "id": "run-in-isolation",
+          "serves": {
+            "scenario": "run-in-isolation",
+            "subjects": []
+          },
           "do": [
             {
               "click": "run:all"
             }
-          ]
+          ],
+          "shows": {
+            "source": "af06eff1dff7e24be58bddc8a6db0863e28744fffdfb56eb2e13beaadb7e4194",
+            "given": {
+              "glyph": "list",
+              "label": "Ready",
+              "value": "{verify.cases} cases"
+            },
+            "when": {
+              "glyph": "play",
+              "label": "Ran",
+              "value": "{verify.writing} on {verify.kernel}"
+            },
+            "then": {
+              "glyph": "verified",
+              "label": "Held",
+              "value": "{verify.held} of {verify.cases} · {verify.differ} differ",
+              "meter": [
+                "verify.held",
+                "verify.cases"
+              ]
+            },
+            "require": {
+              "verify.ran": true
+            }
+          }
         },
         {
-          "id": "ends",
-          "say": "Two of the cases differ from the original. When the Host's answer breaks its contract, the original keeps the request as uncertain, and the circuit stops at a broken contract instead.",
+          "id": "tie-ends",
+          "serves": {
+            "scenario": "tie-ends",
+            "subjects": []
+          },
           "do": [
             {
               "click": "tie:ends"
             }
-          ]
+          ],
+          "shows": {
+            "source": "ff5d107d495092983cbfb24c3075239100150d5d00af9a0a794e2dfc76346be9",
+            "given": {
+              "glyph": "difference",
+              "label": "Differ",
+              "value": "{verify.differ} cases"
+            },
+            "when": {
+              "glyph": "link",
+              "label": "Pressed",
+              "value": "the {verify.member} tie on {verify.kase}"
+            },
+            "then": {
+              "glyph": "comparison",
+              "label": "Ends",
+              "value": "original {verify.original} · circuit {verify.circuit}"
+            },
+            "require": {
+              "verify.member": "ends"
+            }
+          }
         },
         {
-          "id": "rows",
-          "say": "The rows differ too. The original records the request as uncertain, and the circuit records nothing after the claim.",
+          "id": "tie-rows",
+          "serves": {
+            "scenario": "tie-rows",
+            "subjects": []
+          },
           "do": [
             {
               "click": "tie:rows"
             }
-          ]
+          ],
+          "shows": {
+            "source": "a7cb0dd3d24294fcc07dc91dc83d3430930f713cbcd43984b1a1c54df31507c2",
+            "given": {
+              "glyph": "difference",
+              "label": "Ends",
+              "value": "{verify.kase}: {verify.originalEnds} and {verify.circuitEnds}"
+            },
+            "when": {
+              "glyph": "link",
+              "label": "Pressed",
+              "value": "the {verify.member} tie"
+            },
+            "then": {
+              "glyph": "rows",
+              "label": "Rows",
+              "value": "original {verify.original} · circuit {verify.circuit}"
+            },
+            "require": {
+              "verify.member": "rows"
+            }
+          }
         },
         {
-          "id": "second",
-          "say": "This second case ends signed out on both sides, but it still writes one row fewer. The same catch is behind both.",
+          "id": "trace-shared-cause",
+          "serves": {
+            "scenario": "trace-shared-cause",
+            "subjects": []
+          },
           "do": [
             {
               "click": "case:signed-out-before-admission"
@@ -98,7 +237,29 @@
             {
               "click": "tie:rows"
             }
-          ]
+          ],
+          "shows": {
+            "source": "c54679b739845aa502238ea0db6f106ca83a0dbad1c5df53a2c58d2384ea5293",
+            "given": {
+              "glyph": "equal",
+              "label": "Ends",
+              "value": "{verify.kase}: {verify.originalEnds} and {verify.circuitEnds}"
+            },
+            "when": {
+              "glyph": "link",
+              "label": "Pressed",
+              "value": "the {verify.member} tie"
+            },
+            "then": {
+              "glyph": "rows",
+              "label": "Rows",
+              "value": "original {verify.original} · circuit {verify.circuit}"
+            },
+            "require": {
+              "verify.kase": "signed-out-before-admission",
+              "verify.member": "rows"
+            }
+          }
         }
       ]
     },
@@ -107,9 +268,12 @@
       "title": "The rule, learned",
       "beats": [
         {
-          "id": "why",
+          "id": "explain-difference",
           "by": "agent",
-          "say": "No rule covered that catch, so the model had read it as covering the Host call only. In the code, it covers every call in the try.",
+          "serves": {
+            "scenario": "explain-difference",
+            "subjects": []
+          },
           "agent": {
             "glyph": "learning",
             "says": "{firstDiffer} differs where its catch decides the final status; {learned} proposed.",
@@ -140,11 +304,35 @@
             {
               "hover": "learn"
             }
-          ]
+          ],
+          "shows": {
+            "source": "7caedeccad3fa0e6d89d3e4a25ddcb25142212e106325f69246b43175fd43286",
+            "given": {
+              "glyph": "difference",
+              "label": "Differ",
+              "value": "{verify.differ} cases"
+            },
+            "when": {
+              "glyph": "sparkle",
+              "label": "Compared",
+              "value": "{dock.evidence} records"
+            },
+            "then": {
+              "glyph": "learning",
+              "label": "Proposed",
+              "value": "{verify.proposed} · proved by {verify.provedBy}"
+            },
+            "require": {
+              "state.learned": false
+            }
+          }
         },
         {
-          "id": "learn",
-          "say": "You accept the rule. Approve gets written again with it, its modules too, and every case runs again.",
+          "id": "learn-rule",
+          "serves": {
+            "scenario": "learn-rule",
+            "subjects": []
+          },
           "write": [
             "r2-b3"
           ],
@@ -152,11 +340,39 @@
             {
               "click": "learn"
             }
-          ]
+          ],
+          "shows": {
+            "source": "106dc2f9ded4a7b94617afa24916b3c42b3b0c4f3005a8a61106cb79b75ec4bf",
+            "given": {
+              "glyph": "learning",
+              "label": "Rule",
+              "value": "{verify.proposed}"
+            },
+            "when": {
+              "glyph": "check",
+              "label": "Accepted",
+              "value": "{verify.learned}"
+            },
+            "then": {
+              "glyph": "verified",
+              "label": "Ran again",
+              "value": "{verify.writing} · {verify.held} of {verify.cases}",
+              "meter": [
+                "verify.held",
+                "verify.cases"
+              ]
+            },
+            "require": {
+              "state.learned": true
+            }
+          }
         },
         {
-          "id": "holds",
-          "say": "Every case holds now. The broken contract ends uncertain on both sides, and no form is left to the model.",
+          "id": "every-case-holds",
+          "serves": {
+            "scenario": "every-case-holds",
+            "subjects": []
+          },
           "do": [
             {
               "click": "case:answer-breaks-contract"
@@ -167,16 +383,72 @@
             {
               "hover": "measure:semantics"
             }
-          ]
+          ],
+          "shows": {
+            "source": "dacaccaaa2679867024aa5106ac5788946aee61e37f5777b851ce74b9cd579ef",
+            "given": {
+              "glyph": "learning",
+              "label": "Written with",
+              "value": "{verify.learned}"
+            },
+            "when": {
+              "glyph": "link",
+              "label": "Pressed",
+              "value": "the {verify.member} tie"
+            },
+            "then": {
+              "glyph": "verified",
+              "label": "Holding",
+              "value": "{verify.held} of {verify.cases} · {measure.semantics} left to the model",
+              "meter": [
+                "verify.held",
+                "verify.cases"
+              ]
+            },
+            "require": {
+              "verify.differ": 0,
+              "verify.member": "ends"
+            }
+          }
         },
         {
-          "id": "handed",
-          "say": "You press the submission on the circuit. The sidebar shows what it handed back on this run, uncertain and unconfirmed, with no run id.",
+          "id": "inspect-handoff",
+          "serves": {
+            "scenario": "inspect-handoff",
+            "subjects": []
+          },
           "do": [
             {
               "click": "part:operation:submit-approved-request"
             }
-          ]
+          ],
+          "shows": {
+            "source": "e03404a65e377a99944364690f13b988b2cb67afaba5dc34562589a98a3485e1",
+            "given": {
+              "glyph": "verified",
+              "label": "Holds",
+              "value": "{verify.held} of {verify.cases}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{inspect.step}"
+            },
+            "then": {
+              "glyph": "route",
+              "label": "Handed back",
+              "value": "{verify.stepMembers} members",
+              "list": "verify.stepRows",
+              "style": "table",
+              "columns": [
+                "Member",
+                "Value"
+              ]
+            },
+            "require": {
+              "inspect.step": "submit-approved-request"
+            }
+          }
         }
       ]
     },
@@ -185,8 +457,11 @@
       "title": "The replacement",
       "beats": [
         {
-          "id": "ready",
-          "say": "Every outcome's verified, and the composition holds on every case. It's ready to replace the code.",
+          "id": "ready-to-replace",
+          "serves": {
+            "scenario": "ready-to-replace",
+            "subjects": []
+          },
           "do": [
             {
               "hover": "measure:behavior"
@@ -194,20 +469,68 @@
             {
               "hover": "authorize"
             }
-          ]
+          ],
+          "shows": {
+            "source": "82d1033f5ee3a293a6904d05a78d1fb061aab8b758ac5de654a561c061e4bb99",
+            "given": {
+              "glyph": "verified",
+              "label": "Outcomes",
+              "value": "{measure.behavior}"
+            },
+            "when": {
+              "glyph": "eye",
+              "label": "Read",
+              "value": "behavioral coverage · {measure.behavior}"
+            },
+            "then": {
+              "glyph": "shield",
+              "label": "Ready",
+              "value": "{measure.retirement} · {measureSub.retirement}"
+            },
+            "require": {
+              "verify.differ": 0
+            }
+          }
         },
         {
-          "id": "authorize",
-          "say": "You authorize the replacement. Approve keeps its head, so the web route and the desktop screens call it as before. Its body runs the composition, pinned by digest.",
+          "id": "authorize-replacement",
+          "serves": {
+            "scenario": "authorize-replacement",
+            "subjects": []
+          },
           "do": [
             {
               "click": "authorize"
             }
-          ]
+          ],
+          "shows": {
+            "source": "40318c6597d36fbd86d78d24a733ea1548e4e277581daf658a6d0d02fd4eaee3",
+            "given": {
+              "glyph": "verified",
+              "label": "Holds",
+              "value": "{verify.held} of {verify.cases}"
+            },
+            "when": {
+              "glyph": "check",
+              "label": "Authorized",
+              "value": "the replacement of {verify.replaced}"
+            },
+            "then": {
+              "glyph": "release",
+              "label": "Replaced",
+              "value": "lines {verify.replacedLines} · {verify.pins} pinned by digest"
+            },
+            "require": {
+              "state.replaced": true
+            }
+          }
         },
         {
-          "id": "tests",
-          "say": "Approve's tests pass on the code as it was and as it's now written. The race test is among them.",
+          "id": "tests-on-both",
+          "serves": {
+            "scenario": "tests-on-both",
+            "subjects": []
+          },
           "do": [
             {
               "click": "test:simultaneousApprovalCannotCrossTheCommittedSubmissionClaim"
@@ -215,16 +538,61 @@
             {
               "hover": "pin:approve"
             }
-          ]
+          ],
+          "shows": {
+            "source": "08aaf8df10e80aab0816a77d6e96b56ab545ae4dfbd521e4f877f78340bfa1e6",
+            "given": {
+              "glyph": "release",
+              "label": "Replaced",
+              "value": "{verify.replaced}"
+            },
+            "when": {
+              "glyph": "flask",
+              "label": "Pressed",
+              "value": "{verify.test}"
+            },
+            "then": {
+              "glyph": "check-circle",
+              "label": "Passes",
+              "value": "before and after · {verify.tests} tests"
+            },
+            "require": {
+              "state.replaced": true
+            }
+          }
         },
         {
-          "id": "end",
-          "say": "Retirement readiness reads replaced. Approve is now a capability the estate can see, run and keep improving.",
+          "id": "retired",
+          "serves": {
+            "scenario": "retired",
+            "subjects": []
+          },
           "do": [
             {
               "click": "measure:retirement"
             }
-          ]
+          ],
+          "shows": {
+            "source": "864dd2d14c29bc3cee775cae95ff886b37b51242e2922678e2507d6b7c0f61dc",
+            "given": {
+              "glyph": "release",
+              "label": "Replaced",
+              "value": "{verify.replaced}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "retirement readiness · {measure.retirement}"
+            },
+            "then": {
+              "glyph": "archive",
+              "label": "Retirement",
+              "value": "{measure.retirement} · {measureSub.retirement}"
+            },
+            "require": {
+              "state.replaced": true
+            }
+          }
         }
       ]
     }

@@ -55,13 +55,43 @@
       "title": "Verified on Node",
       "beats": [
         {
-          "id": "held",
-          "say": "On Node, the first fixture holds. The original and the circuit agree, and one request reached Node.",
+          "id": "verify-on-kernel",
+          "serves": {
+            "scenario": "verify-on-kernel",
+            "subjects": []
+          },
           "do": [
             {
               "click": "fixture:first-move-on-node"
             }
-          ]
+          ],
+          "shows": {
+            "source": "61376ac146dabfe8cc1a7767cc7cfc6d4a64f795b0c2e52e46e30e6ecae21f88",
+            "given": {
+              "glyph": "plug",
+              "label": "Bound",
+              "value": "{work.boundStep} on {work.kernel}"
+            },
+            "when": {
+              "glyph": "comparison",
+              "label": "Ran",
+              "value": "{work.fixture}"
+            },
+            "then": {
+              "glyph": "equal",
+              "label": "Verdict",
+              "value": "{work.verdict}",
+              "list": "work.members",
+              "style": "table",
+              "columns": [
+                "Member",
+                "Original and circuit"
+              ]
+            },
+            "require": {
+              "work.verdict": "same"
+            }
+          }
         }
       ]
     },
@@ -70,22 +100,76 @@
       "title": "The connection drops",
       "beats": [
         {
-          "id": "drop",
-          "say": "A planted fixture drops the connection, and Node never answers. The run stops at that step, and Compare says unverified, never same.",
+          "id": "drop-connection",
+          "serves": {
+            "scenario": "drop-connection",
+            "subjects": []
+          },
           "do": [
             {
               "click": "fixture:dropped-on-node"
             }
-          ]
+          ],
+          "shows": {
+            "source": "d6d496f60d9940aa1eb207a411974e08e6647ec7abcc67763ad6b598f4a8b6a1",
+            "given": {
+              "glyph": "stop",
+              "label": "Dropped",
+              "value": "{work.fixture}"
+            },
+            "when": {
+              "glyph": "route",
+              "label": "Reached",
+              "value": "{work.unverifiedAt}"
+            },
+            "then": {
+              "glyph": "hourglass",
+              "label": "Verdict",
+              "value": "{work.verdict} · the circuit page blank"
+            },
+            "require": {
+              "work.verdict": "unverified"
+            }
+          }
         },
         {
-          "id": "history",
-          "say": "The run that held stays below as history, bound to its own fixture. The current one claims nothing.",
+          "id": "keep-history",
+          "serves": {
+            "scenario": "keep-history",
+            "subjects": []
+          },
           "do": [
             {
               "hover": "fixture:first-move-on-node"
             }
-          ]
+          ],
+          "shows": {
+            "source": "d022824151d634b7d75fee1a28df1299b70459c543db35fb293401e0709847d8",
+            "given": {
+              "glyph": "archive",
+              "label": "Earlier runs",
+              "value": "{work.history}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pointed at",
+              "value": "{work.historyFirst}"
+            },
+            "then": {
+              "glyph": "list",
+              "label": "Kept as history",
+              "value": "{work.history}",
+              "list": "work.historyRows",
+              "style": "table",
+              "columns": [
+                "Fixture",
+                "Verdict"
+              ]
+            },
+            "require": {
+              "work.verdict": "unverified"
+            }
+          }
         }
       ]
     },
@@ -94,13 +178,37 @@
       "title": "The connection back",
       "beats": [
         {
-          "id": "back",
-          "say": "With the connection back, the fixture runs again and holds.",
+          "id": "verify-again",
+          "serves": {
+            "scenario": "verify-again",
+            "subjects": []
+          },
           "do": [
             {
               "click": "fixture:first-move-on-node"
             }
-          ]
+          ],
+          "shows": {
+            "source": "ef3396e6fb28a181f0fb9ee14158b7760716f8a09658128169d904e5e2329af0",
+            "given": {
+              "glyph": "plug",
+              "label": "Back",
+              "value": "{work.kernel}"
+            },
+            "when": {
+              "glyph": "comparison",
+              "label": "Ran",
+              "value": "{work.fixture}"
+            },
+            "then": {
+              "glyph": "equal",
+              "label": "Verdict",
+              "value": "{work.verdict} · {work.history} in history"
+            },
+            "require": {
+              "work.verdict": "same"
+            }
+          }
         }
       ]
     }

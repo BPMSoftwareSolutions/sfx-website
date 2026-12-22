@@ -1,0 +1,3865 @@
+{
+ "$schema": "../../circuit-maintenance/contracts/experience-contract.draft.schema.json",
+ "about": "The engineer's experience of the foundry is its first upstream contract (docs/scenario-driven-architecture.md). Each scene's .feature file owns its canonical feature and every step's Given, When and Then; the features below are their checked projection, written by circuit maintenance's scripts/experience.mjs. The service and every consumer downstream of it, the agent and the model included, refer to the same scenario identities, and every step of every scene demonstrates exactly one of them.",
+ "service": {
+  "id": "repository-foundry",
+  "title": "Connect an organization, work in its repositories, and modernize them into a verified capability estate",
+  "consumer": "An engineer",
+  "goal": "I connect my organization's repositories and do my everyday work in them: open, change, build, test and run. My agent transforms what I select into scenario circuits by rule, proves them against the original on the same cases, and replaces the original only when every case holds.",
+  "surface": "SideFX Foundry, a place of the one shell: Estate, Work, Repository, Inspect, Modules and Verify, with the repository's explorer and the agent's dock beside the work.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The place stands the estate, the repository opened to work in, the circuit over the original and its SEJ, the modules board and the verification board, every part pressable to the record it is drawn from. The explorer follows the repository, and the dock holds the agent and the evidence of each step.",
+    "by": [
+     "estate-foundry",
+     "repository-explorer",
+     "workspace-editor",
+     "circuit-view",
+     "modules-board",
+     "verification-board"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The source provider is read through the vault; every file is accounted for; the working copy, its tasks and its runs are kept by revision and digest; code is written as SEJ by rule with the model's share kept by line; circuits run through their kernels on cases against the original; the rule a difference teaches is learned; and the replacement is committed on the engineer's word.",
+    "by": [
+     "foundry-agent",
+     "name-source-reading",
+     "security-vault",
+     "list-source-repositories",
+     "read-source-repository",
+     "read-source-file",
+     "account-repository-files",
+     "find-ways-in",
+     "measure-modernization",
+     "make-working-copy",
+     "lock-dependencies",
+     "run-project-task",
+     "attach-environment-file",
+     "keep-run-identity",
+     "launch-in-consumer",
+     "parse-frontend-syntax",
+     "parse-java-syntax",
+     "read-code-into-circuit",
+     "read-java-into-sej",
+     "read-collaborator-signatures",
+     "classify-personal-data",
+     "page-find",
+     "page-read-attribute",
+     "page-write-attribute",
+     "compare-circuit-parity",
+     "invoke-bound-capability",
+     "java-provider-call",
+     "write-module-boundary",
+     "tie-module-proposals",
+     "derive-cases-from-tests",
+     "run-original-program",
+     "compare-original-and-circuit",
+     "learn-reading-rule",
+     "commit-replacement"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its micro frontend and its backend realize two sides of this contract; where they deploy is not settled by it, and a boundary between them needs a reason of its own."
+ },
+ "features": [
+  {
+   "scene": "connect",
+   "feature": {
+    "id": "connect-organization.v1",
+    "title": "Connect an organization and account for every repository it lists",
+    "story": {
+     "as": "an engineer",
+     "want": "to connect my organization's source repositories through the vault and see every one of them accounted for",
+     "soThat": "any repository the organization lists can become a source of capabilities, and I know where each one stands before anything changes."
+    },
+    "input": {
+     "contract": "organization-connection.v1",
+     "fields": [
+      {
+       "name": "organization",
+       "type": "string",
+       "says": "The organization the source provider lists.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "provider",
+       "type": "string",
+       "says": "The source provider the organization is kept on.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "organization-connection-requested",
+     "responsibility": "List every repository the organization holds, read the one chosen, and account for every file in it."
+    },
+    "outcomes": [
+     {
+      "id": "CONNECTED",
+      "classification": "success",
+      "says": "Every repository the organization lists stands on the estate, and the one chosen is read with every file placed."
+     },
+     {
+      "id": "NOT_GRANTED",
+      "classification": "failure",
+      "says": "Read access isn't granted, so nothing is listed and no token reaches the agent or a model."
+     }
+    ],
+    "providers": [
+     {
+      "step": "show",
+      "id": "estate-foundry",
+      "kind": "platform",
+      "spec": null,
+      "says": "Stand the estate, its lanes and the record of whatever is pressed, each read from the data it is drawn from."
+     },
+     {
+      "step": "grant",
+      "id": "security-vault",
+      "kind": "platform",
+      "spec": null,
+      "says": "Keep the read-only token and hand the foundry its reference, never its value."
+     },
+     {
+      "step": "list",
+      "id": "list-source-repositories",
+      "kind": "capability",
+      "spec": null,
+      "says": "List every repository the organization holds, with its language and size."
+     },
+     {
+      "step": "account",
+      "id": "account-repository-files",
+      "kind": "capability",
+      "spec": null,
+      "says": "Place every file of a repository in exactly one area by the first rule its path matches."
+     },
+     {
+      "step": "enter",
+      "id": "find-ways-in",
+      "kind": "capability",
+      "spec": null,
+      "says": "Find every way into a repository's behavior and the capability each one reaches."
+     },
+     {
+      "step": "browse",
+      "id": "repository-explorer",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show every path of the repository as the listing holds it, each file marked with what the reading did."
+     },
+     {
+      "step": "measure",
+      "id": "measure-modernization",
+      "kind": "capability",
+      "spec": null,
+      "says": "Work out each measure from the estate and the reading, with every item it counts."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "estate-empty",
+      "title": "See an empty estate",
+      "given": [
+       "no organization is connected yet"
+      ],
+      "when": [
+       "the engineer opens the estate"
+      ],
+      "then": [
+       "the foundry offers to connect a source organization"
+      ],
+      "providers": [
+       "estate-foundry"
+      ]
+     },
+     {
+      "id": "request-access",
+      "title": "Ask for read access",
+      "given": [
+       "an engineer wants an organization's repositories as sources"
+      ],
+      "when": [
+       "the engineer presses Connect"
+      ],
+      "then": [
+       "the vault asks for read access and names where the token is kept"
+      ],
+      "providers": [
+       "security-vault"
+      ]
+     },
+     {
+      "id": "grant-access",
+      "title": "Grant read access through the vault",
+      "given": [
+       "the vault holds a read-only token for the organization"
+      ],
+      "when": [
+       "the engineer grants read access"
+      ],
+      "then": [
+       "the vault hands the foundry its reference and never the token's value"
+      ],
+      "providers": [
+       "security-vault"
+      ]
+     },
+     {
+      "id": "list-repositories",
+      "title": "List every repository by language",
+      "given": [
+       "read access is granted"
+      ],
+      "when": [
+       "the SideFX agent lists the organization through the repository lister"
+      ],
+      "then": [
+       "the foundry stands every repository in a lane by its language"
+      ],
+      "providers": [
+       "foundry-agent",
+       "list-source-repositories",
+       "estate-foundry"
+      ]
+     },
+     {
+      "id": "inspect-lane",
+      "title": "Inspect a lane and its reading profiles",
+      "given": [
+       "every lane holds the repositories of one language"
+      ],
+      "when": [
+       "the engineer presses a lane"
+      ],
+      "then": [
+       "the foundry shows how many repositories it holds and which profiles read them"
+      ],
+      "providers": [
+       "estate-foundry"
+      ]
+     },
+     {
+      "id": "inspect-source-coverage",
+      "title": "Inspect source coverage on the estate",
+      "given": [
+       "each repository is listed"
+      ],
+      "when": [
+       "the engineer presses source coverage"
+      ],
+      "then": [
+       "the measures show what was counted and the data behind it"
+      ],
+      "providers": [
+       "measure-modernization"
+      ]
+     },
+     {
+      "id": "ask-agent",
+      "title": "Ask the agent where to start",
+      "given": [
+       "the engineer has chosen a repository to start with"
+      ],
+      "when": [
+       "the engineer asks the SideFX agent to reconstruct one of its capabilities"
+      ],
+      "then": [
+       "the request stands in the dock as the engineer's turn"
+      ],
+      "providers": [
+       "foundry-agent"
+      ]
+     },
+     {
+      "id": "read-repository",
+      "title": "Read the chosen repository",
+      "given": [
+       "a repository is chosen for reading"
+      ],
+      "when": [
+       "the SideFX agent reads the chosen repository"
+      ],
+      "then": [
+       "the file accounting places every file and the entry finder finds each way in"
+      ],
+      "providers": [
+       "foundry-agent",
+       "account-repository-files",
+       "find-ways-in"
+      ]
+     },
+     {
+      "id": "inspect-dependency",
+      "title": "Inspect what the repository depends on",
+      "given": [
+       "its reading named every operation it calls"
+      ],
+      "when": [
+       "the engineer presses the repository's dependency"
+      ],
+      "then": [
+       "the foundry lists each operation with the files that call it"
+      ],
+      "providers": [
+       "estate-foundry"
+      ]
+     },
+     {
+      "id": "open-repository-record",
+      "title": "Open the repository from its record",
+      "given": [
+       "the repository is marked reconstructed"
+      ],
+      "when": [
+       "the engineer opens it from its record"
+      ],
+      "then": [
+       "the foundry shows the areas and ways in"
+      ],
+      "providers": [
+       "estate-foundry"
+      ]
+     },
+     {
+      "id": "browse-files",
+      "title": "Browse the repository's files",
+      "given": [
+       "the repository is open beside its explorer"
+      ],
+      "when": [
+       "the engineer opens a test file from its folders"
+      ],
+      "then": [
+       "the explorer shows the file's record and its content"
+      ],
+      "providers": [
+       "repository-explorer"
+      ]
+     },
+     {
+      "id": "inspect-area",
+      "title": "Inspect the files of one area",
+      "given": [
+       "every file is placed in exactly one area"
+      ],
+      "when": [
+       "the engineer presses an area"
+      ],
+      "then": [
+       "the file accounting lists every file its rule put there"
+      ],
+      "providers": [
+       "account-repository-files"
+      ]
+     },
+     {
+      "id": "files-accounted",
+      "title": "See every file accounted for",
+      "given": [
+       "its last file has been placed"
+      ],
+      "when": [
+       "the engineer presses source coverage on the repository"
+      ],
+      "then": [
+       "the measures count every file placed out of every file listed"
+      ],
+      "providers": [
+       "measure-modernization"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "organization-estate.v1",
+    "purpose": "The foundry reads every repository an organization lists through a read-only token kept in the security vault. The agent and every model see the token's reference only, and the host puts its value in place when the foundry calls the source provider. Each repository stands as a chip in a lane by its language, with the reading profiles that language has. A repository chosen is read at once: every file placed in exactly one area by the first rule its path matches, every way into its behavior found, and every operation it depends on named with the files that call it. Nothing in a repository changes until a replacement is authorized."
+   }
+  },
+  {
+   "scene": "open",
+   "feature": {
+    "id": "open-repository.v1",
+    "title": "Open a repository and work in it",
+    "story": {
+     "as": "an engineer",
+     "want": "to open a repository and work in it as I would in my own editor",
+     "soThat": "I can read it, change it and keep my change before I adopt anything else."
+    },
+    "input": {
+     "contract": "repository-open-request.v1",
+     "fields": [
+      {
+       "name": "repository",
+       "type": "string",
+       "says": "The repository to work in.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "commit",
+       "type": "string",
+       "says": "The commit its branch resolved to.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "repository-open-requested",
+     "responsibility": "Open the repository at its commit, read it from the provider's snapshot, and keep every change in a working copy made by the first one."
+    },
+    "outcomes": [
+     {
+      "id": "OPENED",
+      "classification": "success",
+      "says": "The repository reads at its commit from the provider's snapshot, nothing installed or built."
+     },
+     {
+      "id": "CHANGED",
+      "classification": "success",
+      "says": "A saved change is kept in the working copy and shown against its commit."
+     }
+    ],
+    "providers": [
+     {
+      "step": "show",
+      "id": "estate-foundry",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show what the provider holds for a repository when its chip is pressed."
+     },
+     {
+      "step": "read",
+      "id": "read-source-file",
+      "kind": "capability",
+      "spec": null,
+      "says": "Read a file of the repository at its commit from the provider's snapshot."
+     },
+     {
+      "step": "browse",
+      "id": "repository-explorer",
+      "kind": "platform",
+      "spec": null,
+      "says": "Open a file from the repository's folders and mark what the working copy changed."
+     },
+     {
+      "step": "work",
+      "id": "workspace-editor",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show the file in colour, its views, its changes and its diff against the commit."
+     },
+     {
+      "step": "copy",
+      "id": "make-working-copy",
+      "kind": "capability",
+      "spec": null,
+      "says": "Make the working copy once, at the commit, when the first change is typed."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "find-repository",
+      "title": "Find a repository to work in",
+      "given": [
+       "the estate lists a repository the foundry holds a project for"
+      ],
+      "when": [
+       "the engineer presses its chip"
+      ],
+      "then": [
+       "the foundry shows what the provider holds for it"
+      ],
+      "providers": [
+       "estate-foundry"
+      ]
+     },
+     {
+      "id": "open-snapshot",
+      "title": "Open it at its commit",
+      "given": [
+       "its branch resolved to a commit"
+      ],
+      "when": [
+       "the engineer opens the repository to work in"
+      ],
+      "then": [
+       "the workspace reads it from the provider's snapshot with nothing installed or built"
+      ],
+      "providers": [
+       "workspace-editor"
+      ]
+     },
+     {
+      "id": "read-source",
+      "title": "Read a source file in colour",
+      "given": [
+       "the repository is open to work in"
+      ],
+      "when": [
+       "the engineer opens a file in the explorer"
+      ],
+      "then": [
+       "the workspace shows it in colour and each other view says what it waits for"
+      ],
+      "providers": [
+       "repository-explorer",
+       "workspace-editor"
+      ]
+     },
+     {
+      "id": "start-working-copy",
+      "title": "Make the working copy with the first change",
+      "given": [
+       "the file reads from the provider's snapshot"
+      ],
+      "when": [
+       "the engineer types the first change"
+      ],
+      "then": [
+       "the working copy is made once at that commit"
+      ],
+      "providers": [
+       "make-working-copy"
+      ]
+     },
+     {
+      "id": "save-change",
+      "title": "Save the change",
+      "given": [
+       "an unsaved change is in the editor"
+      ],
+      "when": [
+       "the engineer saves the file"
+      ],
+      "then": [
+       "the explorer marks it changed and the workspace counts the change"
+      ],
+      "providers": [
+       "repository-explorer",
+       "workspace-editor"
+      ]
+     },
+     {
+      "id": "reopen-change",
+      "title": "Find the change after reopening the file",
+      "given": [
+       "a saved change is kept in the working copy"
+      ],
+      "when": [
+       "the engineer closes the file and opens it again"
+      ],
+      "then": [
+       "the workspace shows the change and its diff against the commit"
+      ],
+      "providers": [
+       "workspace-editor"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "working-copy.v1",
+    "purpose": "A repository opens at the commit its branch resolved to and reads at once from the provider's snapshot, with nothing installed or built. Its source reads in colour, and every other view of the editor says what it waits for. The first change typed makes the working copy, once, at that commit. A saved change is marked in the explorer, counted on the status line and kept when the file is closed and opened again, with its diff against the commit."
+   }
+  },
+  {
+   "scene": "build",
+   "feature": {
+    "id": "build-repository.v1",
+    "title": "Build a repository as it comes and repair its environment",
+    "story": {
+     "as": "an engineer",
+     "want": "to build and test the repository as it comes, find why a build fails and repair its environment without touching the tracked source",
+     "soThat": "only a build that holds is ever what runs."
+    },
+    "input": {
+     "contract": "task-run-request.v1",
+     "fields": [
+      {
+       "name": "task",
+       "type": "string",
+       "says": "The project's own task to run.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The working copy's revision it runs on.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "task-run-requested",
+     "responsibility": "Run the project's own task in the working copy, record what it resolved, printed, reported and wrote, and supply what runs only from a build that holds."
+    },
+    "outcomes": [
+     {
+      "id": "HELD",
+      "classification": "success",
+      "says": "The build exits clean on this revision, and its artifact is named by digest as what runs."
+     },
+     {
+      "id": "FAILED",
+      "classification": "failure",
+      "says": "The build exits with an error, its output is never what runs, and its problem is placed on its line."
+     }
+    ],
+    "providers": [
+     {
+      "step": "lock",
+      "id": "lock-dependencies",
+      "kind": "capability",
+      "spec": null,
+      "says": "Resolve the project's dependencies and record the lock they resolved to."
+     },
+     {
+      "step": "run",
+      "id": "run-project-task",
+      "kind": "capability",
+      "spec": null,
+      "says": "Run the project's own task in the working copy and record its output, problems and exit."
+     },
+     {
+      "step": "work",
+      "id": "workspace-editor",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show the terminal, the problems, the tests and what runs, each from the run recorded."
+     },
+     {
+      "step": "attach",
+      "id": "attach-environment-file",
+      "kind": "capability",
+      "spec": null,
+      "says": "Attach a file the environment needs outside the tracked source, with its digest."
+     },
+     {
+      "step": "record",
+      "id": "keep-run-identity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Keep every run with the revision it ran on and the artifact it wrote, by digest."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "build-as-it-comes",
+      "title": "Build it as it comes",
+      "given": [
+       "the working copy is at its commit with nothing attached"
+      ],
+      "when": [
+       "the engineer presses Build"
+      ],
+      "then": [
+       "the dependency lock records what resolved and the task runner runs the project's own build"
+      ],
+      "providers": [
+       "lock-dependencies",
+       "run-project-task"
+      ]
+     },
+     {
+      "id": "read-build-failure",
+      "title": "Read why the build exited",
+      "given": [
+       "a build has run in the working copy"
+      ],
+      "when": [
+       "the engineer opens the terminal"
+      ],
+      "then": [
+       "the task runner shows its exit code and the error it printed"
+      ],
+      "providers": [
+       "run-project-task"
+      ]
+     },
+     {
+      "id": "refuse-failed-build",
+      "title": "Run nothing from a failed build",
+      "given": [
+       "the failed build still wrote its output"
+      ],
+      "when": [
+       "the engineer opens the preview"
+      ],
+      "then": [
+       "the workspace says nothing runs until a build holds"
+      ],
+      "providers": [
+       "workspace-editor"
+      ]
+     },
+     {
+      "id": "tests-keep-build-failed",
+      "title": "Keep a failed build failed when its tests pass",
+      "given": [
+       "its tests never read what made the build fail"
+      ],
+      "when": [
+       "the engineer has the task runner run the tests"
+      ],
+      "then": [
+       "they pass and the build stays failed"
+      ],
+      "providers": [
+       "run-project-task"
+      ]
+     },
+     {
+      "id": "place-problem",
+      "title": "Place the problem on its line",
+      "given": [
+       "the failed build reported a problem"
+      ],
+      "when": [
+       "the engineer opens it from the problems panel"
+      ],
+      "then": [
+       "the workspace opens the file at the line the problem names"
+      ],
+      "providers": [
+       "workspace-editor"
+      ]
+     },
+     {
+      "id": "explain-failure",
+      "title": "Learn why the build failed",
+      "given": [
+       "the problem is placed on its line"
+      ],
+      "when": [
+       "the SideFX agent reads the configuration, the commit and what the build wrote"
+      ],
+      "then": [
+       "it explains why the build failed"
+      ],
+      "providers": [
+       "foundry-agent"
+      ]
+     },
+     {
+      "id": "attach-environment",
+      "title": "Repair the environment outside the tracked source",
+      "given": [
+       "its problem offers a configuration kept outside the repository"
+      ],
+      "when": [
+       "the engineer attaches it"
+      ],
+      "then": [
+       "the environment store records its digest and the tracked source doesn't change"
+      ],
+      "providers": [
+       "attach-environment-file"
+      ]
+     },
+     {
+      "id": "rebuild-holds",
+      "title": "Build again and hold",
+      "given": [
+       "its environment file is attached"
+      ],
+      "when": [
+       "the engineer has the task runner build again"
+      ],
+      "then": [
+       "it exits clean and the run record names its artifact by digest"
+      ],
+      "providers": [
+       "run-project-task",
+       "keep-run-identity"
+      ]
+     },
+     {
+      "id": "artifact-ready",
+      "title": "See what runs",
+      "given": [
+       "a build holds on this revision"
+      ],
+      "when": [
+       "the engineer opens the preview"
+      ],
+      "then": [
+       "the run record lists every file the build wrote by digest"
+      ],
+      "providers": [
+       "keep-run-identity"
+      ]
+     },
+     {
+      "id": "retest-unchanged",
+      "title": "Test again with the tracked source unchanged",
+      "given": [
+       "that build holds on this revision"
+      ],
+      "when": [
+       "the engineer has the task runner run the tests again"
+      ],
+      "then": [
+       "they pass and the workspace shows the tracked source unchanged"
+      ],
+      "providers": [
+       "run-project-task",
+       "workspace-editor"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "build-result.v1",
+    "purpose": "The project's own build runs in the working copy, its dependencies resolved to a lock it records. A build that exits with an error never supplies what runs, even when it wrote output, and passing tests never turn it green. Its problem is placed on the line that names it, and the agent reads why from the configuration, the commit and what the build wrote. A repair to the environment is attached outside the tracked source with its digest. A build that holds names its artifact by digest, and only that build is what runs."
+   }
+  },
+  {
+   "scene": "run",
+   "feature": {
+    "id": "run-original.v1",
+    "title": "Run the original in the application that consumes it",
+    "story": {
+     "as": "an engineer",
+     "want": "to run the build that holds in the application that consumes it",
+     "soThat": "I see what the original code really does before anything is transformed."
+    },
+    "input": {
+     "contract": "launch-request.v1",
+     "fields": [
+      {
+       "name": "operation",
+       "type": "string",
+       "says": "The operation the consumer calls.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "arguments",
+       "type": "object",
+       "says": "The arguments it calls the operation with.",
+       "schema": {
+        "type": "object"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "launch-requested",
+     "responsibility": "Run the operation on the build that holds, in a fresh page of its consumer, and record what the page observed."
+    },
+    "outcomes": [
+     {
+      "id": "LAUNCHED",
+      "classification": "success",
+      "says": "The operation ran on the build that holds, and the page's result and changes are kept."
+     },
+     {
+      "id": "NO_BUILD",
+      "classification": "failure",
+      "says": "No build holds on this revision, so nothing runs."
+     }
+    ],
+    "providers": [
+     {
+      "step": "launch",
+      "id": "launch-in-consumer",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run the operation in a fresh page of its consumer on the build that holds."
+     },
+     {
+      "step": "record",
+      "id": "keep-run-identity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Keep each launch with the artifact that ran and what the page observed."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "run-in-consumer",
+      "title": "Run the build in its consumer",
+      "given": [
+       "a build holds on this revision"
+      ],
+      "when": [
+       "the engineer opens the preview"
+      ],
+      "then": [
+       "the consumer host stands a fresh page for every launch"
+      ],
+      "providers": [
+       "launch-in-consumer"
+      ]
+     },
+     {
+      "id": "launch-original",
+      "title": "Run an operation and see the page change",
+      "given": [
+       "the consumer page is fresh"
+      ],
+      "when": [
+       "the engineer runs an operation with its arguments"
+      ],
+      "then": [
+       "the consumer host runs the build and the page changes"
+      ],
+      "providers": [
+       "launch-in-consumer"
+      ]
+     },
+     {
+      "id": "observe-launch",
+      "title": "Read what the launch observed",
+      "given": [
+       "that launch has run"
+      ],
+      "when": [
+       "the engineer presses its result"
+      ],
+      "then": [
+       "the run record shows the artifact that ran and what the page observed"
+      ],
+      "providers": [
+       "keep-run-identity"
+      ]
+     },
+     {
+      "id": "change-argument",
+      "title": "Change an argument and run it again",
+      "given": [
+       "the operation ran with one set of arguments"
+      ],
+      "when": [
+       "the engineer changes an argument and runs it again"
+      ],
+      "then": [
+       "the consumer host shows the new result on a fresh page"
+      ],
+      "providers": [
+       "launch-in-consumer"
+      ]
+     },
+     {
+      "id": "restart-page",
+      "title": "Restart the page",
+      "given": [
+       "its page holds the last launch's change"
+      ],
+      "when": [
+       "the engineer presses Restart"
+      ],
+      "then": [
+       "the consumer host starts a fresh page and the run record keeps every launch"
+      ],
+      "providers": [
+       "launch-in-consumer",
+       "keep-run-identity"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "launch-result.v1",
+    "purpose": "Only the build that holds on the working revision runs. A library has no page of its own, so it runs in the page that consumes it, a fresh page for every launch. Each launch calls one operation with its arguments and keeps what it returned, what it changed and the attributes the page observed, with the artifact that ran by its digest. Restart gives a fresh page, and every launch stays in the record."
+   }
+  },
+  {
+   "scene": "transform",
+   "feature": {
+    "id": "transform-selection.v1",
+    "title": "Transform a selected function into SEJ and compare it with the original",
+    "story": {
+     "as": "an engineer",
+     "want": "to transform a function I select into SEJ by rule and inspect its circuit beside the code",
+     "soThat": "I can trust what it does before it runs anywhere else."
+    },
+    "input": {
+     "contract": "selection-transform-request.v1",
+     "fields": [
+      {
+       "name": "file",
+       "type": "string",
+       "says": "The file that holds the selection.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "function",
+       "type": "string",
+       "says": "The function selected to transform.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "selection-transform-requested",
+     "responsibility": "Write the selected function as SEJ by rule, draw its circuit, and compare it with the original on the same input."
+    },
+    "outcomes": [
+     {
+      "id": "TRANSFORMED",
+      "classification": "success",
+      "says": "Every form is written by rule or read plainly, and the circuit agrees with the original on the same input."
+     },
+     {
+      "id": "HOLE",
+      "classification": "failure",
+      "says": "A form no rule writes is listed for the model, and no circuit is drawn until it's read."
+     }
+    ],
+    "providers": [
+     {
+      "step": "read",
+      "id": "read-code-into-circuit",
+      "kind": "capability",
+      "spec": null,
+      "says": "Write the function as SEJ by the rules of its language's profile, crediting every form."
+     },
+     {
+      "step": "draw",
+      "id": "circuit-view",
+      "kind": "platform",
+      "spec": null,
+      "says": "Draw the circuit beside the code, each part revealing its line, expression and values."
+     },
+     {
+      "step": "write",
+      "id": "page-write-attribute",
+      "kind": "capability",
+      "spec": null,
+      "says": "Write an attribute of an element on the page, as the circuit's step requests it."
+     },
+     {
+      "step": "compare",
+      "id": "compare-circuit-parity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Run the original and the circuit on the same input and compare what each did."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "transform-function",
+      "title": "Transform the selected function",
+      "given": [
+       "a source file holds a function the rules can read"
+      ],
+      "when": [
+       "the engineer transforms it"
+      ],
+      "then": [
+       "the code reader writes its SEJ by rule and the circuit view draws it beside the code"
+      ],
+      "providers": [
+       "read-code-into-circuit",
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "read-sej",
+      "title": "Read the SEJ the rules wrote",
+      "given": [
+       "its SEJ is written"
+      ],
+      "when": [
+       "the engineer opens it"
+      ],
+      "then": [
+       "the circuit view shows every form with what wrote it and nothing left to the model"
+      ],
+      "providers": [
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "inspect-step",
+      "title": "Inspect a step of the circuit",
+      "given": [
+       "its circuit stands beside the code"
+      ],
+      "when": [
+       "the engineer presses a step"
+      ],
+      "then": [
+       "the circuit view shows its line, its expression and the value it handed on"
+      ],
+      "providers": [
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "inspect-provider-call",
+      "title": "Inspect a step that calls a provider",
+      "given": [
+       "one step reads the value an earlier step handed on"
+      ],
+      "when": [
+       "the engineer presses that step"
+      ],
+      "then": [
+       "the circuit view shows the request it sends to the attribute writer under its kernel"
+      ],
+      "providers": [
+       "circuit-view",
+       "page-write-attribute"
+      ]
+     },
+     {
+      "id": "compare-with-original",
+      "title": "Compare the circuit with the original",
+      "given": [
+       "the original and the circuit take the same input"
+      ],
+      "when": [
+       "the engineer runs them as Compare"
+      ],
+      "then": [
+       "the comparison finds their result, changes and attributes alike"
+      ],
+      "providers": [
+       "compare-circuit-parity"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "selection-circuit.v1",
+    "purpose": "The code reader parses the function into its syntax tree and writes its SEJ by the rules of its language's profile, each form credited to the rule that wrote it, a plain read or the model, with nothing left as a hole. The circuit is drawn from that SEJ beside the code. Pressing a step shows the line it came from, its expression and what it read and handed on during the run in view. A step that calls a provider shows its request and the kernel it runs under. Run as Compare, the original and the circuit each run on the same input in a page of their own, and their result, changes and attributes are compared."
+   }
+  },
+  {
+   "scene": "boundary",
+   "feature": {
+    "id": "cross-boundary.v1",
+    "title": "Cross the boundary to a bound kernel",
+    "story": {
+     "as": "an engineer",
+     "want": "to bind a step of a circuit to a kernel outside the page",
+     "soThat": "I see one real request cross the boundary and its answer become the step's value."
+    },
+    "input": {
+     "contract": "binding-request.v1",
+     "fields": [
+      {
+       "name": "step",
+       "type": "string",
+       "says": "The step of the circuit to bind.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "kernel",
+       "type": "string",
+       "says": "The kernel the bound capability runs on.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "binding-requested",
+     "responsibility": "Run the circuit with its step bound to a capability on another kernel, sending only the requests the step makes."
+    },
+    "outcomes": [
+     {
+      "id": "ANSWERED",
+      "classification": "success",
+      "says": "One request reaches the bound kernel, and its answer becomes the step's value."
+     },
+     {
+      "id": "NOT_CALLED",
+      "classification": "success",
+      "says": "The circuit ends before the bound step, and no call leaves the page."
+     }
+    ],
+    "providers": [
+     {
+      "step": "draw",
+      "id": "circuit-view",
+      "kind": "platform",
+      "spec": null,
+      "says": "Stand the bound kernel over the step's provider in the circuit."
+     },
+     {
+      "step": "invoke",
+      "id": "invoke-bound-capability",
+      "kind": "platform",
+      "spec": null,
+      "says": "Invoke the bound capability on its kernel with the step's request."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "bind-step-to-kernel",
+      "title": "Bind a step to another kernel",
+      "given": [
+       "a circuit's step runs on the page"
+      ],
+      "when": [
+       "the engineer binds the circuit to another kernel"
+      ],
+      "then": [
+       "the circuit view stands that kernel over the step's provider"
+      ],
+      "providers": [
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "cross-with-one-request",
+      "title": "Cross with one request",
+      "given": [
+       "the step is bound to its kernel"
+      ],
+      "when": [
+       "the engineer runs a fixture as Compare"
+      ],
+      "then": [
+       "one request reaches the bound kernel and its answer becomes the step's value"
+      ],
+      "providers": [
+       "invoke-bound-capability"
+      ]
+     },
+     {
+      "id": "no-target-no-call",
+      "title": "Call nothing when the target is missing",
+      "given": [
+       "a fixture names a target the page doesn't hold"
+      ],
+      "when": [
+       "the engineer runs it as Compare"
+      ],
+      "then": [
+       "the circuit ends before the step and the bound kernel receives no call"
+      ],
+      "providers": [
+       "invoke-bound-capability"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "bound-run.v1",
+    "purpose": "A binding sends one step of the circuit to a capability on another kernel, and the circuit stands that kernel over the step's provider. A fixture run as Compare sends exactly the request the step makes, and the bound kernel's answer becomes the step's value, as the receipt it was recorded from says. When the circuit ends before that step, no call leaves the page."
+   }
+  },
+  {
+   "scene": "defect",
+   "feature": {
+    "id": "find-defect.v1",
+    "title": "Find a defect from a wrong answer",
+    "story": {
+     "as": "an engineer",
+     "want": "a wrong answer from a provider to show up as a difference between the original and the circuit",
+     "soThat": "a defect is never hidden behind a result that only looks right."
+    },
+    "input": {
+     "contract": "fixture-run-request.v1",
+     "fields": [
+      {
+       "name": "fixture",
+       "type": "string",
+       "says": "The fixture to run as Compare.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "fixture-run-requested",
+     "responsibility": "Run the fixture on the original and the circuit, each in a page of its own, and compare what each did."
+    },
+    "outcomes": [
+     {
+      "id": "SAME",
+      "classification": "success",
+      "says": "The original and the circuit return, change and leave the same."
+     },
+     {
+      "id": "DIFFERS",
+      "classification": "failure",
+      "says": "A member differs, and the comparison names it."
+     },
+     {
+      "id": "UNVERIFIED",
+      "classification": "failure",
+      "says": "The run never reached its end, so nothing is claimed for it."
+     }
+    ],
+    "providers": [
+     {
+      "step": "compare",
+      "id": "compare-circuit-parity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Run the original and the circuit on the fixture and compare what each did."
+     },
+     {
+      "step": "draw",
+      "id": "circuit-view",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show what each step of the circuit sent and was answered on the run."
+     },
+     {
+      "step": "invoke",
+      "id": "invoke-bound-capability",
+      "kind": "platform",
+      "spec": null,
+      "says": "Invoke the bound capability on its kernel with the step's request."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "plant-wrong-answer",
+      "title": "Plant a wrong answer",
+      "given": [
+       "a fixture plants an answer the bound kernel never gives"
+      ],
+      "when": [
+       "the engineer runs it as Compare"
+      ],
+      "then": [
+       "the comparison names the member that differs"
+      ],
+      "providers": [
+       "compare-circuit-parity"
+      ]
+     },
+     {
+      "id": "trace-difference",
+      "title": "Trace the difference to what was answered",
+      "given": [
+       "both sides returned the same result"
+      ],
+      "when": [
+       "the engineer presses the step that wrote the attribute"
+      ],
+      "then": [
+       "the circuit view shows it sent exactly what the bound kernel answered"
+      ],
+      "providers": [
+       "circuit-view",
+       "invoke-bound-capability"
+      ]
+     },
+     {
+      "id": "hold-on-real-answer",
+      "title": "Hold again on the real answer",
+      "given": [
+       "its answer is the one the bound kernel really gives"
+      ],
+      "when": [
+       "the engineer runs the fixture again"
+      ],
+      "then": [
+       "the comparison finds the original and the circuit alike"
+      ],
+      "providers": [
+       "compare-circuit-parity"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "comparison.v1",
+    "purpose": "A fixture can plant an answer a provider never gives. Run as Compare, the circuit writes exactly what it was answered, and the comparison names every member that differs, even when both sides return the same result. Run on the provider's real answer, the same fixture holds again."
+   }
+  },
+  {
+   "scene": "unverified",
+   "feature": {
+    "id": "lose-backend.v1",
+    "title": "Lose the kernel and stay unverified",
+    "story": {
+     "as": "an engineer",
+     "want": "a run whose kernel never answers to read as unverified",
+     "soThat": "I'm never told a circuit matches the original when nothing proved it."
+    },
+    "input": {
+     "contract": "fixture-run-request.v1",
+     "fields": [
+      {
+       "name": "fixture",
+       "type": "string",
+       "says": "The fixture to run as Compare.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "fixture-rerun-requested",
+     "responsibility": "Run the fixture on the original and the circuit, each in a page of its own, and compare what each did."
+    },
+    "outcomes": [
+     {
+      "id": "SAME",
+      "classification": "success",
+      "says": "The original and the circuit return, change and leave the same."
+     },
+     {
+      "id": "DIFFERS",
+      "classification": "failure",
+      "says": "A member differs, and the comparison names it."
+     },
+     {
+      "id": "UNVERIFIED",
+      "classification": "failure",
+      "says": "The run never reached its end, so nothing is claimed for it."
+     }
+    ],
+    "providers": [
+     {
+      "step": "compare",
+      "id": "compare-circuit-parity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Run the original and the circuit on the fixture and compare what each did."
+     },
+     {
+      "step": "invoke",
+      "id": "invoke-bound-capability",
+      "kind": "platform",
+      "spec": null,
+      "says": "Invoke the bound capability on its kernel with the step's request."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "verify-on-kernel",
+      "title": "Verify on the bound kernel",
+      "given": [
+       "the step is bound to a kernel that answers"
+      ],
+      "when": [
+       "the engineer runs the fixture as Compare"
+      ],
+      "then": [
+       "the comparison finds the original and the circuit alike"
+      ],
+      "providers": [
+       "compare-circuit-parity"
+      ]
+     },
+     {
+      "id": "drop-connection",
+      "title": "Drop the connection",
+      "given": [
+       "a fixture drops the connection to the bound kernel"
+      ],
+      "when": [
+       "the run reaches the bound step"
+      ],
+      "then": [
+       "the comparison reads unverified and the circuit's page stays blank"
+      ],
+      "providers": [
+       "compare-circuit-parity"
+      ]
+     },
+     {
+      "id": "keep-history",
+      "title": "Keep the run that held as history",
+      "given": [
+       "an earlier run held on this fixture"
+      ],
+      "when": [
+       "the engineer points at the earlier run"
+      ],
+      "then": [
+       "the comparison keeps it as history bound to its own fixture"
+      ],
+      "providers": [
+       "compare-circuit-parity"
+      ]
+     },
+     {
+      "id": "verify-again",
+      "title": "Verify again with the connection back",
+      "given": [
+       "its connection is back"
+      ],
+      "when": [
+       "the engineer runs that fixture again"
+      ],
+      "then": [
+       "the comparison finds them alike once more"
+      ],
+      "providers": [
+       "compare-circuit-parity"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "comparison.v1",
+    "purpose": "A run that never reaches its end claims nothing: Compare reads unverified, never same, and the circuit's page stays blank. The run that held before it stays below as history, bound to its own fixture. With the connection back, the fixture runs again and holds."
+   }
+  },
+  {
+   "scene": "resume",
+   "feature": {
+    "id": "resume-work.v1",
+    "title": "Change it, rebuild it and come back to it",
+    "story": {
+     "as": "an engineer",
+     "want": "to change the source, build and run it again, and find everything as I left it when I come back",
+     "soThat": "every result stays bound to the revision it ran on."
+    },
+    "input": {
+     "contract": "working-copy-resume.v1",
+     "fields": [
+      {
+       "name": "repository",
+       "type": "string",
+       "says": "The repository whose working copy to resume.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "working-copy-resumed",
+     "responsibility": "Keep the working copy, its changes and every run bound to its revision across a rebuild and a return."
+    },
+    "outcomes": [
+     {
+      "id": "RESUMED",
+      "classification": "success",
+      "says": "The working copy, its change and every run are as left, each run bound to its revision."
+     }
+    ],
+    "providers": [
+     {
+      "step": "work",
+      "id": "workspace-editor",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show the change, what runs and the working copy as it was left."
+     },
+     {
+      "step": "record",
+      "id": "keep-run-identity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Keep every run with its revision and every launch with its artifact."
+     },
+     {
+      "step": "run",
+      "id": "run-project-task",
+      "kind": "capability",
+      "spec": null,
+      "says": "Run the project's own build on the working revision."
+     },
+     {
+      "step": "launch",
+      "id": "launch-in-consumer",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run the operation in a fresh page of its consumer on the build that holds."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "change-after-build",
+      "title": "Change the source after a build",
+      "given": [
+       "a build held and ran on this revision"
+      ],
+      "when": [
+       "the engineer changes the source and saves it"
+      ],
+      "then": [
+       "the workspace marks that build stale and nothing runs until it's rebuilt"
+      ],
+      "providers": [
+       "workspace-editor"
+      ]
+     },
+     {
+      "id": "runs-keep-revisions",
+      "title": "Keep every run with its revision",
+      "given": [
+       "the source has moved on"
+      ],
+      "when": [
+       "the engineer reads the terminal"
+      ],
+      "then": [
+       "the run record keeps every run with the revision it ran on"
+      ],
+      "providers": [
+       "keep-run-identity"
+      ]
+     },
+     {
+      "id": "rebuild-new-digest",
+      "title": "Build again on the new revision",
+      "given": [
+       "the build is stale"
+      ],
+      "when": [
+       "the engineer has the task runner build again"
+      ],
+      "then": [
+       "the build holds with a new artifact digest"
+      ],
+      "providers": [
+       "run-project-task"
+      ]
+     },
+     {
+      "id": "rerun-new-artifact",
+      "title": "Run the new artifact",
+      "given": [
+       "a new build holds"
+      ],
+      "when": [
+       "the engineer runs the operation again"
+      ],
+      "then": [
+       "the consumer host behaves as before and the run record names the new artifact"
+      ],
+      "providers": [
+       "launch-in-consumer",
+       "keep-run-identity"
+      ]
+     },
+     {
+      "id": "come-back",
+      "title": "Come back to the working copy",
+      "given": [
+       "the engineer has left for the estate"
+      ],
+      "when": [
+       "the engineer opens the repository to work in again"
+      ],
+      "then": [
+       "the workspace finds the working copy, the change and every run as left"
+      ],
+      "providers": [
+       "workspace-editor"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "working-copy.v1",
+    "purpose": "A saved change moves the working revision, so the build that ran on the one before it is history and no longer what runs. The terminal keeps every run with the revision it ran on, and every launch keeps the artifact it ran. Built again, the artifact is a new digest, and a launch on it names it. Leaving for the estate and opening the repository again finds the working copy, the change and every run as they were left."
+   }
+  },
+  {
+   "scene": "reconstruct",
+   "feature": {
+    "id": "reconstruct-capability.v1",
+    "title": "Reconstruct a capability from its ways in to its modules",
+    "story": {
+     "as": "an engineer",
+     "want": "the agent to reconstruct a capability from every way into it, read it by rule and write its responsibilities as modules",
+     "soThat": "I can see what it does and how it's put together before anything replaces it."
+    },
+    "input": {
+     "contract": "capability-reconstruction-request.v1",
+     "fields": [
+      {
+       "name": "repository",
+       "type": "string",
+       "says": "The repository that holds the capability.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "capability",
+       "type": "string",
+       "says": "The capability its ways in reach.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "capability-reconstruction-requested",
+     "responsibility": "Draw every way in, read the capability by rule as one selection with its original, and write its responsibilities as modules."
+    },
+    "outcomes": [
+     {
+      "id": "RECONSTRUCTED",
+      "classification": "success",
+      "says": "Every way in binds the capability by reference, it's written by rule, and its responsibilities stand as modules."
+     },
+     {
+      "id": "UNREAD",
+      "classification": "failure",
+      "says": "A form neither a rule nor the model reads is a hole, and no circuit is drawn for it."
+     }
+    ],
+    "providers": [
+     {
+      "step": "enter",
+      "id": "find-ways-in",
+      "kind": "capability",
+      "spec": null,
+      "says": "Draw each way into the capability as a circuit bound to it by reference."
+     },
+     {
+      "step": "draw",
+      "id": "circuit-view",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show the circuit over the original, each part with its SEJ, its credit and its lines."
+     },
+     {
+      "step": "read",
+      "id": "read-code-into-circuit",
+      "kind": "capability",
+      "spec": null,
+      "says": "Write the capability as SEJ by the rules of its language's profile."
+     },
+     {
+      "step": "interpret",
+      "id": "name-source-reading",
+      "kind": "model",
+      "spec": null,
+      "says": "Read the forms no rule covers yet, named by line."
+     },
+     {
+      "step": "sign",
+      "id": "read-collaborator-signatures",
+      "kind": "capability",
+      "spec": null,
+      "says": "Name each request as the collaborator it goes to names its parameters."
+     },
+     {
+      "step": "classify",
+      "id": "classify-personal-data",
+      "kind": "capability",
+      "spec": null,
+      "says": "Mark every classified value and show a secret only as its vault reference."
+     },
+     {
+      "step": "bound",
+      "id": "write-module-boundary",
+      "kind": "capability",
+      "spec": null,
+      "says": "Write each responsibility's lines as a module, and a merge once for every site."
+     },
+     {
+      "step": "board",
+      "id": "modules-board",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show each module as a chip holding its own circuit, with its handoffs."
+     },
+     {
+      "step": "tie",
+      "id": "tie-module-proposals",
+      "kind": "capability",
+      "spec": null,
+      "says": "Tie each proposal on the sites and effects that decide it."
+     },
+     {
+      "step": "measure",
+      "id": "measure-modernization",
+      "kind": "capability",
+      "spec": null,
+      "says": "Count the structure before and after, item by item."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "ways-in-as-circuits",
+      "title": "Draw every way in as a circuit",
+      "given": [
+       "several ways in reach one capability"
+      ],
+      "when": [
+       "the engineer points at each way in"
+      ],
+      "then": [
+       "the entry finder draws each one as a circuit of its own"
+      ],
+      "providers": [
+       "find-ways-in"
+      ]
+     },
+     {
+      "id": "open-capability",
+      "title": "Open the capability they share",
+      "given": [
+       "every way in binds the capability by reference"
+      ],
+      "when": [
+       "the engineer opens the capability"
+      ],
+      "then": [
+       "the circuit view shows its circuit over the original code"
+      ],
+      "providers": [
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "credit-rules",
+      "title": "See what the rules wrote",
+      "given": [
+       "its circuit stands over the original"
+      ],
+      "when": [
+       "the engineer points at the rules' credit"
+      ],
+      "then": [
+       "the circuit view counts the forms the code reader wrote by rule"
+      ],
+      "providers": [
+       "circuit-view",
+       "read-code-into-circuit"
+      ]
+     },
+     {
+      "id": "credit-plain",
+      "title": "See what was read plainly",
+      "given": [
+       "names and literals say themselves as written"
+      ],
+      "when": [
+       "the engineer points at the plain credit"
+      ],
+      "then": [
+       "the circuit view counts the forms read plainly"
+      ],
+      "providers": [
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "credit-model",
+      "title": "See what the model read",
+      "given": [
+       "no rule covers a form yet"
+      ],
+      "when": [
+       "the engineer points at the model's credit"
+      ],
+      "then": [
+       "the circuit view shows each form the model read and its line"
+      ],
+      "providers": [
+       "name-source-reading",
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "inspect-decided-value",
+      "title": "Inspect a value its catches decide",
+      "given": [
+       "a step's value is decided by the catches around it"
+      ],
+      "when": [
+       "the engineer presses that step"
+      ],
+      "then": [
+       "the circuit view shows its expression, the catches that decide it and the lines it came from"
+      ],
+      "providers": [
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "inspect-request",
+      "title": "Inspect a request to another service",
+      "given": [
+       "a step calls an operation on another service"
+      ],
+      "when": [
+       "the engineer presses that step"
+      ],
+      "then": [
+       "the signature reader names its fields and the classifier shows a secret only as its vault reference"
+      ],
+      "providers": [
+       "read-collaborator-signatures",
+       "classify-personal-data"
+      ]
+     },
+     {
+      "id": "inspect-table-update",
+      "title": "Inspect a line that updates a table",
+      "given": [
+       "one line of the original updates a table"
+      ],
+      "when": [
+       "the engineer presses that line"
+      ],
+      "then": [
+       "the circuit view shows the update read column by column in its own transaction"
+      ],
+      "providers": [
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "inspect-outcome",
+      "title": "Inspect an outcome thrown in two places",
+      "given": [
+       "an outcome is thrown at more than one place"
+      ],
+      "when": [
+       "the engineer presses that outcome"
+      ],
+      "then": [
+       "the circuit view shows the condition that selects it and every line that throws it"
+      ],
+      "providers": [
+       "circuit-view"
+      ]
+     },
+     {
+      "id": "ask-for-modules",
+      "title": "Ask for its modules",
+      "given": [
+       "its method carries several responsibilities"
+      ],
+      "when": [
+       "the engineer asks for its modules"
+      ],
+      "then": [
+       "the module writer proposes a boundary over its lines"
+      ],
+      "providers": [
+       "write-module-boundary"
+      ]
+     },
+     {
+      "id": "write-modules",
+      "title": "Write each responsibility as a module",
+      "given": [
+       "a boundary names each responsibility's lines"
+      ],
+      "when": [
+       "the SideFX agent has the module writer write them"
+      ],
+      "then": [
+       "each responsibility becomes its own circuit and the method their composition"
+      ],
+      "providers": [
+       "foundry-agent",
+       "write-module-boundary"
+      ]
+     },
+     {
+      "id": "inspect-module",
+      "title": "Inspect a module's whole source",
+      "given": [
+       "each module is written from its own lines"
+      ],
+      "when": [
+       "the engineer presses a module"
+      ],
+      "then": [
+       "the modules board shows its whole source from what it's given to what it hands back"
+      ],
+      "providers": [
+       "modules-board"
+      ]
+     },
+     {
+      "id": "tie-merge-site",
+      "title": "Tie a merge on one of its sites",
+      "given": [
+       "one check stands in several modules"
+      ],
+      "when": [
+       "the engineer presses its tie at a site"
+      ],
+      "then": [
+       "the tie checker shows the call, the values and the failure at that site"
+      ],
+      "providers": [
+       "tie-module-proposals"
+      ]
+     },
+     {
+      "id": "accept-merge",
+      "title": "Accept the merge",
+      "given": [
+       "every site of the check matches"
+      ],
+      "when": [
+       "the engineer accepts the merge"
+      ],
+      "then": [
+       "the module writer writes the check once and each site runs it"
+      ],
+      "providers": [
+       "write-module-boundary"
+      ]
+     },
+     {
+      "id": "tie-split",
+      "title": "Tie a split on the effect it would move",
+      "given": [
+       "a split would move one effect after another"
+      ],
+      "when": [
+       "the engineer presses its tie"
+      ],
+      "then": [
+       "the tie checker shows the line that orders them"
+      ],
+      "providers": [
+       "tie-module-proposals"
+      ]
+     },
+     {
+      "id": "decline-split",
+      "title": "Decline a split that reorders an effect",
+      "given": [
+       "that split would reorder an effect"
+      ],
+      "when": [
+       "the engineer declines it"
+      ],
+      "then": [
+       "the measures count each shared check written once"
+      ],
+      "providers": [
+       "measure-modernization"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "capability-modules.v1",
+    "purpose": "Every way into the capability is drawn as a circuit of its own, bound to the capability by reference and never a copy of it. The capability is read by rule into SEJ, and the original, the circuit and the SEJ are one selection: a line finds its part, a part finds its lines, and every form says what wrote it, a rule, a plain read or the model. A request is named as the collaborator it goes to names it, and a classified value shows only as its vault reference. A boundary names the lines of each responsibility, and the module writer writes each one as a circuit of its own, given what it reads and handing back what is read after it. A merge is accepted and a split declined on the ties that decide them, and no effect is ever reordered."
+   }
+  },
+  {
+   "scene": "replace",
+   "feature": {
+    "id": "replace-original.v1",
+    "title": "Prove the modules against the original and replace it",
+    "story": {
+     "as": "an engineer",
+     "want": "every case the tests and branches give run on the original and the composition, a difference traced and mended by rule, and the original replaced only when every case holds",
+     "soThat": "the replacement changes nothing anyone relies on."
+    },
+    "input": {
+     "contract": "replacement-request.v1",
+     "fields": [
+      {
+       "name": "capability",
+       "type": "string",
+       "says": "The capability to replace.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "composition",
+       "type": "string",
+       "says": "The composition proposed for it, by digest.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "replacement-requested",
+     "responsibility": "Run every case on the original and the composition in isolation, mend every difference in the rules, and replace the original only when every case holds."
+    },
+    "outcomes": [
+     {
+      "id": "REPLACED",
+      "classification": "success",
+      "says": "Every case holds on both, and the original's body runs the composition pinned by digest."
+     },
+     {
+      "id": "DIFFERS",
+      "classification": "failure",
+      "says": "A case differs, so nothing is replaced, and the difference is traced to the reading behind it."
+     }
+    ],
+    "providers": [
+     {
+      "step": "cases",
+      "id": "derive-cases-from-tests",
+      "kind": "capability",
+      "spec": null,
+      "says": "Turn every assertion the tests make into a case, and add one for every branch no test reaches."
+     },
+     {
+      "step": "origin",
+      "id": "run-original-program",
+      "kind": "capability",
+      "spec": null,
+      "says": "Run the original as its own application on a case, its providers stubbed by the case's answers."
+     },
+     {
+      "step": "invoke",
+      "id": "invoke-bound-capability",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run the composition through its kernel on a case, only the providers' answers mocked."
+     },
+     {
+      "step": "parity",
+      "id": "compare-original-and-circuit",
+      "kind": "capability",
+      "spec": null,
+      "says": "Compare where each ends, the requests each sends and the rows each writes."
+     },
+     {
+      "step": "learn",
+      "id": "learn-reading-rule",
+      "kind": "capability",
+      "spec": null,
+      "says": "Propose the rule a difference teaches, kept with the case that proved it."
+     },
+     {
+      "step": "read",
+      "id": "read-code-into-circuit",
+      "kind": "capability",
+      "spec": null,
+      "says": "Write everything again with the rule learned."
+     },
+     {
+      "step": "board",
+      "id": "verification-board",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show each case and tie over the circuit, and what each module handed back."
+     },
+     {
+      "step": "measure",
+      "id": "measure-modernization",
+      "kind": "capability",
+      "spec": null,
+      "says": "Work out behavioral coverage and retirement readiness from the runs."
+     },
+     {
+      "step": "replace",
+      "id": "commit-replacement",
+      "kind": "capability",
+      "spec": null,
+      "says": "Write the replacement with the method's head kept and the composition pinned."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "cases-from-tests",
+      "title": "Turn the tests into cases",
+      "given": [
+       "the tests assert what the capability does"
+      ],
+      "when": [
+       "the SideFX agent has the case finder read them"
+      ],
+      "then": [
+       "every assertion becomes a case and each branch no test reaches gets one"
+      ],
+      "providers": [
+       "foundry-agent",
+       "derive-cases-from-tests"
+      ]
+     },
+     {
+      "id": "branch-case",
+      "title": "Inspect a case no test reaches",
+      "given": [
+       "no test reaches one of its branches"
+      ],
+      "when": [
+       "the engineer points at that branch's case"
+      ],
+      "then": [
+       "the case finder shows the answer that reaches it"
+      ],
+      "providers": [
+       "derive-cases-from-tests"
+      ]
+     },
+     {
+      "id": "run-in-isolation",
+      "title": "Run every case in isolation",
+      "given": [
+       "every case is ready to run in isolation"
+      ],
+      "when": [
+       "the engineer runs them"
+      ],
+      "then": [
+       "the original runner and the bound kernel each run every case with only answers mocked"
+      ],
+      "providers": [
+       "run-original-program",
+       "invoke-bound-capability"
+      ]
+     },
+     {
+      "id": "tie-ends",
+      "title": "Compare where each side ends",
+      "given": [
+       "some cases differ from the original"
+      ],
+      "when": [
+       "the engineer presses the ends tie"
+      ],
+      "then": [
+       "the parity check shows where the original and the circuit each end"
+      ],
+      "providers": [
+       "compare-original-and-circuit"
+      ]
+     },
+     {
+      "id": "tie-rows",
+      "title": "Compare the rows each side writes",
+      "given": [
+       "a case differs on where it ends"
+      ],
+      "when": [
+       "the engineer presses the rows tie"
+      ],
+      "then": [
+       "the parity check shows the rows each side wrote"
+      ],
+      "providers": [
+       "compare-original-and-circuit"
+      ]
+     },
+     {
+      "id": "trace-shared-cause",
+      "title": "Find a second case with the same cause",
+      "given": [
+       "a second case ends alike on both sides"
+      ],
+      "when": [
+       "the engineer presses its rows tie"
+      ],
+      "then": [
+       "the parity check shows a row the circuit leaves out"
+      ],
+      "providers": [
+       "compare-original-and-circuit"
+      ]
+     },
+     {
+      "id": "explain-difference",
+      "title": "Explain the difference",
+      "given": [
+       "every difference traces to one reading"
+      ],
+      "when": [
+       "the SideFX agent compares the model's reading with the code"
+      ],
+      "then": [
+       "the rule learner proposes the rule that reads it"
+      ],
+      "providers": [
+       "foundry-agent",
+       "learn-reading-rule"
+      ]
+     },
+     {
+      "id": "learn-rule",
+      "title": "Learn the rule",
+      "given": [
+       "a rule is proposed with the case that proved it"
+      ],
+      "when": [
+       "the engineer accepts the rule"
+      ],
+      "then": [
+       "the code reader writes everything again and every case runs again"
+      ],
+      "providers": [
+       "read-code-into-circuit"
+      ]
+     },
+     {
+      "id": "every-case-holds",
+      "title": "Hold on every case",
+      "given": [
+       "everything is written with the learned rule"
+      ],
+      "when": [
+       "the engineer presses the ends tie"
+      ],
+      "then": [
+       "the parity check shows every case holding and no form left to the model"
+      ],
+      "providers": [
+       "compare-original-and-circuit"
+      ]
+     },
+     {
+      "id": "inspect-handoff",
+      "title": "Inspect what a module handed back",
+      "given": [
+       "the composition holds on every case"
+      ],
+      "when": [
+       "the engineer presses a module's step on the circuit"
+      ],
+      "then": [
+       "the verification board shows what it handed back on this run"
+      ],
+      "providers": [
+       "verification-board"
+      ]
+     },
+     {
+      "id": "ready-to-replace",
+      "title": "See the composition ready to replace the code",
+      "given": [
+       "every outcome is verified"
+      ],
+      "when": [
+       "the engineer reads behavioral coverage"
+      ],
+      "then": [
+       "the measures show the composition ready to replace the code"
+      ],
+      "providers": [
+       "measure-modernization"
+      ]
+     },
+     {
+      "id": "authorize-replacement",
+      "title": "Authorize the replacement",
+      "given": [
+       "every case holds on the composition"
+      ],
+      "when": [
+       "the engineer authorizes the replacement"
+      ],
+      "then": [
+       "the replacement writer keeps the method's head and runs the composition pinned by digest"
+      ],
+      "providers": [
+       "commit-replacement"
+      ]
+     },
+     {
+      "id": "tests-on-both",
+      "title": "Run the tests on both",
+      "given": [
+       "the replacement is written"
+      ],
+      "when": [
+       "the engineer presses one of its tests"
+      ],
+      "then": [
+       "the verification board shows it passing on the code before and after"
+      ],
+      "providers": [
+       "verification-board"
+      ]
+     },
+     {
+      "id": "retired",
+      "title": "See the original retired",
+      "given": [
+       "the original is replaced"
+      ],
+      "when": [
+       "the engineer presses retirement readiness"
+      ],
+      "then": [
+       "the measures read it replaced"
+      ],
+      "providers": [
+       "measure-modernization"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "replacement.v1",
+    "purpose": "Every assertion the tests make about the capability becomes a case, and every branch no test reaches gets one of its own. The original runs as its own application and the composition through its kernel, each case in isolation with only the providers' answers mocked, and they are compared on where they end, the requests they send and the rows they write. A difference is traced to the reading behind it and mended in the rules, never in the SEJ: the rule is kept with the case that proved it, everything is written again, and every case runs again. Only when every case holds is the replacement authorized: the method keeps its head, so every caller calls it as before, and its body runs the composition pinned by digest."
+   }
+  }
+ ],
+ "consumers": [
+  {
+   "id": "estate-foundry",
+   "word": "the foundry",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "repository-listing.v1",
+    "file-accounting.v1",
+    "ways-in.v1",
+    "measures.v1",
+    "agent-turn.v1"
+   ],
+   "produces": [
+    "organization-estate.v1"
+   ],
+   "serves": [
+    "estate-empty",
+    "list-repositories",
+    "inspect-lane",
+    "inspect-dependency",
+    "open-repository-record",
+    "find-repository",
+    "ask-agent"
+   ],
+   "given": [
+    "the organization's listing, the repository's accounting and ways in, the measures and the agent's turns"
+   ],
+   "when": [
+    "the engineer opens the estate or presses a lane, a repository, a dependency or a measure"
+   ],
+   "then": [
+    "it stands every repository in a lane by language and shows the record behind whatever is pressed, each value read from the data it is drawn from"
+   ],
+   "never": [
+    "draw a private repository by its name",
+    "type a count or a description a record doesn't hold"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The design's check replays every scene and finds each part a step names drawn, and every pressable part showing its record."
+   }
+  },
+  {
+   "id": "repository-explorer",
+   "word": "the explorer",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "file-accounting.v1",
+    "source-file.v1",
+    "working-tree.v1"
+   ],
+   "produces": [
+    "organization-estate.v1",
+    "working-copy.v1"
+   ],
+   "serves": [
+    "browse-files",
+    "read-source",
+    "save-change"
+   ],
+   "given": [
+    "every path the repository's listing holds, the area each file is placed in, and what the working copy changed"
+   ],
+   "when": [
+    "the engineer opens a folder or a file, or saves a change"
+   ],
+   "then": [
+    "it shows every path folders first, each file marked with what the reading or the working copy did, and the file pressed with its record and content"
+   ],
+   "never": [
+    "leave a listed path out",
+    "mark a file the working copy didn't change"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Circuit maintenance's explorer engine draws it from data/explorer.json and data/explorer-work.json under the explorer contract, and the check presses every row a scene names."
+   }
+  },
+  {
+   "id": "workspace-editor",
+   "word": "the workspace",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "source-file.v1",
+    "working-copy-resume.v1",
+    "working-tree.v1",
+    "task-run.v1",
+    "run-identity.v1",
+    "launch-record.v1",
+    "environment-file.v1",
+    "comparison-run.v1",
+    "agent-turn.v1"
+   ],
+   "produces": [
+    "working-copy.v1",
+    "build-result.v1",
+    "launch-result.v1",
+    "comparison.v1"
+   ],
+   "serves": [
+    "open-snapshot",
+    "read-source",
+    "save-change",
+    "reopen-change",
+    "refuse-failed-build",
+    "place-problem",
+    "retest-unchanged",
+    "change-after-build",
+    "come-back",
+    "launch-original",
+    "compare-with-original",
+    "plant-wrong-answer",
+    "drop-connection"
+   ],
+   "given": [
+    "the project at its commit, the working copy, every run recorded on it and the transformed selection"
+   ],
+   "when": [
+    "the engineer opens, types, saves, builds, tests, runs or compares"
+   ],
+   "then": [
+    "it shows the file in colour, the terminal, the problems, the tests, what runs and the comparison, each from the run recorded for the revision in view"
+   ],
+   "never": [
+    "let a failed or stale build be what runs",
+    "show a run's evidence against a revision it didn't run on",
+    "claim same for a run that never reached its end"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Circuit maintenance's workspace engine draws it from data/workspace.json under the workspace contract, and the check replays every scene's presses and typing."
+   }
+  },
+  {
+   "id": "circuit-view",
+   "word": "the circuit view",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "sej-source.v1",
+    "classified-values.v1",
+    "ways-in.v1",
+    "kernel-answer.v1",
+    "binding-request.v1",
+    "page-answer.v1"
+   ],
+   "produces": [
+    "selection-circuit.v1",
+    "bound-run.v1",
+    "capability-modules.v1"
+   ],
+   "serves": [
+    "transform-function",
+    "read-sej",
+    "inspect-step",
+    "inspect-provider-call",
+    "bind-step-to-kernel",
+    "trace-difference",
+    "open-capability",
+    "credit-rules",
+    "credit-plain",
+    "credit-model",
+    "inspect-decided-value",
+    "inspect-request",
+    "inspect-table-update",
+    "inspect-outcome"
+   ],
+   "given": [
+    "a circuit's SEJ source as the writer wrote it, its credits by line, and the run in view"
+   ],
+   "when": [
+    "the engineer opens a circuit, presses one of its parts or a line of the original, or binds a step to a kernel"
+   ],
+   "then": [
+    "it draws the circuit with each provider's kernel over it, and shows the part pressed with its SEJ, its credit, its lines and its values on the run"
+   ],
+   "never": [
+    "draw a function the reader hasn't interpreted as a circuit",
+    "show a classified value, or a secret beyond its vault reference"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Circuit maintenance's engine lays out and draws every circuit from its SEJ, and the check finds every part a step presses drawn and its tie opened over its ends."
+   }
+  },
+  {
+   "id": "modules-board",
+   "word": "the modules board",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "module-boundary.v1",
+    "proposal-ties.v1",
+    "measures.v1"
+   ],
+   "produces": [
+    "capability-modules.v1"
+   ],
+   "serves": [
+    "ask-for-modules",
+    "write-modules",
+    "inspect-module",
+    "tie-merge-site",
+    "accept-merge",
+    "tie-split",
+    "decline-split"
+   ],
+   "given": [
+    "the modules the writer wrote at the boundary in view, the proposals and their ties"
+   ],
+   "when": [
+    "the engineer asks for modules, presses a module or a tie, or accepts or declines a proposal"
+   ],
+   "then": [
+    "it shows each module as a chip holding its own circuit, an arrow for each handoff, and the tie pressed opened over its ends"
+   ],
+   "never": [
+    "draw an arrow from line order instead of a handoff",
+    "change a line of the original"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The check replays the scene and finds every module and tie a step presses drawn, each tie opened on its drawing over its ends."
+   }
+  },
+  {
+   "id": "verification-board",
+   "word": "the verification board",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "cases.v1",
+    "parity.v1",
+    "replacement-commit.v1",
+    "measures.v1",
+    "kernel-answer.v1"
+   ],
+   "produces": [
+    "replacement.v1"
+   ],
+   "serves": [
+    "cases-from-tests",
+    "branch-case",
+    "run-in-isolation",
+    "tie-ends",
+    "tie-rows",
+    "trace-shared-cause",
+    "every-case-holds",
+    "inspect-handoff",
+    "ready-to-replace",
+    "authorize-replacement",
+    "tests-on-both",
+    "retired"
+   ],
+   "given": [
+    "every case, its run on the original and on the composition, and the replacement once written"
+   ],
+   "when": [
+    "the engineer runs the cases, presses a case, a tie, a part or a test, or authorizes the replacement"
+   ],
+   "then": [
+    "it shows each case over the circuit, original against circuit tie by tie, and the replacement with its pin"
+   ],
+   "never": [
+    "offer the replacement while a case differs",
+    "count a run caught at a contract as a held case"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The check replays the scene and finds every case, tie and test drawn, every tie opened on the circuit over its ends."
+   }
+  },
+  {
+   "id": "foundry-agent",
+   "word": "the SideFX agent",
+   "kind": "agent",
+   "side": "backend",
+   "consumes": [
+    "organization-connection.v1",
+    "repository-listing.v1",
+    "file-accounting.v1",
+    "task-run.v1",
+    "capability-reconstruction-request.v1",
+    "module-boundary.v1",
+    "replacement-request.v1",
+    "cases.v1",
+    "parity.v1"
+   ],
+   "produces": [
+    "agent-turn.v1"
+   ],
+   "serves": [
+    "list-repositories",
+    "ask-agent",
+    "read-repository",
+    "explain-failure",
+    "write-modules",
+    "cases-from-tests",
+    "explain-difference"
+   ],
+   "given": [
+    "the engineer's request and the records the foundry's capabilities produced for it"
+   ],
+   "when": [
+    "the engineer asks it, or a step calls for its turn"
+   ],
+   "then": [
+    "it acts only through the foundry's capabilities and says what it did in words filled from their records, each with the evidence it rests on"
+   ],
+   "never": [
+    "see a secret's value, or a classified value before it's redacted",
+    "write SEJ by hand",
+    "change a line of the original before the engineer authorizes a replacement",
+    "count a missed outcome or a refusal as a held case",
+    "ask the engineer what a feature file already answers"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Each turn's output is held to agent-turn.v1 in the agent loop, its words naming only the bundle's facts, and each step ends on the state its scene declares."
+   }
+  },
+  {
+   "id": "name-source-reading",
+   "word": "the model",
+   "kind": "model",
+   "side": "backend",
+   "consumes": [
+    "syntax-tree.v1"
+   ],
+   "produces": [
+    "model-reading.v1"
+   ],
+   "serves": [
+    "credit-model",
+    "explain-difference"
+   ],
+   "given": [
+    "a form no rule writes yet, by its line, with the code around it"
+   ],
+   "when": [
+    "the reader meets a form no rule of its profile covers"
+   ],
+   "then": [
+    "it reads the form, names outcomes, types inputs and names each step and purpose, every answer kept by line"
+   ],
+   "never": [
+    "write a form a rule already writes",
+    "see a classified value before it's redacted",
+    "authorize its own reading"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Each answer is held to model-reading.v1 in the agent loop and kept by line; a reading that a case proves wrong teaches a rule and leaves the model's share."
+   }
+  },
+  {
+   "id": "security-vault",
+   "word": "the vault",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "organization-connection.v1"
+   ],
+   "produces": [
+    "vault-reference.v1"
+   ],
+   "serves": [
+    "request-access",
+    "grant-access"
+   ],
+   "given": [
+    "the read-only token the engineer adds for the organization"
+   ],
+   "when": [
+    "the engineer grants read access"
+   ],
+   "then": [
+    "it hands the foundry the token's reference and puts the value in place only at the exchange with the source provider"
+   ],
+   "never": [
+    "hand a token's value to the agent, a model, a log or a page"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold that every record the agent or a model reads holds the reference only."
+   }
+  },
+  {
+   "id": "list-source-repositories",
+   "word": "the repository lister",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "organization-connection.v1",
+    "vault-reference.v1"
+   ],
+   "produces": [
+    "repository-listing.v1"
+   ],
+   "serves": [
+    "list-repositories",
+    "inspect-lane"
+   ],
+   "given": [
+    "an organization and the vault reference of its token"
+   ],
+   "when": [
+    "the foundry lists the organization"
+   ],
+   "then": [
+    "it lists every repository with its language and size, and a private one by those only"
+   ],
+   "never": [
+    "skip, sample or cap a repository",
+    "name a private repository on a published page"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold the listing to repository-listing.v1, the count matching the provider's."
+   }
+  },
+  {
+   "id": "read-source-repository",
+   "word": "the repository reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "repository-listing.v1",
+    "vault-reference.v1"
+   ],
+   "produces": [
+    "repository-snapshot.v1"
+   ],
+   "serves": [
+    "read-repository",
+    "open-repository-record"
+   ],
+   "given": [
+    "a repository the listing holds and its commit"
+   ],
+   "when": [
+    "the foundry reads it"
+   ],
+   "then": [
+    "it reads every path at the commit, with the content of the files the reading needs"
+   ],
+   "never": [
+    "change the repository",
+    "read past the commit it names"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold the snapshot to repository-snapshot.v1 at the commit's digest."
+   }
+  },
+  {
+   "id": "read-source-file",
+   "word": "the file reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "repository-snapshot.v1",
+    "repository-open-request.v1"
+   ],
+   "produces": [
+    "source-file.v1"
+   ],
+   "serves": [
+    "browse-files",
+    "open-snapshot",
+    "read-source"
+   ],
+   "given": [
+    "a path of the repository at its commit"
+   ],
+   "when": [
+    "a file is opened"
+   ],
+   "then": [
+    "it reads the file's content from the provider's snapshot, held to its digest"
+   ],
+   "never": [
+    "install, build or change anything to read a file"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold each file to the digest the listing gives it."
+   }
+  },
+  {
+   "id": "account-repository-files",
+   "word": "the file accounting",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "repository-snapshot.v1"
+   ],
+   "produces": [
+    "file-accounting.v1"
+   ],
+   "serves": [
+    "read-repository",
+    "inspect-area",
+    "files-accounted"
+   ],
+   "given": [
+    "every path of a repository and the accounting's rules"
+   ],
+   "when": [
+    "a repository is read"
+   ],
+   "then": [
+    "it places every file in exactly one area by the first rule its path matches, the last rule taking what no other does"
+   ],
+   "never": [
+    "leave a file unplaced, or place one twice"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures and the design's check hold that the areas' counts add up to every file listed."
+   }
+  },
+  {
+   "id": "find-ways-in",
+   "word": "the entry finder",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "repository-snapshot.v1",
+    "capability-reconstruction-request.v1"
+   ],
+   "produces": [
+    "ways-in.v1"
+   ],
+   "serves": [
+    "read-repository",
+    "ways-in-as-circuits",
+    "open-repository-record"
+   ],
+   "given": [
+    "a repository's files and the capability its behavior reaches"
+   ],
+   "when": [
+    "a repository is read"
+   ],
+   "then": [
+    "it finds every way in, each drawn as a circuit bound to the capability by reference"
+   ],
+   "never": [
+    "copy a capability into a way in"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold each way in to the call site it was read from."
+   }
+  },
+  {
+   "id": "measure-modernization",
+   "word": "the measures",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "repository-listing.v1",
+    "file-accounting.v1",
+    "module-boundary.v1",
+    "parity.v1"
+   ],
+   "produces": [
+    "measures.v1"
+   ],
+   "serves": [
+    "inspect-source-coverage",
+    "files-accounted",
+    "decline-split",
+    "ready-to-replace",
+    "retired"
+   ],
+   "given": [
+    "the estate, the reading, the modules and the runs"
+   ],
+   "when": [
+    "a measure is worked out"
+   ],
+   "then": [
+    "it gives each measure's value with every item it counts"
+   ],
+   "never": [
+    "type a value a record doesn't give"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The design's bundle works out every measure from the data, and each popup lists what it counts."
+   }
+  },
+  {
+   "id": "make-working-copy",
+   "word": "the working copy",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "repository-open-request.v1",
+    "working-copy-resume.v1"
+   ],
+   "produces": [
+    "working-tree.v1"
+   ],
+   "serves": [
+    "start-working-copy",
+    "come-back"
+   ],
+   "given": [
+    "a repository open at its commit"
+   ],
+   "when": [
+    "the first change is typed or a task first runs"
+   ],
+   "then": [
+    "it makes the working copy once at that commit and keeps every change in it"
+   ],
+   "never": [
+    "make a second working copy for the same commit",
+    "change the provider's repository"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold the working tree's commands and output as the project records them."
+   }
+  },
+  {
+   "id": "lock-dependencies",
+   "word": "the dependency lock",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "working-tree.v1",
+    "task-run-request.v1"
+   ],
+   "produces": [
+    "dependency-lock.v1"
+   ],
+   "serves": [
+    "build-as-it-comes"
+   ],
+   "given": [
+    "a working copy and its project's manifest"
+   ],
+   "when": [
+    "a task first runs"
+   ],
+   "then": [
+    "it resolves the dependencies and records the lock they resolved to"
+   ],
+   "never": [
+    "write the lock into the tracked source"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold the lock to the one the pinned commit resolved."
+   }
+  },
+  {
+   "id": "run-project-task",
+   "word": "the task runner",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "task-run-request.v1",
+    "working-tree.v1",
+    "dependency-lock.v1",
+    "environment-file.v1"
+   ],
+   "produces": [
+    "task-run.v1"
+   ],
+   "serves": [
+    "build-as-it-comes",
+    "read-build-failure",
+    "tests-keep-build-failed",
+    "rebuild-holds",
+    "retest-unchanged",
+    "rebuild-new-digest"
+   ],
+   "given": [
+    "a task of the project, the working copy and what is attached"
+   ],
+   "when": [
+    "the engineer runs the task"
+   ],
+   "then": [
+    "it runs the project's own command and records its output, its problems, its exit and what it wrote"
+   ],
+   "never": [
+    "turn a failed build green because tests pass",
+    "change the tracked source"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures are the recorded runs on the pinned commit, each with its output, diagnostics, exit and emitted files."
+   }
+  },
+  {
+   "id": "attach-environment-file",
+   "word": "the environment store",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "task-run.v1"
+   ],
+   "produces": [
+    "environment-file.v1"
+   ],
+   "serves": [
+    "attach-environment"
+   ],
+   "given": [
+    "a problem that names a file the environment lacks"
+   ],
+   "when": [
+    "the engineer attaches the file it offers"
+   ],
+   "then": [
+    "it keeps the file outside the tracked source and records its digest"
+   ],
+   "never": [
+    "write the file into the tracked source"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold the attached file to its digest and the tracked source unchanged."
+   }
+  },
+  {
+   "id": "keep-run-identity",
+   "word": "the run record",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "task-run.v1",
+    "launch-record.v1"
+   ],
+   "produces": [
+    "run-identity.v1"
+   ],
+   "serves": [
+    "rebuild-holds",
+    "artifact-ready",
+    "observe-launch",
+    "restart-page",
+    "runs-keep-revisions",
+    "rerun-new-artifact",
+    "save-change"
+   ],
+   "given": [
+    "each run and each launch as it happens"
+   ],
+   "when": [
+    "a run ends or a launch observes its page"
+   ],
+   "then": [
+    "it keeps the run with the revision it ran on and the launch with the artifact that ran, by digest"
+   ],
+   "never": [
+    "bind evidence to a revision it didn't run on",
+    "drop an earlier run"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold every run to its revision and every launch to its artifact's digest."
+   }
+  },
+  {
+   "id": "launch-in-consumer",
+   "word": "the consumer host",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "launch-request.v1",
+    "run-identity.v1"
+   ],
+   "produces": [
+    "launch-record.v1"
+   ],
+   "serves": [
+    "run-in-consumer",
+    "launch-original",
+    "change-argument",
+    "restart-page",
+    "rerun-new-artifact"
+   ],
+   "given": [
+    "the build that holds and an operation with its arguments"
+   ],
+   "when": [
+    "the engineer runs the operation"
+   ],
+   "then": [
+    "it runs the build in a fresh page of its consumer and records what the operation returned, changed and left"
+   ],
+   "never": [
+    "run a build that doesn't hold",
+    "reuse a page a launch changed"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures are the launches measured with the real artifact in a browser, each held to its record."
+   }
+  },
+  {
+   "id": "parse-frontend-syntax",
+   "word": "the frontend parser",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "selection-transform-request.v1",
+    "source-file.v1"
+   ],
+   "produces": [
+    "syntax-tree.v1"
+   ],
+   "serves": [
+    "transform-function"
+   ],
+   "given": [
+    "a source file of a frontend language"
+   ],
+   "when": [
+    "a function in it is transformed"
+   ],
+   "then": [
+    "it parses the file into its syntax tree, types blanked in place, every node with its span"
+   ],
+   "never": [
+    "lose a node's span or line"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold the tree's spans to the source's lines."
+   }
+  },
+  {
+   "id": "parse-java-syntax",
+   "word": "the Java parser",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "capability-reconstruction-request.v1",
+    "repository-snapshot.v1"
+   ],
+   "produces": [
+    "syntax-tree.v1"
+   ],
+   "serves": [
+    "open-capability",
+    "credit-rules"
+   ],
+   "given": [
+    "a Java source file of the repository"
+   ],
+   "when": [
+    "a capability in it is reconstructed"
+   ],
+   "then": [
+    "it parses the file into its syntax tree, statements and expressions by precedence, every node with its span"
+   ],
+   "never": [
+    "lose a node's span or line"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold the tree's spans to the source's lines."
+   }
+  },
+  {
+   "id": "read-code-into-circuit",
+   "word": "the code reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "syntax-tree.v1",
+    "model-reading.v1",
+    "reading-rule.v1",
+    "collaborator-signatures.v1"
+   ],
+   "produces": [
+    "sej-source.v1"
+   ],
+   "serves": [
+    "transform-function",
+    "credit-rules",
+    "learn-rule"
+   ],
+   "given": [
+    "a syntax tree, the reading profile of its language and the model's share by line"
+   ],
+   "when": [
+    "a function or a capability is read"
+   ],
+   "then": [
+    "it writes the SEJ by rule, each form credited to its rule, a plain read or the model, a node no rule writes listed as a hole"
+   ],
+   "never": [
+    "write SEJ by hand",
+    "leave a hole drawn as a circuit"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold every form to the rule and lines it credits, and the design's check holds no hole at any revision."
+   }
+  },
+  {
+   "id": "read-java-into-sej",
+   "word": "the Java reading rules",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "syntax-tree.v1",
+    "model-reading.v1",
+    "reading-rule.v1",
+    "collaborator-signatures.v1"
+   ],
+   "produces": [
+    "sej-source.v1"
+   ],
+   "serves": [
+    "credit-rules",
+    "credit-plain",
+    "inspect-decided-value",
+    "inspect-table-update",
+    "inspect-outcome",
+    "learn-rule"
+   ],
+   "given": [
+    "a Java syntax tree and the Java, Spring Boot and Jackson profiles with their revisions"
+   ],
+   "when": [
+    "a Java capability is read"
+   ],
+   "then": [
+    "it writes calls by shape, statements by directive and expressions by template, each credited to its rule and revision"
+   ],
+   "never": [
+    "write a form no rule of its revision covers"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold every writing of the capability to the rules' revision it was written at."
+   }
+  },
+  {
+   "id": "read-collaborator-signatures",
+   "word": "the signature reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "repository-snapshot.v1"
+   ],
+   "produces": [
+    "collaborator-signatures.v1"
+   ],
+   "serves": [
+    "inspect-request"
+   ],
+   "given": [
+    "the declarations of the collaborators a capability calls"
+   ],
+   "when": [
+    "a step's request is written"
+   ],
+   "then": [
+    "it names each field of the request as the collaborator names its parameters"
+   ],
+   "never": [
+    "invent a field name"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold each request's fields to the declaration they were read from."
+   }
+  },
+  {
+   "id": "classify-personal-data",
+   "word": "the classifier",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "sej-source.v1"
+   ],
+   "produces": [
+    "classified-values.v1"
+   ],
+   "serves": [
+    "inspect-request"
+   ],
+   "given": [
+    "the values a circuit reads and sends"
+   ],
+   "when": [
+    "a circuit is written"
+   ],
+   "then": [
+    "it marks every personal or secret value, and a secret shows only as its vault reference"
+   ],
+   "never": [
+    "let a classified value reach a model, a log or a fixture unredacted"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold that no record a model reads holds a classified value unredacted."
+   }
+  },
+  {
+   "id": "page-find",
+   "word": "the element finder",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "page-request.v1"
+   ],
+   "produces": [
+    "page-answer.v1"
+   ],
+   "serves": [
+    "inspect-step",
+    "compare-with-original"
+   ],
+   "given": [
+    "a selector the circuit's step names"
+   ],
+   "when": [
+    "the step runs on the page"
+   ],
+   "then": [
+    "it answers the element the page holds for it, or none"
+   ],
+   "never": [
+    "answer an element the page doesn't hold"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold each answer to the page the launch recorded."
+   }
+  },
+  {
+   "id": "page-read-attribute",
+   "word": "the attribute reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "page-request.v1"
+   ],
+   "produces": [
+    "page-answer.v1"
+   ],
+   "serves": [
+    "inspect-step",
+    "compare-with-original"
+   ],
+   "given": [
+    "an element and an attribute name"
+   ],
+   "when": [
+    "the step runs on the page"
+   ],
+   "then": [
+    "it answers the attribute's value as the page holds it"
+   ],
+   "never": [
+    "change the page"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold each answer to the page the launch recorded."
+   }
+  },
+  {
+   "id": "page-write-attribute",
+   "word": "the attribute writer",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "page-request.v1"
+   ],
+   "produces": [
+    "page-answer.v1"
+   ],
+   "serves": [
+    "inspect-provider-call",
+    "compare-with-original"
+   ],
+   "given": [
+    "an element, an attribute and the value the step hands it"
+   ],
+   "when": [
+    "the step runs on the page"
+   ],
+   "then": [
+    "it writes exactly that value and answers whether it did"
+   ],
+   "never": [
+    "write a value the step didn't send"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold each write to the attributes the launch observed."
+   }
+  },
+  {
+   "id": "compare-circuit-parity",
+   "word": "the comparison",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "fixture-run-request.v1",
+    "sej-source.v1",
+    "page-answer.v1",
+    "kernel-answer.v1",
+    "launch-record.v1"
+   ],
+   "produces": [
+    "comparison-run.v1",
+    "page-request.v1"
+   ],
+   "serves": [
+    "compare-with-original",
+    "plant-wrong-answer",
+    "hold-on-real-answer",
+    "verify-on-kernel",
+    "drop-connection",
+    "keep-history",
+    "verify-again"
+   ],
+   "given": [
+    "a fixture, the original's launch on it and the circuit"
+   ],
+   "when": [
+    "the engineer runs the fixture as Compare"
+   ],
+   "then": [
+    "it runs the circuit through its kernels and compares its result, changes and attributes with the original's, member by member"
+   ],
+   "never": [
+    "claim same for a run that never reached its end",
+    "drop the run before it from history"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures include planted wrong answers and a dropped connection, each reaching the verdict it declares."
+   }
+  },
+  {
+   "id": "invoke-bound-capability",
+   "word": "the bound kernel",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "binding-request.v1",
+    "sej-source.v1",
+    "provider-profile.v1",
+    "cases.v1"
+   ],
+   "produces": [
+    "kernel-answer.v1"
+   ],
+   "serves": [
+    "cross-with-one-request",
+    "no-target-no-call",
+    "trace-difference",
+    "run-in-isolation",
+    "bind-step-to-kernel"
+   ],
+   "given": [
+    "a step bound to a capability on a kernel, and its request"
+   ],
+   "when": [
+    "the circuit reaches the step"
+   ],
+   "then": [
+    "it invokes the capability on its kernel with exactly that request and answers what it returned"
+   ],
+   "never": [
+    "call when the circuit ends before the step",
+    "answer for a capability that never returned"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold each request and answer to the receipt the pilot recorded, every provider's answer held to its contract."
+   }
+  },
+  {
+   "id": "java-provider-call",
+   "word": "the Java provider profile",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "sej-source.v1"
+   ],
+   "produces": [
+    "provider-profile.v1"
+   ],
+   "serves": [
+    "run-in-isolation",
+    "inspect-request"
+   ],
+   "given": [
+    "every provider a Java circuit calls"
+   ],
+   "when": [
+    "the circuit runs through the Java kernel"
+   ],
+   "then": [
+    "it profiles each provider onto the kernel's entry, by module and export"
+   ],
+   "never": [
+    "profile a provider onto a kernel its binding doesn't name"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures run every case through the Java kernel with each provider profiled."
+   }
+  },
+  {
+   "id": "write-module-boundary",
+   "word": "the module writer",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "sej-source.v1",
+    "capability-reconstruction-request.v1",
+    "proposal-ties.v1"
+   ],
+   "produces": [
+    "module-boundary.v1"
+   ],
+   "serves": [
+    "ask-for-modules",
+    "write-modules",
+    "accept-merge"
+   ],
+   "given": [
+    "a boundary naming each responsibility's lines, at its revision"
+   ],
+   "when": [
+    "modules are asked for, or a merge is accepted"
+   ],
+   "then": [
+    "it writes each responsibility as a module from its own lines by the same rules, and a merge once for every site that runs it"
+   ],
+   "never": [
+    "create code the original doesn't hold",
+    "reorder an effect"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The design's check holds every writing at a revision of the rules ending every case where the method written whole does."
+   }
+  },
+  {
+   "id": "tie-module-proposals",
+   "word": "the tie checker",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "module-boundary.v1"
+   ],
+   "produces": [
+    "proposal-ties.v1"
+   ],
+   "serves": [
+    "tie-merge-site",
+    "tie-split",
+    "decline-split"
+   ],
+   "given": [
+    "a proposal and the sites and effects it touches"
+   ],
+   "when": [
+    "a proposal is made"
+   ],
+   "then": [
+    "it ties the proposal on each site, each end with its values, and names the line that decides it"
+   ],
+   "never": [
+    "accept or decline a proposal itself"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold each tie's ends to the lines and values they were read from."
+   }
+  },
+  {
+   "id": "derive-cases-from-tests",
+   "word": "the case finder",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "replacement-request.v1",
+    "repository-snapshot.v1",
+    "module-boundary.v1"
+   ],
+   "produces": [
+    "cases.v1"
+   ],
+   "serves": [
+    "cases-from-tests",
+    "branch-case"
+   ],
+   "given": [
+    "the tests that assert what a capability does, and its branches"
+   ],
+   "when": [
+    "cases are asked for"
+   ],
+   "then": [
+    "it turns every assertion into a case and adds one for every branch no test reaches"
+   ],
+   "never": [
+    "drop an assertion",
+    "leave a branch without a case"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold each case to the assertion or branch it came from."
+   }
+  },
+  {
+   "id": "run-original-program",
+   "word": "the original runner",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "cases.v1"
+   ],
+   "produces": [
+    "original-run.v1"
+   ],
+   "serves": [
+    "run-in-isolation"
+   ],
+   "given": [
+    "a case and the repository as its own application"
+   ],
+   "when": [
+    "the cases run"
+   ],
+   "then": [
+    "it runs the original on the case in isolation, its providers stubbed by the case's answers, and records where it ends, what it sends and what it writes"
+   ],
+   "never": [
+    "run against a live provider",
+    "share state between cases"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each observation is tied to the lines that produce it and, for a test's case, to the assertion that holds it."
+   }
+  },
+  {
+   "id": "compare-original-and-circuit",
+   "word": "the parity check",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "original-run.v1",
+    "kernel-answer.v1"
+   ],
+   "produces": [
+    "parity.v1"
+   ],
+   "serves": [
+    "tie-ends",
+    "tie-rows",
+    "trace-shared-cause",
+    "every-case-holds",
+    "run-in-isolation"
+   ],
+   "given": [
+    "each case's run on the original and on the composition"
+   ],
+   "when": [
+    "the cases have run"
+   ],
+   "then": [
+    "it ties where each ends, the requests each sends and the rows each writes, and names every case that differs"
+   ],
+   "never": [
+    "count a case caught at a contract as held",
+    "hide a difference behind a matching end"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The design's check holds the cases that differ at revision one and every case holding at revision two."
+   }
+  },
+  {
+   "id": "learn-reading-rule",
+   "word": "the rule learner",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "parity.v1"
+   ],
+   "produces": [
+    "reading-rule.v1"
+   ],
+   "serves": [
+    "explain-difference",
+    "learn-rule"
+   ],
+   "given": [
+    "the cases that differ and the reading behind them"
+   ],
+   "when": [
+    "every difference traces to one reading"
+   ],
+   "then": [
+    "it proposes the rule that reads it, kept with the case that proved it, as the profile's next revision"
+   ],
+   "never": [
+    "mend a difference by editing SEJ",
+    "keep a rule no case proved"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The rule is kept with the case that proved it, and every writing is written again with it."
+   }
+  },
+  {
+   "id": "commit-replacement",
+   "word": "the replacement writer",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "parity.v1",
+    "replacement-request.v1"
+   ],
+   "produces": [
+    "replacement-commit.v1"
+   ],
+   "serves": [
+    "authorize-replacement",
+    "tests-on-both"
+   ],
+   "given": [
+    "a composition that holds on every case, and the engineer's word"
+   ],
+   "when": [
+    "the engineer authorizes the replacement"
+   ],
+   "then": [
+    "it writes the method with its head kept and its body running the composition pinned by digest"
+   ],
+   "never": [
+    "replace while a case differs",
+    "commit without the engineer's authorization"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The tests pass on the code before and after, and the design's check holds the head and the pin."
+   }
+  }
+ ]
+}

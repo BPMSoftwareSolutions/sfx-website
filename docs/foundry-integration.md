@@ -26,11 +26,15 @@ Read this plan and the design once, as the specification, and write what they sa
 
 ## What the owner asked for
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario<!--/bound-->
+
 The owner, 2026-12-16, giving the foundry its intent: “Make the GitHub-to-Capability-Estate Foundry the next major engineering initiative around which the entire platform converges.” And, asking for these scenes: “Don't deviate from the UI/UX experience. Ensure we leverage what we have. The circuit is the primary inspection surface, along with the SEJ and original code that was converted/refactored. Code quality and modularity is key in the transformation.” And: “we are never limited on what is implemented in the backend today. The design drives what needs to be evolve in the backend moving forward.”
 
 The intent's principle is the foundry's: “Every file must be accounted for. Every behavior must be traceable. Every decision must be discoverable. Every effect must have an identifiable execution authority.” Its worked example is the design's: “Connect to sfx-springboot. Discover every capability involved in approving an execution request. Reconstruct the scenario circuits, identify shared responsibilities, generate fixtures, execute the original and proposed implementations in isolation, and report every behavioral difference. Then open the resulting circuit in the IDE. Then execute it. Then inspect it. Then authorize its replacement when the evidence is sufficient.”
 
 ## What you are building
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario · consumers `estate-foundry`, `repository-explorer`, `workspace-editor`, `circuit-view`, `modules-board`, `verification-board`, `foundry-agent`<!--/bound-->
 
 SideFX Foundry, a place of the one shell, beside the coding agent. It turns an organization's repositories into a capability estate:
 
@@ -45,9 +49,13 @@ The <!--fact:views-->six<!--/fact--> views share the shell's bar, the view bar, 
 
 ## Where sfx-platform stands, and what stays
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario · consumers `workspace-editor`, `circuit-view`<!--/bound-->
+
 The three plans above give the foundry everything it stands on: the shared engine draws every circuit, the coding agent reads a repository into a circuit group and keeps projects, and the frontend kernel writes code as SEJ by rule and inspects a conversion on its circuit. The foundry adds a place and the data it reads. It changes none of them: every page does everything it does today, and its tests pass unchanged.
 
 ## What you must not do
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario<!--/bound-->
 
 - Write no SEJ by hand, in code, data or a test. Every source is the writer's, from the code's syntax tree and the rules.
 - Copy no capability, declaration or run. A way in binds the capability it reaches by reference; a module is written from its lines; a case names its answers by line.
@@ -56,9 +64,128 @@ The three plans above give the foundry everything it stands on: the shared engin
 - Draw no limit as a refusal. What the backend can't do yet is a need (decision 8) and is drawn working.
 - Add no review, gate, branch or pull request step between the person and the replacement. The person authorizes it, and the change is written into the repository it came from.
 
+<!--never:begin: written by docs/integration/scripts/coverage.mjs from each consumer contract's never. Do not edit it by hand: change the contract, then run the tool. -->
+
+Each bound is a consumer contract's own, written from the design's `data/experience-contract.json` (`consumers`, each one's `never`). The contract is the authority: to change a bound, change the contract, and sfx-platform's tests hold each consumer to its own.
+
+- **the foundry** (`estate-foundry`) never:
+  - draw a private repository by its name
+  - type a count or a description a record doesn't hold
+- **the explorer** (`repository-explorer`) never:
+  - leave a listed path out
+  - mark a file the working copy didn't change
+- **the workspace** (`workspace-editor`) never:
+  - let a failed or stale build be what runs
+  - show a run's evidence against a revision it didn't run on
+  - claim same for a run that never reached its end
+- **the circuit view** (`circuit-view`) never:
+  - draw a function the reader hasn't interpreted as a circuit
+  - show a classified value, or a secret beyond its vault reference
+- **the modules board** (`modules-board`) never:
+  - draw an arrow from line order instead of a handoff
+  - change a line of the original
+- **the verification board** (`verification-board`) never:
+  - offer the replacement while a case differs
+  - count a run caught at a contract as a held case
+- **the SideFX agent** (`foundry-agent`) never:
+  - see a secret's value, or a classified value before it's redacted
+  - write SEJ by hand
+  - change a line of the original before the engineer authorizes a replacement
+  - count a missed outcome or a refusal as a held case
+  - ask the engineer what a feature file already answers
+- **the model** (`name-source-reading`) never:
+  - write a form a rule already writes
+  - see a classified value before it's redacted
+  - authorize its own reading
+- **the vault** (`security-vault`) never:
+  - hand a token's value to the agent, a model, a log or a page
+- **the repository lister** (`list-source-repositories`) never:
+  - skip, sample or cap a repository
+  - name a private repository on a published page
+- **the repository reader** (`read-source-repository`) never:
+  - change the repository
+  - read past the commit it names
+- **the file reader** (`read-source-file`) never:
+  - install, build or change anything to read a file
+- **the file accounting** (`account-repository-files`) never:
+  - leave a file unplaced, or place one twice
+- **the entry finder** (`find-ways-in`) never:
+  - copy a capability into a way in
+- **the measures** (`measure-modernization`) never:
+  - type a value a record doesn't give
+- **the working copy** (`make-working-copy`) never:
+  - make a second working copy for the same commit
+  - change the provider's repository
+- **the dependency lock** (`lock-dependencies`) never:
+  - write the lock into the tracked source
+- **the task runner** (`run-project-task`) never:
+  - turn a failed build green because tests pass
+  - change the tracked source
+- **the environment store** (`attach-environment-file`) never:
+  - write the file into the tracked source
+- **the run record** (`keep-run-identity`) never:
+  - bind evidence to a revision it didn't run on
+  - drop an earlier run
+- **the consumer host** (`launch-in-consumer`) never:
+  - run a build that doesn't hold
+  - reuse a page a launch changed
+- **the frontend parser** (`parse-frontend-syntax`) never:
+  - lose a node's span or line
+- **the Java parser** (`parse-java-syntax`) never:
+  - lose a node's span or line
+- **the code reader** (`read-code-into-circuit`) never:
+  - write SEJ by hand
+  - leave a hole drawn as a circuit
+- **the Java reading rules** (`read-java-into-sej`) never:
+  - write a form no rule of its revision covers
+- **the signature reader** (`read-collaborator-signatures`) never:
+  - invent a field name
+- **the classifier** (`classify-personal-data`) never:
+  - let a classified value reach a model, a log or a fixture unredacted
+- **the element finder** (`page-find`) never:
+  - answer an element the page doesn't hold
+- **the attribute reader** (`page-read-attribute`) never:
+  - change the page
+- **the attribute writer** (`page-write-attribute`) never:
+  - write a value the step didn't send
+- **the comparison** (`compare-circuit-parity`) never:
+  - claim same for a run that never reached its end
+  - drop the run before it from history
+- **the bound kernel** (`invoke-bound-capability`) never:
+  - call when the circuit ends before the step
+  - answer for a capability that never returned
+- **the Java provider profile** (`java-provider-call`) never:
+  - profile a provider onto a kernel its binding doesn't name
+- **the module writer** (`write-module-boundary`) never:
+  - create code the original doesn't hold
+  - reorder an effect
+- **the tie checker** (`tie-module-proposals`) never:
+  - accept or decline a proposal itself
+- **the case finder** (`derive-cases-from-tests`) never:
+  - drop an assertion
+  - leave a branch without a case
+- **the original runner** (`run-original-program`) never:
+  - run against a live provider
+  - share state between cases
+- **the parity check** (`compare-original-and-circuit`) never:
+  - count a case caught at a contract as held
+  - hide a difference behind a matching end
+- **the rule learner** (`learn-reading-rule`) never:
+  - mend a difference by editing SEJ
+  - keep a rule no case proved
+- **the replacement writer** (`commit-replacement`) never:
+  - replace while a case differs
+  - commit without the engineer's authorization
+
+<!--never:end-->
+
 ## Decisions
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario<!--/bound-->
+
 ### 1. A place of the one shell
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) `estate-empty`, `open-repository-record`, `browse-files`; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) `open-snapshot`; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) `open-capability`, `ask-for-modules`; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) `run-in-isolation` · consumers `estate-foundry`, `repository-explorer`, `workspace-editor`, `circuit-view`, `modules-board`, `verification-board` · contracts `surface`, `look`<!--/bound-->
 
 SideFX Foundry is a place of the shell at `/circuit/estate-foundry`, in the rail after the coding agent, glyph `hexagons`. It has <!--fact:views-->six<!--/fact--> views in the view bar, as the design's `data/surface.json` `views` lists them: Estate, Repository, Inspect, Modules and Verify. The trail reads the place, the organization, the repository and the view. The agent's dock is the shell's one dock, beside every view.
 
@@ -66,17 +193,23 @@ SideFX Foundry is a place of the shell at `/circuit/estate-foundry`, in the rail
 
 ### 2. GitHub is a source provider, through the vault
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) `request-access`, `grant-access`, `list-repositories`, `ask-agent`, `read-repository`; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) `find-repository`, `open-snapshot` · consumers `security-vault`, `list-source-repositories`, `read-source-repository`, `read-source-file`, `foundry-agent` · contracts `org`, `repo`, `organization-connection.v1`, `vault-reference.v1`, `repository-listing.v1`, `repository-snapshot.v1`, `source-file.v1`<!--/bound-->
+
 Connecting an organization asks the person for a read-only installation token, kept in the security vault (`vault:github-<organization>`, the form Security's `reference.pattern` holds). The person adds, grants, rotates and revokes it there. The foundry, the agent and every model see only the reference; the host puts the value in place when the foundry calls GitHub. Listing the organization and reading a repository at a commit are capabilities of the API catalogue (`list-source-repositories`, `read-source-repository`), admitted through `POST /runs`. The listing keeps each repository's name, language, size, last push, and whether it is private, archived or a fork. What the design keeps is the organization's listing as `gh repo list` gave it on <!--fact:taken-->2026-12-17<!--/fact--> (<!--fact:repositories-->157<!--/fact--> repositories). In the app every repository the grant reads is named; the design, published with the public website, names a private one only where the intent names it.
 
 **Reason:** the owner: “Secrets are the person's, never a model's.” And the intent: “GitHub becomes another provider of source material to an existing transformation process.”
 
 ### 3. Every file is accounted for
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) `read-repository`, `browse-files`, `inspect-area`, `files-accounted` · consumers `account-repository-files`, `find-ways-in` · contracts `accounting`, `file-accounting.v1`, `ways-in.v1`<!--/bound-->
+
 A repository's files are each placed in exactly one area by the first rule of `data/accounting.json` their path matches (<!--fact:areas-->11<!--/fact--> areas; sfx-springboot's <!--fact:files-->1,481<!--/fact--> files at <!--fact:commit-->`8f0f340`<!--/fact-->). The last rule takes every path, so nothing is unplaced. Each area says what the foundry makes of it, as the intent's table maps a construct to its representation. The Repository view draws an area as a tile with its count, its sample in the popup. The rules are data with the design's contract; a new kind of repository gets rules, never code.
 
 **Reason:** the intent: “Every file must be accounted for.”
 
 ### 4. Java is written as SEJ by rule, every form credited
+
+<!--bound-->**Bound upstream:** [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) `open-capability`, `credit-rules`, `credit-plain`, `inspect-decided-value`, `inspect-request`, `inspect-table-update`, `inspect-outcome` · consumers `parse-java-syntax`, `read-java-into-sej`, `read-collaborator-signatures`, `classify-personal-data` · contracts `rules`, `syntax-tree.v1`, `sej-source.v1`, `collaborator-signatures.v1`, `classified-values.v1`<!--/bound-->
 
 The foundry reads Java as the frontend kernel reads JavaScript: into its syntax tree, then the SEJ written by rule from the same tree. The design's `js/java.js` is the tree (statements, and expressions by precedence, each node with its span and lines) and `js/writer.js` the writer. The rules are `data/rules.json`: <!--fact:statement-rules-->16<!--/fact--> statement rules (each a directive the writer carries out), <!--fact:call-rules-->9<!--/fact--> call rules (a collaborator's method, a Host operation by its name, a JDBC statement read column by column, the clock host) and <!--fact:expression-rules-->29<!--/fact--> expression rules (each an SEJ template over the node's parts), each in a profile (java, spring, jackson) with the revision that added it. The writer names no construct, class or method. Every form is credited as it is written: to its rule, its profile, its revision and the lines it read; to a plain read; or to the model. A node nothing writes is a hole, listed. A call's request is named as the code names it: by the member's own parameters, or by the collaborator's declaration read from the repository.
 
@@ -86,11 +219,15 @@ In sfx-platform the tree and the writer are one pure module pair, `estate-foundr
 
 ### 5. The model's share is kept by line
 
+<!--bound-->**Bound upstream:** [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) `credit-model` · consumers `name-source-reading` · contracts `model`, `model-reading.v1`<!--/bound-->
+
 What the model does is `data/model.json`, keyed by the line it read: each outcome's name (with the code's own message as its sentence where the code has one), each input's type, each failure the code meets only by crashing, a node no rule writes, the purpose and each step's name. Kept by line, it follows its code into every writing: the method whole, its modules, a merge. Classified values (`session.principalId` as personal data, `session.bearer` as a secret) are marked, redacted before any model reads the circuit, and the token is only ever shown as its vault reference.
 
 **Reason:** the owner, 2026-12-16: “With inference, we should be able to establish meaning in the circuit.” And the model does very little, so what it does is kept where it can be checked.
 
 ### 6. Modules are written by the writer, at a boundary with revisions
+
+<!--bound-->**Bound upstream:** [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) `ask-for-modules`, `write-modules`, `inspect-module`, `tie-merge-site`, `accept-merge`, `tie-split`, `decline-split` · consumers `write-module-boundary`, `tie-module-proposals`, `modules-board` · contracts `boundary`, `module-boundary.v1`, `proposal-ties.v1`<!--/bound-->
 
 A method's module boundary is data (`data/boundary.json`): each revision names the lines of each module and creates nothing. The writer writes each module from its lines by the same rules, as a scenario circuit of its own. A module is given what it reads from before it and hands back what is read after it, with the outcome it reached (extract method). The method becomes the composition that runs its modules in order, ending where a module ends. A merge writes code found the same at several sites once, as a module each site runs. `approve()` has <!--fact:modules-->six<!--/fact--> modules at revision 2 (<!--fact:module-ids-->`recheck-approver`, `load-reviewed-request`, `require-current-declaration`, `claim-submission`, `submit-approved-request` and `retain-admission-outcome`<!--/fact-->) and the merge `confirm-signed-in` at revision 3. A proposal is kept with its decision and the ties that decided it: the merge's three sites the same call over the same values, the split's reordered effect. Not a line of the code changes until the replacement is authorized.
 
@@ -100,26 +237,31 @@ Each module of revision 2 declares what it `requires` and what it `establishes`,
 
 ### 7. Every case runs on the original and on the circuit, and parity decides
 
+<!--bound-->**Bound upstream:** [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) `cases-from-tests`, `branch-case`, `run-in-isolation`, `tie-ends`, `tie-rows`, `trace-shared-cause`, `explain-difference`, `learn-rule`, `every-case-holds`, `inspect-handoff` · consumers `derive-cases-from-tests`, `run-original-program`, `compare-original-and-circuit`, `learn-reading-rule`, `verification-board` · contracts `cases`, `cases.v1`, `original-run.v1`, `parity.v1`, `reading-rule.v1`<!--/bound-->
+
 The cases are `data/cases.json` (<!--fact:cases-->17<!--/fact--> for `approve()`): every assertion the repository's own tests make about the method, each named with the test and the lines that assert it, and one case for every branch the reading found that no test reaches. A case's answers are keyed by the line of the call they answer, so one case runs on any writing. The original runs as its own application in isolation, every provider answered from the case. The circuit runs through the Java kernel, every provider's answer mocked and held to its contract (the shared engine's `fixtureRunOf`). The two are compared on where the method ends, the admissions it sends and the rows it writes. Each comparison is three ties on the circuit: the outcome, the step that sends the admission, and the step that writes the outcome. A difference is mended in the rules, never in the SEJ: the rule it teaches (<!--fact:learned-->`catch-unchecked`<!--/fact-->) is kept with the case that proved it, and every writing is written again.
 
 **Reason:** the intent: “execute the original and proposed implementations in isolation, and report every behavioral difference.” And the owner: “We should never get a refusal in testing mocks.” A case holds only by ending where the original ends.
 
 ### 8. Where each need lands
 
-Each need is the backend's, with the beats that rely on it and what meets it (the design's `data/needs.json`, <!--fact:needs-->28<!--/fact--> needs). Write them into `docs/request-foundry-backends-2026-12-16.md` (step 1), and the API catalogue's consumer `api-catalogue/data/consumers/foundry.json`.
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario · contracts `needs`<!--/bound-->
+
+Each need is the backend's, with the beats that rely on it and what meets it (the design's `data/needs.json`, <!--fact:needs-->29<!--/fact--> needs). Write them into `docs/request-foundry-backends-2026-12-16.md` (step 1), and the API catalogue's consumer `api-catalogue/data/consumers/foundry.json`.
 
 **The names are settled.** *Met by* is each need's `by`: the id a capability, page provider or kernel profile is declared, published, bound and asked for under, everywhere. The coverage gate holds this table to it. Choose no other name, and ask the owner for none.
 
 | Need | Met by | Served by | What it is |
 |---|---|---|---|
-| `foundry-place` | The place's own page | sfx-platform | The SideFX Foundry place in the one shell, with its six views |
-| `github-source` | `list-source-repositories`, `read-source-repository`, `read-source-file` | sfx-api | GitHub as a provider of source: an organization's listing and a repository's files at a commit, through an installation token kept in the vault |
+| `foundry-place` | `estate-foundry`, `repository-explorer`, `workspace-editor`, `circuit-view`, `modules-board`, `verification-board` | sfx-platform | The SideFX Foundry place in the one shell, with its six views |
+| `foundry-agent` | `foundry-agent` | sfx-platform | The SideFX agent in the dock: every turn held to its contract in the agent loop, acting only through the foundry’s capabilities, its words filled from their records |
+| `github-source` | `list-source-repositories`, `read-source-repository`, `read-source-file`, `security-vault` | sfx-api | GitHub as a provider of source: an organization's listing and a repository's files at a commit, through an installation token kept in the vault |
 | `working-copy` | `make-working-copy` | API capability catalogue | A workspace provider that owns the working tree: the resolved commit made into a working tree once, the first time an action needs one, never moved by its branch upstream |
 | `dependency-lock` | `lock-dependencies` | API capability catalogue | Dependencies resolved before the first task, install scripts off, to a lock recorded by digest when the repository keeps none |
 | `task-run` | `run-project-task` | API capability catalogue | A process provider that owns a task's lifecycle: its exact command, folder, environment and lock, bounded output, diagnostics by file and line, its exit and what it emitted by digest; scripts kept apart from credentials, the source grant never a grant to execute |
 | `environment-file` | `attach-environment-file` | API capability catalogue | A file a project names but doesn't hold, supplied outside the tracked source with its text and digest, part of every later run's identity |
 | `run-identity` | `keep-run-identity` | API capability catalogue | A run's identity kept with what it observed, earlier evidence reused only while its inputs still agree |
-| `consumer-launch` | The place's own page | sfx-platform | A library launched in its consumer page, a fresh isolated page every launch with Stop and Restart, what the page observes kept with the launch's identity |
+| `consumer-launch` | `launch-in-consumer` | sfx-platform | A library launched in its consumer page, a fresh isolated page every launch with Stop and Restart, what the page observes kept with the launch's identity |
 | `typescript-reading` | `read-code-into-circuit`, `parse-frontend-syntax` | API capability catalogue | TypeScript read by rule, its types blanked in place, written as SEJ by the TypeScript and page profiles, every form credited |
 | `page-providers` | `page-find`, `page-read-attribute`, `page-write-attribute` | kernels | The page's providers on the frontend kernel: find an element, read an attribute, write one, each with its contract |
 | `circuit-parity` | `compare-circuit-parity` | API capability catalogue | A transformed circuit run on the original's own launches and compared with it; an unanswered call unverified, never a pass |
@@ -160,11 +302,15 @@ Each need is the backend's, with the beats that rely on it and what meets it (th
 
 ### 9. The replacement keeps the method's head, and pins the composition
 
+<!--bound-->**Bound upstream:** [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) `ready-to-replace`, `authorize-replacement`, `tests-on-both`, `retired` · consumers `commit-replacement` · contracts `replacement-request.v1`, `replacement.v1`, `replacement-commit.v1`<!--/bound-->
+
 When every case holds on the composition and every outcome is reached, Verify offers Authorize the replacement. The replacement is written by the profile's templates (`data/rules.json` `replace`). The method's annotations and head are kept, so every way in calls it as before. Its body becomes a call of the composition by its id, handed the method's parameters by name. The composition's revision and digest, and each module's digest, are pinned beside the code as data (`src/main/resources/capabilities/pins.json`). The tests that assert something about the method run again on the code as replaced, and the change is written into the repository it came from, on the person's word (need `replacement`). The composition and its modules are authored through the API capability catalogue before the change is written; the estate only stores them.
 
 **Reason:** the intent: “authorize its replacement when the evidence is sufficient.” And the foundation decision: the catalogue authors, the estate only stores.
 
 ### 10. The measures are worked out, never typed
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) `inspect-source-coverage`, `files-accounted`; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) `decline-split`; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) `ready-to-replace`, `retired` · consumers `measure-modernization` · contracts `measures.v1`<!--/bound-->
 
 The <!--fact:measures-->eight<!--/fact--> measures of the intent's modernization dashboard (`data/surface.json` `measures`): source coverage, behavioral coverage, decision extraction, authority coverage, capability duplication, dependency exposure, unresolved semantics and retirement readiness. Each is worked out from the estate, the writings and the runs, as the design's `scripts/bundle.mjs` `measures` works them out. Each popup says what it reveals and how it is counted. They are tiles on the estate and the repository, and a row of icon guides beside a board.
 
@@ -172,11 +318,15 @@ The <!--fact:measures-->eight<!--/fact--> measures of the intent's modernization
 
 ### 11. The scenes are replayed against the place
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario · contracts `scene`, `uses`<!--/bound-->
+
 The page's state is the design's `js/view.js`: `initial`, `begin` (the agent's turn, its words filled from the facts the data gives), `apply` (each target pressed), `seek` and `targets`. The page's step is that module, taken as sfx-platform's own. `estate-foundry/scenes.test.mjs` replays every scene beat by beat against it, holds each target a beat names to be drawn on the screen the state before it, and holds each scene's ending to its `ends`.
 
 **Reason:** the design is the acceptance. The map says how many beats, and the replay holds each one.
 
 ### 12. No frozen panels
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario · contracts `fit`, `look`<!--/bound-->
 
 The page declares its panels in `data/look.json` `panels`: the dock, which is the sidebar (`--fy-dock`, edge `left`), the explorer (`--fy-tree`, edge `left`, decision 16), the sidebar's evidence above the agent's turns (`--fy-ev`, edge `bottom`) and the circuit (`--fy-circ`, edge `bottom`); the original code takes the rest beneath the circuit. No region's share is written as a number: every frame of `foundry.css` is declared in the foundry's `data/fit.json` as a panel, sized by its variable, or a block. Each is resized by the one splitter, hidden and brought back, and keeps its size. The player's panel is the design's own and is not taken. Every drawing stands on a canvas the camera fits; none scrolls.
 
@@ -184,11 +334,15 @@ The page declares its panels in `data/look.json` `panels`: the dock, which is th
 
 ### 13. Every circuit stands its runtime kernels over its providers
 
+<!--bound-->**Bound upstream:** [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) `inspect-provider-call`; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) `bind-step-to-kernel`, `cross-with-one-request`; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) `run-in-isolation` · consumers `invoke-bound-capability`, `java-provider-call`, `circuit-view` · contracts `kernel-answer.v1`, `provider-profile.v1`<!--/bound-->
+
 Every provider a Java repository's circuit draws is profiled onto the Java kernel, and stands under it, wired once ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). A collaborator's method runs in the application's own context, a Host operation goes through the generic capability invocation by its name, a JDBC statement through Spring's JdbcClient, and the clock through the clock host. The design's bundle profiles each one (`kernel.says` in `data/surface.json`); the page draws them with circuit maintenance's `data/kernels.json`.
 
 **Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider.”
 
 ### 14. Only a coherent circuit is drawn
+
+<!--bound-->**Bound upstream:** [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) `transform-function`; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) `ways-in-as-circuits`, `open-capability` · consumers `circuit-view`, `find-ways-in`<!--/bound-->
 
 Every step is drawn by the name its interpretation gives it, with the frontend kernel's `namedLayout`, and its SEJ identifier kept for tracing. A circuit too wide to read whole opens on what is selected, or on the page of steps the run reached (the camera's `framing`), and Fit gives the whole back. A selection made by the person frames that part and the parts it touches. Once the person moves the camera, it stays theirs until Fit.
 
@@ -196,11 +350,15 @@ Every step is drawn by the name its interpretation gives it, with the frontend k
 
 ### 15. The sidebar is the evidence of what is pressed
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) `inspect-lane`, `inspect-dependency`, `browse-files`; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) `observe-launch`; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) `inspect-decided-value` · consumers `estate-foundry`, `repository-explorer`, `circuit-view`<!--/bound-->
+
 Pressing any component of a circuit, on any view, shows the SEJ behind it in the sidebar: a step's `when` and expression, an outcome's `when`, a provider's contract and profile, a kernel and what it runs, a field's schema, and a chip's whole source. Each is shown as the data, in colour, with where it is read from, beside the values it took on the case pressed (every `when` evaluated by the kernels' own evaluator over the run's answers), the rule's data that wrote it and the original lines it was written from. Every element displayed, on every view, is selectable the same way: a repository (named or private), a lane, a measure, the dependency, an area, an operation, a tally, a test, a pin, a guide. Pressed, it shows the record it is drawn from at its exact pointer (`data/org.json /repositories/42`), the process that produced it (the catalogue capability whose run gives it, `list-source-repositories` or `read-source-repository`, with what took it and when), and what it is computed from; pressed again, it lets go. Every descriptive word in the sidebar is drawn from observable data: the agent's turns are a headline filled from the data's facts and the evidence blocks they rest on (`agent.evidence` in each scene), never prose; each measure's popup lists the items it counts.
 
 **Reason:** the owner, 2026-12-16: “this is an engineering tool and therefore we are doing inspections on the circuit which is driven by semantic executable JSON (SEJ). Hence, SEJ needs to be displayed as the evidence of what's in the circuit. If we need to see descriptive text then that text needs to come from some observable data/evidence. We're making the engineer smarter, not lazier.” And: “When I click on any of the circuit components, I should definitely be observing it's SEJ behind it.”
 
 ## Step 1: the governing documents, in sfx-platform
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario<!--/bound-->
 
 In sfx-platform, only `docs/sla/` governs. Correct these first:
 
@@ -217,6 +375,8 @@ In sfx-platform, only `docs/sla/` governs. Correct these first:
 5. **`docs/foundry/README.md`:** the dated record of this adoption, kept as each step lands.
 
 ## Files, in sfx-platform
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario · consumers `estate-foundry`, `repository-explorer`, `workspace-editor`, `circuit-view`, `modules-board`, `verification-board`<!--/bound-->
 
 ```
 live-circuit/circuit/
@@ -248,6 +408,8 @@ The design's player, review page, `scripts/` and screenshots are not served. The
 
 ### 16. The repository's explorer, on the right, as VS Code draws it, built from its contract
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) `browse-files`; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) `read-source`, `save-change`, `reopen-change` · consumers `repository-explorer`<!--/bound-->
+
 Once a repository is read, its explorer stands on the right, between the work and the sidebar, on every view. Build it from its contract, never from this text: the foundry's `data/explorer.json`, held to circuit maintenance's contract `explorer` (`contracts/explorer.draft.schema.json`) and drawn by its one engine, `js/explorer.js`, which the shared plan has you take as sfx-platform's own. The document is the explorer's UX and UI, whole:
 
 - **Source:** every path the listing holds (`repository.paths`, git's listing of `data/repos/<id>.json`), the listing's record (whose members fill the pointers and name the process that took it), and the pointers of a file's and a folder's record.
@@ -264,6 +426,8 @@ The page draws the row models `viewOf` gives, applies the state `pressOf` gives 
 **Reason:** the owner, 2026-12-16: “when we open a repository, a side panel on the right should contain a tree view of the repository just like VS Code. The engineer needs to be comfortable in the platform just like using VS Code as a code editor so that there is always a clear connection to the files in the repository. That's how we keep the UI/UX and data we're retrieving honest, while at the same time enabling adoption and diffusion for engineers.”
 
 ### 17. Working in a repository, built from its contract
+
+<!--bound-->**Bound upstream:** [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario · consumers `workspace-editor`, `foundry-agent`, `make-working-copy`, `lock-dependencies`, `run-project-task`, `attach-environment-file`, `keep-run-identity`, `launch-in-consumer`, `parse-frontend-syntax`, `read-code-into-circuit`, `page-find`, `page-read-attribute`, `page-write-attribute`, `compare-circuit-parity`, `invoke-bound-capability` · contracts `working-copy.v1`, `build-result.v1`, `launch-result.v1`, `selection-circuit.v1`, `bound-run.v1`, `comparison.v1`<!--/bound-->
 
 A repository opens to work in from its record in the estate (Work in it), and the Work view is an engineer's IDE over it, with modernization built into the same work and never a condition for it: the explorer of its working copy on the right, an editor with four views of one selection, the panel under the editor, the project's own tasks, and a status line that says what will run and where. Build it from its contracts, never from this text: the foundry's `data/workspace.json`, held to circuit maintenance's contract `workspace` (`contracts/workspace.draft.schema.json`) and played by its one engine, `js/workspace.js`, taken as sfx-platform's own, as `explorer.js` is; the project it works on, `data/projects/<id>.json`, held to the same contract's `project`; and the working copy's explorer, `data/explorer-work.json`, under contract `explorer` (decision 16).
 
@@ -285,6 +449,8 @@ Every run the scenes play is recorded evidence, kept in the project with where i
 **Reason:** the owner, 2026-12-17: “SideFX Foundry needs to be an engineering environment where developers can do their everyday work, with modernization built directly into that experience.” And: “An engineer should be able to adopt SideFX before they even understand Scenario-Driven Architecture.” And: “There's an entire engineering experience missing between Connect and Reconstruct.”
 
 ## Everything the design draws
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario · contracts `surface`<!--/bound-->
 
 Build every item, in both apps and both themes. Each is in the design's data and its `js/view.js`.
 
@@ -351,6 +517,8 @@ Build every item, in both apps and both themes. Each is in the design's data and
 
 ## Coverage: every scene and screen, traced and proved
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario<!--/bound-->
+
 The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
 
 This plan's coverage map names every scene of the foundry design, with every chapter, beat and hook, the screens they end on, the captures each screen needs (both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width), the page's <!--fact:panels-->five<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->84<!--/fact--> beats and <!--fact:captures-->142<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
@@ -365,7 +533,7 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/foundry.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:a96854ea0723005886ab2abe4e3c98627aab3eeb5efc7fa0efd2be792ee58899`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:864e4a063f7b2267e4a878db759ff72f0de3a7ca9f95f685462b77bd677be30a`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -388,7 +556,7 @@ This plan's coverage map names every scene of the foundry design, with every cha
 | `sidefx-foundry/transform`: Transform translate to SEJ, inspect it, and compare it with the original | `transform` · `inspect` · `compare` | 5 | 0 | 0 |
 | `sidefx-foundry/unverified`: Lose the backend: unverified, never same | `held` · `drop` · `back` | 4 | 0 | 0 |
 
-**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-foundry` holds no experience contract: 84 beats name no scenario, and the map counts it as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-foundry` serves `repository-foundry` at `sha256:c02ccf3e87967109a133785efad692a192069688c572193539b235d07da8f48c`. Each of its 84 steps demonstrates a scenario in its scene’s feature. `connect` reads `data/features/connect-organization.v1.feature`, `open` reads `data/features/open-repository.v1.feature`, `build` reads `data/features/build-repository.v1.feature`, `run` reads `data/features/run-original.v1.feature`, `transform` reads `data/features/transform-selection.v1.feature`, `boundary` reads `data/features/cross-boundary.v1.feature`, `defect` reads `data/features/find-defect.v1.feature`, `unverified` reads `data/features/lose-backend.v1.feature`, `resume` reads `data/features/resume-work.v1.feature`, `reconstruct` reads `data/features/reconstruct-capability.v1.feature`, `replace` reads `data/features/replace-original.v1.feature`. Replay checks the scenario reference, visible Given, When and Then, highlighted providers and the fields visible in the application for each clause. The caption alone cannot establish any of those fields.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 
@@ -406,6 +574,8 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 ## Tests
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario<!--/bound-->
+
 All of these are driven by the contracts, the data and the kept evidence. None types an expected word, value, selector or count.
 
 1. **`estate-foundry/contracts.test.mjs`**: every file is registered once and served from `web-assets.mjs`; every document holds its contract; every SEJ source a writing writes holds the shared SEJ source contract, and every feature spec its contract.
@@ -418,6 +588,8 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 8. **`estate-foundry/workspace.test.mjs`**, driven by `data/workspace.json` and the project (decision 17): the document holds contract `workspace` and the project its `project`, every kept file and emitted file held to its digest; `workspaceFindings` finds nothing (every kept file tracked and read, every run's task and environment files the project's, every task runnable with nothing attached, every diagnostic and environment file at a line its file has, the panel one `look.json` declares, every role the design's); the working copy's explorer holds `explorerFindings`; every key the document names presses something that changes the state; a failed build never stands as what runs, and one that holds does until the revision moves; and every word the page draws is the surface's. No test restates the contract: each reads its rules from the document.
 
 ## Order of work
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario<!--/bound-->
 
 0. **The three plans first,** each by its own plan.
 1. **The governing documents** (step 1).
@@ -432,6 +604,8 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 
 ## Live verification
 
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario · consumers `foundry-agent`, `name-source-reading`<!--/bound-->
+
 The foundry runs on inference where the model reads: outcome names, input types, crash-only failures, a node no rule writes, and each step's meaning. So this plan is made now, before building, and runs as soon as step 6 can. The owner, in both apps against staging, then in the local proof:
 
 1. **Connect the organization.** Add the installation token in the vault and grant read access. See every repository the grant reads, named, in lanes by language, and source coverage count them. Read sfx-springboot at its current commit: every file placed in one area, its four ways in to `approve()`, and the <!--fact:operations-->twelve<!--/fact--> Host operations it calls on sfx-api.
@@ -444,6 +618,8 @@ The foundry runs on inference where the model reads: outcome names, input types,
 **Who:** the owner. You admit no run. Your walks use the kept data only.
 
 ## Done
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario<!--/bound-->
 
 Every item below holds:
 
@@ -458,6 +634,8 @@ Every item below holds:
 - The owner has used it locally and given the word to push.
 
 ## What it costs
+
+<!--bound-->**Bound upstream:** [Connect](../designs/sidefx-foundry/data/features/connect-organization.v1.feature) every scenario; [Open](../designs/sidefx-foundry/data/features/open-repository.v1.feature) every scenario; [Build](../designs/sidefx-foundry/data/features/build-repository.v1.feature) every scenario; [Run](../designs/sidefx-foundry/data/features/run-original.v1.feature) every scenario; [Transform](../designs/sidefx-foundry/data/features/transform-selection.v1.feature) every scenario; [Boundary](../designs/sidefx-foundry/data/features/cross-boundary.v1.feature) every scenario; [Defect](../designs/sidefx-foundry/data/features/find-defect.v1.feature) every scenario; [Unverified](../designs/sidefx-foundry/data/features/lose-backend.v1.feature) every scenario; [Resume](../designs/sidefx-foundry/data/features/resume-work.v1.feature) every scenario; [Reconstruct](../designs/sidefx-foundry/data/features/reconstruct-capability.v1.feature) every scenario; [Replace](../designs/sidefx-foundry/data/features/replace-original.v1.feature) every scenario<!--/bound-->
 
 | What | Cost | Grows with |
 |---|---|---|

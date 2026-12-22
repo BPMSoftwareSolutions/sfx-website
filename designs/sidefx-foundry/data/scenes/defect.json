@@ -55,17 +55,50 @@
       "title": "Plant a wrong answer",
       "beats": [
         {
-          "id": "planted",
-          "say": "A fixture plants a wrong answer from Node, a valid text with its space gone. You run it as Compare.",
+          "id": "plant-wrong-answer",
+          "serves": {
+            "scenario": "plant-wrong-answer",
+            "subjects": []
+          },
           "do": [
             {
               "click": "fixture:altered-on-node"
             }
-          ]
+          ],
+          "shows": {
+            "source": "9d8c5ba1e24c36e12a7c84e3bf54a805c2787199a6573110a4b3f6ec7bd63215",
+            "given": {
+              "glyph": "alert",
+              "label": "Planted",
+              "value": "{work.fixture}"
+            },
+            "when": {
+              "glyph": "comparison",
+              "label": "Ran as",
+              "value": "{work.target}"
+            },
+            "then": {
+              "glyph": "difference",
+              "label": "Differs",
+              "value": "{work.differs}",
+              "list": "work.members",
+              "style": "table",
+              "columns": [
+                "Member",
+                "Original and circuit"
+              ]
+            },
+            "require": {
+              "work.verdict": "differs"
+            }
+          }
         },
         {
-          "id": "write",
-          "say": "On the circuit, the write sent exactly what Node answered. Both functions returned true, and the shape was still left with a different transform.",
+          "id": "trace-difference",
+          "serves": {
+            "scenario": "trace-difference",
+            "subjects": []
+          },
           "do": [
             {
               "click": "mode:circuit"
@@ -73,7 +106,34 @@
             {
               "click": "wpart:operation:set-attribute"
             }
-          ]
+          ],
+          "shows": {
+            "source": "e271c437550b3f169c2f55cf7f24f0fedfecca5c09d4ddeaed1066ea3d262c50",
+            "given": {
+              "glyph": "comparison",
+              "label": "Compared",
+              "value": "{work.fixture}",
+              "list": "work.members",
+              "style": "table",
+              "columns": [
+                "Member",
+                "Original and circuit"
+              ]
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{work.partName}"
+            },
+            "then": {
+              "glyph": "plug",
+              "label": "Sent",
+              "value": "{work.partRequest} → {work.partValue}"
+            },
+            "require": {
+              "work.part": "operation:set-attribute"
+            }
+          }
         }
       ]
     },
@@ -82,13 +142,43 @@
       "title": "Run it on the real answer",
       "beats": [
         {
-          "id": "real",
-          "say": "Run on the answer Node really gives, the same fixture holds, and the original and the circuit agree again.",
+          "id": "hold-on-real-answer",
+          "serves": {
+            "scenario": "hold-on-real-answer",
+            "subjects": []
+          },
           "do": [
             {
               "click": "fixture:first-move-on-node"
             }
-          ]
+          ],
+          "shows": {
+            "source": "4b78156e7352c5ea92e6ae310e615b77bd61512676f67e94f1cad9fd732cfff7",
+            "given": {
+              "glyph": "plug",
+              "label": "Real answer",
+              "value": "from {work.kernel}"
+            },
+            "when": {
+              "glyph": "comparison",
+              "label": "Ran",
+              "value": "{work.fixture}"
+            },
+            "then": {
+              "glyph": "equal",
+              "label": "Verdict",
+              "value": "{work.verdict}",
+              "list": "work.members",
+              "style": "table",
+              "columns": [
+                "Member",
+                "Original and circuit"
+              ]
+            },
+            "require": {
+              "work.verdict": "same"
+            }
+          }
         }
       ]
     }

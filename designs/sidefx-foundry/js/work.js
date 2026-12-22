@@ -10,6 +10,7 @@
  *   workEvidence(D, e, h)      an agent's evidence about the project, or null
  *   workPart(D, s, t, h)       a part of the transformed circuit pressed: its SEJ, its lines and its values on the run, or null
  *   workParts(D, s, h)         every part of the transformed circuit the page draws, as press targets
+ *   workFacts(D, s)            what the page shows of the workspace now, as values a step's evidence reads (js/view.js visualData), or null
  *   h: the view's small parts { esc, btn, icon, guide, json, paint, line, edit, languageOf }
  */
 import { fill } from '../../circuit-maintenance/js/model.js';
@@ -134,6 +135,53 @@ function compareHtml(D, s, h, tr, host, pageSvg, C, call = '') {
   const history = W.fixture && before.length ? `<div class="fy-hist"><small>${h.esc(w(D, 'compare.before'))}</small>${before.map((/** @type {string} */ id) => h.btn(`${X.targets.fixture}:${id}`, `${h.icon(verdictOf(TF.runs[id]) === 'same' ? GL.same : GL.differs)}<span>${h.esc(id)} · ${h.esc(w(D, `compare.${verdictOf(TF.runs[id])}`))}</span>`, 'fy-link')).join('')}</div>` : '';
   const title = W.fixture ? `<p class="fy-q">${h.icon(GL.test)} <b>${h.esc(W.fixture)}</b> ${h.esc(tr.says ?? '')}</p>` : '';
   return `<div class="fy-wrun fy-wcmp">${host}${title || call}<div class="fy-cframes">${frame('original', tr.original.attributes)}${frame('circuit', tr.observed?.attributes ?? null)}</div><div class="fy-verdict">${verdict}</div>${calls}${history}</div>`;
+}
+
+/**
+ * What the page shows of the workspace now, as plain values a step's evidence reads by field (circuit maintenance's js/visual.js): the copy,
+ * the runs and what each left, the problem, the tests, the environment attached, the artifact by digest, the launches and what the page
+ * observed, and the transformed selection with its run beside the original's. Every value is the engine's or the data's; null when the
+ * repository isn't open to work in.
+ * @param {any} D @param {any} s
+ */
+export function workFacts(D, s) {
+  const X = D.workspace.doc, W = stateOf(X, s);
+  if (!W) return null;
+  const P = projectOf(D, X), C = copyOf(D, X, s), A = artifactOf(D, X, s), done = doneOf(D, X, s), pr = problemsOf(D, X, s), T = testsOf(D, X, s), L = launchesOf(D, X, s);
+  const digest = (/** @type {string | undefined} */ d) => (d ? `${d.slice(0, 19)}…` : undefined);
+  const builds = done.filter((/** @type {any} */ d) => d.task.kind === X.tasks.artifact.task), failed = builds.find((/** @type {any} */ d) => d.run && d.run.exit !== X.tasks.artifact.exit);
+  const emitted = /** @type {any} */ (A.done)?.run?.emitted ?? [], Cn = P.consumer, entry = emitted.find((/** @type {any} */ e) => e.path === Cn?.entry);
+  const passed = T ? T.cases.filter((/** @type {any} */ c) => c.passed).length : 0, ll = L.at(-1), env = W.attached.map((/** @type {string} */ id) => P.environment.find((/** @type {any} */ e) => e.id === id));
+  const call = (/** @type {any} */ l) => `${l.op}(${Object.values(l.args).map((v) => JSON.stringify(v)).join(', ')})`;
+  const base = { repo: W.repo, commit: C.short, branch: C.branch, copy: C.kind, file: W.file ?? undefined, line: W.line ?? undefined, mode: W.mode, panel: W.panel, rev: `r${C.rev}`, tabs: W.tabs.length,
+    unsaved: C.unsaved.length, changed: C.changed.length, changedFiles: C.changed.length ? C.changed : undefined, installed: C.installed ? P.dependencies.command : undefined,
+    artifact: A.why, runs: done.length, ranRows: done.length ? done.map((/** @type {any} */ d) => [d.task.command, `r${d.rev}`, d.run ? String(d.run.exit) : '·']) : undefined,
+    lastCommand: done.at(-1)?.task.command, lastExit: done.at(-1)?.run?.exit, builtOn: builds.at(-1) ? `r${builds.at(-1).rev}` : undefined,
+    error: failed?.run.diagnostics[0]?.code, errorAt: failed?.run.diagnostics[0] ? `${failed.run.diagnostics[0].file}:${failed.run.diagnostics[0].line}` : undefined, failedExit: failed?.run.exit,
+    problems: pr.length, problem: pr[0] ? `${pr[0].code} ${pr[0].file}:${pr[0].line}` : undefined, fix: pr[0]?.fix?.path,
+    tests: T ? `${passed} / ${T.cases.length}` : undefined, testsPassed: T ? passed : undefined, testsTotal: T ? T.cases.length : undefined, testRows: T?.cases.length ? T.cases.map((/** @type {any} */ c) => [c.name, c.passed ? '✓' : '✗']) : undefined,
+    attached: env.length, attachedPath: env[0]?.path, attachedDigest: digest(env[0]?.digest), attachedAs: env[0]?.named.as,
+    emitted: emitted.length || undefined, emittedRows: emitted.length ? emitted.map((/** @type {any} */ e) => [e.path, digest(e.digest)]) : undefined, artifactDigest: digest(entry?.digest), artifactRun: /** @type {any} */ (A.done)?.run?.id,
+    launches: L.length, launch: ll ? call(ll) : undefined, launchRows: L.length ? L.map((/** @type {any} */ l) => [call(l), l.build, l.launch ? l.launch.observed.changes.join(', ') || '·' : '·']) : undefined,
+    launchBuild: ll?.build, launchResult: ll?.launch ? String(ll.launch.observed.result) : undefined, launchChanges: ll?.launch?.observed.changes.join(', ') || undefined,
+    launchAttribute: ll?.launch ? ll.launch.observed.attributes.filter((/** @type {string[]} */ [k]) => ll.launch.observed.changes.includes(k)).map((/** @type {string[]} */ [k, v]) => `${k}="${v}"`).join(' ') : undefined,
+    host: Cn ? w(D, `run.host.${/** @type {any} */ (pageOf(D, X, s)).host}`) : undefined, page: Cn?.id, isolation: Cn?.host.isolation, target: W.target,
+    diff: W.diff ?? undefined, diffRows: W.diff ? diffOf(P.repository.kept.find((/** @type {any} */ x) => x.path === W.diff)?.text ?? '', W.saved[W.diff] ?? '').filter((x) => x.kind !== 'same').map((x) => [x.kind === 'add' ? `+${x.b}` : `−${x.a}`, x.text.trim()]) : undefined };
+  const TF = D.workspace.transform;
+  if (!TF || !W.transformed?.[W.file]) return base;
+  const { id, src, cr, writ, run, binding } = shown(D, s), f = writ.forms, rules = Object.entries(f).filter(([k]) => k !== 'plain' && k !== 'model').reduce((n, [, v]) => n + Number(v), 0);
+  const [kind, ...rest] = (W.part ?? '').split(':'), name = rest.join(':'), step = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === name) : null, credit = step ? cr[`operation:${name}`] : null;
+  const lit = step && run ? run.lit.steps.find((/** @type {any} */ x) => x.op === name) : null, B = TF.doc.bindings.find((/** @type {any} */ b) => b.id === binding);
+  const v = run ? verdictOf(run) : undefined, before = (W.checked ?? []).slice(0, -1).filter((/** @type {string} */ x) => x !== W.fixture);
+  return { ...base, transformed: id, fn: writ.fn, span: `${writ.span[0]}–${writ.span[1]}`, forms: rules + Number(f.plain ?? 0) + Number(f.model ?? 0), byRule: rules, plain: Number(f.plain ?? 0), model: Number(f.model ?? 0), holes: writ.holes.length, steps: src.steps.length,
+    partReads: step ? [...new Set(JSON.stringify(step.expression).match(/"path":"[^"]+"/g)?.map((x) => x.slice(8, -1).split('.')[0]) ?? [])].map((n) => TF.circuits[id].names[n] ?? n).join(', ') || undefined : undefined,
+    part: W.part ?? undefined, partName: step ? TF.circuits[id].names[name] ?? name : undefined, partLines: credit ? `${credit.lines[0]}–${credit.lines[1]}` : undefined, partRule: credit?.rule, partProvider: step?.provider,
+    partRequest: lit?.request ? JSON.stringify(lit.request) : undefined, partValue: lit ? JSON.stringify('value' in lit ? lit.value : lit.answer ?? null) : undefined,
+    binding, kernel: B?.kernel ?? run?.lit.kernel, boundStep: B?.step, boundProvider: B?.provider, fixture: W.fixture ?? undefined, runOf: W.fixture ?? run?.launch,
+    verdict: v, differs: run ? run.differences.map((/** @type {any} */ d) => d.member).join(', ') || undefined : undefined,
+    members: run && !run.unverified ? ['result', 'changes', 'attributes'].map((m) => [m, run.differences.some((/** @type {any} */ d) => d.member === m) ? '≠' : '=']) : undefined,
+    calls: run ? (run.calls ?? []).length : undefined, callRows: run?.calls?.length ? run.calls.map((/** @type {any} */ c) => [c.provider, JSON.stringify(c.request), JSON.stringify(c.answer)]) : undefined,
+    unverifiedAt: run?.unverified?.step, history: before.length, historyFirst: before[0], historyRows: before.length ? before.map((/** @type {string} */ x) => [x, verdictOf(TF.runs[x])]) : undefined };
 }
 
 /** Every part of the transformed circuit the page draws, as press targets: on Work, while the circuit is on. @param {any} D @param {any} s @param {Parts} h */

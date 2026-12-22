@@ -16,8 +16,11 @@
       "title": "Four ways in, one capability",
       "beats": [
         {
-          "id": "desktop",
-          "say": "Three desktop screens and one web route all approve a request. Each way in is drawn as its own circuit.",
+          "id": "ways-in-as-circuits",
+          "serves": {
+            "scenario": "ways-in-as-circuits",
+            "subjects": []
+          },
           "do": [
             {
               "hover": "way:desktop-workbench"
@@ -25,11 +28,41 @@
             {
               "hover": "way:workbench-controller"
             }
-          ]
+          ],
+          "shows": {
+            "source": "d36659952b6bccc43b559798036c3830b0a743abea8cdcda8863b05519546feb",
+            "given": {
+              "glyph": "route",
+              "label": "Ways in",
+              "value": "{reading.ways} reach {inspect.source}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pointed at",
+              "value": "{reading.ways} ways in"
+            },
+            "then": {
+              "glyph": "nest",
+              "label": "Circuits",
+              "value": "{reading.ways} circuits",
+              "list": "reading.wayRows",
+              "style": "table",
+              "columns": [
+                "Way in",
+                "At"
+              ]
+            },
+            "require": {
+              "state.read": true
+            }
+          }
         },
         {
-          "id": "open",
-          "say": "All four bind the same capability by reference, never a copy of it. You open approve to inspect it.",
+          "id": "open-capability",
+          "serves": {
+            "scenario": "open-capability",
+            "subjects": []
+          },
           "write": [
             "r1-b1"
           ],
@@ -37,7 +70,28 @@
             {
               "click": "chip:approve"
             }
-          ]
+          ],
+          "shows": {
+            "source": "8d992c4bfe70bfa73d6354d35e13f9212c6a49a3c6038f7edd68ced350c3e200",
+            "given": {
+              "glyph": "link",
+              "label": "By reference",
+              "value": "{reading.ways} ways in to {inspect.source}"
+            },
+            "when": {
+              "glyph": "nest",
+              "label": "Opened",
+              "value": "{inspect.source}"
+            },
+            "then": {
+              "glyph": "nest",
+              "label": "Circuit",
+              "value": "{inspect.steps} steps · {inspect.outcomes} outcomes"
+            },
+            "require": {
+              "view": "inspect"
+            }
+          }
         }
       ]
     },
@@ -46,40 +100,148 @@
       "title": "Read by rule",
       "beats": [
         {
-          "id": "three",
-          "say": "The circuit's on top, and the original's under it. Press any part, and the sidebar shows the expression behind it.",
+          "id": "credit-rules",
+          "serves": {
+            "scenario": "credit-rules",
+            "subjects": []
+          },
           "do": [
             {
               "hover": "credit:rules"
             }
-          ]
+          ],
+          "shows": {
+            "source": "28237cdaed754c74e998ddc0af3cf7561624e2e4f21168cea450869ab74e6438",
+            "given": {
+              "glyph": "nest",
+              "label": "Over the original",
+              "value": "{inspect.steps} steps"
+            },
+            "when": {
+              "glyph": "contract",
+              "label": "Pointed at",
+              "value": "the rules’ credit · {inspect.byRule}"
+            },
+            "then": {
+              "glyph": "contract",
+              "label": "By rule",
+              "value": "{inspect.byRule} forms"
+            },
+            "require": {
+              "view": "inspect"
+            }
+          }
         },
         {
-          "id": "plain",
-          "say": "Rules wrote the steps and decisions. Names and literals were read plainly, because the expressions say them as they are.",
+          "id": "credit-plain",
+          "serves": {
+            "scenario": "credit-plain",
+            "subjects": []
+          },
           "do": [
             {
               "hover": "credit:plain"
             }
-          ]
+          ],
+          "shows": {
+            "source": "edb692c4216032507709d514940f662d3d10227111017095811b536f28368343",
+            "given": {
+              "glyph": "statement",
+              "label": "Said as written",
+              "value": "names and literals · {inspect.plain}"
+            },
+            "when": {
+              "glyph": "equal",
+              "label": "Pointed at",
+              "value": "the plain credit · {inspect.plain}"
+            },
+            "then": {
+              "glyph": "equal",
+              "label": "Read plainly",
+              "value": "{inspect.plain} forms"
+            },
+            "require": {
+              "view": "inspect"
+            }
+          }
         },
         {
-          "id": "model",
-          "say": "One form came from the model. No rule covers a catch of RuntimeException yet, so the model read that catch.",
+          "id": "credit-model",
+          "serves": {
+            "scenario": "credit-model",
+            "subjects": []
+          },
           "do": [
             {
               "hover": "credit:model"
             }
-          ]
+          ],
+          "shows": {
+            "source": "d2c1b6df235eab4f44d44a9820f5d8076b8f55f30574af7eac8d8c72f38f0e54",
+            "given": {
+              "glyph": "gap",
+              "label": "No rule yet",
+              "value": "{inspect.model} form"
+            },
+            "when": {
+              "glyph": "sparkle",
+              "label": "Pointed at",
+              "value": "the model’s credit · {inspect.model}"
+            },
+            "then": {
+              "glyph": "sparkle",
+              "label": "Read by the model",
+              "value": "{inspect.model} form",
+              "list": "inspect.modelRows",
+              "style": "table",
+              "columns": [
+                "Line",
+                "Read"
+              ]
+            },
+            "require": {
+              "inspect.model": 1
+            }
+          }
         },
         {
-          "id": "status",
-          "say": "You press final status. The sidebar shows its expression, the catches that decide it, and the lines it was written from.",
+          "id": "inspect-decided-value",
+          "serves": {
+            "scenario": "inspect-decided-value",
+            "subjects": []
+          },
           "do": [
             {
               "click": "part:operation:final-status"
             }
-          ]
+          ],
+          "shows": {
+            "source": "f8435dc67a1049ca37ea3bab58f246f18f78905a22af2e57ca9dfac5119e1248",
+            "given": {
+              "glyph": "statement",
+              "label": "Step",
+              "value": "{inspect.step}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{inspect.step}"
+            },
+            "then": {
+              "glyph": "braces",
+              "label": "Decided by",
+              "value": "{inspect.rule} · lines {inspect.lines} · {inspect.catches} catches",
+              "list": "inspect.catchRows",
+              "style": "table",
+              "columns": [
+                "Lines",
+                "By"
+              ]
+            },
+            "require": {
+              "inspect.step": "final-status"
+            }
+          }
         }
       ]
     },
@@ -88,31 +250,109 @@
       "title": "One selection",
       "beats": [
         {
-          "id": "admitted",
-          "say": "You press the step that asks the Host to admit the run. The sidebar shows its request, and the bearer is only a vault reference.",
+          "id": "inspect-request",
+          "serves": {
+            "scenario": "inspect-request",
+            "subjects": []
+          },
           "do": [
             {
               "click": "part:operation:admitted"
             }
-          ]
+          ],
+          "shows": {
+            "source": "8e7ca7b45220dbf042d691b8105d18b81fff9380ae83b4d2cf60204ce7c01aed",
+            "given": {
+              "glyph": "route",
+              "label": "Calls",
+              "value": "{inspect.provider}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{inspect.step}"
+            },
+            "then": {
+              "glyph": "lock",
+              "label": "Fields",
+              "value": "{inspect.fields}",
+              "list": "inspect.classifiedRows",
+              "style": "table",
+              "columns": [
+                "Value",
+                "Classified"
+              ]
+            },
+            "require": {
+              "inspect.step": "admitted"
+            }
+          }
         },
         {
-          "id": "claim",
-          "say": "Now you press line ninety-three. The claim is a database update, read column by column, and it commits in a transaction of its own.",
+          "id": "inspect-table-update",
+          "serves": {
+            "scenario": "inspect-table-update",
+            "subjects": []
+          },
           "do": [
             {
               "click": "line:93"
             }
-          ]
+          ],
+          "shows": {
+            "source": "0c8bec393eb06a82279160ce60a86f1de44f9f4c50a2cab5d7c566620e323d5a",
+            "given": {
+              "glyph": "file",
+              "label": "Line",
+              "value": "{inspect.line}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "line {inspect.line}"
+            },
+            "then": {
+              "glyph": "rows",
+              "label": "Update",
+              "value": "{inspect.rule} · {inspect.transaction} transaction · lines {inspect.lines}"
+            },
+            "require": {
+              "inspect.line": 93
+            }
+          }
         },
         {
-          "id": "conflict",
-          "say": "You press the conflict outcome. The sidebar shows the condition that selects it, and both lines where the code throws it.",
+          "id": "inspect-outcome",
+          "serves": {
+            "scenario": "inspect-outcome",
+            "subjects": []
+          },
           "do": [
             {
               "click": "part:variant:CONFLICT"
             }
-          ]
+          ],
+          "shows": {
+            "source": "553d165994178e379a33daa5d150af588d0f9b085e96fff7204157ffe09aa1bd",
+            "given": {
+              "glyph": "alert",
+              "label": "Outcome",
+              "value": "{inspect.outcome}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{inspect.outcome}"
+            },
+            "then": {
+              "glyph": "shield",
+              "label": "Selected by",
+              "value": "{inspect.rule} · lines {inspect.lines}"
+            },
+            "require": {
+              "inspect.outcome": "CONFLICT"
+            }
+          }
         }
       ]
     },
@@ -121,8 +361,11 @@
       "title": "Its responsibilities, as modules",
       "beats": [
         {
-          "id": "ask",
-          "say": "Approve does six things in one method. You ask for its modules.",
+          "id": "ask-for-modules",
+          "serves": {
+            "scenario": "ask-for-modules",
+            "subjects": []
+          },
           "write": [
             "r1-b2"
           ],
@@ -133,12 +376,36 @@
             {
               "click": "propose"
             }
-          ]
+          ],
+          "shows": {
+            "source": "1d7a9a592fd79959ed0d6fb4e721b395299cad1b3e6a9e3fea139fd48f7ddd9a",
+            "given": {
+              "glyph": "hexagons",
+              "label": "Responsibilities",
+              "value": "{inspect.source}"
+            },
+            "when": {
+              "glyph": "proposal",
+              "label": "Asked",
+              "value": "for its {view}"
+            },
+            "then": {
+              "glyph": "blocks",
+              "label": "Boundary",
+              "value": "{boundary.count} circuits at {boundary.writing}"
+            },
+            "require": {
+              "boundary.proposed": true
+            }
+          }
         },
         {
-          "id": "six",
+          "id": "write-modules",
           "by": "agent",
-          "say": "The agent writes each responsibility from its own lines. Each one becomes a circuit of its own, and approve becomes the composition that runs them in order.",
+          "serves": {
+            "scenario": "write-modules",
+            "subjects": []
+          },
           "agent": {
             "glyph": "blocks",
             "says": "Wrote {modules} modules from approve()'s own lines: rules r1, boundary 2.",
@@ -156,20 +423,74 @@
             {
               "hover": "module:claim-submission"
             }
-          ]
+          ],
+          "shows": {
+            "source": "e7df3ec7138e244b4018c6b5855b71ff67876eca194420da7ab753a528f55ef7",
+            "given": {
+              "glyph": "proposal",
+              "label": "Boundary",
+              "value": "{boundary.writing}"
+            },
+            "when": {
+              "glyph": "sparkle",
+              "label": "Written",
+              "value": "{dock.evidence} records"
+            },
+            "then": {
+              "glyph": "blocks",
+              "label": "Modules",
+              "value": "{boundary.count} circuits",
+              "list": "boundary.moduleRows",
+              "style": "table",
+              "columns": [
+                "Module",
+                "Steps"
+              ]
+            },
+            "require": {
+              "boundary.proposed": true
+            }
+          }
         },
         {
-          "id": "claim",
-          "say": "When you press the claim, the sidebar shows its whole source, from what it's given to what it hands back.",
+          "id": "inspect-module",
+          "serves": {
+            "scenario": "inspect-module",
+            "subjects": []
+          },
           "do": [
             {
               "click": "module:claim-submission"
             }
-          ]
+          ],
+          "shows": {
+            "source": "779639b580d51fd7557670378f0cd54faf9b9773dd8353d50a986cf78bb002f4",
+            "given": {
+              "glyph": "blocks",
+              "label": "Modules",
+              "value": "{boundary.count} circuits"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{boundary.pick}"
+            },
+            "then": {
+              "glyph": "nest",
+              "label": "Source",
+              "value": "{boundary.pickSteps} steps · {boundary.pickOutcomes} outcomes"
+            },
+            "require": {
+              "boundary.pick": "claim-submission"
+            }
+          }
         },
         {
-          "id": "back",
-          "say": "Back on the board, the session check stands in three modules. You press the tie on the second site.",
+          "id": "tie-merge-site",
+          "serves": {
+            "scenario": "tie-merge-site",
+            "subjects": []
+          },
           "do": [
             {
               "click": "view:modules"
@@ -177,11 +498,41 @@
             {
               "click": "tie:confirm-signed-in-2"
             }
-          ]
+          ],
+          "shows": {
+            "source": "a1d1686aea4dd2d1e3cbba22bede4c5113fc5ce984cd23311ecf80fb8db9e3cb",
+            "given": {
+              "glyph": "parallel",
+              "label": "One check",
+              "value": "{boundary.sites} sites",
+              "list": "boundary.siteRows",
+              "style": "table",
+              "columns": [
+                "Site",
+                "Line"
+              ]
+            },
+            "when": {
+              "glyph": "link",
+              "label": "Pressed",
+              "value": "the {boundary.tie} tie"
+            },
+            "then": {
+              "glyph": "equal",
+              "label": "At that site",
+              "value": "line {boundary.siteLine}: {boundary.siteCall} · {boundary.siteRequest} · fails {boundary.siteFailure}"
+            },
+            "require": {
+              "boundary.tie": "confirm-signed-in"
+            }
+          }
         },
         {
-          "id": "merge",
-          "say": "The call, its values and its failure match at every site. You accept the merge, so the check is written once and each site runs it.",
+          "id": "accept-merge",
+          "serves": {
+            "scenario": "accept-merge",
+            "subjects": []
+          },
           "write": [
             "r1-b3"
           ],
@@ -189,20 +540,68 @@
             {
               "click": "accept:confirm-signed-in"
             }
-          ]
+          ],
+          "shows": {
+            "source": "90f722b0888f06f8421c22c5107ade6cd86ea64ee1ec0b19c1b1c9071597d688",
+            "given": {
+              "glyph": "equal",
+              "label": "Sites match",
+              "value": "{boundary.sites} sites"
+            },
+            "when": {
+              "glyph": "check",
+              "label": "Merge",
+              "value": "{boundary.merge}"
+            },
+            "then": {
+              "glyph": "converge",
+              "label": "Written once",
+              "value": "{boundary.writing} · {measure.duplication} site"
+            },
+            "require": {
+              "boundary.merge": "accepted"
+            }
+          }
         },
         {
-          "id": "split",
-          "say": "The split would claim after the Host answers. Its tie shows line ninety-one, the reason the claim comes first.",
+          "id": "tie-split",
+          "serves": {
+            "scenario": "tie-split",
+            "subjects": []
+          },
           "do": [
             {
               "click": "tie:claim-after-submit-1"
             }
-          ]
+          ],
+          "shows": {
+            "source": "8ea06510b5b4260a7c401b4a983085d137fb889f66188f5d3a7f7d7ea6590e58",
+            "given": {
+              "glyph": "parallel",
+              "label": "Split",
+              "value": "lines {boundary.splitLines}"
+            },
+            "when": {
+              "glyph": "link",
+              "label": "Pressed",
+              "value": "the {boundary.tie} tie"
+            },
+            "then": {
+              "glyph": "route",
+              "label": "Ordered",
+              "value": "line {boundary.orderLine}: {boundary.orderFirst} before {boundary.orderThen}"
+            },
+            "require": {
+              "boundary.tie": "claim-after-submit"
+            }
+          }
         },
         {
-          "id": "decline",
-          "say": "That would reorder an effect, so you decline it. The session check's written once now, where it used to stand three times.",
+          "id": "decline-split",
+          "serves": {
+            "scenario": "decline-split",
+            "subjects": []
+          },
           "do": [
             {
               "click": "decline:claim-after-submit"
@@ -210,7 +609,28 @@
             {
               "hover": "measure:duplication"
             }
-          ]
+          ],
+          "shows": {
+            "source": "fbd7b45ecc6fffc0e2a3509bcc5531ca5279da36cb2a8f17c5dfbfbdb5c82665",
+            "given": {
+              "glyph": "alert",
+              "label": "Would move",
+              "value": "lines {boundary.splitLines}"
+            },
+            "when": {
+              "glyph": "x",
+              "label": "Split",
+              "value": "{boundary.split}"
+            },
+            "then": {
+              "glyph": "comparison",
+              "label": "Duplication",
+              "value": "{measure.duplication} · {measureSub.duplication}"
+            },
+            "require": {
+              "boundary.split": "declined"
+            }
+          }
         }
       ]
     }

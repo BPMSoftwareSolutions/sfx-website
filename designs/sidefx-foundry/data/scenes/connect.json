@@ -13,26 +13,77 @@
       "title": "An empty foundry",
       "beats": [
         {
-          "id": "open",
-          "say": "The foundry opens on the estate, and nothing's connected yet. Any repository an organization lists can become a source for it.",
+          "id": "estate-empty",
+          "serves": {
+            "scenario": "estate-empty",
+            "subjects": []
+          },
           "do": [
             {
               "hover": "view:estate"
             }
-          ]
+          ],
+          "shows": {
+            "source": "3647daa0c11b57ec53630f7ddfeb1dcea8d33d3ee47c5b2ea737eeb4b61587a2",
+            "given": {
+              "glyph": "globe",
+              "label": "Source provider",
+              "value": "{estate.provider} · nothing connected"
+            },
+            "when": {
+              "glyph": "eye",
+              "label": "Opened",
+              "value": "the {view}"
+            },
+            "then": {
+              "glyph": "connect",
+              "label": "Offered",
+              "value": "Connect {org}"
+            },
+            "require": {
+              "state.connected": false
+            }
+          }
         },
         {
-          "id": "connect",
-          "say": "You press Connect GitHub. The foundry asks for read access, and the token for it stays in your vault.",
+          "id": "request-access",
+          "serves": {
+            "scenario": "request-access",
+            "subjects": []
+          },
           "do": [
             {
               "click": "connect"
             }
-          ]
+          ],
+          "shows": {
+            "source": "5e57695df437078fda14c56d9d3790dbb9a26a797502562bf2ac17c8635a51c1",
+            "given": {
+              "glyph": "globe",
+              "label": "Organization",
+              "value": "{org} on {estate.provider}"
+            },
+            "when": {
+              "glyph": "connect",
+              "label": "Pressed",
+              "value": "Connect {org}"
+            },
+            "then": {
+              "glyph": "key",
+              "label": "Token kept as",
+              "value": "{estate.vault}"
+            },
+            "require": {
+              "state.granting": true
+            }
+          }
         },
         {
-          "id": "grant",
-          "say": "The agent only ever sees the vault's reference. The host puts the token in place when the foundry calls GitHub. You grant read access.",
+          "id": "grant-access",
+          "serves": {
+            "scenario": "grant-access",
+            "subjects": []
+          },
           "do": [
             {
               "hover": "grant"
@@ -40,7 +91,28 @@
             {
               "click": "grant"
             }
-          ]
+          ],
+          "shows": {
+            "source": "5e7cac874cb4f804fdb586ba4441cc11bbd7c37717a797de141a62ef8ebfe0b1",
+            "given": {
+              "glyph": "key",
+              "label": "Read-only token",
+              "value": "{estate.vault}"
+            },
+            "when": {
+              "glyph": "check",
+              "label": "Granted",
+              "value": "read access to {org}"
+            },
+            "then": {
+              "glyph": "lock",
+              "label": "The foundry holds",
+              "value": "{estate.vault} and no value"
+            },
+            "require": {
+              "state.connected": true
+            }
+          }
         }
       ]
     },
@@ -49,9 +121,12 @@
       "title": "Every repository accounted for",
       "beats": [
         {
-          "id": "list",
+          "id": "list-repositories",
           "by": "agent",
-          "say": "The agent lists the organization. Every repository becomes a chip, in lanes by language.",
+          "serves": {
+            "scenario": "list-repositories",
+            "subjects": []
+          },
           "agent": {
             "glyph": "globe",
             "says": "Listed {org}: {repositories} repositories, in lanes by language.",
@@ -71,25 +146,100 @@
             {
               "hover": "lane:TypeScript"
             }
-          ]
+          ],
+          "shows": {
+            "source": "aca5cb33f89930b6e17cc9127c83bdd3b0c936bf81fe10e4ae1f8220d77c2e7d",
+            "given": {
+              "glyph": "lock",
+              "label": "Read access",
+              "value": "{estate.vault}"
+            },
+            "when": {
+              "glyph": "sparkle",
+              "label": "Listed",
+              "value": "{estate.lister} · {estate.taken}"
+            },
+            "then": {
+              "glyph": "layers",
+              "label": "Lanes",
+              "value": "{estate.listed} repositories in {estate.lanes} lanes",
+              "list": "estate.laneRows",
+              "style": "table",
+              "columns": [
+                "Language",
+                "Repositories"
+              ]
+            },
+            "require": {
+              "state.discovered": true
+            }
+          }
         },
         {
-          "id": "lanes",
-          "say": "Java and JavaScript have reading profiles, so they're read by rule. You press the Java lane, and the sidebar shows it, worked out from the listing.",
+          "id": "inspect-lane",
+          "serves": {
+            "scenario": "inspect-lane",
+            "subjects": []
+          },
           "do": [
             {
               "click": "lane:Java"
             }
-          ]
+          ],
+          "shows": {
+            "source": "9e73170673f1dd0d1adf1e431e4196f29d1b53899c737f0fd04fdd7597811c91",
+            "given": {
+              "glyph": "layers",
+              "label": "Lanes",
+              "value": "{estate.lanes} languages"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{lane.language}"
+            },
+            "then": {
+              "glyph": "folders",
+              "label": "Lane",
+              "value": "{lane.repositories} repositories · {lane.profiles}"
+            },
+            "require": {
+              "state.focus": "lane:Java"
+            }
+          }
         },
         {
-          "id": "source",
-          "say": "Source coverage counts the repositories reconstructed. You press it, and the sidebar shows each item counted and the data behind them.",
+          "id": "inspect-source-coverage",
+          "serves": {
+            "scenario": "inspect-source-coverage",
+            "subjects": []
+          },
           "do": [
             {
               "click": "measure:source"
             }
-          ]
+          ],
+          "shows": {
+            "source": "259c886b67b4974807fb5aad3bf0d325fad92ac0062c913efaf8bf44262ac4bd",
+            "given": {
+              "glyph": "list",
+              "label": "Listed",
+              "value": "{estate.listed} repositories"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "source coverage · {measure.source}"
+            },
+            "then": {
+              "glyph": "comparison",
+              "label": "Counted",
+              "value": "{measure.source} · {measureSub.source}"
+            },
+            "require": {
+              "state.focus": "measure:source"
+            }
+          }
         }
       ]
     },
@@ -98,8 +248,11 @@
       "title": "Where to start",
       "beats": [
         {
-          "id": "ask",
-          "say": "You ask the agent to start with sfx-springboot. It should find everything that approving a request involves, and report every way the new version behaves differently.",
+          "id": "ask-agent",
+          "serves": {
+            "scenario": "ask-agent",
+            "subjects": []
+          },
           "do": [
             {
               "type": "input:ask",
@@ -108,12 +261,36 @@
             {
               "click": "ask:go"
             }
-          ]
+          ],
+          "shows": {
+            "source": "8cc5dc43a5bbadf391eba1c25dd4ca6f54c2fed8fd875b73ef1b8ec042c1d688",
+            "given": {
+              "glyph": "folder",
+              "label": "Chosen",
+              "value": "{repo}"
+            },
+            "when": {
+              "glyph": "keyboard",
+              "label": "Asked",
+              "value": "{dock.asked}"
+            },
+            "then": {
+              "glyph": "sparkle",
+              "label": "In the dock",
+              "value": "your turn {dock.you}"
+            },
+            "require": {
+              "state.dock": true
+            }
+          }
         },
         {
-          "id": "read",
+          "id": "read-repository",
           "by": "agent",
-          "say": "The agent reads sfx-springboot. Every file gets placed, and four ways in turn out to reach the same method, approve.",
+          "serves": {
+            "scenario": "read-repository",
+            "subjects": []
+          },
           "agent": {
             "glyph": "folder",
             "says": "Read {repo} at {commit}: {files} files placed, {ways} ways in to approve(), {operations} Host operations.",
@@ -136,20 +313,80 @@
             {
               "hover": "repo:sfx-springboot"
             }
-          ]
+          ],
+          "shows": {
+            "source": "b1334235f18ea98638ea46f5c87e0002d3771133eaa6d8205f701c662abcb50a",
+            "given": {
+              "glyph": "folder",
+              "label": "Chosen",
+              "value": "{repo}"
+            },
+            "when": {
+              "glyph": "sparkle",
+              "label": "Read",
+              "value": "{reading.id} at {reading.commit}"
+            },
+            "then": {
+              "glyph": "route",
+              "label": "Placed",
+              "value": "{reading.files} files in {reading.areas} areas · {reading.ways} ways in",
+              "list": "reading.wayRows",
+              "style": "table",
+              "columns": [
+                "Way in",
+                "At"
+              ]
+            },
+            "require": {
+              "state.read": true
+            }
+          }
         },
         {
-          "id": "depends",
-          "say": "The repository is marked reconstructed now. You press its dependency, and every Host operation it calls stands in the sidebar with the files that call it.",
+          "id": "inspect-dependency",
+          "serves": {
+            "scenario": "inspect-dependency",
+            "subjects": []
+          },
           "do": [
             {
               "click": "dep:sfx-api"
             }
-          ]
+          ],
+          "shows": {
+            "source": "60b58e159549df2a0a24da3de95d7c403b70e4b866e6dc3d49cc7a892fc56199",
+            "given": {
+              "glyph": "route",
+              "label": "Calls",
+              "value": "{reading.operations} operations on {reading.depends}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{dep.repository}"
+            },
+            "then": {
+              "glyph": "list",
+              "label": "Operations",
+              "value": "{dep.operations} operations",
+              "list": "dep.rows",
+              "style": "table",
+              "columns": [
+                "Operation",
+                "Files"
+              ]
+            },
+            "require": {
+              "state.focus": "dep:sfx-api"
+            }
+          }
         },
         {
-          "id": "open",
-          "say": "You press the repository. Its record from the listing and its reading stand in the sidebar, and you open it from there.",
+          "id": "open-repository-record",
+          "serves": {
+            "scenario": "open-repository-record",
+            "subjects": []
+          },
           "do": [
             {
               "click": "repo:sfx-springboot"
@@ -157,11 +394,41 @@
             {
               "click": "open:sfx-springboot"
             }
-          ]
+          ],
+          "shows": {
+            "source": "e57c7ed534b4715b42db56fe44af0e079c46402a21bd3dc581e0dcdd61493e28",
+            "given": {
+              "glyph": "verified",
+              "label": "Reconstructed",
+              "value": "{reading.id} at {reading.commit}"
+            },
+            "when": {
+              "glyph": "folder",
+              "label": "Opened",
+              "value": "the {view}"
+            },
+            "then": {
+              "glyph": "layers",
+              "label": "Areas",
+              "value": "{reading.areas} areas · {reading.ways} ways in",
+              "list": "reading.areaRows",
+              "style": "table",
+              "columns": [
+                "Area",
+                "Files"
+              ]
+            },
+            "require": {
+              "view": "repository"
+            }
+          }
         },
         {
-          "id": "files",
-          "say": "It opens with its explorer on the right, every file as the listing holds it. You open the tests and press the one the cases will come from, and its record and its content stand in the sidebar.",
+          "id": "browse-files",
+          "serves": {
+            "scenario": "browse-files",
+            "subjects": []
+          },
           "do": [
             {
               "click": "dir:src"
@@ -178,11 +445,35 @@
             {
               "click": "file:src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
             }
-          ]
+          ],
+          "shows": {
+            "source": "bad95269ff3fdc5856f850d12b37ac43999d45ae49cc10644fc5d6e0c54b7488",
+            "given": {
+              "glyph": "folders",
+              "label": "Explorer",
+              "value": "{reading.files} files"
+            },
+            "when": {
+              "glyph": "file",
+              "label": "Opened",
+              "value": "{file.name}"
+            },
+            "then": {
+              "glyph": "flask",
+              "label": "Record",
+              "value": "{file.path} · {file.area}"
+            },
+            "require": {
+              "state.focus": "file:src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
+            }
+          }
         },
         {
-          "id": "group",
-          "say": "You press its tests. Every file the rule puts in that area is listed, and they're the evidence the cases will come from.",
+          "id": "inspect-area",
+          "serves": {
+            "scenario": "inspect-area",
+            "subjects": []
+          },
           "do": [
             {
               "click": "area:tests"
@@ -190,16 +481,64 @@
             {
               "hover": "chip:approve"
             }
-          ]
+          ],
+          "shows": {
+            "source": "d7476a54ab475d0aa723c423da8ec984079fbd2ba537cbc3684d5aa35cb246c7",
+            "given": {
+              "glyph": "layers",
+              "label": "Areas",
+              "value": "{reading.areas} areas · {reading.files} files"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{area.word}"
+            },
+            "then": {
+              "glyph": "list",
+              "label": "Placed by rule",
+              "value": "{area.files} files · {area.match}"
+            },
+            "require": {
+              "state.focus": "area:tests"
+            }
+          }
         },
         {
-          "id": "end",
-          "say": "Source coverage now reads every file placed, and approve is ready to read.",
+          "id": "files-accounted",
+          "serves": {
+            "scenario": "files-accounted",
+            "subjects": []
+          },
           "do": [
             {
               "click": "measure:source"
             }
-          ]
+          ],
+          "shows": {
+            "source": "11796dd3231eddd4d131e4a716083e2c156828d60fc85b810c160dbdbf47dfa5",
+            "given": {
+              "glyph": "check-circle",
+              "label": "Placed",
+              "value": "{reading.files} files"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "source coverage · {measure.source}"
+            },
+            "then": {
+              "glyph": "comparison",
+              "label": "Source coverage",
+              "value": "{measure.source} · {measureSub.source}",
+              "list": "measureRows.source",
+              "style": "tags"
+            },
+            "require": {
+              "state.focus": "measure:source",
+              "view": "repository"
+            }
+          }
         }
       ]
     }

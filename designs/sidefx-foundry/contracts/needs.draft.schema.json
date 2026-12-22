@@ -50,7 +50,8 @@
               "pattern": "^[a-z][a-z0-9-]*$",
               "maxLength": 80
             },
-            "description": "What meets it, by id: each capability, page provider or kernel profile, under the name it is declared, published and bound by. These names bind every design and plan that meets the need; scripts/check.mjs holds that each is named by one need only. Empty only for a need that is sfx-platform's own page."
+            "description": "What meets it, by id: each capability, page module, page provider or kernel profile, under the name it is declared, published and bound by, and under which it holds a consumer contract in data/experience-contract.json. These names bind every design and plan that meets the need; scripts/check.mjs holds that each is named by one need only.",
+            "minItems": 1
           },
           "beats": {
             "type": "array",
@@ -60,27 +61,6 @@
             },
             "minItems": 1,
             "description": "The scene beats that rely on it."
-          }
-        },
-        "if": {
-          "properties": {
-            "for": {
-              "const": "sfx-platform"
-            }
-          }
-        },
-        "then": {
-          "properties": {
-            "by": {
-              "maxItems": 0
-            }
-          }
-        },
-        "else": {
-          "properties": {
-            "by": {
-              "minItems": 1
-            }
           }
         }
       },

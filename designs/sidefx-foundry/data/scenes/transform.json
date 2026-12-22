@@ -9,9 +9,40 @@
     "connected": true,
     "discovered": true,
     "work": {
-      "tabs": ["src/index.ts"], "file": "src/index.ts", "made": true, "installed": true, "attached": ["workspace-tsconfig"],
-      "ran": [{ "run": "build-configured", "rev": 1 }], "rev": 1, "panel": "terminal", "mode": "source", "host": "running", "fresh": 0,
-      "launched": [ { "launch": "move-48-22", "op": "translate", "args": { "target": "#r", "x": 48, "y": 22 }, "build": "build-configured", "rev": 1, "target": "original" } ]
+      "tabs": [
+        "src/index.ts"
+      ],
+      "file": "src/index.ts",
+      "made": true,
+      "installed": true,
+      "attached": [
+        "workspace-tsconfig"
+      ],
+      "ran": [
+        {
+          "run": "build-configured",
+          "rev": 1
+        }
+      ],
+      "rev": 1,
+      "panel": "terminal",
+      "mode": "source",
+      "host": "running",
+      "fresh": 0,
+      "launched": [
+        {
+          "launch": "move-48-22",
+          "op": "translate",
+          "args": {
+            "target": "#r",
+            "x": 48,
+            "y": 22
+          },
+          "build": "build-configured",
+          "rev": 1,
+          "target": "original"
+        }
+      ]
     }
   },
   "chapters": [
@@ -20,18 +51,71 @@
       "title": "Write it as SEJ, by rule",
       "beats": [
         {
-          "id": "select",
-          "say": "In the source, you choose to transform translate. The rules write it from its syntax tree, and its circuit stands beside the code.",
+          "id": "transform-function",
+          "serves": {
+            "scenario": "transform-function",
+            "subjects": []
+          },
           "do": [
-            { "click": "transform:src/index.ts" }
-          ]
+            {
+              "click": "transform:src/index.ts"
+            }
+          ],
+          "shows": {
+            "source": "b5907ac92615c997871eb3f719455578f5ede07c1099ca9949a294843c31b3ee",
+            "given": {
+              "glyph": "file",
+              "label": "Source",
+              "value": "{work.file}"
+            },
+            "when": {
+              "glyph": "route",
+              "label": "Transformed",
+              "value": "{work.fn}() lines {work.span}"
+            },
+            "then": {
+              "glyph": "statement",
+              "label": "Written by rule",
+              "value": "{work.byRule} forms by rule · {work.steps} steps"
+            },
+            "require": {
+              "work.model": 0
+            }
+          }
         },
         {
-          "id": "sej",
-          "say": "Its expressions are what the rules wrote, from what the function's given to the outcome it ends at. Every form names its rule, and nothing's left to the model.",
+          "id": "read-sej",
+          "serves": {
+            "scenario": "read-sej",
+            "subjects": []
+          },
           "do": [
-            { "click": "mode:sej" }
-          ]
+            {
+              "click": "mode:sej"
+            }
+          ],
+          "shows": {
+            "source": "b3a44adac9469d6310e2cf84dfa36f6730db7e6b97b99ecaac8b58e171f67b23",
+            "given": {
+              "glyph": "braces",
+              "label": "SEJ",
+              "value": "{work.fn}() · {work.forms} forms"
+            },
+            "when": {
+              "glyph": "eye",
+              "label": "Opened",
+              "value": "{work.mode}"
+            },
+            "then": {
+              "glyph": "contract",
+              "label": "Credited",
+              "value": "{work.byRule} by rule · {work.plain} plain · {work.model} by the model"
+            },
+            "require": {
+              "work.mode": "sej",
+              "work.model": 0
+            }
+          }
         }
       ]
     },
@@ -40,19 +124,73 @@
       "title": "Inspect it",
       "beats": [
         {
-          "id": "compose",
-          "say": "Back on the circuit, you press the step that composes the new transform. The sidebar shows line 35, the expression written for it, and what it read on this run.",
+          "id": "inspect-step",
+          "serves": {
+            "scenario": "inspect-step",
+            "subjects": []
+          },
           "do": [
-            { "click": "mode:circuit" },
-            { "click": "wpart:operation:next" }
-          ]
+            {
+              "click": "mode:circuit"
+            },
+            {
+              "click": "wpart:operation:next"
+            }
+          ],
+          "shows": {
+            "source": "ea2a17840b65a84b363f59b4efea7b246958649af645a8dbcbb9fbe8f18fc656",
+            "given": {
+              "glyph": "nest",
+              "label": "Circuit",
+              "value": "{work.fn}() · {work.steps} steps"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{work.partName}"
+            },
+            "then": {
+              "glyph": "braces",
+              "label": "Step",
+              "value": "lines {work.partLines} · {work.partRule} → {work.partValue}"
+            },
+            "require": {
+              "work.part": "operation:next"
+            }
+          }
         },
         {
-          "id": "write",
-          "say": "The write on line 36 reads that value. Its request carries the element and the new transform, sent to the page's provider on the frontend kernel.",
+          "id": "inspect-provider-call",
+          "serves": {
+            "scenario": "inspect-provider-call",
+            "subjects": []
+          },
           "do": [
-            { "click": "wpart:operation:set-attribute" }
-          ]
+            {
+              "click": "wpart:operation:set-attribute"
+            }
+          ],
+          "shows": {
+            "source": "0283984b5c3ad7fe770ea9098d611315913ec2ef7cbb8142fc6b2b16c3b7a3de",
+            "given": {
+              "glyph": "route",
+              "label": "Reads",
+              "value": "what {work.partReads} handed on"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "{work.partName}"
+            },
+            "then": {
+              "glyph": "plug",
+              "label": "Request",
+              "value": "{work.partProvider} · {work.partRequest} on {work.kernel}"
+            },
+            "require": {
+              "work.part": "operation:set-attribute"
+            }
+          }
         }
       ]
     },
@@ -61,21 +199,69 @@
       "title": "Run it beside the original",
       "beats": [
         {
-          "id": "both",
-          "say": "You run it as Compare, and the original and the circuit each run on 48 and 22 in a page of their own. Both return true, change the same attribute and leave the same shape.",
+          "id": "compare-with-original",
+          "serves": {
+            "scenario": "compare-with-original",
+            "subjects": []
+          },
           "do": [
-            { "click": "target:compare" },
-            { "click": "mode:preview" },
-            { "type": "input:run:x", "text": "48" },
-            { "type": "input:run:y", "text": "22" },
-            { "click": "launch" }
-          ]
+            {
+              "click": "target:compare"
+            },
+            {
+              "click": "mode:preview"
+            },
+            {
+              "type": "input:run:x",
+              "text": "48"
+            },
+            {
+              "type": "input:run:y",
+              "text": "22"
+            },
+            {
+              "click": "launch"
+            }
+          ],
+          "shows": {
+            "source": "1f1d5a22c2c337a3b79130cc724b88319530b5a6a9e1d9882441940f120a38fc",
+            "given": {
+              "glyph": "play",
+              "label": "Same input",
+              "value": "{work.launch}"
+            },
+            "when": {
+              "glyph": "comparison",
+              "label": "Ran as",
+              "value": "{work.target}"
+            },
+            "then": {
+              "glyph": "equal",
+              "label": "Verdict",
+              "value": "{work.verdict}",
+              "list": "work.members",
+              "style": "table",
+              "columns": [
+                "Member",
+                "Original and circuit"
+              ]
+            },
+            "require": {
+              "work.verdict": "same"
+            }
+          }
         }
       ]
     }
   ],
   "ends": {
     "view": "work",
-    "work": { "target": "compare", "mode": "preview", "transformed": { "src/index.ts": true } }
+    "work": {
+      "target": "compare",
+      "mode": "preview",
+      "transformed": {
+        "src/index.ts": true
+      }
+    }
   }
 }

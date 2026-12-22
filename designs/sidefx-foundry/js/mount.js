@@ -11,7 +11,7 @@ import { morph } from '../../circuit-maintenance/js/morph.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from '../../language-foundry/js/player.js';
 import { camera } from './camera.js';
-import { apply, begin, beatsOf, exDoc, exState, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
+import { apply, begin, beatsOf, exDoc, exState, seek, servesHtml, shellHtml, targets, typeIn, viaOf } from './view.js';
 import { chordOf, keyOf, viewOf } from '../../circuit-maintenance/js/explorer.js';
 import { keyOf as workKey } from '../../circuit-maintenance/js/workspace.js';
 
@@ -31,7 +31,7 @@ const cam = camera(app, D.look.camera);
 new ResizeObserver(() => cam.frame()).observe(app);
 
 const hooks = { speed: 1, guard: /** @type {any} */ (null), onDispatch: /** @type {any} */ (null) };
-let shownSel = /** @type {string | null} */ (null), shownSaid = 0, shownReplaced = false, shownRow = '', shownList = /** @type {Element | null} */ (null), shownTerm = 0, shownMark = '';
+let shownSel = /** @type {string | null} */ (null), shownSaid = 0, shownReplaced = false, shownRow = '', shownList = /** @type {Element | null} */ (null), shownTerm = 0, shownMark = '', shownShow = '';
 // The explorer's selected row, or else its open file: its classes are the explorer's document's (row.states).
 const inSight = `.fy-tlist .fy-trow.${D.explorer.row.states.selected}, .fy-tlist .fy-trow.${D.explorer.row.states.editor}`;
 const listSize = new ResizeObserver(() => /** @type {HTMLElement | null} */ (app.querySelector(inSight))?.scrollIntoView({ block: 'nearest' }));
@@ -52,6 +52,10 @@ function render() {
   if (list && list !== shownList) listSize.observe(list);
   shownRow = rowKey; shownList = list;
   if (S.said.length !== shownSaid) { [...app.querySelectorAll('.fy-dock .rp-item')].at(-1)?.scrollIntoView({ block: 'end' }); shownSaid = S.said.length; }
+  // A step's evidence (its Given, When and Then), in sight at the head of the dock as the step lands, above the turn that led to it.
+  const showKey = S.showing ? `${S.scene}:${S.at}` : '';
+  if (showKey && showKey !== shownShow) app.querySelector('.fy-dock .step-show')?.scrollIntoView({ block: 'start' });
+  shownShow = showKey;
   // The replacement, in sight as it is written.
   if (S.replaced && !shownReplaced) app.querySelector('.fy-replaced')?.scrollIntoView({ block: 'start' });
   shownReplaced = S.replaced;
@@ -84,7 +88,7 @@ app.addEventListener('click', (ev) => {
 });
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
-  if (el.dataset.form) S = typeIn(S, `input:${el.dataset.form}`, el.value);
+  if (el.dataset.form) S = typeIn(S, `input:${el.dataset.form}`, el.value, D);
   // A field that draws as it is typed (the explorer's filter, a file in the editor) redraws the page; the others keep what is typed until it is sent.
   if (el.dataset.live) render();
   // In the editor, the line the caret is on stays in sight as it is typed.
@@ -136,7 +140,8 @@ player = mountPlayer({
   covered: () => false,
   begin: (/** @type {number} */ k) => { S = begin(D, S, k); render(); },
   dispatch,
-  type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text); render(); },
+  type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text, D); render(); },
+  serves: (/** @type {any} */ b) => servesHtml(D, b),
   setState: (/** @type {number} */ k) => { S = seek(D, sceneId, k); render(); history.replaceState(null, '', address()); },
   left: () => { player = null; history.replaceState(null, '', address()); },
 }, { at: S.at, play: q.get('play') !== '0', guided: q.get('guided') === '1' });

@@ -8,7 +8,25 @@
     "view": "work",
     "connected": true,
     "discovered": true,
-    "work": { "tabs": ["src/index.ts"], "file": "src/index.ts", "made": true, "installed": true, "attached": ["workspace-tsconfig"], "ran": [{ "run": "build-configured", "rev": 1 }], "rev": 1, "panel": "terminal" }
+    "work": {
+      "tabs": [
+        "src/index.ts"
+      ],
+      "file": "src/index.ts",
+      "made": true,
+      "installed": true,
+      "attached": [
+        "workspace-tsconfig"
+      ],
+      "ran": [
+        {
+          "run": "build-configured",
+          "rev": 1
+        }
+      ],
+      "rev": 1,
+      "panel": "terminal"
+    }
   },
   "chapters": [
     {
@@ -16,28 +34,121 @@
       "title": "Run what holds",
       "beats": [
         {
-          "id": "page",
-          "say": "The build that held is what runs. A library has no page of its own, so it runs in a consumer page, fresh for every launch.",
+          "id": "run-in-consumer",
+          "serves": {
+            "scenario": "run-in-consumer",
+            "subjects": []
+          },
           "do": [
-            { "click": "mode:preview" },
-            { "hover": "status:artifact" }
-          ]
+            {
+              "click": "mode:preview"
+            },
+            {
+              "hover": "status:artifact"
+            }
+          ],
+          "shows": {
+            "source": "b32b6ae767900fff1bcf79dfbe0c850fc3cd40666a40f3986ada9c8f7cd8ac24",
+            "given": {
+              "glyph": "verified",
+              "label": "Held on",
+              "value": "{work.builtOn} · {work.artifactDigest}"
+            },
+            "when": {
+              "glyph": "eye",
+              "label": "Opened",
+              "value": "the {work.mode}"
+            },
+            "then": {
+              "glyph": "desktop",
+              "label": "Consumer page",
+              "value": "{work.page} · {work.isolation} · {work.host}"
+            },
+            "require": {
+              "work.mode": "preview"
+            }
+          }
         },
         {
-          "id": "move",
-          "say": "You ask it to move the rectangle by 48 and 22, and press Run. The library writes that translate into the shape, and the shape moves.",
+          "id": "launch-original",
+          "serves": {
+            "scenario": "launch-original",
+            "subjects": []
+          },
           "do": [
-            { "type": "input:run:x", "text": "48" },
-            { "type": "input:run:y", "text": "22" },
-            { "click": "launch" }
-          ]
+            {
+              "type": "input:run:x",
+              "text": "48"
+            },
+            {
+              "type": "input:run:y",
+              "text": "22"
+            },
+            {
+              "click": "launch"
+            }
+          ],
+          "shows": {
+            "source": "00261c6fb0ef2c07203dd5ba684ad5e152b9fa095d22ae51135269877bde2c65",
+            "given": {
+              "glyph": "desktop",
+              "label": "Fresh page",
+              "value": "{work.page}"
+            },
+            "when": {
+              "glyph": "play",
+              "label": "Ran",
+              "value": "{work.launch}"
+            },
+            "then": {
+              "glyph": "target",
+              "label": "Page changed",
+              "value": "{work.launchChanges} · {work.launchAttribute}"
+            },
+            "require": {
+              "work.launches": 1
+            }
+          }
         },
         {
-          "id": "observe",
-          "say": "It returned true and changed one attribute, the transform. Pressed, the result opens the launch, with the artifact that ran by its digest and what the page observed.",
+          "id": "observe-launch",
+          "serves": {
+            "scenario": "observe-launch",
+            "subjects": []
+          },
           "do": [
-            { "click": "launched:0" }
-          ]
+            {
+              "click": "launched:0"
+            }
+          ],
+          "shows": {
+            "source": "cb270f38b90d70ebd1562ad0a2681ba15aa56cd6836c5a070090948b8b6a2574",
+            "given": {
+              "glyph": "play",
+              "label": "Launched",
+              "value": "{work.launch}"
+            },
+            "when": {
+              "glyph": "target",
+              "label": "Pressed",
+              "value": "the result of {work.launch}"
+            },
+            "then": {
+              "glyph": "digest",
+              "label": "Observed",
+              "value": "{work.launchBuild} returned {work.launchResult}",
+              "list": "work.launchRows",
+              "style": "table",
+              "columns": [
+                "Call",
+                "Build",
+                "Changed"
+              ]
+            },
+            "require": {
+              "state.focus": "launched:0"
+            }
+          }
         }
       ]
     },
@@ -46,26 +157,94 @@
       "title": "Change it, and run it again",
       "beats": [
         {
-          "id": "offset",
-          "say": "You change the second offset to 60 and run it again. A fresh page moves the shape further down, because that's what the code does with it.",
+          "id": "change-argument",
+          "serves": {
+            "scenario": "change-argument",
+            "subjects": []
+          },
           "do": [
-            { "type": "input:run:y", "text": "60" },
-            { "click": "launch" }
-          ]
+            {
+              "type": "input:run:y",
+              "text": "60"
+            },
+            {
+              "click": "launch"
+            }
+          ],
+          "shows": {
+            "source": "89aa3bd176d8bb83e8156d7f0f3e3520696293c82e4a330abb5a046642ac5970",
+            "given": {
+              "glyph": "list",
+              "label": "Ran",
+              "value": "{work.launches} launches"
+            },
+            "when": {
+              "glyph": "pencil",
+              "label": "Changed",
+              "value": "{work.launch}"
+            },
+            "then": {
+              "glyph": "target",
+              "label": "New page",
+              "value": "{work.launchAttribute}"
+            },
+            "require": {
+              "work.launches": 2
+            }
+          }
         },
         {
-          "id": "restart",
-          "say": "Restart gives a fresh page with the shape back where it started, and both launches stay in the record.",
+          "id": "restart-page",
+          "serves": {
+            "scenario": "restart-page",
+            "subjects": []
+          },
           "do": [
-            { "click": "host:restart" },
-            { "hover": "status:target" }
-          ]
+            {
+              "click": "host:restart"
+            },
+            {
+              "hover": "status:target"
+            }
+          ],
+          "shows": {
+            "source": "f96696f4a629955a7da4537c3596d8423942e3e988c306f27e6a5d9c85e58a04",
+            "given": {
+              "glyph": "target",
+              "label": "Page holds",
+              "value": "{work.launch}"
+            },
+            "when": {
+              "glyph": "restart",
+              "label": "Pressed",
+              "value": "Restart · {work.host}"
+            },
+            "then": {
+              "glyph": "list",
+              "label": "Launches kept",
+              "value": "{work.launches}",
+              "list": "work.launchRows",
+              "style": "table",
+              "columns": [
+                "Call",
+                "Build",
+                "Changed"
+              ]
+            },
+            "require": {
+              "work.host": "Running"
+            }
+          }
         }
       ]
     }
   ],
   "ends": {
     "view": "work",
-    "work": { "host": "running", "fresh": 2, "mode": "preview" }
+    "work": {
+      "host": "running",
+      "fresh": 2,
+      "mode": "preview"
+    }
   }
 }

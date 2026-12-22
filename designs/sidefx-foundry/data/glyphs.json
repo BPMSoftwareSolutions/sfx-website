@@ -54,6 +54,7 @@
   "restart": "restart",
   "reveal": "target",
   "rule": "contract",
+  "serves": "contract",
   "run": "play",
   "runTarget": "play",
   "same": "equal",

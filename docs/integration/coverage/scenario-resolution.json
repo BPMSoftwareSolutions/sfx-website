@@ -3626,7 +3626,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:aa68d7073a215d3128d91b9ec0ef6a0e7f264202e994cbe858b63d3ba2613d2c"
+        "digest": "sha256:e7b968da4512272cb12aaaf4a853d56edc50b5c1dfc69cf547bc18b0551a116e"
       }
     ]
   },

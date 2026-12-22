@@ -3,7 +3,7 @@
 // state never becomes part of an SEJ file or its content digest.
 import { gherkinOf } from '../../circuit-maintenance/js/feature.js';
 import { sha256 } from '../../circuit-maintenance/js/declaration.js';
-import { fact } from './visual.js';
+import { fact } from '../../circuit-maintenance/js/visual.js';
 
 /** @param {string} path */
 export const basename = path => path.split('/').at(-1) ?? path;
