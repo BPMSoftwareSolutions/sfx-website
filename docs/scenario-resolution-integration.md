@@ -456,7 +456,7 @@ This plan's coverage map names every scene of the design, with every chapter, be
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/scenario-resolution.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:fb6a624d45fd2fd9b69b8a2f8ad859dadaa62a149e531f0908c7033dfce7cd29`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/scenario-resolution.json`](integration/coverage/scenario-resolution.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:595b6a5cc1b22e89ab32d812ba1ccdd5a7e4497fbec699c90a669814a1bda596`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -474,7 +474,7 @@ This plan's coverage map names every scene of the design, with every chapter, be
 | `sidefx-deterministic-scenario-resolution/rules`: Prove the resolver on its fixtures | `read` · `order` | 7 | 0 | 2 |
 | `sidefx-deterministic-scenario-resolution/stale`: Keep a scenario when its code moves | `land` · `follow` | 6 | 0 | 2 |
 
-**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` is a view of the service `scenario-resolution`, whose canonical feature `review-converted-project.v1` is at `sha256:40e6e53a7934421ce44bff0938ffa7bddc8ddfc87b9b687caebc4204b85b5ca8`: each of its 64 beats names which of the feature's 9 scenarios it demonstrates (`serves` in the map). Its caption speaks that scenario's language, and its reference is drawn beside the caption with the scenario in Gherkin (Given its input, When its event, Then its outcome), shown on inspection and never read out; the ledger records it as `reference`.
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-deterministic-scenario-resolution` is a view of the service `scenario-resolution`, whose canonical feature `review-converted-project.v1` is at `sha256:5d15fb6621beb91bdf220aa7986da38dea2876fce4d77152dabdafa19c1016d0`: each of its 64 beats names which of the feature's 9 scenarios it demonstrates (`serves` in the map). Its caption speaks that scenario's language, and its reference is drawn beside the caption with the scenario in Gherkin (Given its input, When its event, Then its outcome), shown on inspection and never read out; the ledger records it as `reference`.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 

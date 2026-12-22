@@ -50,6 +50,22 @@ export function mount(lc, start) {
   hint.className = 'pl-hint';
   hint.hidden = true;
   document.body.appendChild(hint);
+  // A guide beside the caption (lc.serves) opens above the player, lifted out of it: the player is a frame that clips what it holds.
+  const lift = document.createElement('div');
+  lift.className = 'pl-lift';
+  lift.setAttribute('role', 'tooltip');
+  lift.hidden = true;
+  document.body.appendChild(lift);
+  /** The popup of the guide under t, or of the guide focused, shown above the player; nothing when there is none. @param {EventTarget | null} t */
+  const liftOf = (t) => {
+    const pop = t instanceof Element ? t.closest('.pl-say .chip')?.querySelector('.pop') : null;
+    lift.hidden = !pop;
+    if (pop) lift.innerHTML = pop.innerHTML;
+  };
+  bar.addEventListener('pointerover', (e) => liftOf(e.target));
+  bar.addEventListener('pointerleave', () => liftOf(document.activeElement));
+  bar.addEventListener('focusin', (e) => liftOf(e.target));
+  bar.addEventListener('focusout', () => { lift.hidden = true; });
 
   const speed = () => P.speeds[speedIx] * P.speed;
   lc.hooks.speed = speed();
@@ -90,6 +106,7 @@ export function mount(lc, start) {
       + btn('close', GL.close, W.close)
       + '</div>');
     if (grip) bar.append(grip);
+    if (!lift.hidden) liftOf(bar.querySelector('.pl-say .chip:is(:hover, :focus)'));
   }
 
   // ---------------------------------------------------------------- the cursor

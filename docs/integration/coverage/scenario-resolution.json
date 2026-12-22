@@ -18,7 +18,7 @@
       "experience": {
         "service": "scenario-resolution",
         "feature": "review-converted-project.v1",
-        "digest": "sha256:40e6e53a7934421ce44bff0938ffa7bddc8ddfc87b9b687caebc4204b85b5ca8",
+        "digest": "sha256:5d15fb6621beb91bdf220aa7986da38dea2876fce4d77152dabdafa19c1016d0",
         "scenarios": [
           "discover",
           "assembly",
@@ -2126,7 +2126,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:5e7397448f25b09fd7c96b0944cb9511bd55fec2e17275bb0c26c42f2b7b0790"
+        "digest": "sha256:0b46f2d1a976d53f0e02ae42538894ec0f5bd899bd94ed007ac25b7866404588"
       }
     ]
   },

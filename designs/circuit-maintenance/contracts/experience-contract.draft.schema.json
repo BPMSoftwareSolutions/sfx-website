@@ -39,7 +39,20 @@
     },
     "feature": {
       "$ref": "https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json",
-      "description": "The canonical feature that speaks for the experience: its story is the consumer's goal, its scenarios the claims the scenes demonstrate, its outcomes what the person can be told, its providers what the service consumes downstream."
+      "description": "The canonical feature that speaks for the experience: its story is the consumer's goal, its scenarios the claims the scenes demonstrate, its outcomes what the person can be told, its providers what the service consumes downstream. Every scenario or use case a scene holds is one of its scenarios, written in Gherkin: Given its input, When its event, Then its outcome, each with at least one step.",
+      "required": ["scenarios"],
+      "properties": {
+        "scenarios": {
+          "minItems": 1,
+          "items": {
+            "properties": {
+              "given": { "minItems": 1, "items": { "minLength": 1 } },
+              "when": { "minItems": 1, "items": { "minLength": 1 } },
+              "then": { "minItems": 1, "items": { "minLength": 1 } }
+            }
+          }
+        }
+      }
     }
   }
 }
