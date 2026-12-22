@@ -92,8 +92,8 @@ Feature: Execute a published circuit on project input or computational fixtures 
   @scenario:edit-fixture @providers:ide-js,run-scenario-circuit,invocation-join
   Scenario: Try an edge case
     Given the working copy has valid input
-    When the engineer edits fixture data in the circuit view
-    Then the scenario runner reruns it and the run overlay immediately updates the path and output
+    When the engineer edits a fixture in the circuit view
+    Then the scenario runner reruns it and the run overlay updates immediately
 
   @scenario:invalid-fixture @providers:ide-js,invocation-join
   Scenario: Correct invalid fixture data
@@ -110,11 +110,11 @@ Feature: Execute a published circuit on project input or computational fixtures 
   @scenario:run-integrated @providers:run-scenario-circuit,invocation-join
   Scenario: Watch the integrated circuit run every fixture
     Given the integrated circuit has a fixture set
-    When the scenario runner executes every fixture end to end
-    Then the run overlay animates the application or streams the terminal alongside each call in real time
+    When the scenario runner executes every fixture
+    Then the run overlay animates the application or streams terminal output alongside each call in real time
 
   @scenario:compare-fixtures @providers:ide-js,invocation-join
   Scenario: Inspect a result from the integrated run
-    Given the integrated run has finished
+    Given all fixtures have finished running
     When the engineer selects a case in the circuit view
     Then the run overlay compares expected and actual outcomes beside that case’s output

@@ -11,7 +11,7 @@ import { morph } from '../../circuit-maintenance/js/morph.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from '../../language-foundry/js/player.js';
 import { camera } from './camera.js';
-import { apply, begin, beatsOf, seek, servesHtml, shellHtml, targets, typeIn, viaOf } from './view.js';
+import { apply, advanceIntegrated, startIntegrated, begin, beatsOf, seek, servesHtml, shellHtml, targets, typeIn, viaOf } from './view.js';
 
 const q = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -49,9 +49,31 @@ function render() {
   requestAnimationFrame(() => cam.frame());
 }
 /** @param {string} t @param {Element | null} [from] */
-function dispatch(t, from = null) {
+async function dispatch(t, from = null) {
   if (t === 'theme') { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('sr-theme', root.dataset.theme); render(); return; }
   if (t.startsWith('cam:')) { cam.command(t.slice(4), from); return; }
+  if (t === 'integrate') {
+    S = startIntegrated(D, S, true);
+    hooks.onDispatch?.(t);
+    let active = S.playback;
+    render();
+    while (S.playback && (S.playback === active || S.playback.events === active.events)) {
+      if (S.playback.paused) { await new Promise(done => setTimeout(done, 70)); continue; }
+      active = S.playback;
+      await new Promise(done => setTimeout(done, active.event.ms / hooks.speed));
+      if (S.playback !== active) continue;
+      const previous = active.event;
+      S = advanceIntegrated(D, S);
+      active = S.playback;
+      // During a continuous input gesture only the project pixels change.
+      const image = /** @type {HTMLImageElement | null} */ (app.querySelector('.sr-application img'));
+      if (image && previous.count === 0 && active?.event.count === 0) {
+        image.src = active.event.frame.image;
+        image.alt = active.event.frame.description;
+      } else render();
+    }
+    return;
+  }
   S = apply(D, S, t);
   render();
   hooks.onDispatch?.(t);
@@ -86,7 +108,10 @@ app.addEventListener('click', async (ev) => {
 });
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
-  if (el.dataset.form) S = typeIn(S, `input:${el.dataset.form}`, el.value);
+  if (el.dataset.form) {
+    S = typeIn(S, `input:${el.dataset.form}`, el.value, D);
+    if (el.dataset.form.startsWith('trial-')) render();
+  }
 });
 document.addEventListener('keydown', (ev) => {
   const tag = /** @type {HTMLElement} */ (ev.target).tagName;
@@ -117,7 +142,7 @@ player = mountPlayer({
   covered: () => false,
   begin: (/** @type {number} */ k) => { S = begin(D, S, k); render(); },
   dispatch: (/** @type {string} */ t) => dispatch(t, el(t)),
-  type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text); render(); },
+  type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text, D); render(); },
   setState: (/** @type {number} */ k) => { S = seek(D, sceneId, k); render(); history.replaceState(null, '', address()); },
   left: () => { player = null; history.replaceState(null, '', address()); },
 }, { at: S.at, play: q.get('play') !== '0', guided: q.get('guided') === '1' });

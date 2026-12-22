@@ -25,7 +25,7 @@
  *   initial(D, id) · begin(D, s, k) · apply(D, s, t) · seek(D, id, k) · targets(D, s) · viaOf(D, s, t) · shellHtml(D, s) · factsOf(D, s) · gainOf(D, s)
  */
 import { checkedDefault, contextOf } from './resolve.js';
-import { visualHtml } from './visual.js';
+import { visualFindings, visualHtml } from './visual.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
@@ -35,6 +35,7 @@ import { fixtureRunOf, circuitDocOfSej } from '../../circuit-maintenance/js/from
 import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { captionOf, gherkinOf } from '../../circuit-maintenance/js/feature.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
+import { inputsOf, runCopy, eventsOf } from './trials.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
@@ -102,7 +103,7 @@ const docOf = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).document(s) : null)
 /** The assembly at the state, once resolved there. @param {any} D @param {any} s */
 const asmOf = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).assembly(s) : null);
 /** The run kept for the state's case at its revision, if the assembly review recorded one. @param {any} D @param {any} s */
-const traceOf = (D, s) => (s.run && s.resolved.includes(s.rev) ? ctx(D).trace(s, s.run) : null);
+const traceOf = (D, s) => s.trial ? s.trial.trace ?? null : s.run && s.resolved.includes(s.rev) ? ctx(D).trace(s, s.run) : null;
 
 /** The facts an agent's words are filled from. @param {any} D @param {any} s */
 export function factsOf(D, s) {
@@ -237,7 +238,15 @@ function press(D, s, t) {
       if (!output || !['ui', 'reopened', 'file'].includes(id) || !output.record[id]) return s;
       return { ...s, outputView: id };
     }
+    case 'trial': return prepareTrial(D, s, id, inputsOf(D, id));
+    case 'restore': return prepareTrial(D, s, s.trial.id, inputsOf(D, s.trial.id));
+    case 'condition': return reviseTrial(D, s, 'state', id);
+    case 'integrate': return startIntegrated(D, s, false);
+    case 'inspect': return { ...s, ...SHUT, trial: s.batch.find((/** @type {any} */ c) => c.id === id), run: id, outputView: null, playback: null };
+    case 'freeze': return { ...s, playback: { ...s.playback, paused: !s.playback.paused } };
+    case 'recordings': return { ...s, ...SHUT, trial: null, batch: null, playback: null, run: s.trial.id, outputView: null };
     case 'run': {
+      s = { ...s, trial: null, playback: null, batch: null };
       if (s.run === id) return { ...s, run: null };
       const x = { ...s, run: id, outputView: null, enlarged: false };
       const tr = traceOf(D, x);
@@ -266,7 +275,14 @@ function press(D, s, t) {
 const rerun = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).resolution(s).map((/** @type {any} */ r) => `${s.rev}|${r.trigger.action}|${r.disposition}|${s.inScope.length}|${s.supplied.length}|${Object.keys(s.accepted).length}`) : []);
 
 /** @param {any} s @param {string} t @param {string} text */
-export const typeIn = (s, t, text) => ({ ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } });
+export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
+  if (t.startsWith('input:trial-') && s.trial) {
+    const x = reviseTrial(D, s, t.slice('input:trial-'.length), text);
+    const action = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
+    return { ...x, showing: action?.type === t && action.text === text };
+  }
+  return { ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } };
+};
 /** What a beat types leaves in its field. @param {any} D @param {any} s @param {any} a */
 export const typedOf = (D, s, a) => (a.append ? (s.form[String(a.type).replace(/^input:/, '')] ?? '') + a.text : a.text);
 
@@ -280,7 +296,7 @@ export function seek(D, id, k) {
       if (!t) continue;
       if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
       if (a.click) s = apply(D, s, a.click);
-      else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a));
+      else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a), D);
     }
   }
   return { ...s, at: k };
@@ -320,7 +336,7 @@ export function proofOf(D, s) {
   const m = /** @type {Map<string, any>} */ (proofs.get(D)), key = JSON.stringify([s.rev, s.inScope, s.supplied, s.members, s.accepted, s.observed]);
   if (!m.has(key)) {
     const runs = doc.scenarios.flatMap((/** @type {any} */ sc) => declOf(D, sc.obligation).evidence.cases.map((/** @type {any} */ k) => {
-      const x = caseRunOf(D, s, sc, k.case);
+      const x = caseRunOf(D, { ...s, trial: null }, sc, k.case);
       return { scenario: sc.id, obligation: sc.obligation, case: k.case, expect: x.expect?.outcome ?? null, outcome: x.outcome ?? null, holds: !!x.holds && !x.caught, kernel: x.kernel, recorded: x.recorded };
     }));
     const rules = D.fixtures.fixtures.map((/** @type {any} */ f) => { const r = fixtureRun(D, f); return { fixture: f.id, expect: f.expect, outcome: r.outcome ?? null, holds: !!r.holds }; });
@@ -581,14 +597,16 @@ function sourceHtml(D, s) {
  * for it (a called capability its visit's result, an adapter and the probe the chip's own result, its last visit's); elsewhere each step
  * answers what the case observed on the action the chip resolved from. @param {any} D @param {any} s @param {any} sc @param {string} c
  */
-function caseRunOf(D, s, sc, c) {
+function caseRunOf(D, s, sc, c, selected = /** @type {any} */ (null)) {
   const R = ctx(D), d = declOf(D, sc.obligation), src = scenarioSej(D, sc), X = D.ruleset.scenario, K = kernelsOf(D, sc);
-  const tr = s.resolved.includes(s.rev) ? R.trace(s, c) : null, visit = tr?.visits.filter((/** @type {any} */ v) => v.obligation === sc.obligation).at(-1) ?? null;
+  const trial = s.trial?.id === c ? s.trial : null;
+  const tr = trial ? trial.trace : s.resolved.includes(s.rev) ? R.trace(s, c) : null;
+  const visit = selected ?? tr?.visits.filter((/** @type {any} */ v) => v.obligation === sc.obligation).at(-1) ?? null;
   /** @type {Record<string, any>} */ const answers = {};
   if (visit) {
     for (const op of sc.operations) {
       const kid = tr.visits.find((/** @type {any} */ v) => v.parent === visit.id && v.via === op.id);
-      if (kid) answers[op.id] = { [X.change]: kid.result }; else if (!op.invokes) answers[op.id] = { [X.change]: visit.result };
+      if (kid) answers[op.id] = { [X.change]: kid.returned ?? kid.result }; else if (!op.invokes) answers[op.id] = { [X.change]: visit.result };
     }
     answers[X.observe] = { [X.change]: visit.result };
   } else {
@@ -596,7 +614,7 @@ function caseRunOf(D, s, sc, c) {
     for (const st of src.steps) if (st.provider) answers[st.name] = { [X.change]: o?.change ?? null };
   }
   const v = d.contracts.variants.find((/** @type {any} */ x) => x.id === d.evidence.cases.find((/** @type {any} */ k) => k.case === c)?.variant);
-  return { ...fixtureRunOf(src, { label: c, given: {}, answers, expect: v ? { outcome: v.outcome } : null }, { world: {}, kernels: K.kernels, kernel: K.kernel }), visit, recorded: !!visit };
+  return { ...fixtureRunOf(src, { label: c, given: trial?.record?.input ?? {}, answers, expect: v ? { outcome: v.outcome } : null }, { world: {}, kernels: K.kernels, kernel: K.kernel }), visit, recorded: !!visit };
 }
 
 /**
@@ -686,7 +704,8 @@ function chipSc(D, s) {
  * product; a run's visits an overlay on the same topology; and the unresolved boundary beneath, never an edge. @param {any} D @param {any} s @param {any} A
  */
 function assemblyBoard(D, s, A) {
-  const L = D.look.assembly, W = D.surface.assembly, tr = traceOf(D, s);
+  const L = D.look.assembly, W = D.surface.assembly, full = traceOf(D, s), event = s.playback?.event;
+  const tr = event && !event.complete ? { ...full, visits: full.visits.slice(0, event.count) } : full;
   // The order the estate draws: the chips that call nothing and nothing calls, then each caller before what it calls.
   const by = new Map(A.doc.scenarios.map((/** @type {any} */ x) => [x.obligation, x])), order = /** @type {string[]} */ ([]);
   const called = new Set(A.edges.filter((/** @type {any} */ e) => e.held).map((/** @type {any} */ e) => e.to));
@@ -696,8 +715,8 @@ function assemblyBoard(D, s, A) {
   for (const sc of A.doc.scenarios) visit(sc.obligation);
   const items = order.map((id) => {
     const sc = by.get(id), src = scenarioSej(D, sc), K = kernelsOf(D, sc), mine = tr?.visits.filter((/** @type {any} */ v) => v.obligation === id) ?? [];
-    const run = mine.length ? caseRunOf(D, s, sc, s.run) : null;
-    const foot = mine.length ? fill(W.runEnd, { result: mine.map((/** @type {any} */ v) => v.result).join(', '), n: mine.length }) : sc.trigger ? fill(W.memberEnd, { kind: sc.trigger.kind, action: sc.trigger.action }) : fill(W.chipEnd, { identity: sc.identity, actions: sc.actions.join(', ') });
+    const run = mine.length && (!event || event.complete || mine[0].parent) ? caseRunOf(D, s, sc, s.run, mine.at(-1)) : null;
+    const foot = mine.length && !run ? s.trial.label : mine.length ? fill(W.runEnd, { result: mine.map((/** @type {any} */ v) => v.result).join(', '), n: mine.length }) : sc.trigger ? fill(W.memberEnd, { kind: sc.trigger.kind, action: sc.trigger.action }) : fill(W.chipEnd, { identity: sc.identity, actions: sc.actions.join(', ') });
     return { id, sc, K, lay: laid(D, src, K.kernel, K.kernels).lay, t: `chip:${id}`, title: chipName(D, s, sc), glyph: sc.trigger ? GL.member : declOf(D, id).glyph, go: W.open, end: endOf(D, sc, run), foot, n: `${id} · ${sc.stands.join(', ') || sc.basis}`, inner: circuitSvg(D, src, K, { mini: true, lights: lightsFor(D, src, K, run) }), badge: mine.length ? fill(W.visited, { n: mine.length }) : '' };
   });
   const g = gridOf(L, items), at = new Map(items.map((c) => [c.id, c]));
@@ -717,12 +736,12 @@ function assemblyBoard(D, s, A) {
     const vs = tr ? tr.visits.filter((/** @type {any} */ v) => v.obligation === e.to && v.via === e.op && tr.visits.some((/** @type {any} */ u) => u.id === v.parent && u.obligation === e.from)) : [];
     const cls = vs.length ? `sr-obs end-${endOf(D, q.sc, { outcome: vs.at(-1).variant?.outcome ?? null })}` : tr ? 'sr-prop sr-idle' : 'sr-prop';
     const d = `M${sx},${p.y} V${gy} H${gx} V${ty} H${q.x - 2}`, label = fill(W.call, { op: e.label, input: e.input, product: e.product });
-    out.push(`<g class="sr-wire" data-t="wire:${esc(e.from)}|${esc(e.op)}" tabindex="0" role="button" aria-label="${esc(label)}"><title>${esc(label)}</title><path class="sr-hit" d="${d}"/><path class="inv ${cls}" d="${d}" marker-end="url(#sr-arrow)"/><circle class="pin ${cls}" cx="${sx}" cy="${p.y}" r="4.5"/>`);
+    out.push(`<g class="sr-wire${event && !event.complete && vs.includes(tr.visits.at(-1)) ? ' sr-flow' : ''}" data-t="wire:${esc(e.from)}|${esc(e.op)}" tabindex="0" role="button" aria-label="${esc(label)}"><title>${esc(label)}</title><path class="sr-hit" d="${d}"/><path class="inv ${cls}" d="${d}" marker-end="url(#sr-arrow)"/><circle class="pin ${cls}" cx="${sx}" cy="${p.y}" r="4.5"/>`);
     out.push(`<text class="sr-wire-t" x="${Math.min(sx, gx) + 8}" y="${gy - 6}">${esc(cut(label, Math.max(160, Math.abs(gx - sx) - 16), 12))}</text>`);
     if (vs.length) out.push(`<g class="sr-visit"><rect x="${gx - 24}" y="${ty - 30}" width="48" height="22" rx="11"/><text x="${gx}" y="${ty - 14}" text-anchor="middle">${esc(fill(W.visited, { n: vs.length }))}</text></g>`);
     out.push('</g>');
   }
-  for (const c of items) out.push(chipSvg(L, { ...c, on: s.chip === c.id }));
+  for (const c of items) out.push(chipSvg(L, { ...c, on: s.chip === c.id || (!!event && tr.visits.at(-1)?.obligation === c.id) }));
   // The unresolved boundary: what the resolution left open, drawn as a band of its own, every pill pressable, none of it an edge.
   const B = L.band, pills = [
     ...A.open.map((/** @type {any} */ x) => ({ t: `trigger:${x.action}`, glyph: dispo(D, x.disposition)?.glyph ?? GL.unknown, text: `${x.action} · ${x.disposition}`, tone: toneOf(D, x.disposition) })),
@@ -851,12 +870,65 @@ function pathOf(D, s, sc) {
   return `<nav class="seg sr-path" aria-label="${esc(levelAt(D, OA.assembly).label)}">${out.join(sep)}</nav>`;
 }
 
+/** @param {any} D @param {any} s @param {string} id @param {any} values */
+function prepareTrial(D, s, id, values) {
+  const version = (s.version ?? 0) + 1;
+  const trial = runCopy(D, ctx(D), s, id, values, version, (x, sc, c, visit) => caseRunOf(D, x, sc, c, visit));
+  return { ...s, ...SHUT, trial, version, run: id, batch: null, playback: null, outputView: null, showing: false, review: null };
+}
+
+/** @param {any} D @param {any} s @param {string} key @param {string} value */
+function reviseTrial(D, s, key, value) {
+  return prepareTrial(D, s, s.trial.id, { ...s.trial.values, [key]: value });
+}
+
+/** Each invocation starts from its own input. Freeze the selected working copy
+ * at the start of the set. The other cases use their verified inputs.
+ * @param {any} D @param {any} s @param {any[]} queue @param {any[]} completed */
+function nextTrial(D, s, queue, completed) {
+  const [item, ...remaining] = queue;
+  const x = prepareTrial(D, s, item.id, item.values);
+  const [event, ...events] = eventsOf(D, x.trial);
+  return { ...x, batch: completed, playback: { remaining, event, events, paused: false } };
+}
+
+/** @param {any} D @param {any} s */
+export function advanceIntegrated(D, s) {
+  if (!s.playback || s.playback.paused) return s;
+  const { remaining, events } = s.playback;
+  if (events.length) return { ...s, playback: { ...s.playback, event: events[0], events: events.slice(1) } };
+  const completed = [...s.batch, s.trial];
+  if (remaining.length) return nextTrial(D, s, remaining, completed);
+  const action = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.find((/** @type {any} */ a) => a.click);
+  return { ...s, batch: completed, playback: null, showing: action?.click === 'integrate' && completed.every(c => !c.dirty) };
+}
+
+/** Seek and playback run the same cases. Only the browser waits on each event.
+ * @param {any} D @param {any} s @param {boolean} animate */
+export function startIntegrated(D, s, animate) {
+  if (s.trial?.invalid) return s;
+  const queue = D.assembly.runs.suite.cases.map((/** @type {any} */ c) => ({
+    id: c.id, values: s.trial?.id === c.id ? s.trial.values : inputsOf(D, c.id)
+  }));
+  let x = nextTrial(D, s, queue, []);
+  if (!animate) while (x.playback) x = advanceIntegrated(D, x);
+  return x;
+}
+
 /** Bind the displayed surface to the root of this run while navigating its children.
  * @param {any} D @param {any} s */
 function outputOf(D, s) {
   if (!s.run || !s.executed.includes(s.rev)) return null;
   const trace = traceOf(D, s), root = trace?.visits[0];
   if (!trace?.holds || !root) return null;
+  if (s.trial) {
+    const { record } = s.trial, event = s.playback?.event;
+    if (record.revision !== trace.revision || record.root !== root.id || record.outcome !== root.result ||
+        record.inputDigest !== sha256(JSON.stringify(record.input))) return null;
+    const view = s.outputView ?? record.kind;
+    return { record, view, frame: event?.frame ?? (view === 'reopened' ? record.reopened : record.ui),
+      status: root.variant.label, file: record.file?.path, run: record.run, visit: root.id, kind: record.kind };
+  }
   const record = D.output.records.find((/** @type {any} */ r) => r.revision === trace.revision && r.run === trace.case &&
     r.root === root.id && r.circuit === root.sc.id && r.outcome === root.result);
   const source = D.assembly.runs.traces.find((/** @type {any} */ item) => item.test === trace.case && item.revision === trace.revision);
@@ -874,11 +946,52 @@ export function terminalHtml(record, W) {
   return `<div class="sr-terminal"><pre data-command>$ ${esc(record.command)}</pre>${stream('stdout')}${stream('stderr')}<strong data-exit="${record.exitCode}">${esc(W.exit)} ${record.exitCode}</strong></div>`;
 }
 
+/** @param {any} D @param {any} s */
+function fixtureControls(D, s) {
+  const spec = D.assembly.runs.suite, W = spec.words, trial = s.trial, playing = s.playback;
+  const cases = spec.cases.map((/** @type {any} */ c) => {
+    const k = caseOf(D, c.id), result = s.batch?.find((/** @type {any} */ r) => r.id === c.id);
+    const label = esc(k.label);
+    const text = result ? `${label} · ${esc(result.observed)}` : label;
+    const on = trial?.id === c.id;
+    const tone = result ? result.matches ? ' tone-green' : ' tone-amber' : '';
+    return playing ? `<span class="seg-b${tone}${on ? ' on' : ''}">${text}</span>` :
+      btn(`${result ? 'inspect' : 'trial'}:${c.id}`, text, `seg-b${tone}${on ? ' on' : ''}`, k.given);
+  }).join('');
+  const run = playing ? btn('freeze', esc(playing.paused ? W.resume : W.pause), 'act') :
+    trial?.invalid ? '' : btn('integrate', icon(GL.run) + esc(W.all), 'act primary', W.isolated);
+  const heading = playing ? `${W.progress} · ${s.batch.length + 1} ${W.of} ${spec.cases.length}` :
+    s.batch ? `${W.done} · ${s.batch.length} ${W.of} ${spec.cases.length}` : W.heading;
+  const top = `<div class="sr-suite"><div><strong>${icon(GL.fixture)}${esc(heading)}</strong>${run}</div><div class="seg">${cases}</div></div>`;
+  if (!trial) return { controls: top, editor: '' };
+  if (playing) {
+    const { count, label, complete } = playing.event;
+    return { editor: '', controls: top + `<div class="sr-stream" data-progress="${count}"><strong>${esc(label)}</strong><progress value="${count}" max="${trial.trace.visits.length}"></progress><span>${complete ? esc(trial.verdict) : count + ' / ' + trial.trace.visits.length}</span></div>` };
+  }
+  const reset = btn('restore', esc(trial.dirty ? W.reset : W.rerun), 'seg-b');
+  const leave = btn('recordings', esc(W.exit), 'seg-b');
+  const edit = btn('trial:' + trial.id, esc(W.edit), 'seg-b');
+  const field = (/** @type {string} */ key, /** @type {string} */ label, placeholder = '', invalid = false) =>
+    `<label>${esc(label)}<input data-t="input:trial-${key}" data-form="trial-${key}" value="${esc(trial.values[key])}" placeholder="${esc(placeholder)}" autocomplete="off" spellcheck="false" aria-invalid="${invalid}"${invalid ? ' aria-describedby="sr-invalid"' : ''}></label>`;
+  const states = spec.cases.map((/** @type {any} */ c) => btn('condition:' + c.id, esc(c.label), 'seg-b' + (c.id === trial.values.state ? ' on' : ''))).join('');
+  const state = spec.cases.find((/** @type {any} */ c) => c.id === trial.values.state);
+  const fields = s.batch ? '' : `<div class="sr-fields">${field('request', spec.request.label, '', !!trial.invalid)}${state.onMatch ? field('answer', spec.answer, spec.placeholder) : ''}</div>
+    <div class="sr-choices"><span>${esc(spec.state)}</span><div class="seg">${states}</div></div>`;
+  const summary = s.batch ? trial.label : `${trial.dirty ? W.edited : W.copy} · ${trial.label}`;
+  const result = trial.invalid ? `<p id="sr-invalid" role="alert">${esc(trial.invalid)} · ${esc(trial.message)}</p>` :
+    `<div class="sr-verdict" role="status"><span>${esc(W.expected)} <b>${esc(trial.expected)}</b></span><span>${esc(W.actual)} <b>${esc(trial.observed)}</b></span><strong class="tone-${trial.matches ? 'green' : 'amber'}">${esc(trial.verdict)}</strong></div>`;
+  const editor = `<div class="sr-trial" data-fixture="${esc(trial.id)}"><div class="sr-choices"><b>${esc(summary)}</b><div class="seg">${s.batch ? edit : reset}${leave}</div></div>${fields}</div>`;
+  return { editor, controls: top + result };
+}
+
 /** The application is the kernel's captured output. The SVG remains an inert image.
  * @param {any} D @param {any} s @param {string} drawing */
 function besideOutput(D, s, drawing) {
   if (!s.executed.includes(s.rev) || !s.run) return drawing;
   const W = D.output.words, output = outputOf(D, s);
+  const { controls, editor } = fixtureControls(D, s);
+  if (editor) drawing = `<div class="sr-working">${editor}${drawing}</div>`;
+  if (s.trial?.invalid) return `<div class="sr-execution">${drawing}<section class="sr-output">${controls}</section></div>`;
   if (!output) return `<div class="sr-execution">${drawing}<p class="ed-note">${esc(W.missing)}</p></div>`;
   const { record, frame, view } = output;
   const control = (/** @type {string} */ id, /** @type {string} */ word) =>
@@ -890,11 +1003,13 @@ function besideOutput(D, s, drawing) {
   const body = record.kind === 'cli' ? terminalHtml(record, W) : view === 'file' ?
     `<pre class="sr-artifact">${esc(record.file.text)}</pre>` :
     `<figure class="sr-application">${image}</figure>`;
-  const note = record.file ? record.file.path : traceOf(D, s).visits[0].variant.says;
+  const note = s.playback && !s.playback.event.complete ? s.trial.label : record.file ? record.file.path : traceOf(D, s).visits[0].variant.says;
+  const caption = s.trial ? D.assembly.runs.suite.words.trial + ' · ' + s.trial.version : W.recording + ' · ' + record.root;
   return `<div class="sr-execution${s.enlarged ? ' enlarged' : ''}">${drawing}
     <section class="sr-output" data-output="${esc(record.kind)}" data-run="${esc(record.run)}" data-visit="${esc(record.root)}" data-view="${esc(view)}">
-      <div class="sr-result-title"><strong>${esc(D.project.name)}</strong><span>${esc(W.recording)} · ${esc(record.root)}</span>${expand}</div>
-      <div class="sr-output-tools">${options}<b class="tone-${traceOf(D, s).visits[0].variant.classification === 'success' ? 'green' : 'amber'}">${esc(output.status)}</b></div>
+      ${controls}
+      <div class="sr-result-title"><strong>${esc(D.project.name)}</strong><span>${esc(caption)}</span>${expand}</div>
+      ${s.playback ? '' : `<div class="sr-output-tools">${options}<b class="tone-${traceOf(D, s).visits[0].variant.classification === 'success' ? 'green' : 'amber'}">${esc(output.status)}</b></div>`}
       ${body}
       <div class="sr-output-foot">${frame?.annotation ? `<strong>${esc(frame.annotation)}</strong>` : ''}<span>${esc(note)}</span></div>
     </section></div>`;
@@ -921,7 +1036,7 @@ function assemblyPage(D, s) {
     const b = assemblyBoard(D, s, A);
     const word = `<div class="seg">${btn('worded', `${icon(GL.wording)}<span>${esc(s.worded ? W.wordingOn : W.wordingOff)}</span>`, `seg-b${s.worded ? ' on' : ''}`, W.wordingAbout)}</div>`;
     const line = fill(W.line, { revision: w.label, chips: A.doc.scenarios.length, calls: A.edges.filter((/** @type {any} */ e) => e.held).length, open: A.open.length + A.calls.length + A.broken.length });
-    const head = `<div class="sr-runh">${word}${runsRow(D, s)}${camBar(D)}</div>`;
+    const head = `<div class="sr-runh">${word}${s.trial ? '' : runsRow(D, s)}${camBar(D)}</div>`;
     const title = `${lv0.code} · ${lv0.label}`;
     const body = `${head}${besideOutput(D, s, canvas(`asm-${s.rev}-${A.doc.scenarios.length}-${s.worded}-${s.run}-${s.inScope.length}-${s.supplied.length}-${s.members.length}`, b.w, b.h, b.svg, title, s.focus ?? ''))}`;
     return `<div class="sr-page">${tiles(D, s)}${editStrip(D, s)}${lens(stale ? 'amber' : 'info', GL.assembly, title, line, body, 'sr-run sr-asml', acts)}</div>`;
@@ -1038,7 +1153,9 @@ export function visualData(D, s) {
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
   const review = reviewOf(D, s), spans = review?.spans ?? [];
   return {
-    ...factsOf(D, s), gain: gainOf(D, s), state: s, output: outputOf(D, s), shared,
+    ...factsOf(D, s), gain: gainOf(D, s), state: s, output: outputOf(D, s), shared, working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
+    suiteVisits: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.trace.visits.length, 0),
+    motionFrames: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + eventsOf(D, b).filter((/** @type {any} */ e) => !e.count).length, 0),
     part: s.sel?.startsWith('part:') ? s.sel.slice(5).split(':').slice(1).join(':') : undefined,
     review, commit: review?.shortCommit ?? short(D.project.from.commit), repo: spans[0]?.repo ?? D.project.from.repo,
     spans: spans.map((x) => [x.path, `${x.lines[0]}–${x.lines[1]}`, x.operation]), spanCount: spans.length,
@@ -1080,7 +1197,7 @@ export function visualData(D, s) {
     given: caseOf(D, s.run)?.given, runCase: s.run, result: visits[0]?.result, entry: visits[0]?.sc.id, rows,
     route: visits.slice(1).map((/** @type {any} */ v) => [v.via, kernelsOf(D, v.sc).kernel, v.result]),
     called: visits.slice(1).map((/** @type {any} */ v) => v.via).join(' → '),
-    answers: visits.map((/** @type {any} */ v) => v.result), recorded: tr?.holds,
+    answers: visits.map((/** @type {any} */ v) => v.result), recorded: !s.trial && tr?.holds,
     write: short(files[0]?.digest), readback: short(files[1]?.digest), equal: files.length === 2 && files[0].digest === files[1].digest,
     rowVisits: collected.map((/** @type {any} */ c, /** @type {number} */ i) => [i + 1, sc.label, c.outcome]),
     rowsReturned: collected.filter((/** @type {any} */ c) => c.outcome === 'RETURNED').length,
@@ -1099,7 +1216,7 @@ function dock(D, s) {
   const ask = `${suggest}<textarea class="sr-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
   const ev = s.quiet ? '' : evidenceHtml(D, s);
   const beat = s.showing && beatsOf(D.scenes[s.scene])[s.at - 1];
-  const show = beat?.shows ? visualHtml(beat, visualData(D, s), esc) : '';
+  const show = beat?.shows && (!s.trial || !visualFindings(beat, visualData(D, s)).length) ? visualHtml(beat, visualData(D, s), esc) : '';
   const latest = show && beat.agent ? `<div class="sr-latest">${icon(beat.agent.glyph)}<span>${esc(s.said.at(-1)?.says)}</span></div>` : '';
   return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.shell.dock.label)}">${head}${show}${sourceHtml(D, s)}${latest}${ev}<div class="sr-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}${show && turns ? `<details><summary>${esc(W.title)} · ${s.said.length}</summary><ol class="rp-list">${turns}</ol></details>` : `<ol class="rp-list">${turns}</ol>`}${ask}</div></aside>`;
 }
@@ -1231,10 +1348,11 @@ function evidenceHtml(D, s) {
     const moved = s.edit && st ? followedOf(D, s).filter((/** @type {any} */ x) => x.obligation === sc.obligation && x.operation === st.name) : [];
     return wrap(`${head(GL.edit, key || kind, `${levelAt(D, levelOf(D, s)).code} · ${src.id} · ${part}`)}${block(E.sej, sej, `${src.id}${st ? ` /steps/${st.name}` : ''}`)}${realized ? block(E.realized, realized) : ''}${check ? block(E.bound, check) : ''}${moved.length ? block(E.kinds.followed.label, moved, E.kinds.followed.from) : ''}${proc(E.processes.projection)}${spans.length ? proc(E.processes.source) : ''}`);
   }
+  if (s.trial && !sc) return '';
   if (s.run && sc) {
     const x = caseRunOf(D, s, sc, s.run), k = caseOf(D, s.run);
     const answered = Object.fromEntries(x.steps.filter((/** @type {any} */ y) => y.calls?.length).map((/** @type {any} */ y) => [y.name, y.calls[0].answer ?? null]));
-    return wrap(`${head(x.holds ? GL.ok : GL.counterexample, fill(W.case, { case: k?.label ?? s.run, outcome: x.outcome ?? W.none }), x.holds ? W.holds : W.fails)}${block(E.run, { given: k?.fixture ?? null, answered, skipped: x.steps.filter((/** @type {any} */ y) => y.skipped).map((/** @type {any} */ y) => y.name), expect: x.expect, outcome: x.outcome, holds: x.holds, kernel: x.kernel, ...(x.visit ? { visit: x.visit.id } : {}) }, `${sc.id} · ${s.run}`)}${proc(x.recorded ? E.processes.trace : E.processes.fixture)}`);
+    return wrap(`${head(x.holds ? GL.ok : GL.counterexample, fill(W.case, { case: k?.label ?? s.run, outcome: x.outcome ?? W.none }), x.holds ? W.holds : W.fails)}${block(E.run, { given: s.trial?.values ?? k?.fixture ?? null, answered, skipped: x.steps.filter((/** @type {any} */ y) => y.skipped).map((/** @type {any} */ y) => y.name), expect: x.expect, outcome: x.outcome, holds: x.holds, kernel: x.kernel, ...(x.visit ? { visit: x.visit.id } : {}) }, `${sc.id} · ${s.run}`)}${proc(x.recorded ? E.processes.trace : E.processes.fixture)}`);
   }
   if (s.run && tr && !sc) return wrap(`${head(GL.visit, fill(E.kinds.trace.label, { case: caseOf(D, s.run)?.label ?? s.run }), W.runAbout)}${block(E.trace, traceRecord(tr), D.assembly.runs.file)}${proc(E.processes.trace)}`);
   if (s.sel && s.view === D.surface.views[1].id) {

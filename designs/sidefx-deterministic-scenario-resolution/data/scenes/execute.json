@@ -2,8 +2,8 @@
  "$schema": "../../contracts/scene.draft.schema.json",
  "id": "execute",
  "use": "execute",
- "title": "Execute and inspect the application or terminal",
- "about": "Inspect what the editor displayed when Save ran. Reopen the verified file, check the selected item and follow the rows back to their provider. See the same editor during a refused save. The prototype pairs recorded browser output with the corresponding kernel visits.",
+ "title": "Execute the integrated circuit and watch the application respond",
+ "about": "Inspect the recorded application result and provider calls. Run a computational fixture, change its data and see the result immediately. Watch every fixture in the integrated circuit, then inspect one result against its expectation.",
  "start": {
   "view": "assembly",
   "rev": "r1",
@@ -513,6 +513,280 @@
       "require": {
        "state.focus": "gain",
        "gain.traced": 7
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "trials",
+   "title": "Run computational fixtures",
+   "beats": [
+    {
+     "id": "run-fixture",
+     "serves": {
+      "scenario": "run-fixture",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "trial:saved"
+      }
+     ],
+     "shows": {
+      "source": "7e277d1b2467c6daed398de6204830d348bbcf36a56aecafe864499c5a571f7d",
+      "given": {
+       "glyph": "fixture",
+       "label": "Computational fixture",
+       "value": "{working.label} · {working.original.request}"
+      },
+      "when": {
+       "glyph": "layers",
+       "label": "Working copy",
+       "value": "{working.values.request} · {entry}"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Bound kernels",
+       "value": "{kernels} kernels · {visits} visits · {output.status}"
+      },
+      "require": {
+       "working.dirty": false,
+       "working.matches": true,
+       "working.values.request": "@working.original.request",
+       "kernels": 2,
+       "visits": 5,
+       "output.status": "@working.expected"
+      }
+     }
+    },
+    {
+     "id": "edit-fixture",
+     "serves": {
+      "scenario": "edit-fixture",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "type": "input:trial-request",
+       "text": "Edge 01"
+      },
+      {
+       "click": "condition:busy"
+      }
+     ],
+     "shows": {
+      "source": "57d08e6e204ec1142d61aef37d45e5332918e69e1eeddc89101d2c24fa2f71bb",
+      "given": {
+       "glyph": "fixture",
+       "label": "Original expectation",
+       "value": "{working.original.request} · {working.expected}"
+      },
+      "when": {
+       "glyph": "move",
+       "label": "Edited input",
+       "value": "{working.values.request} · {output.frame.annotation}"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Live result",
+       "value": "{called} → {output.status} · {visits} visits · {working.verdict}"
+      },
+      "require": {
+       "working.values.request": "Edge 01",
+       "working.dirty": true,
+       "working.matches": false,
+       "output.frame.facts.dragging": true,
+       "called": "capture",
+       "visits": 2,
+       "result": "refused",
+       "output.status": "@working.observed"
+      }
+     }
+    },
+    {
+     "id": "invalid-fixture",
+     "serves": {
+      "scenario": "invalid-fixture",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "type": "input:trial-request",
+       "text": "/invalid"
+      }
+     ],
+     "shows": {
+      "source": "7bf93d1175834fb8393f51b28e2eda2e79d14d46f84c60e0dd7e8478cb4dcc72",
+      "given": {
+       "glyph": "contract",
+       "label": "Input constraint",
+       "value": "{working.invalid} · {working.original.request}"
+      },
+      "when": {
+       "glyph": "braces",
+       "label": "Invalid value",
+       "value": "{working.values.request}"
+      },
+      "then": {
+       "glyph": "finding",
+       "label": "Result cleared",
+       "value": "{visits} visits · {working.message}"
+      },
+      "require": {
+       "working.values.request": "/invalid",
+       "working.invalid": "Drawing name",
+       "visits": 0,
+       "working.dirty": true
+      }
+     }
+    },
+    {
+     "id": "reset-fixture",
+     "serves": {
+      "scenario": "reset-fixture",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "restore"
+      }
+     ],
+     "shows": {
+      "source": "00f8112a16b0223869758c0e7f9d8f51bef57b24594fce8ef578e9b33c13111d",
+      "given": {
+       "glyph": "fixture",
+       "label": "Working copy",
+       "value": "{working.label}"
+      },
+      "when": {
+       "glyph": "restart",
+       "label": "Original input restored",
+       "value": "{working.values.request} · {output.frame.facts.selection}"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Fresh fixture result",
+       "value": "{visits} visits · {output.status} · {working.verdict}"
+      },
+      "require": {
+       "working.dirty": false,
+       "working.values.request": "@working.original.request",
+       "working.matches": true,
+       "output.frame.facts.dragging": false,
+       "output.status": "@working.expected",
+       "visits": 5
+      }
+     }
+    },
+    {
+     "id": "run-integrated",
+     "serves": {
+      "scenario": "run-integrated",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "integrate"
+      }
+     ],
+     "shows": {
+      "source": "6ccc9263b70fc6bd1a9263a9e15ad8f258147d08fcafc14a946db784684089c6",
+      "given": {
+       "glyph": "assembly",
+       "label": "Integrated circuit",
+       "value": "{entry} · {results.length} fixtures"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Every case through its kernels",
+       "value": "{kernels} kernels · {suiteVisits} visits"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Application · expected · actual",
+       "value": "{results.length} results · {motionFrames} input frames",
+       "list": "results",
+       "style": "table"
+      },
+      "require": {
+       "results.length": 3,
+       "suiteVisits": 12,
+       "motionFrames": 31,
+       "state.batch.0.matches": true,
+       "state.batch.1.matches": true,
+       "state.batch.2.matches": true,
+       "output.kind": "ui",
+       "output.status": "@working.observed"
+      }
+     }
+    },
+    {
+     "id": "compare-fixtures",
+     "serves": {
+      "scenario": "compare-fixtures",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "inspect:busy"
+      }
+     ],
+     "shows": {
+      "source": "dd478728a39774bde95f657a0c5e72b400ce3a5dc146b3587adf707ae76d7895",
+      "given": {
+       "glyph": "checklist",
+       "label": "Integrated run complete",
+       "value": "{results.length} fixtures · {suiteVisits} visits"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Selected case",
+       "value": "{working.label} · {output.frame.annotation}"
+      },
+      "then": {
+       "glyph": "comparison",
+       "label": "Expected → actual",
+       "value": "{working.expected} → {working.observed} · {working.verdict}"
+      },
+      "require": {
+       "state.batch.length": 3,
+       "working.matches": true,
+       "working.expected": "@working.observed",
+       "output.run": "@state.batch.1.record.run",
+       "output.frame.facts.dragging": true,
+       "called": "capture",
+       "visits": 2
       }
      }
     }

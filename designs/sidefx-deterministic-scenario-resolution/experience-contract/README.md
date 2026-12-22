@@ -8,7 +8,9 @@ The engineer starts with a repository of code and asks the SideFX agent to trans
 
 The four [canonical features](../data/features) govern the engineer’s work across repositories. Each scenario names a reusable responsibility, an observable event and a result the engineer can check. Its providers are roles in the service’s consumer contracts. Put concrete project actions, controls, fixtures, source locations, counts and provider bindings in the project evidence and scene data. A different repository must be able to demonstrate the same process without changing the engineering features.
 
-Execution includes the user-facing response. Keep the application’s rendered state or the command, standard output, standard error and exit status beside the circuit for that same invocation. Follow the response to its provider and any downstream effects. Replace the output when the run changes. Missing or mismatched output cannot confirm the experience.
+[Execute](../data/features/execute-scenario-circuit.v1.feature) accepts current project input, an editable computational fixture or the complete fixture set of an integrated circuit. The kernels run the connected responsibilities and preserve internal handoffs. A fixture controls only declared external answers. Keep its working data and effects isolated. Each valid edit reruns immediately. Invalid input clears stale results and identifies the field. Reset restores the original case. Preserve the published circuit, baseline expectation and verification evidence.
+
+Show the project’s own interface changing in real time alongside the active visits. For a terminal, stream the command and both output channels and retain the exit status. Keep every case’s expected and observed outcomes, including refusals and prevented effects. Selecting a result must restore its path and output together. Reject events from earlier input revisions or other invocations. Missing or unrelated output leaves the execution unconfirmed.
 
 ## Apply the same rule at every entry
 

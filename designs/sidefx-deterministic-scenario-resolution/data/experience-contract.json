@@ -5,12 +5,12 @@
   "id": "repository-transformation",
   "title": "Transform, verify, publish and execute a repository’s canonical features",
   "consumer": "An engineer",
-  "goal": "My AI agent transforms the entire repository into canonical features and monotonic scenario circuits with little friction. Computational fixtures verify each upstream-to-downstream handoff. I publish to cloud storage, run the circuits through their kernels and inspect the actual UI or terminal output beside the circuit, with no unresolved steps or meaningless circuits. I can edit a fixture or run the whole integrated circuit against its fixture set and watch the application respond in real time.",
+  "goal": "My agent transforms the entire repository into canonical features and monotonic scenario circuits with little friction. I verify each handoff with computational fixtures and original code, publish to cloud storage and run through the bound kernels. I can edit fixture data or run the integrated set and watch the UI or terminal respond in real time.",
   "surface": "Project code, the coding agent’s IDE for a project: its Assembly and Rules views, with the agent beside them",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "Project code shows the transformed features and scenario circuits, the consumers of each outcome and each fixture result. Every step is accounted for. The next action is one press away. During execution the engineer sees the application or terminal output beside the same circuit and can trace the result to its provider. The engineer edits a working copy, watches the application or terminal follow the active call and compares the results of the full fixture set.",
+    "says": "Show the features, meaningful circuits, downstream consumers and fixture results. Connect each component to the original code. Let the engineer edit a working copy, run the integrated set, watch the application or terminal alongside each call and compare expected and actual effects.",
     "by": [
      "console-layout-js",
      "ide-js",
@@ -21,7 +21,7 @@
    },
    {
     "side": "backend",
-    "says": "The agent converts the code, resolves every behavior by rule, binds and infers what no declaration explains, accounts for every step, runs every fixture through its kernel, and on the engineer’s one approval the catalogue declares the features and their circuits are stored by digest. A published feature executes through the kernel each provider’s binding names. Each fixture runs in isolation through the integrated circuit and reports its effects as they occur.",
+    "says": "The agent transforms the code, accounts for every behavior and verifies the handoffs. On approval the catalogue declares the features and stores their circuits by digest. The bound kernels run the published circuit on current input or isolated fixtures and stream each result as it occurs.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -1152,10 +1152,10 @@
        "the working copy has valid input"
       ],
       "when": [
-       "the engineer edits fixture data in the circuit view"
+       "the engineer edits a fixture in the circuit view"
       ],
       "then": [
-       "the scenario runner reruns it and the run overlay immediately updates the path and output"
+       "the scenario runner reruns it and the run overlay updates immediately"
       ],
       "providers": [
        "ide-js",
@@ -1204,10 +1204,10 @@
        "the integrated circuit has a fixture set"
       ],
       "when": [
-       "the scenario runner executes every fixture end to end"
+       "the scenario runner executes every fixture"
       ],
       "then": [
-       "the run overlay animates the application or streams the terminal alongside each call in real time"
+       "the run overlay animates the application or streams terminal output alongside each call in real time"
       ],
       "providers": [
        "run-scenario-circuit",
@@ -1218,7 +1218,7 @@
       "id": "compare-fixtures",
       "title": "Inspect a result from the integrated run",
       "given": [
-       "the integrated run has finished"
+       "all fixtures have finished running"
       ],
       "when": [
        "the engineer selects a case in the circuit view"

@@ -131,16 +131,20 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
       ok(targets(D, s).has(t) && shellHtml(D, s).includes(`data-t="${t}"`), `${id} beat ${k + 1} (${b.id}): ${t} is not on the screen`);
       if (!targets(D, s).has(t)) break;
-      if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a));
+      if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a), D);
     }
     // Every element the screen draws for pressing does something when pressed: what is displayed is selectable, and pressed shows its data.
     // (The tab already open is the one press allowed to change nothing; the camera and the theme act on the page, not the state.)
     const html = shellHtml(D, s);
     const data = visualData(D, s), problems = visualFindings(b, data);
-    if (s.executed.includes(s.rev) && s.run) {
-      const tr = R.trace(s, s.run), result = data.output;
-      ok(result && result.run === s.run && result.record.revision === tr?.revision && result.visit === tr?.visits[0]?.id &&
-        html.includes(`data-run="${s.run}" data-visit="${result.visit}" data-view="${result.view}"`) && html.includes('class="sr-canvas"'),
+    if (s.trial?.invalid) {
+      ok(!data.output && !data.visits && !html.includes('data-output=') && html.includes('aria-invalid="true"') && html.includes('role="alert"'),
+        `${id} ${b.id}: invalid data must clear the run and identify the field`);
+    } else if (s.executed.includes(s.rev) && s.run) {
+      const tr = s.trial?.trace ?? R.trace(s, s.run), result = data.output;
+      const invocation = s.trial?.record.run ?? s.run;
+      ok(result && result.run === invocation && result.record.revision === tr?.revision && result.visit === tr?.visits[0]?.id &&
+        html.includes(`data-run="${invocation}" data-visit="${result.visit}" data-view="${result.view}"`) && html.includes('class="sr-canvas"'),
         `${id} ${b.id}: expected this run’s output beside its circuit`);
       if (result?.kind === 'ui') {
         ok(html.includes(result.frame.image),
@@ -331,7 +335,7 @@ for (const rec of D.inference.inferences) {
     ...Object.keys(D.surface.changes), ...kinds,
   ]);
   /** @type {string[]} */ const found = [];
-  for (const f of ['js/view.js', 'js/visual.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
+  for (const f of ['js/view.js', 'js/trials.js', 'js/visual.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
     fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n').forEach((l, i) => {
       if (/^\s*(\/\/|\*)/.test(l)) return;
       for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"/g)) { const v = m[1] ?? m[2]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }
