@@ -1,0 +1,301 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "verify",
+ "use": "verify",
+ "title": "Verify every scenario with computational fixtures",
+ "about": "The project is transformed. The engineer asks the agent to verify it, and every case of every scenario runs through its kernel to the outcome it declares, with the deciding rule on its own fixtures. Then the engineer follows the save flow from what starts it to the features it consumes, drills from the chip down to a step and its kernel, and sees a declared failure reached.",
+ "start": {
+  "view": "assembly",
+  "rev": "r1",
+  "observed": [
+   "r1"
+  ],
+  "resolved": [
+   "r1"
+  ],
+  "inScope": [
+   "drawing.add-one-selected-item",
+   "drawing.add-one-container",
+   "drawing.restyle-selected-item",
+   "drawing.move-selected-item"
+  ],
+  "supplied": [
+   "restyle-binding"
+  ],
+  "accepted": {
+   "+ Container": "drawing.add-one-container"
+  },
+  "members": [
+   "ide.save-drawing",
+   "drawing.capture-drawing",
+   "project.read-file",
+   "project.write-file",
+   "drawing.drag-item",
+   "drawing.open-drawing",
+   "editor.start-editor"
+  ],
+  "drafted": [
+   "drawing.move-selected-item",
+   "drawing.drag-item",
+   "drawing.open-drawing",
+   "editor.start-editor"
+  ],
+  "inferred": {
+   "Move right": [
+    "drawing.move-selected-item",
+    "drawing.align-selected-right"
+   ]
+  },
+  "dock": true
+ },
+ "chapters": [
+  {
+   "id": "verify",
+   "title": "Verify",
+   "beats": [
+    {
+     "id": "verify",
+     "say": "The engineer asks for verification. Every fixture of every feature runs through its kernel.",
+     "serves": {
+      "scenario": "verify",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "verify"
+      }
+     ]
+    },
+    {
+     "id": "held",
+     "say": "A fixture holds only by reaching its declared outcome. A refusal never counts as a pass.",
+     "serves": {
+      "scenario": "verify",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "shield",
+      "says": "{held} of {cases} fixtures reached the outcome they declare, through their kernels. The rule’s own {rules} fixtures held too.",
+      "evidence": [
+       {
+        "kind": "proof"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "follow",
+   "title": "Follow the flow",
+   "beats": [
+    {
+     "id": "saved",
+     "say": "Follow the saved case from Save through every feature it calls.",
+     "serves": {
+      "scenario": "flow",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "run:saved"
+      }
+     ]
+    },
+    {
+     "id": "wire",
+     "say": "Readback hands Save the bytes it compares. The earlier file check uses the same reader for another reason.",
+     "serves": {
+      "scenario": "flow",
+      "subjects": [
+       "ide.save-drawing",
+       "project.read-file"
+      ]
+     },
+     "do": [
+      {
+       "click": "wire:ide.save-drawing|readback"
+      }
+     ]
+    },
+    {
+     "id": "visits",
+     "say": "Each visit is held to the call it came through. Nothing moves on the topology.",
+     "serves": {
+      "scenario": "flow",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "pointer",
+      "says": "The saved case made {visits} visits, and each one came through a declared call.",
+      "evidence": [
+       {
+        "kind": "trace"
+       }
+      ]
+     }
+    },
+    {
+     "id": "chip",
+     "say": "Save owes the engineer the drawing as it appeared. Open its Event to see how it checks the file.",
+     "serves": {
+      "scenario": "decompose",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "chip:ide.save-drawing"
+      }
+     ]
+    },
+    {
+     "id": "capture",
+     "say": "Capture hands Save the drawing’s rows in order. It declines while a drag is active.",
+     "serves": {
+      "scenario": "decompose",
+      "subjects": [
+       "drawing.capture-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "part:operation:capture"
+      }
+     ]
+    },
+    {
+     "id": "collect",
+     "say": "Collect is bound to the project’s own code. Its steps stay inside the capture responsibility.",
+     "serves": {
+      "scenario": "decompose",
+      "subjects": [
+       "drawing.capture-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "part:operation:collect"
+      }
+     ]
+    },
+    {
+     "id": "step",
+     "say": "Each step shows the kernel that runs it, beside its expression and provider.",
+     "serves": {
+      "scenario": "decompose",
+      "subjects": [
+       "drawing.capture-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "mech:src-main-each-line-192|operation:read-1"
+      }
+     ]
+    },
+    {
+     "id": "mismatch",
+     "say": "The write was acknowledged, but the readback differs. That case expects a failure, and it’s reached.",
+     "serves": {
+      "scenario": "verify",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
+     "do": [
+      {
+       "click": "up:0"
+      },
+      {
+       "click": "run:mismatch"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "title": "Prove the rule",
+   "beats": [
+    {
+     "id": "rule",
+     "say": "The deciding rule is proven the same way. Reversing the declarations gives the same answer.",
+     "serves": {
+      "scenario": "rules",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "view:rules"
+      },
+      {
+       "click": "fixture:open-competitor-reversed"
+      }
+     ]
+    },
+    {
+     "id": "saves",
+     "say": "Every count here comes from a recorded run, set beside the same work by hand.",
+     "serves": {
+      "scenario": "saved",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "rev": "r1",
+  "dispositions": {
+   "+ Rectangle": "PROPOSED",
+   "+ Circle": "PROPOSED",
+   "+ Triangle": "PROPOSED",
+   "+ Diamond": "PROPOSED",
+   "+ Container": "RETAINED",
+   "Paint it red": "PROPOSED",
+   "Move right": "PROPOSED"
+  },
+  "scenarios": [
+   "add-container",
+   "add-item",
+   "capture-drawing",
+   "drag-item",
+   "move-item",
+   "open-drawing",
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "start-editor",
+   "write-project-file"
+  ],
+  "unassigned": 0,
+  "verified": true,
+  "fixtures": true
+ }
+}

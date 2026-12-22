@@ -1,35 +1,40 @@
 {
  "$schema": "../../circuit-maintenance/contracts/experience-contract.draft.schema.json",
- "about": "The engineer's experience contract, stated by the owner on 2026-12-22 and the first upstream contract of this design: an engineer's AI agent transforms an entire repository into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow formally verifiable by computational fixtures, with very little friction. The agent does the transformation; the engineer sees its result, approves by pattern and is asked only what no evidence can decide. Every scene is a view of this service, and each beat names the scenario it demonstrates (serves). The rule is docs/scenario-driven-architecture.md.",
+ "about": "The engineer’s experience contract, stated by the owner on 2026-12-22 and the first upstream contract of this design: an engineer’s AI agent transforms an entire repository into canonical features and monotonic scenario circuits, verifies them with computational fixtures, and publishes them to cloud storage, with very little friction. The engineer presses three verbs, Transform, Verify and Publish, and the agent does the work behind each; only what no evidence can decide comes back. The design has a scene for each verb, each beat names the scenario it demonstrates (serves), and every consumer downstream holds a consumer contract, the agent and the models included. The rule is docs/scenario-driven-architecture.md.",
  "service": {
   "id": "repository-transformation",
-  "title": "Transform a repository into canonical features",
+  "title": "Transform, verify and publish a repository’s canonical features",
   "consumer": "An engineer",
-  "goal": "My AI agent transforms an entire repository of code into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures, with very little friction: no unresolved steps and no meaningless circuits.",
-  "surface": "Project code, the coding agent's IDE for a project: its Assembly and Rules views",
+  "goal": "My AI agent transforms an entire repository of code into canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures, and I publish them to cloud storage, with very little friction: no unresolved steps and no meaningless circuits.",
+  "surface": "Project code, the coding agent’s IDE for a project: its Assembly and Rules views, with the agent beside them",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "Project code opens on the transformed repository: its canonical features as chips, each scenario a monotonic circuit traced to the consumers of its outcome, each fixture's result on it, every step accounted for, and nothing unresolved or meaningless drawn.",
+    "says": "Project code opens on the transformed project: its canonical features as chips, each scenario a monotonic circuit traced to the consumers of its outcome, each fixture’s result on it, every step accounted for, and nothing unresolved or meaningless drawn. The next verb is one press away.",
     "by": [
-     "ide-js",
      "console-layout-js",
+     "ide-js",
+     "scenarios-js",
      "scenarios-sej-js",
      "invocation-join"
     ]
    },
    {
     "side": "backend",
-    "says": "The agent converts the repository, decomposes every behavior into the responsibilities it serves, infers what no declaration explains with the fixtures that tell the explanations apart, decides by rule, proves every scenario through the kernel, and the catalogue declares what the engineer approves by pattern.",
+    "says": "The agent converts the code, resolves every behavior by rule, binds and infers what no declaration explains, accounts for every step, runs every fixture through its kernel, and on the engineer’s one approval the catalogue declares the features and their circuits are stored by digest.",
     "by": [
+     "transformation-agent",
+     "inference-model",
+     "wording-model",
      "read-code-into-circuit",
+     "node-page",
      "propose-project-scenarios",
      "resolve-scenario-obligation",
-     "verify-scenario",
-     "declare-feature-obligation",
      "bind-feature-obligation",
+     "verify-scenario",
      "retain-scenario-identity",
-     "node-page"
+     "declare-feature-obligation",
+     "publish-project-scenarios"
     ]
    }
   ],
@@ -37,13 +42,13 @@
  },
  "feature": {
   "id": "transform-repository.v1",
-  "title": "Transform a repository into canonical features",
+  "title": "Transform, verify and publish a repository’s canonical features",
   "story": {
    "as": "an engineer",
-   "want": "my AI agent to successfully transform an entire repository of code to canonical features and monotonic scenario circuits, with an upstream-to-downstream consumer flow that is formally verifiable with computational fixtures",
-   "soThat": "the whole repository is understood and proven with very little friction, and I never see unresolved steps or meaningless circuits."
+   "want": "my AI agent to transform an entire repository of code into canonical features and monotonic scenario circuits, verify them with computational fixtures, and publish them to cloud storage",
+   "soThat": "the whole repository is understood, proven and kept, with very little friction, and I never see unresolved steps or meaningless circuits."
   },
-  "purpose": "The agent does the transformation. It converts the repository, decomposes every behavior into the responsibilities it serves, infers and proves each one with computational fixtures, and accounts for every step. The engineer sees canonical features and their scenario circuits flowing from upstream to their downstream consumers, approves by pattern, and is asked only what no fixture can decide. A scenario circuit is monotonic: it runs forward from its input through its providers to exactly one outcome, and a branch in the code is two scenarios, never a branch inside one.",
+  "purpose": "Three verbs, each pressed once while the agent does the work behind it. Transform: the agent converts the code, resolves every behavior by rule, decomposes it into the responsibilities it serves, infers what no declared feature explains and accounts for every step. Verify: every fixture of every scenario runs through its kernel to the outcome it declares. Publish: on the engineer’s one approval the catalogue declares the features and their scenario circuits are persisted in cloud storage by digest. A scenario circuit is monotonic: it runs forward from its input through its providers to exactly one of its declared outcomes, never back.",
   "input": {
    "contract": "repository-transformation-request.v1",
    "fields": [
@@ -66,7 +71,7 @@
     {
      "name": "authorization",
      "type": "string",
-     "says": "The patterns the engineer has approved, or autopilot.",
+     "says": "The engineer’s approval to publish, given once by pattern.",
      "schema": {
       "type": "string"
      }
@@ -75,86 +80,91 @@
   },
   "event": {
    "id": "repository-transformation-requested",
-   "responsibility": "Transform every behavior of the repository into scenarios of canonical features, each a monotonic circuit with its consumers traced and its outcome proven by computational fixtures through the kernel."
+   "responsibility": "Transform every behavior of the repository into scenarios of canonical features, verify each through its kernel on its fixtures, and publish them on the engineer’s approval."
   },
   "outcomeContract": "repository-transformation-result.v1",
   "outcomes": [
    {
-    "id": "TRANSFORMED",
+    "id": "PUBLISHED",
     "classification": "success",
-    "says": "Every behavior of the revision is a proven scenario of a canonical feature, every step is accounted for by the responsibility it serves, and every fixture reaches the outcome it declares."
+    "says": "Every behavior of the revision is a verified scenario of a canonical feature, every step is accounted for, and the features and their circuits are stored in cloud storage by digest."
    },
    {
     "id": "EXCEPTION",
     "classification": null,
-    "says": "Only what no fixture can decide comes back: a business choice, once, with the evidence on both sides."
+    "says": "Only what no case can decide comes back: a choice, once, with the evidence on both sides."
    },
    {
-    "id": "CONTRADICTED",
+    "id": "UNVERIFIED",
     "classification": "failure",
-    "says": "A new revision contradicts an accepted scenario: shown with its counterexample and the agent's repair."
+    "says": "A fixture misses the outcome it declares: shown on its circuit, and nothing is published until it holds."
    }
   ],
   "providers": [
    {
     "id": "read-code-into-circuit",
     "step": "read",
-    "says": "Read the repository into SEJ: every circuit, step and public behavior.",
+    "says": "Read the code into SEJ by rule: every circuit, step and public behavior.",
     "kind": "capability"
    },
    {
     "id": "propose-project-scenarios",
     "step": "decompose",
-    "says": "Decompose behavior into the responsibilities it serves, and infer competing explanations with the fixtures that tell them apart.",
+    "says": "Write the scenarios document from the rule’s answers, every step accounted for, and send what no declaration explains to inference.",
     "kind": "capability"
    },
    {
     "id": "resolve-scenario-obligation",
     "step": "decide",
-    "says": "Decide by rule which explanation the evidence supports.",
+    "says": "Decide by rule which declared or inferred feature each behavior serves.",
     "kind": "capability"
    },
    {
     "id": "verify-scenario",
-    "step": "prove",
-    "says": "Run each scenario's fixtures through the kernel to the outcome it declares.",
+    "step": "verify",
+    "says": "Run each scenario’s fixtures through its kernel to the outcome it declares.",
     "kind": "platform"
    },
    {
     "id": "declare-feature-obligation",
-    "step": "admit",
-    "says": "Declare what the engineer approved, through the catalogue's authoring.",
+    "step": "declare",
+    "says": "Declare each feature the engineer publishes, through the catalogue’s authoring.",
+    "kind": "capability"
+   },
+   {
+    "id": "publish-project-scenarios",
+    "step": "publish",
+    "says": "Persist the canonical features and their scenario circuits in cloud storage, each by its digest.",
     "kind": "capability"
    }
   ],
   "scenarios": [
    {
     "id": "transform",
-    "title": "Transform the whole repository",
+    "title": "Transform the project into scenario circuits",
     "given": [
-     "a repository at an exact revision",
-     "the engineer's authorization"
+     "a repository at an exact revision"
     ],
     "when": [
      "the engineer asks the agent to transform it"
     ],
     "then": [
-     "every behavior of the repository is a scenario of a canonical feature",
-     "every step of its code is accounted for by the responsibility it serves"
+     "every behavior of the code is a scenario of a canonical feature",
+     "every step is accounted for by the responsibility it serves"
     ]
    },
    {
     "id": "decompose",
     "title": "Decompose code into monotonic scenarios",
     "given": [
-     "code that serves several responsibilities, or branches between outcomes"
+     "code that serves several responsibilities, or one responsibility spread across several functions"
     ],
     "when": [
      "the agent decomposes it"
     ],
     "then": [
-     "each responsibility is a scenario with its own providers",
-     "each branch is a scenario of its own, running forward from its input to one outcome"
+     "each responsibility is a scenario with its own operations and providers",
+     "each scenario runs forward from its input to exactly one of its declared outcomes"
     ]
    },
    {
@@ -164,89 +174,60 @@
      "a behavior no declared feature explains"
     ],
     "when": [
-     "the agent infers the competing responsibilities and the fixtures that tell them apart"
+     "the agent infers the competing responsibilities and the cases that tell them apart"
     ],
     "then": [
-     "the rule keeps the explanation the fixtures support",
-     "it is proposed as a canonical feature, never left unresolved"
+     "the rule keeps the one the cases support",
+     "it’s drafted as a canonical feature, never left unresolved"
+    ]
+   },
+   {
+    "id": "exception",
+    "title": "Decide only what evidence can’t",
+    "given": [
+     "a behavior two declared features fit on every case"
+    ],
+    "when": [
+     "no case can tell them apart"
+    ],
+    "then": [
+     "the agent brings the choice to the engineer once, with the evidence on both sides",
+     "the choice is kept for every later revision"
+    ]
+   },
+   {
+    "id": "verify",
+    "title": "Verify every scenario with computational fixtures",
+    "given": [
+     "the transformed scenario circuits and their fixtures"
+    ],
+    "when": [
+     "the engineer asks the agent to verify them"
+    ],
+    "then": [
+     "every fixture runs through its kernel to the outcome it declares, failures included",
+     "a fixture that misses its outcome fails, and is never counted as a pass"
     ]
    },
    {
     "id": "flow",
     "title": "Follow the flow from upstream to its consumers",
     "given": [
-     "a transformed repository"
+     "a verified project"
     ],
     "when": [
-     "the engineer opens it"
+     "the engineer follows a feature’s run"
     ],
     "then": [
-     "it opens on its canonical features, each scenario traced from what starts it to the consumers of its outcome",
-     "no unresolved step and no unnamed circuit is drawn"
-    ]
-   },
-   {
-    "id": "verify",
-    "title": "Prove every scenario with computational fixtures",
-    "given": [
-     "a scenario circuit and its fixtures"
-    ],
-    "when": [
-     "the fixtures run through the kernel"
-    ],
-    "then": [
-     "each fixture reaches the outcome it declares",
-     "a fixture that does not is a failure the agent repairs, never a pass"
-    ]
-   },
-   {
-    "id": "approve",
-    "title": "Approve by pattern",
-    "given": [
-     "features the agent has proven"
-    ],
-    "when": [
-     "the engineer approves their pattern once"
-    ],
-    "then": [
-     "the catalogue declares them and the estate stores them",
-     "only an exception comes back to the engineer"
-    ]
-   },
-   {
-    "id": "exception",
-    "title": "Decide only what evidence cannot",
-    "given": [
-     "a behavior two declared features fit on every fixture"
-    ],
-    "when": [
-     "no fixture can tell them apart"
-    ],
-    "then": [
-     "the agent brings the business choice to the engineer once, with the evidence on both sides",
-     "the choice is kept for every later revision"
-    ]
-   },
-   {
-    "id": "revision",
-    "title": "Keep the transformation true as the code changes",
-    "given": [
-     "a transformed repository and a new revision"
-    ],
-    "when": [
-     "the revision lands"
-    ],
-    "then": [
-     "the agent proves again only the scenarios the change touches",
-     "a moved binding is followed by its content",
-     "a contradiction is shown with its counterexample and the agent's repair"
+     "each call goes from the operation that makes it to the feature that consumes it",
+     "each visit is held to the call it came through, on the same topology"
     ]
    },
    {
     "id": "rules",
     "title": "Prove the deciding rule",
     "given": [
-     "the versioned rule and its fixtures"
+     "the versioned rule that decides, and its fixtures"
     ],
     "when": [
      "they run through the kernel, in either order of declarations"
@@ -256,10 +237,38 @@
     ]
    },
    {
-    "id": "saved",
-    "title": "Show what the transformation saved",
+    "id": "publish",
+    "title": "Publish the canonical features",
     "given": [
-     "the transformation's recorded evidence"
+     "features the agent transformed and verified"
+    ],
+    "when": [
+     "the engineer publishes them once"
+    ],
+    "then": [
+     "the catalogue declares each canonical feature, its spec in Gherkin",
+     "its scenario circuits are persisted in cloud storage, each by its digest"
+    ]
+   },
+   {
+    "id": "moved",
+    "title": "Keep the published features true as the code moves",
+    "given": [
+     "published features and a revision that moves their code"
+    ],
+    "when": [
+     "the revision lands"
+    ],
+    "then": [
+     "the agent transforms and verifies it again, following each binding to its content",
+     "the meaning’s digest is unchanged, and publishing again stores only the new binding"
+    ]
+   },
+   {
+    "id": "saved",
+    "title": "Show what the work saved",
+    "given": [
+     "the recorded evidence of the work"
     ],
     "when": [
      "the engineer reads what it saved"
@@ -270,5 +279,618 @@
    }
   ],
   "levels": []
- }
+ },
+ "consumers": [
+  {
+   "id": "transformation-agent",
+   "word": "The engineer’s agent",
+   "kind": "agent",
+   "side": "backend",
+   "consumes": [
+    "repository-transformation-request.v1",
+    "project-scenarios.v1",
+    "scenario-verification.v1",
+    "published-scenarios.v1"
+   ],
+   "produces": [
+    "repository-transformation-result.v1"
+   ],
+   "serves": [
+    "transform",
+    "exception",
+    "verify",
+    "publish",
+    "moved"
+   ],
+   "given": [
+    "the engineer’s request: a repository, its exact revision and the engineer’s authorization"
+   ],
+   "when": [
+    "the engineer presses Transform, Verify or Publish, or a revision lands"
+   ],
+   "then": [
+    "it calls the catalogue’s capabilities in order and hands back every behavior as a verified scenario of a canonical feature",
+    "only a choice no case can decide comes back to the engineer"
+   ],
+   "never": [
+    "publish or declare anything without the engineer’s approval of the pattern",
+    "make a choice the evidence leaves open",
+    "count a refusal, an unanswered call or a missed outcome as a pass",
+    "write SEJ by hand: the reader and the writer write it by rule",
+    "see a secret’s value, or a classified value before it’s redacted",
+    "cap, sample or skip a behavior of the repository"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Each turn’s output is held to the contract it produces in the agent loop, and each verb ends on the state its scene declares."
+   }
+  },
+  {
+   "id": "inference-model",
+   "word": "The model that infers",
+   "kind": "model",
+   "side": "backend",
+   "consumes": [
+    "project-facts.v1",
+    "project-observations.v1"
+   ],
+   "produces": [
+    "scenario-inference.v1"
+   ],
+   "serves": [
+    "infer",
+    "decompose"
+   ],
+   "given": [
+    "a behavior no declared feature explains, with its observed effects and its source"
+   ],
+   "when": [
+    "the agent asks what responsibilities it could be fulfilling"
+   ],
+   "then": [
+    "each candidate is a feature obligation in six facets, with the case that tells the candidates apart",
+    "every candidate is held to the obligation contract in the agent loop before the rule sees it"
+   ],
+   "never": [
+    "decide which candidate holds: the rule decides",
+    "declare, admit or publish anything",
+    "see a classified value before it’s redacted",
+    "cap the candidates or the scenarios"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Each candidate is held to the obligation contract and declined with why when it can’t be held; the rule tries the ones that hold."
+   }
+  },
+  {
+   "id": "wording-model",
+   "word": "The model that words",
+   "kind": "model",
+   "side": "backend",
+   "consumes": [
+    "project-resolution.v1"
+   ],
+   "produces": [
+    "scenario-wording.v1"
+   ],
+   "serves": [
+    "transform"
+   ],
+   "given": [
+    "a scenario whose identity, boundaries and bindings the rule has settled"
+   ],
+   "when": [
+    "the agent asks for its label"
+   ],
+   "then": [
+    "the label is in the project’s own language",
+    "the meaning’s digest is the same with the wording on or off"
+   ],
+   "never": [
+    "change an identity, a boundary, a binding or an outcome",
+    "word a scenario the rule hasn’t settled"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Each label is held to the wording contract, and the scenarios document’s meaning digest is compared with the wording on and off."
+   }
+  },
+  {
+   "id": "read-code-into-circuit",
+   "word": "The reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "repository-transformation-request.v1"
+   ],
+   "produces": [
+    "sej-source",
+    "project-facts.v1"
+   ],
+   "serves": [
+    "transform",
+    "decompose"
+   ],
+   "given": [
+    "a repository at an exact revision"
+   ],
+   "when": [
+    "the agent asks for it to be read"
+   ],
+   "then": [
+    "every file is SEJ, written by rule from its syntax tree",
+    "every public behavior’s trigger, reach and effects are answered by rule"
+   ],
+   "never": [
+    "ask a model to read code"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its rules are data with revisions, and each is proven on the files it reads."
+   }
+  },
+  {
+   "id": "node-page",
+   "word": "The page kernel",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "sej-source",
+    "feature-obligation.v1"
+   ],
+   "produces": [
+    "project-observations.v1"
+   ],
+   "serves": [
+    "transform",
+    "verify",
+    "moved"
+   ],
+   "given": [
+    "a revision’s SEJ and each case a declaration names"
+   ],
+   "when": [
+    "each case is pressed through the page kernel"
+   ],
+   "then": [
+    "the setup, the probe before, the event and the probe after are recorded apart",
+    "what each behavior did is kept by the revision’s digest, and reused for any revision with the same digest"
+   ],
+   "never": [
+    "relabel evidence for a revision with another digest"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case it records is held to the evidence contract, by the revision’s digest."
+   }
+  },
+  {
+   "id": "propose-project-scenarios",
+   "word": "Discovery",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-facts.v1",
+    "project-observations.v1",
+    "feature-obligation.v1",
+    "project-resolution.v1",
+    "scenario-inference.v1",
+    "scenario-wording.v1"
+   ],
+   "produces": [
+    "project-scenarios.v1"
+   ],
+   "serves": [
+    "transform",
+    "decompose",
+    "infer"
+   ],
+   "given": [
+    "a revision’s facts, its observations and the declarations in scope"
+   ],
+   "when": [
+    "discovery runs within the conversion"
+   ],
+   "then": [
+    "the scenarios document is written from the rule’s answers, every step accounted for by the operation it serves",
+    "a behavior no declaration explains goes to inference, and is never left unresolved"
+   ],
+   "never": [
+    "decide a disposition itself: the rule decides",
+    "let a model’s answer change a disposition"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The scenarios document it writes is held to its contract, with its meaning and binding digests."
+   }
+  },
+  {
+   "id": "resolve-scenario-obligation",
+   "word": "The deciding rule",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-facts.v1",
+    "project-observations.v1",
+    "feature-obligation.v1",
+    "accepted-identity.v1"
+   ],
+   "produces": [
+    "project-resolution.v1"
+   ],
+   "serves": [
+    "infer",
+    "exception",
+    "rules"
+   ],
+   "given": [
+    "one behavior’s facts and the declarations in scope"
+   ],
+   "when": [
+    "the versioned rule runs through the kernel"
+   ],
+   "then": [
+    "one complete match is proposed, and anything else is answered by its disposition",
+    "the answer is the same in either order of declarations"
+   ],
+   "never": [
+    "pick between declarations that both fit",
+    "answer differently for another order of declarations"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures, each with a twin in reversed order, reach the dispositions they declare."
+   }
+  },
+  {
+   "id": "bind-feature-obligation",
+   "word": "Binding",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "feature-obligation.v1",
+    "sej-source"
+   ],
+   "produces": [
+    "feature-obligation.v1"
+   ],
+   "serves": [
+    "transform",
+    "moved"
+   ],
+   "given": [
+    "a declaration, and the code that discharges its request"
+   ],
+   "when": [
+    "the agent binds them"
+   ],
+   "then": [
+    "each operation is bound to its ranges by their content",
+    "a range whose content moved is followed to its new place"
+   ],
+   "never": [
+    "bind by a function’s name or position"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each binding is proven by the scenario’s fixtures at the revision it was made at."
+   }
+  },
+  {
+   "id": "verify-scenario",
+   "word": "Verification",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-scenarios.v1",
+    "feature-obligation.v1",
+    "project-observations.v1"
+   ],
+   "produces": [
+    "scenario-verification.v1"
+   ],
+   "serves": [
+    "verify",
+    "flow",
+    "moved"
+   ],
+   "given": [
+    "a scenario circuit and its cases"
+   ],
+   "when": [
+    "each case runs through the kernel its binding names"
+   ],
+   "then": [
+    "each fixture reaches the outcome it declares, or fails on the circuit",
+    "only a provider’s answer is mocked, never the kernel"
+   ],
+   "never": [
+    "count a refusal or an unanswered call as a pass",
+    "mock the kernel"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its runs are fixtureRunOf’s, through the kernel each scenario’s binding names."
+   }
+  },
+  {
+   "id": "retain-scenario-identity",
+   "word": "Identity",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-resolution.v1"
+   ],
+   "produces": [
+    "accepted-identity.v1"
+   ],
+   "serves": [
+    "exception",
+    "publish",
+    "moved"
+   ],
+   "given": [
+    "a behavior’s identity, chosen once or published"
+   ],
+   "when": [
+    "a later revision is resolved"
+   ],
+   "then": [
+    "the identity is kept while the evidence holds",
+    "a contradiction is answered, and never replaces it silently"
+   ],
+   "never": [
+    "replace an accepted identity silently"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The rule’s fixtures cover every disposition a kept identity can reach."
+   }
+  },
+  {
+   "id": "declare-feature-obligation",
+   "word": "Declaring",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-scenarios.v1",
+    "scenario-verification.v1"
+   ],
+   "produces": [
+    "feature-obligation.v1",
+    "feature-spec"
+   ],
+   "serves": [
+    "publish"
+   ],
+   "given": [
+    "features the agent drafted and verified, and the engineer’s approval"
+   ],
+   "when": [
+    "the engineer publishes"
+   ],
+   "then": [
+    "the catalogue declares each one in six facets from its spec",
+    "the estate stores it as given, against its digest"
+   ],
+   "never": [
+    "declare without the engineer’s approval",
+    "author through the estate’s own writers"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each declaration is held to the obligation contract before it’s stored."
+   }
+  },
+  {
+   "id": "publish-project-scenarios",
+   "word": "Publishing",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-scenarios.v1",
+    "scenario-verification.v1",
+    "feature-obligation.v1"
+   ],
+   "produces": [
+    "published-scenarios.v1"
+   ],
+   "serves": [
+    "publish",
+    "moved"
+   ],
+   "given": [
+    "features the agent verified, and the engineer’s approval"
+   ],
+   "when": [
+    "the engineer publishes"
+   ],
+   "then": [
+    "each feature’s scenario circuit and the scenarios document are persisted in cloud storage, each by its digest",
+    "a revision whose meaning is unchanged stores only its new binding"
+   ],
+   "never": [
+    "publish a scenario with a fixture that misses its outcome",
+    "store again what’s already stored by its digest"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "What it stores is named by digest, and every digest is recomputed from what it names."
+   }
+  },
+  {
+   "id": "scenarios-js",
+   "word": "The scenario reader",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-scenarios.v1",
+    "sej-source"
+   ],
+   "produces": [
+    "project-assembly.v1"
+   ],
+   "serves": [
+    "flow",
+    "moved"
+   ],
+   "given": [
+    "the scenarios document and the revision’s SEJ"
+   ],
+   "when": [
+    "Project code opens"
+   ],
+   "then": [
+    "each bound range is checked by its content and followed where it moved",
+    "every step is assigned to the operation it serves"
+   ],
+   "never": [
+    "resolve a range by its name"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test draws the document’s example and holds every step accounted for."
+   }
+  },
+  {
+   "id": "scenarios-sej-js",
+   "word": "The declared calls",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "feature-obligation.v1",
+    "sej-source"
+   ],
+   "produces": [
+    "project-assembly.v1"
+   ],
+   "serves": [
+    "flow",
+    "decompose"
+   ],
+   "given": [
+    "the declarations’ calls"
+   ],
+   "when": [
+    "the assembly is drawn"
+   ],
+   "then": [
+    "each call is a typed connection from the operation that makes it to the feature that consumes it"
+   ],
+   "never": [
+    "draw a call no declaration makes"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test draws every declared call, typed by the callee’s input and product."
+   }
+  },
+  {
+   "id": "console-layout-js",
+   "word": "The assembly",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-assembly.v1",
+    "project-scenarios.v1"
+   ],
+   "produces": [
+    "repository-transformation-result.v1"
+   ],
+   "serves": [
+    "transform",
+    "flow",
+    "saved"
+   ],
+   "given": [
+    "the project’s assembly"
+   ],
+   "when": [
+    "the engineer opens Project code"
+   ],
+   "then": [
+    "it opens on its canonical features as chips, every call typed",
+    "no unresolved step and no unnamed circuit is drawn"
+   ],
+   "never": [
+    "draw a function of the code as a circuit of its own",
+    "draw a circuit no interpretation names"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test draws the assembly from its contract and finds every word in the data."
+   }
+  },
+  {
+   "id": "ide-js",
+   "word": "The chip",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-scenarios.v1",
+    "sej-source",
+    "feature-spec",
+    "scenario-verification.v1"
+   ],
+   "produces": [
+    "repository-transformation-result.v1"
+   ],
+   "serves": [
+    "decompose",
+    "verify",
+    "publish"
+   ],
+   "given": [
+    "a scenario of the document"
+   ],
+   "when": [
+    "the engineer presses a part of its chip"
+   ],
+   "then": [
+    "it drills down on the chip itself, to its cases, its operations, the code they’re bound to and the kernel that runs a step",
+    "each part shows its SEJ and its piece of the spec"
+   ],
+   "never": [
+    "list granular circuits beside the chip"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test opens every level from the chip and checks what each part shows."
+   }
+  },
+  {
+   "id": "invocation-join",
+   "word": "The run overlay",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "scenario-verification.v1",
+    "project-assembly.v1"
+   ],
+   "produces": [
+    "repository-transformation-result.v1"
+   ],
+   "serves": [
+    "flow",
+    "verify"
+   ],
+   "given": [
+    "a fixture’s recorded run"
+   ],
+   "when": [
+    "the engineer follows it"
+   ],
+   "then": [
+    "each visit lights the chip it reached, on the same topology",
+    "each visit is held to the call it came through"
+   ],
+   "never": [
+    "move the topology for a run"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test overlays each recorded run and holds every visit to a declared call."
+   }
+  }
+ ]
 }

@@ -1,0 +1,316 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "transform",
+ "use": "transform",
+ "title": "Transform the project into scenario circuits",
+ "about": "The engineer’s first goal. The drawing project hasn’t been transformed, so Project code shows the project and one thing to do. The engineer asks the agent once. The agent reads the code by rule, resolves every behavior, binds what a declaration lacks, infers a feature for what none explains and accounts for every step. Only the one choice no case can decide comes back. Then the engineer sees canonical features, a decomposed feature and how an inferred one was told apart.",
+ "start": {
+  "view": "assembly",
+  "rev": "r1",
+  "inScope": [
+   "drawing.add-one-selected-item",
+   "drawing.add-one-container",
+   "drawing.restyle-selected-item"
+  ],
+  "dock": true
+ },
+ "chapters": [
+  {
+   "id": "ask",
+   "title": "Ask the agent",
+   "beats": [
+    {
+     "id": "ask",
+     "say": "There’s nothing to set up first. The engineer asks the agent to transform the project.",
+     "serves": {
+      "scenario": "transform",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "transform"
+      }
+     ]
+    },
+    {
+     "id": "read",
+     "say": "The agent reads the code by rule, with no model. Every public behavior is found and observed.",
+     "serves": {
+      "scenario": "transform",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "search",
+      "says": "I read {revision} into {circuits} circuits and {steps} steps by rule, and found {found} public behaviors. {resolved} of them stand for a feature already.",
+      "evidence": [
+       {
+        "kind": "reading"
+       }
+      ]
+     }
+    },
+    {
+     "id": "decompose",
+     "say": "Behavior is split by responsibility, never by function. Each feature runs forward to one outcome.",
+     "serves": {
+      "scenario": "decompose",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "assembly",
+      "says": "I decomposed them into {scenarios} scenarios of canonical features, joined by {calls} typed calls.",
+      "evidence": [
+       {
+        "kind": "assembly"
+       }
+      ]
+     }
+    },
+    {
+     "id": "infer",
+     "say": "Where no feature explains a behavior, the agent infers one. The rule decides which explanation holds.",
+     "serves": {
+      "scenario": "infer",
+      "subjects": [
+       "drawing.move-selected-item",
+       "drawing.align-selected-right",
+       "drawing.drag-item",
+       "drawing.open-drawing",
+       "editor.start-editor"
+      ]
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "contract",
+      "says": "No feature explained {unexplained} behaviors. I inferred a feature for each, and the rule kept only what its cases support.",
+      "evidence": [
+       {
+        "kind": "inferred"
+       }
+      ]
+     }
+    },
+    {
+     "id": "account",
+     "say": "Every step of the code belongs to a feature now. Nothing’s drawn as a meaningless circuit.",
+     "serves": {
+      "scenario": "transform",
+      "subjects": [
+       "drawing.drag-item",
+       "drawing.open-drawing",
+       "editor.start-editor"
+      ]
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "route",
+      "says": "Every step is accounted for: {claimed} of {steps}, each by the feature it serves.",
+      "evidence": [
+       {
+        "kind": "coverage"
+       }
+      ]
+     }
+    },
+    {
+     "id": "exception",
+     "say": "One behavior fits two features on every case. It’s the only thing that comes back.",
+     "serves": {
+      "scenario": "exception",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "question",
+      "press": [
+       "trigger:+ Container"
+      ],
+      "says": "One choice is yours. {action} fits {candidates} features on every case, so no case can decide it.",
+      "evidence": [
+       {
+        "kind": "verdicts"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "decide",
+   "title": "Decide the one exception",
+   "beats": [
+    {
+     "id": "compare",
+     "say": "Container could add an item, or make a group. Both explain what it did.",
+     "serves": {
+      "scenario": "exception",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "cand:drawing.add-one-container"
+      }
+     ]
+    },
+    {
+     "id": "choose",
+     "say": "The engineer decides it makes a group. That choice is kept for every later revision.",
+     "serves": {
+      "scenario": "exception",
+      "subjects": [
+       "drawing.add-one-container"
+      ]
+     },
+     "do": [
+      {
+       "click": "choose:+ Container|drawing.add-one-container"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "title": "See what it made",
+   "beats": [
+    {
+     "id": "assembly",
+     "say": "Project code opens on its canonical features. Every call between them is typed.",
+     "serves": {
+      "scenario": "flow",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "top"
+      }
+     ]
+    },
+    {
+     "id": "drag",
+     "say": "Dragging spans five functions of the code. Here it’s one feature, with a step for each responsibility.",
+     "serves": {
+      "scenario": "decompose",
+      "subjects": [
+       "drawing.drag-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "chip:drawing.drag-item"
+      }
+     ]
+    },
+    {
+     "id": "move",
+     "say": "No feature explained Move right. The agent inferred two, and the rule kept one.",
+     "serves": {
+      "scenario": "infer",
+      "subjects": [
+       "drawing.move-selected-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "chip:drawing.move-selected-item"
+      },
+      {
+       "click": "trigger:Move right"
+      }
+     ]
+    },
+    {
+     "id": "tell",
+     "say": "Aligning would leave the item at the edge. With room to the right, it moved one step.",
+     "serves": {
+      "scenario": "infer",
+      "subjects": [
+       "drawing.move-selected-item",
+       "drawing.align-selected-right"
+      ]
+     },
+     "do": [
+      {
+       "click": "cand:drawing.align-selected-right"
+      },
+      {
+       "click": "tie:4"
+      }
+     ]
+    },
+    {
+     "id": "saves",
+     "say": "Here’s the work the agent did that you’d otherwise do by hand.",
+     "serves": {
+      "scenario": "saved",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "rev": "r1",
+  "dispositions": {
+   "+ Rectangle": "PROPOSED",
+   "+ Circle": "PROPOSED",
+   "+ Triangle": "PROPOSED",
+   "+ Diamond": "PROPOSED",
+   "+ Container": "RETAINED",
+   "Paint it red": "PROPOSED",
+   "Move right": "PROPOSED"
+  },
+  "scenarios": [
+   "add-container",
+   "add-item",
+   "capture-drawing",
+   "drag-item",
+   "move-item",
+   "open-drawing",
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "start-editor",
+   "write-project-file"
+  ],
+  "unassigned": 0
+ }
+}

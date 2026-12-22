@@ -46,7 +46,7 @@ export function validator() {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
   ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
-  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'experience-contract', 'panels', 'glyphs']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
+  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'consumer-contract', 'experience-contract', 'panels', 'glyphs']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
   for (const f of dir('contracts')) ajv.addSchema(mine(`contracts/${f}`));
   return ajv;
 }

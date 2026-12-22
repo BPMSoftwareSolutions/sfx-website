@@ -1,10 +1,10 @@
 {
  "$schema": "../contracts/needs.draft.schema.json",
- "about": "What the backend adds so scenarios resolve as the scenes show it, each need named by what meets it, by the id it is published and bound under. Most of the foundation is there at sfx-platform 6f74cd01 (research.md, section 6): the reader, the feature spec, the project scenarios document, the scenario reader and the verifier stay. The one dependency removed is the model that groups events into obligations; the resolver takes its place as a capability of the catalogue, the estate stores the declarations it reads, and the platform shows its answers.",
+ "about": "What the backend adds so an engineer transforms, verifies and publishes as the scenes show it, each need named by what meets it, by the id it is published and bound under. Most of the foundation is there at sfx-platform 6f74cd01 (research.md, section 6): the reader, the feature spec, the project scenarios document, the scenario reader and the verifier stay. The one dependency removed is the model that groups events into obligations; the resolver takes its place as a capability of the catalogue, the agent runs the three verbs, publishing stores by digest, and the platform shows the answers.",
  "needs": [
   {
    "id": "resolve-by-rule",
-   "title": "Propose project scenarios runs within conversion and resolves by rule: it reads the project's facts, runs the resolver on every public action through the kernel and answers each disposition with its reasons and evidence. For an action no declaration explains, it infers candidate responsibilities, each a draft obligation in six facets, and tries them by rule on the cases that tell them apart, never admitting one. A model infers candidates and words labels; with every model off, the semantic answer is the same.",
+   "title": "Propose project scenarios runs within conversion and resolves by rule: it runs the resolver on every public action through the kernel and answers each disposition with its evidence. For an action no declaration explains, it infers candidate responsibilities tried by rule on the cases that tell them apart; for a behavior no action starts, it infers the feature it serves. The agent drafts what the rule keeps, and only publishing declares it. With every model off, the semantic answer is the same.",
    "for": "sfx-platform",
    "by": [
     "propose-project-scenarios"
@@ -15,10 +15,9 @@
     "docs/coding-agent/propose-project-scenarios/question.json (at most four proposed scenarios, each tied to an event port)"
    ],
    "beats": [
-    "resolve#read/discover",
-    "resolve#settle/infer",
-    "resolve#accept/wording",
-    "ambiguous#read/declared"
+    "transform#ask/decompose",
+    "transform#ask/infer",
+    "transform#see/tell"
    ]
   },
   {
@@ -29,9 +28,9 @@
     "resolve-scenario-obligation"
    ],
    "beats": [
-    "rules#read/run",
-    "rules#order/reversed",
-    "resolve#read/discover"
+    "verify#rule/rule",
+    "transform#ask/exception",
+    "transform#see/tell"
    ]
   },
   {
@@ -42,8 +41,8 @@
     "declare-feature-obligation"
    ],
    "beats": [
-    "resolve#settle/admit",
-    "ambiguous#read/declared"
+    "publish#publish/publish",
+    "publish#publish/spec"
    ]
   },
   {
@@ -54,7 +53,8 @@
     "bind-feature-obligation"
    ],
    "beats": [
-    "resolve#settle/bind"
+    "transform#ask/account",
+    "publish#moved/landed"
    ]
   },
   {
@@ -65,9 +65,8 @@
     "retain-scenario-identity"
    ],
    "beats": [
-    "ambiguous#settle/choose",
-    "resolve#accept/accept",
-    "counterexample#land/answers"
+    "transform#decide/choose",
+    "publish#publish/publish"
    ]
   },
   {
@@ -78,7 +77,7 @@
     "read-code-into-circuit"
    ],
    "beats": [
-    "resolve#read/found"
+    "transform#ask/read"
    ]
   },
   {
@@ -92,9 +91,8 @@
     "live-circuit/circuit/kernel/js/project-page.js (after-probes read before completions are copied)"
    ],
    "beats": [
-    "counterexample#land/answers",
-    "stale#land/answers",
-    "counterexample#repair/revert"
+    "transform#ask/read",
+    "publish#moved/landed"
    ]
   },
   {
@@ -108,8 +106,8 @@
     "live-circuit/circuit/agent/js/scenarios.js (ranges resolved by name)"
    ],
    "beats": [
-    "stale#follow/part",
-    "stale#land/binding"
+    "publish#moved/follow",
+    "publish#moved/binding"
    ]
   },
   {
@@ -123,25 +121,26 @@
     "live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json"
    ],
    "beats": [
-    "stale#land/answers",
-    "resolve#accept/wording"
+    "publish#moved/binding",
+    "publish#publish/record"
    ]
   },
   {
    "id": "verify",
-   "title": "Each case on a scenario's circuit run through the page kernel, its operations answered by what the case observed, reaching the variant the obligation expects or standing as a counterexample",
+   "title": "Each case on a scenario’s circuit run through the kernel its binding names, its operations answered by what the case observed or recorded, reaching the outcome the obligation expects or failing on the circuit: a refusal or an unanswered call is never a pass",
    "for": "sfx-platform",
    "by": [
     "verify-scenario"
    ],
    "beats": [
-    "counterexample#find/run",
-    "counterexample#find/full"
+    "verify#verify/verify",
+    "verify#verify/held",
+    "verify#follow/mismatch"
    ]
   },
   {
    "id": "assembly",
-   "title": "Project code opens a converted project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and what is unresolved as a boundary with no invented edge. Chip arrangement is separate from trace discovery and shared with the estate view.",
+   "title": "Project code opens a converted project on its circuit assembly once the agent has transformed it: the document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and only what is left for the engineer to decide on a band beneath. Before Transform it draws the project and nothing else: no function of the code is drawn as a circuit of its own.",
    "for": "sfx-platform",
    "by": [
     "console-layout-js"
@@ -150,9 +149,8 @@
     "live-circuit/circuit/console-layout.js (membership from reached executions, one root when none is kept)"
    ],
    "beats": [
-    "resolve#read/discover",
-    "resolve#read/before",
-    "assembly#run/open"
+    "transform#see/assembly",
+    "transform#ask/decompose"
    ]
   },
   {
@@ -166,11 +164,9 @@
     "live-circuit/circuit/agent/js/ide.js (the scenario card drawn as HTML of its own)"
    ],
    "beats": [
-    "resolve#tie/chip",
-    "assembly#drill/chip",
-    "assembly#drill/facet",
-    "assembly#drill/collect",
-    "assembly#drill/step"
+    "transform#see/drag",
+    "verify#follow/chip",
+    "verify#follow/step"
    ]
   },
   {
@@ -184,8 +180,8 @@
     "live-circuit/circuit/agent/js/scenarios.js (sequential dependencies between operations)"
    ],
    "beats": [
-    "assembly#drill/capture",
-    "assembly#compare/busy"
+    "verify#follow/wire",
+    "verify#follow/capture"
    ]
   },
   {
@@ -197,10 +193,48 @@
    ],
    "replaces": [],
    "beats": [
-    "assembly#run/saved",
-    "assembly#run/visits",
-    "assembly#compare/mismatch",
-    "assembly#compare/top"
+    "verify#follow/saved",
+    "verify#follow/visits"
+   ]
+  },
+  {
+   "id": "agent",
+   "title": "The engineer's agent runs Transform, Verify and Publish in the agent loop under the engineer's authorization: it reads, resolves, binds, infers and accounts for every step through the catalogue's capabilities, runs every fixture through its kernel, brings back only a choice no case can decide, and publishes nothing without the engineer's one approval, as its consumer contract says.",
+   "for": "sfx-platform",
+   "by": [
+    "transformation-agent"
+   ],
+   "beats": [
+    "transform#ask/ask",
+    "transform#ask/exception",
+    "verify#verify/verify",
+    "publish#moved/landed"
+   ]
+  },
+  {
+   "id": "models",
+   "title": "The agent loop binds a model for each role under its consumer contract: one infers candidate responsibilities with the cases that tell them apart, each held to the obligation contract before the rule tries it; one words a settled scenario’s label, the meaning’s digest unchanged. Models are variable metadata; neither decides, admits or publishes.",
+   "for": "sfx-platform",
+   "by": [
+    "inference-model",
+    "wording-model"
+   ],
+   "beats": [
+    "transform#ask/infer",
+    "transform#see/tell"
+   ]
+  },
+  {
+   "id": "publish",
+   "title": "Publishing persists the canonical features and their scenario circuits in cloud storage, each by its digest, on the engineer’s one approval of the pattern: the catalogue declares each feature it hasn’t declared, the estate stores it as given, and a revision whose meaning is unchanged stores only its new binding",
+   "for": "sfx-platform",
+   "by": [
+    "publish-project-scenarios"
+   ],
+   "beats": [
+    "publish#publish/publish",
+    "publish#publish/stored",
+    "publish#moved/again"
    ]
   }
  ]

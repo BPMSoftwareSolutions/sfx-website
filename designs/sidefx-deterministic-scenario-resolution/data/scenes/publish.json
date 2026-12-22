@@ -1,0 +1,257 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "publish",
+ "use": "publish",
+ "title": "Publish the canonical features to cloud storage",
+ "about": "The project is transformed and every fixture holds. The engineer publishes once, approving the pattern for every feature: the catalogue declares each one, its spec in Gherkin, and its scenario circuits are persisted in cloud storage by digest. Then a revision moves the controls’ code; the agent transforms and verifies it again, following each binding by its content, and publishing again stores only the new binding.",
+ "start": {
+  "view": "assembly",
+  "rev": "r1",
+  "observed": [
+   "r1"
+  ],
+  "resolved": [
+   "r1"
+  ],
+  "inScope": [
+   "drawing.add-one-selected-item",
+   "drawing.add-one-container",
+   "drawing.restyle-selected-item",
+   "drawing.move-selected-item"
+  ],
+  "supplied": [
+   "restyle-binding"
+  ],
+  "accepted": {
+   "+ Container": "drawing.add-one-container"
+  },
+  "members": [
+   "ide.save-drawing",
+   "drawing.capture-drawing",
+   "project.read-file",
+   "project.write-file",
+   "drawing.drag-item",
+   "drawing.open-drawing",
+   "editor.start-editor"
+  ],
+  "drafted": [
+   "drawing.move-selected-item",
+   "drawing.drag-item",
+   "drawing.open-drawing",
+   "editor.start-editor"
+  ],
+  "inferred": {
+   "Move right": [
+    "drawing.move-selected-item",
+    "drawing.align-selected-right"
+   ]
+  },
+  "dock": true,
+  "verified": [
+   "r1"
+  ],
+  "ranFixtures": true
+ },
+ "chapters": [
+  {
+   "id": "publish",
+   "title": "Publish",
+   "beats": [
+    {
+     "id": "publish",
+     "say": "The engineer publishes once. That approves every feature the agent verified.",
+     "serves": {
+      "scenario": "publish",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "publish"
+      }
+     ]
+    },
+    {
+     "id": "stored",
+     "say": "The catalogue declares each feature. Its circuits are kept in cloud storage, each by its digest.",
+     "serves": {
+      "scenario": "publish",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "cloud",
+      "says": "I published {scenarios} canonical features to cloud storage. Each circuit is stored by its digest.",
+      "evidence": [
+       {
+        "kind": "published"
+       }
+      ]
+     }
+    },
+    {
+     "id": "record",
+     "say": "Pressing Published shows every stored circuit, with its digest and where it’s kept.",
+     "serves": {
+      "scenario": "publish",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "tile:published"
+      }
+     ]
+    },
+    {
+     "id": "spec",
+     "say": "Features the agent inferred are declared now. Each one’s spec is written in Gherkin.",
+     "serves": {
+      "scenario": "publish",
+      "subjects": [
+       "drawing.drag-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "chip:drawing.drag-item"
+      },
+      {
+       "click": "decl:drawing.drag-item"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moved",
+   "title": "The code moves",
+   "beats": [
+    {
+     "id": "landed",
+     "say": "A new revision moves code without changing behavior. The agent transforms and verifies it again.",
+     "serves": {
+      "scenario": "moved",
+      "subjects": [
+       "drawing.restyle-selected-item",
+       "editor.start-editor"
+      ]
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "by": "agent",
+     "agent": {
+      "glyph": "move",
+      "press": [
+       "land:r4",
+       "discover",
+       "supply:start-rebind",
+       "verify"
+      ],
+      "says": "{revision} moved the controls’ code. I followed {followed} bindings by their content, and {held} of {cases} fixtures still hold.",
+      "evidence": [
+       {
+        "kind": "edit"
+       },
+       {
+        "kind": "followed"
+       }
+      ]
+     }
+    },
+    {
+     "id": "binding",
+     "say": "The binding’s digest moved with the code. Its meaning’s digest didn’t.",
+     "serves": {
+      "scenario": "moved",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "tile:binding"
+      }
+     ]
+    },
+    {
+     "id": "follow",
+     "say": "Apply still runs the same steps, now in their new place.",
+     "serves": {
+      "scenario": "moved",
+      "subjects": [
+       "drawing.restyle-selected-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "chip:drawing.restyle-selected-item"
+      },
+      {
+       "click": "part:operation:apply"
+      }
+     ]
+    },
+    {
+     "id": "again",
+     "say": "Publishing again stores only the new binding. Every feature keeps its published meaning.",
+     "serves": {
+      "scenario": "moved",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "publish"
+      }
+     ]
+    },
+    {
+     "id": "saves",
+     "say": "Here’s what publishing and following the code saved, from recorded runs.",
+     "serves": {
+      "scenario": "saved",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "rev": "r4",
+  "dispositions": {
+   "+ Rectangle": "RETAINED",
+   "+ Circle": "RETAINED",
+   "+ Triangle": "RETAINED",
+   "+ Diamond": "RETAINED",
+   "+ Container": "RETAINED",
+   "Paint it red": "RETAINED",
+   "Move right": "RETAINED"
+  },
+  "scenarios": [
+   "add-container",
+   "add-item",
+   "capture-drawing",
+   "drag-item",
+   "move-item",
+   "open-drawing",
+   "read-project-file",
+   "restyle-item",
+   "save-drawing",
+   "start-editor",
+   "write-project-file"
+  ],
+  "unassigned": 0,
+  "published": true,
+  "semantic": "same",
+  "binding": "moved"
+ }
+}

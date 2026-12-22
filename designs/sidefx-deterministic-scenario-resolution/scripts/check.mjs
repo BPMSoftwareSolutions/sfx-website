@@ -11,13 +11,18 @@
  *   - every scene: replayed as the player plays it, each part a beat names is on the screen at that beat (reached the way a person reaches
  *     it), and every part the screen draws for pressing does something when pressed; the agent's words name only the facts the state has;
  *     its narration is written to be heard (src/policy/video-production.json speech); a tie pressed opens on its drawing, over its ends;
- *     it ends complete, at the state it declares (`ends`): every action it resolved retained, every step claimed or given its reason by
- *     rule, the scenarios and digests it names; and on what it saves the person (the way before beside this way, worked out from its runs,
- *     with the records behind it), and a scene that saves nothing fails;
+ *     it ends complete, at the state it declares (`ends`): every action it resolved standing for a feature, every step claimed or given its
+ *     reason by rule (none, where it says so), the scenarios and digests it names, verified with every fixture holding or published where
+ *     it says so; and on what it saves the person (the way before beside this way, worked out from its runs, with the records behind it),
+ *     and a scene that saves nothing fails;
  *   - every need names beats that exist, and what meets a need is named once; every use case plays in a scene;
  *   - the experience contract is upstream of every beat: each beat serves a scenario of its feature and names only obligations the design
  *     declares; every scenario of the feature and every obligation is demonstrated by a beat; the feature's story is the service's
  *     consumer; and what realizes each side of the service, and each provider of the feature, is what a need is met by;
+ *   - every consumer downstream of the experience holds a consumer contract, the agents and models included: each side's `by` and each
+ *     provider has one, every scenario is served by one, and the flow from the feature's input to its outcome is derived from the contracts
+ *     they consume and produce (every contract consumed is the input or produced, every contract produced is consumed or is the outcome,
+ *     and every consumer stands on a path from the input to the outcome);
  *   - nothing the data holds (an obligation, a scenario, a disposition, an act, a fixture, a revision, an action, a case, a change or a
  *     glyph) is written in the design's code;
  *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
@@ -30,7 +35,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
-import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf, gainOf, ctx, fixtureRun } from '../js/view.js';
+import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 
 const ROOT = path.resolve(DESIGNS, '..');
@@ -119,13 +124,16 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   if (E.rev) ok(s.rev === E.rev, `${id} ends at ${s.rev}, not ${E.rev}`);
   const res = s.resolved.includes(s.rev) ? R.resolution(s) : [];
   for (const [a, want] of Object.entries(E.dispositions ?? {})) { const r = res.find((/** @type {any} */ x) => x.trigger.action === a); ok(r?.disposition === want, `${id} ends with ${a} at ${r?.disposition ?? 'never resolved'}, not ${want}`); }
-  for (const r of res) ok(r.disposition === D.ruleset.kept, `${id} ends with ${r.trigger.action} open at ${r.disposition}`);
+  for (const r of res) ok(D.ruleset.resolved.includes(r.disposition), `${id} ends with ${r.trigger.action} open at ${r.disposition}`);
+  if (E.verified) { const p = proofOf(D, s); ok(s.verified.includes(s.rev) && p && p.held === p.cases, `${id} ends unverified: ${p ? `${p.held} of ${p.cases}` : 'never run'}`); }
+  if (E.published) ok(s.published.includes(s.rev), `${id} ends unpublished at ${s.rev}`);
   const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
   if (doc) {
     // What sfx-platform keeps is held to the design's contracts: the scenarios document and the resolution beside it.
     holds('document', doc, `${id}'s scenarios document`);
     holds('resolution', R.record(s), `${id}'s resolution record`);
     ok(doc.coverage.claimed + doc.unassigned.reduce((k, /** @type {any} */ u) => k + u.steps, 0) === doc.coverage.steps && doc.unassigned.every((/** @type {any} */ u) => kinds.has(u.kind)), `${id} ends with a step neither claimed nor given its reason by rule`);
+    if (E.unassigned != null) ok(doc.unassigned.reduce((k, /** @type {any} */ u) => k + u.steps, 0) === E.unassigned, `${id} ends with ${doc.coverage.unassigned} steps no feature accounts for, not ${E.unassigned}`);
     if (E.scenarios) ok(JSON.stringify(doc.scenarios.map((/** @type {any} */ x) => x.id).sort()) === JSON.stringify([...E.scenarios].sort()), `${id} ends with scenarios ${doc.scenarios.map((/** @type {any} */ x) => x.id).join(', ')}, not ${E.scenarios.join(', ')}`);
     const d0 = start.resolved.includes(start.rev) ? R.document(start) : null;
     if (E.semantic && d0) ok((doc.digests.semantic === d0.digests.semantic) === (E.semantic === 'same'), `${id} ends with its meaning ${E.semantic === 'same' ? 'moved' : 'unmoved'}`);
@@ -162,6 +170,31 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
   for (const pr of F.providers) ok(met.has(pr.id), `${F.id} consumes ${pr.id}, which no need is met by`);
 }
 ok(Object.keys(D.scenes).every((id) => D.uses.some((/** @type {any} */ u) => u.scene === id)), 'every scene plays a use case');
+
+// ---------------------------------------------------------------- every consumer downstream holds a consumer contract
+{
+  const X = D.experience, F = X.feature, cs = /** @type {any[]} */ (X.consumers), ids = new Set(cs.map((c) => c.id)), scen = new Set(F.scenarios.map((/** @type {any} */ x) => x.id));
+  ok(ids.size === cs.length, 'every consumer contract is named once');
+  for (const side of X.service.sides) for (const b of side.by) ok(cs.some((c) => c.id === b && c.side === side.side), `${b} realizes the service's ${side.side} and holds no consumer contract there`);
+  for (const c of cs) ok(X.service.sides.some((/** @type {any} */ x) => x.side === c.side && x.by.includes(c.id)), `${c.id} holds a consumer contract, and no side of the service is realized by it`);
+  for (const pr of F.providers) ok(ids.has(pr.id), `${F.id} consumes ${pr.id}, which holds no consumer contract`);
+  ok(cs.some((c) => c.kind === 'agent'), 'the agents involved hold consumer contracts');
+  for (const c of cs) for (const x of c.serves) ok(scen.has(x), `${c.id} serves ${x}, which ${F.id} has no scenario for`);
+  for (const x of scen) ok(cs.some((c) => c.serves.includes(x)), `no consumer serves ${F.id}'s scenario ${x}`);
+  const IN = F.input.contract, OUT = F.outcomeContract, made = new Set(cs.flatMap((c) => c.produces)), read = new Set(cs.flatMap((c) => c.consumes));
+  for (const c of cs) for (const k of c.consumes) ok(k === IN || made.has(k), `${c.id} consumes ${k}, which no consumer produces and isn't the experience's input`);
+  for (const c of cs) for (const k of c.produces) ok(k === OUT || read.has(k), `${c.id} produces ${k}, which no consumer consumes and isn't the experience's outcome`);
+  ok(read.has(IN), `no consumer reads the experience's input ${IN}`);
+  ok(cs.some((c) => c.side === 'micro-frontend' && c.produces.includes(OUT)), `the experience's outcome ${OUT} reaches no one through the micro frontend`);
+  // Every consumer stands on a path from the input to the outcome: reached from the input, and reaching the outcome.
+  const walk = (/** @type {string} */ start, /** @type {'consumes' | 'produces'} */ inn, /** @type {'consumes' | 'produces'} */ out) => {
+    const have = new Set([start]), on = new Set();
+    for (let grew = true; grew;) { grew = false; for (const c of cs) if (!on.has(c.id) && c[inn].some((/** @type {string} */ k) => have.has(k))) { on.add(c.id); c[out].forEach((/** @type {string} */ k) => have.add(k)); grew = true; } }
+    return on;
+  };
+  const down = walk(IN, 'consumes', 'produces'), up = walk(OUT, 'produces', 'consumes');
+  for (const c of cs) ok(down.has(c.id) && up.has(c.id), `${c.id} stands on no path from ${IN} to ${OUT}`);
+}
 
 // ---------------------------------------------------------------- nothing the data holds is written in code
 // The design's code is what sfx-platform takes as its pattern: it names no obligation, scenario, disposition, act, fixture, revision, action,

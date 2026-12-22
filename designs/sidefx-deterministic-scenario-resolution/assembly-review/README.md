@@ -1,6 +1,6 @@
-# Project conversion should reveal the circuit assembly
+# Recorded save flows in the drawing project
 
-A proposal for SideFX Project code against `BPMSoftwareSolutions/sfx-platform` revision `ccb347f12bfd83134bc6240513cf97087fa61486`. This package contains a contract patch, a read-only example and local checks. It makes no changes to a running platform.
+This offline example records an assembly review against `BPMSoftwareSolutions/sfx-platform` revision `ccb347f12bfd83134bc6240513cf97087fa61486`. It supplies evidence for the [Save example](../README.md#one-example-through-all-three-scenes). The [engineer’s experience contract](../README.md#the-scenes) governs the product. The board, proposed patch and local checks here describe the earlier experiment only.
 
 ## What to try
 
@@ -23,17 +23,13 @@ The two save attempts with five visits have identical call topology and differen
 - The example uses the platform's `wideView` and `estateGrid` for blueprint and chip geometry. The offline shell adds proposed wire styles, explicit visit counts, navigation, fixture labels and evidence. The console's generic default kernel labels are replaced with the known fixture context. Running this example needs no model or network connection.
 - The separate synthetic 11-chip test checks the cardinalities visible in the supplied screenshot. Its generated edges make no claim about the photographed run.
 
-## What should change in the product
+## What the example establishes
 
-The reviewed Project code guide opens on the first scenario. The console's `estateView` builds membership from reached executions and falls back to a single root when no execution record exists. The conversion view needs independently resolved membership **before** the first run. Supplying a fictitious run would falsely claim visits and drop unvisited members.
+The board separates the declared calls from the visits recorded in one run. The save feature declares two reads, one before the write and one to verify it. Both reads belong on the drawing even when an active drag prevents either from running. Each recorded visit identifies its parent, the operation that called it and the result it returned. Replaying a trace lights those calls without changing the topology.
 
-1. Resolve the project revision and authoritative membership through the existing catalogue path. Keep feature, scenario, policy and binding authority in the estate or an explicit, attributable project declaration. Keep proposals distinct. Missing or conflicting meaning produces a finding. A model may suggest text, with no authority to choose the admitted graph.
-2. Separate chip arrangement from trace discovery in `live-circuit/circuit/console-layout.js`. Share `wideView`, `sej/js/estate-grid.js` and pin routing with the estate. Preserve a stable identity per namespace, capability and revision. Include standalone members and independent groups. Display any unresolved membership without invented edges.
-3. Feed that view to `live-circuit/circuit/agent/js/ide.js` at project open. Preserve the scenario inspection commands, fixtures and raw SEJ drill-down. Show only declared execution dependencies. The existing sequential visualization in `agent/js/scenarios.js` cannot establish call edges.
-4. Join recorded invocations by run, revision, parent invocation, operation or binding and child invocation. Report mismatches separately. Distinguish provider calls, typed product routes and internal mechanics. Keep a chip's identity stable across visits and its event preview subordinate.
-5. Keep the existing source download intact. A portable review bundle needs the blueprint and binding revisions, provenance, structural digest, and optional separately identified evidence. Reopening it offline should reproduce the same topology without running the project.
+The manually assigned membership in this fixture cannot establish that the agent accounted for an entire repository. The [current design](../README.md#the-scenes) requires the agent to transform the code, verify each responsibility and publish the verified features and circuits on the engineer’s approval. The API capability catalogue authors declarations. The estate only stores them.
 
-The **sfx-platform-contract.patch** file proposes changes to the product contract, Project code guide and Gherkin acceptance scenarios. It does not install the example or change executable product code. Check it from a matching repository root with `git apply --check /path/to/sfx-platform-contract.patch`.
+The [original patch](sfx-platform-contract.patch) records the proposal at the pinned revision. Its suggested workflow and ownership rules are superseded by the [experience contract](../data/experience-contract.json) and the [authoring decision](../../../docs/authoring-flight-foundation.md#the-api-capability-catalogue-authors-the-estate-only-stores).
 
 ## Reproduce
 
@@ -55,4 +51,4 @@ node build.mjs "$CIRCUIT" preview.html
 node check-board.mjs preview.html --prerender
 ```
 
-The local projector validates the single-revision sample and its explicit port references. Its JSON is fixture data, not a new platform schema. The Gherkin and contract patch describe proposed production requirements extending beyond this fixture.
+The local projector validates the single-revision sample and its explicit port references. Its JSON is fixture data for this experiment.

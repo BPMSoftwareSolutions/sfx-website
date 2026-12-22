@@ -118,6 +118,48 @@
      },
      "uniqueItems": true,
      "description": "The members the assembly declares at the start, where they differ from data/assembly.json's."
+    },
+    "drafted": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     },
+     "description": "What the agent drafted and publishing hasn’t declared yet: candidates the rule kept, and features inferred for behaviors no action starts."
+    },
+    "inferred": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+       "maxLength": 120
+      },
+      "minItems": 2
+     },
+     "description": "The candidates the agent inferred for each action, by the action."
+    },
+    "verified": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "description": "The revisions the agent has verified."
+    },
+    "published": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "description": "The revisions published."
     }
    }
   },
@@ -283,7 +325,10 @@
                "followed",
                "fixtures",
                "assembly",
-               "trace"
+               "trace",
+               "inferred",
+               "proof",
+               "published"
               ]
              },
              "of": {
@@ -342,6 +387,19 @@
       "same",
       "moved"
      ]
+    },
+    "unassigned": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "How many steps no feature accounts for: none, once the agent has transformed the project."
+    },
+    "verified": {
+     "type": "boolean",
+     "description": "Whether the revision ends verified, every fixture holding."
+    },
+    "published": {
+     "type": "boolean",
+     "description": "Whether the revision ends published."
     }
    }
   }
