@@ -4,7 +4,7 @@
  "needs": [
   {
    "id": "resolve-by-rule",
-   "title": "Propose project scenarios resolves by rule: it reads the project's facts, runs the resolver on every public action through the kernel, and answers each action's disposition with its reasons and evidence beside the scenarios document. A model only words labels once identity, boundaries and bindings are fixed; with every model off, the semantic answer is the same.",
+   "title": "Propose project scenarios runs within conversion and resolves by rule: it reads the project's facts, runs the resolver on every public action through the kernel and answers each disposition with its reasons and evidence. For an action no declaration explains, it infers candidate responsibilities, each a draft obligation in six facets, and tries them by rule on the cases that tell them apart, never admitting one. A model infers candidates and words labels; with every model off, the semantic answer is the same.",
    "for": "sfx-platform",
    "by": [
     "propose-project-scenarios"
@@ -15,9 +15,10 @@
     "docs/coding-agent/propose-project-scenarios/question.json (at most four proposed scenarios, each tied to an event port)"
    ],
    "beats": [
-    "resolve#read/resolve",
+    "resolve#read/discover",
+    "resolve#settle/infer",
     "resolve#accept/wording",
-    "ambiguous#read/resolve"
+    "ambiguous#read/declared"
    ]
   },
   {
@@ -30,7 +31,7 @@
    "beats": [
     "rules#read/run",
     "rules#order/reversed",
-    "resolve#read/answers"
+    "resolve#read/discover"
    ]
   },
   {
@@ -41,7 +42,7 @@
     "declare-feature-obligation"
    ],
    "beats": [
-    "resolve#settle/declare",
+    "resolve#settle/admit",
     "ambiguous#read/declared"
    ]
   },
@@ -91,8 +92,8 @@
     "live-circuit/circuit/kernel/js/project-page.js (after-probes read before completions are copied)"
    ],
    "beats": [
-    "counterexample#land/observe",
-    "stale#land/observe",
+    "counterexample#land/answers",
+    "stale#land/answers",
     "counterexample#repair/revert"
    ]
   },
@@ -149,7 +150,7 @@
     "live-circuit/circuit/console-layout.js (membership from reached executions, one root when none is kept)"
    ],
    "beats": [
-    "resolve#read/resolve",
+    "resolve#read/discover",
     "resolve#read/before",
     "assembly#run/open"
    ]

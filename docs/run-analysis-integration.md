@@ -745,7 +745,7 @@ This plan's coverage map names every scene of Run Analysis, with every chapter, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/run-analysis.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/run-analysis.json`](integration/coverage/run-analysis.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:817e23d99f73e3ac1a8f00a21e7915769800d50074c09495a747a2f0d770b9cd`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/run-analysis.json`](integration/coverage/run-analysis.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:3f0486848e2e77ff0350b1e0c1ac2ac1c941de137b9aa94268df58b6dea4e2a5`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -763,6 +763,8 @@ This plan's coverage map names every scene of Run Analysis, with every chapter, 
 | `run-analysis/recover`: Recover an uncertain submission | `repair` · `lost` · `found` · `attach` · `refused` | 18 | 0 | 1 |
 | `run-analysis/regression`: Explain a regression | `where` · `aligned` · `repair` · `fork` · `left` | 21 | 1 | 1 |
 | `run-analysis/ssms`: Work like SSMS | `object` · `repair` · `query` · `sessions` · `transaction` · `circuit` | 22 | 0 | 0 |
+
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `run-analysis` holds no experience contract: 119 beats name no scenario, and the map counts it as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 

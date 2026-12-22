@@ -11,7 +11,7 @@ import { morph } from '../../circuit-maintenance/js/morph.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from '../../language-foundry/js/player.js';
 import { camera } from './camera.js';
-import { apply, begin, beatsOf, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
+import { apply, begin, beatsOf, seek, servesHtml, shellHtml, targets, typeIn, viaOf } from './view.js';
 
 const q = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -81,6 +81,7 @@ const address = () => { const u = new URL(location.href); u.searchParams.set('sc
 render();
 player = mountPlayer({
   words: D.surface.player, look: P, scene, beats, hooks, el,
+  serves: (/** @type {any} */ b) => servesHtml(D, b),
   frameOf: () => null,
   reveal: async (/** @type {Element} */ x) => { x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise((ok) => requestAnimationFrame(ok)); },
   cover: () => null,

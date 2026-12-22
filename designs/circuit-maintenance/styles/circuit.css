@@ -374,6 +374,9 @@ pre > code.ca-paint { font: inherit; color: var(--text); tab-size: var(--wb-ls-t
 .pl-say p { margin: 0; font-size: 16px; line-height: 1.45; max-width: 1100px; }
 .pl-say p.is-off { visibility: hidden; }
 .pl-badge { flex: none; display: grid; gap: 1px; min-width: 130px; }
+/* What the caption speaks for: the scenario of the design's experience contract the beat demonstrates, on inspection (lc.serves). */
+.pl-say > .chips { flex: none; margin-left: auto; }
+.chips .chip.pl-ref:focus-visible .pop { display: grid; }
 .pl-badge b { font-size: 12px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; }
 .pl-badge small { color: var(--ink3); font-size: 11.5px; }
 .pl-bar { display: flex; align-items: center; gap: 6px; padding: 0 16px 10px; }

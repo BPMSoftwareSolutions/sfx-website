@@ -4,8 +4,8 @@
  "uses": [
   {
    "id": "resolve",
-   "title": "Resolve a project's scenarios by rule",
-   "intent": "Every public action of a converted project is resolved against the declared obligations by a versioned rule set the kernel runs: one complete match is proposed, everything else answered explicitly, and the scenarios document is written from the answers. A model words labels only after the meaning is settled.",
+   "title": "Discover a project's scenarios within its conversion, by rule",
+   "intent": "Discovery runs within the conversion: every public action of a converted project is observed and resolved against the declared obligations by a versioned rule set the kernel runs, with no press. One complete match is proposed, everything else is answered explicitly, and the scenarios document is written from the answers. For an action no declaration explains, the agent infers candidate responsibilities, the rule tries them, and only the catalogue's authoring admits one. A model words labels after the meaning is settled.",
    "scene": "resolve"
   },
   {

@@ -15,7 +15,8 @@
     {
       "id": "troubleshooting",
       "scenes": 2,
-      "digest": "sha256:56a03a67208744390d92fd28d6b2102f4c645fbb2502562a73143c5fd4ef987a"
+      "digest": "sha256:56a03a67208744390d92fd28d6b2102f4c645fbb2502562a73143c5fd4ef987a",
+      "experience": "owed"
     }
   ],
   "surfaces": [
@@ -1015,6 +1016,9 @@
     "style": [
       "carried"
     ],
+    "served": [
+      "reference"
+    ],
     "kernels": [
       "recorded",
       "wired",
@@ -1027,6 +1031,8 @@
     "chapters": 9,
     "beats": 36,
     "sej": 0,
+    "served": 0,
+    "owed": 1,
     "agent": 21,
     "hooks": 52,
     "screens": 9,

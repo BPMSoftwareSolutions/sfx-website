@@ -324,7 +324,7 @@ This plan's coverage map names every scene of the troubleshooting design, with e
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/troubleshooting.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/troubleshooting.json`](integration/coverage/troubleshooting.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:8ee01139e225bd4031d64866e1e12201d66be32fd77173bfd2468a0b1f53e814`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/troubleshooting.json`](integration/coverage/troubleshooting.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:ea3a44ff0d333182a35e90137ed9101c39bd028defacf2a6892586e8fffeebfe`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -337,6 +337,8 @@ This plan's coverage map names every scene of the troubleshooting design, with e
 |---|---|---|---|---|
 | `troubleshooting/claim-refuted`: A model said the statements run was locked | `seen` · `rows` · `circuit` · `unknown` · `record` | 16 | 0 | 9 |
 | `troubleshooting/estate-empty`: Maintenance can't read what it stands on | `seen` · `angles` · `fix` · `checked` | 20 | 0 | 12 |
+
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `troubleshooting` holds no experience contract: 36 beats name no scenario, and the map counts it as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 

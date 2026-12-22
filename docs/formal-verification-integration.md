@@ -310,7 +310,7 @@ This plan's coverage map names every scene of the formal verification design, wi
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/formal-verification.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/formal-verification.json`](integration/coverage/formal-verification.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:2566d18220e7820f899574ab83b6023dbb7e8bae6274138b4f47a1f16c70705e`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/formal-verification.json`](integration/coverage/formal-verification.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:d01b7a1a1804e444086e448c413a70d70dcb16c0d77331988a1cc9cfe7a7508e`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -331,6 +331,8 @@ This plan's coverage map names every scene of the formal verification design, wi
 | `formal-verification/obligations`: Derive what the pickup check must be shown to do, and discharge it | `derive` · `decide` · `total` | 11 | 0 | 3 |
 | `formal-verification/routing`: Prove a declaration's routes, and catch what faces can't | `declared` · `experiment` | 12 | 0 | 2 |
 | `formal-verification/trace`: Tie out what the estate executed against what it declares | `statements` · `readings` | 8 | 0 | 1 |
+
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `formal-verification` holds no experience contract: 94 beats name no scenario, and the map counts it as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 

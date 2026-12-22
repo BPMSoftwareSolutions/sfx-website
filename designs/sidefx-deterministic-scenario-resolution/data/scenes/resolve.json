@@ -3,13 +3,10 @@
  "id": "resolve",
  "use": "resolve",
  "title": "Resolve a project into its circuit assembly",
- "about": "The drawing project opens as Project code draws it today, a circuit for each function. Resolve scenarios answers every button by rule and opens the assembly: canonical chips, typed calls, and the unresolved boundary beneath. One button's resolution is tied on its chip, the open ones settled, the wording turned off with the meaning unchanged, and the proposals accepted.",
+ "about": "The drawing project is converted, and discovery runs within the conversion: every button is answered by rule and the project opens on its assembly, canonical chips, typed calls and the unresolved boundary beneath. One button is tied out on its chip and the open ones settled. For the one no declaration explains, the agent infers competing responsibilities, the rule tries them on the cases that tell them apart, and the survivor is admitted through the catalogue. The wording is turned off with the meaning unchanged, and the proposals accepted.",
  "start": {
   "view": "assembly",
   "rev": "r1",
-  "observed": [
-   "r1"
-  ],
   "inScope": [
    "drawing.add-one-selected-item",
    "drawing.restyle-selected-item"
@@ -19,11 +16,15 @@
  "chapters": [
   {
    "id": "read",
-   "title": "Read and resolve",
+   "title": "Convert and discover",
    "beats": [
     {
      "id": "found",
-     "say": "The drawing project's first revision opens the way Project code draws it today. That's a circuit for each function, and none of them is a scenario.",
+     "say": "The converted revision contains functions and steps. The review must account for the user actions they serve.",
+     "serves": {
+      "scenario": "discover",
+      "subjects": []
+     },
      "do": [
       {
        "turn": "agent"
@@ -32,7 +33,7 @@
      "by": "agent",
      "agent": {
       "glyph": "search",
-      "says": "Project code reads {revision} as {circuits} function circuits and {steps} steps. I'll resolve its {observed} buttons against the {declarations} declarations in scope.",
+      "says": "For {revision}, I found {circuits} source circuits, {steps} steps and {found} public actions. Discovery runs next, inside this conversion.",
       "evidence": [
        {
         "kind": "reading"
@@ -42,7 +43,13 @@
     },
     {
      "id": "source",
-     "say": "Press one of them. It's the save function, every step of it, and nothing on it says what it's for.",
+     "say": "The save function reveals implementation steps. The save promise also requires evidence that the drawing can be read back unchanged.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
      "do": [
       {
        "click": "src:src-main-save-drawing"
@@ -50,17 +57,12 @@
      ]
     },
     {
-     "id": "resolve",
-     "say": "Resolve scenarios runs the resolver on every button through the catalogue's kernel, and the assembly opens. No model is asked which events belong together.",
-     "do": [
-      {
-       "click": "resolve"
-      }
-     ]
-    },
-    {
-     "id": "answers",
-     "say": "The assembly is a chip for each scenario, the calls between them typed, and what's still open drawn beneath them.",
+     "id": "discover",
+     "say": "Discovery runs inside the conversion, so there's nothing to press. Each chip identifies an obligation, and the boundary lists what the declarations in scope can't explain yet.",
+     "serves": {
+      "scenario": "assembly",
+      "subjects": []
+     },
      "do": [
       {
        "turn": "agent"
@@ -69,7 +71,10 @@
      "by": "agent",
      "agent": {
       "glyph": "assembly",
-      "says": "The assembly holds {chips} chips and {calls} typed calls. {PROPOSED} buttons are proposed, and {open} are still open, drawn as a boundary and never as an edge.",
+      "press": [
+       "discover"
+      ],
+      "says": "Discovery is done. The assembly has {chips} chips and {calls} calls. {PROPOSED} actions have a proposed match and {open} remain unresolved.",
       "evidence": [
        {
         "kind": "assembly"
@@ -79,7 +84,11 @@
     },
     {
      "id": "before",
-     "say": "Switch back to how it's read today, then to the assembly again. It's the same revision both times.",
+     "say": "Compare the source and the assembly for this revision. A function boundary alone gives no reason to create a scenario.",
+     "serves": {
+      "scenario": "assembly",
+      "subjects": []
+     },
      "do": [
       {
        "click": "asread"
@@ -97,7 +106,13 @@
    "beats": [
     {
      "id": "chip",
-     "say": "Open adding an item. It's the same chip the ontology draws. The operations sit inline in its Event, with a kernel over each provider and every outcome below.",
+     "say": "Adding an item owes the user a selected item or a declared reason the drawing stayed unchanged.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "chip:drawing.add-one-selected-item"
@@ -106,7 +121,13 @@
     },
     {
      "id": "circle",
-     "say": "Press the Circle button. Its resolution is tied on the chip, one numbered tie for each facet.",
+     "say": "The Circle action is checked against the contract for adding an item. Each facet shows the basis for the match.",
+     "serves": {
+      "scenario": "discover",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "trigger:+ Circle"
@@ -115,7 +136,13 @@
     },
     {
      "id": "full",
-     "say": "Tie five is the full drawing. The declaration expects the drawing kept and its capacity shown, and that's what the kernel saw.",
+     "say": "At capacity, the drawing must stay unchanged and the editor must report that it's full.",
+     "serves": {
+      "scenario": "outcome",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "tie:5"
@@ -124,7 +151,13 @@
     },
     {
      "id": "cell",
-     "say": "Run the full case on the chip. It lights the path the kernel took and the outcome it reached.",
+     "say": "Inspect the full drawing case. A completed callback alone can't establish the expected refusal.",
+     "serves": {
+      "scenario": "outcome",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "run:full"
@@ -139,7 +172,13 @@
    "beats": [
     {
      "id": "paint",
-     "say": "Back on the assembly, Paint it red waits on the boundary. Restyling the selection fits every case, but its binding doesn't name this button.",
+     "say": "Paint it red has the expected effect, but its request is still missing a binding to the selected item’s fill.",
+     "serves": {
+      "scenario": "discover",
+      "subjects": [
+       "drawing.restyle-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "top"
@@ -151,7 +190,13 @@
     },
     {
      "id": "unbound",
-     "say": "Tie three shows why. The input binding is empty, though red fits the declaration's input.",
+     "say": "Red is an allowed input. The missing link is how this control supplies that value.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "drawing.restyle-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "tie:3"
@@ -160,7 +205,13 @@
     },
     {
      "id": "bind",
-     "say": "Supplying the binding takes one change, authored through the catalogue. The resolver runs again and proposes it.",
+     "say": "With the request binding available, the resolver can assess the restyling obligation again.",
+     "serves": {
+      "scenario": "discover",
+      "subjects": [
+       "drawing.restyle-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "supply:restyle-binding"
@@ -169,7 +220,13 @@
     },
     {
      "id": "move",
-     "say": "Move right fits nothing in scope. Every declaration's cases contradict what it did.",
+     "say": "Move right needs an explanation. The declarations in scope don't account for its observed effect.",
+     "serves": {
+      "scenario": "discover",
+      "subjects": [
+       "drawing.move-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "top"
@@ -180,27 +237,70 @@
      ]
     },
     {
-     "id": "declare",
-     "say": "The agent scaffolds the obligation from what the button did, and declaring it takes one press.",
+     "id": "infer",
+     "say": "Move right could move the item one step, or align it with the edge. The agent proposes both, and the rule tries each on the same cases.",
+     "serves": {
+      "scenario": "discover",
+      "subjects": [
+       "drawing.move-selected-item",
+       "drawing.align-selected-right"
+      ]
+     },
      "do": [
       {
        "turn": "agent"
-      },
-      {
-       "click": "declare:drawing.move-selected-item"
       }
      ],
      "by": "agent",
      "agent": {
       "glyph": "contract",
-      "says": "I scaffolded Move the selected item from what Move right did: its cases, its effect and its request. Once it's declared, every project resolves against it.",
+      "press": [
+       "infer:Move right"
+      ],
+      "says": "I inferred {inferred} candidate responsibilities for {action} from its observed effects. The case with room to the right tells them apart.",
       "evidence": [
        {
-        "kind": "declaration",
-        "of": "drawing.move-selected-item"
+        "kind": "verdicts"
        }
       ]
      }
+    },
+    {
+     "id": "tell",
+     "say": "Aligning would leave the item at the edge, but it moved one step. The case with room to the right rules that explanation out.",
+     "serves": {
+      "scenario": "resolve-choice",
+      "subjects": [
+       "drawing.move-selected-item",
+       "drawing.align-selected-right"
+      ]
+     },
+     "do": [
+      {
+       "click": "cand:drawing.align-selected-right"
+      },
+      {
+       "click": "tie:4"
+      }
+     ]
+    },
+    {
+     "id": "admit",
+     "say": "The explanation the rule left standing is admitted through the catalogue's authoring. Only then does Move right resolve against it.",
+     "serves": {
+      "scenario": "retain",
+      "subjects": [
+       "drawing.move-selected-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "cand:drawing.move-selected-item"
+      },
+      {
+       "click": "declare:drawing.move-selected-item"
+      }
+     ]
     }
    ]
   },
@@ -210,7 +310,11 @@
    "beats": [
     {
      "id": "assembly",
-     "say": "Back on the assembly, every button has its chip, and the boundary only holds what no button reaches.",
+     "say": "The assembly separates actions with a proposed explanation from remaining implementation gaps.",
+     "serves": {
+      "scenario": "assembly",
+      "subjects": []
+     },
      "do": [
       {
        "click": "top"
@@ -219,7 +323,11 @@
     },
     {
      "id": "wording",
-     "say": "Turn the model's wording off. Every chip goes back to the declaration's own name, and the meaning's digest doesn't move.",
+     "say": "Compare the two sets of labels. The obligation identities and their relationships must stay the same.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": []
+     },
      "do": [
       {
        "click": "worded"
@@ -228,7 +336,11 @@
     },
     {
      "id": "accept",
-     "say": "Now accept the proposals. Each button's obligation becomes its accepted identity, and it's kept until evidence contradicts it.",
+     "say": "Acceptance records which obligation each control serves. A later contradiction must remain visible.",
+     "serves": {
+      "scenario": "retain",
+      "subjects": []
+     },
      "do": [
       {
        "click": "accept"
@@ -237,7 +349,11 @@
     },
     {
      "id": "saves",
-     "say": "Here's what it saved, worked out from the runs it kept.",
+     "say": "Review the checks the conversion performed and the work attributed to the agent.",
+     "serves": {
+      "scenario": "work",
+      "subjects": []
+     },
      "do": [
       {
        "click": "gain"

@@ -61,6 +61,8 @@ All configuration is via environment variables. See [.env.example](.env.example)
 
 ## Architecture rules
 
+**The governing principle: the experience is the first upstream contract** ([Scenario-Driven Architecture](docs/scenario-driven-architecture.md)). Every rule below is read through it. Each design starts from its experience contract (the service, its consumer and goal, and the canonical feature), every beat names the scenario it serves, and every build, refactor, modernization and integration traces upstream to that experience and downstream to the circuits and effects that fulfill it. Legacy work is evidence, never precedent.
+
 The [Consumer Stability Contract](docs/consumer-stability-contract.md) defines the target boundary for the consumer app. The [implementation gap audit](docs/consumer-stability-audit.md) records what is already reusable, where estate decisions and release coupling remain in the consumer, and the initially red schema-driven conformance observations.
 
 The [capability authoring port assessment](docs/capability-authoring-port-assessment.md) identifies which platform composition mechanisms became the website's generic authoring foundation (capability drafts, `/admin/workbench/author`, built 2026-11-14), which stay outside the consumer, and the six contract-driven observations that qualify it.

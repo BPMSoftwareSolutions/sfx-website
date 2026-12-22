@@ -100,7 +100,16 @@
   "step": "Step {n} of {of}",
   "yourTurn": "Your turn: click the part that pulses",
   "ended": "End of the scene. Restart, step back, or keep working: the resolution is yours.",
-  "scenes": "Scenes"
+  "scenes": "Scenes",
+  "serves": "{feature} · {id}",
+  "gherkin": {
+   "scenario": "Scenario: {title}",
+   "given": "  Given {line}",
+   "when": "  When {line}",
+   "then": "  Then {line}",
+   "and": "  And {line}"
+  },
+  "touches": "Touches {specs}"
  },
  "panels": {
   "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",
@@ -209,6 +218,7 @@
   "fill-selected": "Filled",
   "move-selected": "Moved",
   "preserve-at-edge": "Kept, at edge",
+  "align-to-edge": "Aligned",
   "other": "Other"
  },
  "kinds": {
@@ -373,7 +383,8 @@
   "usesHead": [
    "Use case",
    "From the research",
-   "Scene"
+   "Scene",
+   "The feature's scenarios it demonstrates"
   ],
   "holds": "What it holds to",
   "rules": [
@@ -574,14 +585,10 @@
   "showRead": "As read",
   "showAssembly": "Assembly",
   "showAbout": "The same revision, as Project code draws it today beside the assembly the resolution writes.",
-  "resolve": "Resolve scenarios",
-  "resolveAbout": "Run the resolver on every action's facts and the declarations in scope, through the catalogue's kernel. No model is asked which events belong together.",
-  "observe": "Observe again",
-  "observeAbout": "Press every action on every case in scope at this revision, through the page kernel, and keep what each did by the revision's digest.",
   "accept": "Accept the proposals",
   "acceptAbout": "Keep every proposed scenario as declared: each action's obligation becomes its accepted identity, retained until evidence contradicts it.",
   "notResolved": "Not resolved",
-  "unresolved": "{n} actions found. Resolve scenarios runs the resolver on each and draws the assembly.",
+  "unresolved": "{n} actions found. Discovery runs within this conversion, answers each by rule and opens the assembly.",
   "noCandidates": "No declaration in scope shares this action's identity, policy and effects.",
   "declared": "{title} declares",
   "observedBy": "{action} observed",
@@ -611,6 +618,8 @@
   "moved": "{op}: {from} → {to}, by content",
   "candidate": "Candidate",
   "candidateLine": "Not in the assembly yet: {action} is {disposition}",
+  "inferred": "Inferred",
+  "trialLine": "Inferred for {action} and tried by rule: {verdict}. Only the catalogue's authoring admits it.",
   "steps": "{circuit} · {from} → {to}",
   "whole": "{circuit} · whole circuit",
   "ran": "{n} of {of} steps ran",

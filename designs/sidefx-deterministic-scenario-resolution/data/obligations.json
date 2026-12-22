@@ -1033,6 +1033,208 @@
    ]
   },
   {
+   "id": "drawing.align-selected-right",
+   "title": "Align the selected item with the right edge",
+   "glyph": "fit",
+   "kept": "inferred",
+   "spec": {
+    "id": "drawing.align-item.v1",
+    "title": "Align the selected item with its layer's right edge",
+    "status": "proposed-for-review",
+    "story": {
+     "as": "an editor",
+     "want": "to line the selected item up with its layer's right edge",
+     "soThat": "items share one right margin without measuring"
+    },
+    "purpose": "Put the selected item against its layer's right edge in one press, wherever it starts.",
+    "input": {
+     "contract": "drawing.align-request.v1",
+     "fields": [
+      {
+       "name": "drawing",
+       "type": "array",
+       "says": "The current ordered list of items.",
+       "schema": {
+        "type": "array"
+       }
+      },
+      {
+       "name": "direction",
+       "type": "string",
+       "says": "Which way to move.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "right"
+        ]
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "align-requested",
+     "responsibility": "Place the selected item flush with its layer's right edge."
+    },
+    "outcomeContract": "drawing.align-result.v1",
+    "outcomes": [
+     {
+      "id": "aligned",
+      "classification": "success",
+      "says": "The selected item stands against its layer's right edge; nothing else changed."
+     },
+     {
+      "id": "at_edge",
+      "classification": null,
+      "says": "The selected item was already against the edge, so nothing moved."
+     }
+    ],
+    "providers": [
+     {
+      "id": "embody",
+      "step": "apply",
+      "kind": "platform",
+      "says": "Realize the page operations in the page kernel."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "align-item",
+      "title": "Align the selected item with the right edge",
+      "given": [
+       "A drawing with an item selected."
+      ],
+      "when": [
+       "The user asks to align it right."
+      ],
+      "then": [
+       "It stands against the right edge, or stays where it already was."
+      ]
+     }
+    ],
+    "levels": []
+   },
+   "identity": {
+    "namespace": "drawing",
+    "feature": "drawing.align-item.v1",
+    "owner": "the agent, inferred from Move right's effects",
+    "version": 1,
+    "lifecycle": "draft",
+    "revision": 1
+   },
+   "intent": {
+    "scenario": "align-item",
+    "event": "align-requested",
+    "consumer": "an editor",
+    "product": "drawing.align-result.v1"
+   },
+   "contracts": {
+    "input": "drawing.align-request.v1",
+    "request": "direction",
+    "variants": [
+     {
+      "outcome": "aligned",
+      "id": "aligned",
+      "label": "Aligned",
+      "classification": "success",
+      "change": "align-to-edge",
+      "says": "The selected item against its layer's right edge, every other row unchanged."
+     },
+     {
+      "outcome": "at_edge",
+      "id": "at-edge",
+      "label": "At the edge",
+      "classification": "refusal",
+      "change": "preserve-at-edge",
+      "says": "The whole drawing unchanged."
+     }
+    ],
+    "invariants": [
+     "The selected item never leaves its layer's bounds."
+    ]
+   },
+   "policies": {
+    "scope": "local",
+    "invocation": "click",
+    "policy": "drawing.edit-local.v1",
+    "allowed": [
+     "drawing.update"
+    ],
+    "required": [
+     "drawing.update"
+    ],
+    "permissions": "Edits the open drawing only. No external writes."
+   },
+   "evidence": {
+    "cases": [
+     {
+      "case": "selected",
+      "variant": "aligned"
+     },
+     {
+      "case": "edge",
+      "variant": "at-edge"
+     }
+    ],
+    "request": "selected",
+    "probe": "embody"
+   },
+   "bindings": [
+    {
+     "project": "tiny-svg-editor",
+     "since": "r1",
+     "by": "the agent, as it inferred the candidate",
+     "requests": {
+      "Move right": "right"
+     },
+     "operations": [
+      {
+       "id": "receive",
+       "label": "Receive request",
+       "glyph": "input-mark",
+       "does": "Receive Move right and find the selected item's layer.",
+       "receives": true,
+       "at": [
+        {
+         "circuit": "src-main-nudge",
+         "from": "take-1",
+         "to": "let-16"
+        }
+       ]
+      },
+      {
+       "id": "measure",
+       "label": "Measure the room",
+       "glyph": "fit",
+       "does": "Work out how far the item may go before its layer's edge.",
+       "at": [
+        {
+         "circuit": "src-main-nudge",
+         "from": "take-17",
+         "to": "when-53"
+        }
+       ]
+      },
+      {
+       "id": "align",
+       "label": "Align it right",
+       "glyph": "fit",
+       "does": "Translate the item by all the room left before the edge.",
+       "at": [
+        {
+         "circuit": "src-main-nudge",
+         "from": "value-54",
+         "to": "answer"
+        },
+        {
+         "circuit": "src-index-translate"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "ide.save-drawing",
    "title": "Save drawing",
    "glyph": "file",

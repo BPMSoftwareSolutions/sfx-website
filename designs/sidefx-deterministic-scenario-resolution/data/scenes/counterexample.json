@@ -39,7 +39,13 @@
    "beats": [
     {
      "id": "landed",
-     "say": "A new revision of the drawing project lands. Its code changed, so the evidence from the first revision doesn't count for it.",
+     "say": "The capacity behavior needs fresh evidence against the changed revision.",
+     "serves": {
+      "scenario": "revision",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "turn": "agent"
@@ -48,7 +54,7 @@
      "by": "agent",
      "agent": {
       "glyph": "revision",
-      "says": "{revision} landed with a new digest, so every answer is stale until its buttons are observed again.",
+      "says": "The code in {revision} changed. I need current evidence for each affected obligation.",
       "evidence": [
        {
         "kind": "edit"
@@ -60,17 +66,14 @@
      }
     },
     {
-     "id": "observe",
-     "say": "Observe again presses every button on every case through the page kernel, and keeps what each did by the new digest.",
-     "do": [
-      {
-       "click": "observe"
-      }
-     ]
-    },
-    {
      "id": "answers",
-     "say": "Five buttons conflict with what they were accepted for.",
+     "say": "The affected add controls contradict their accepted obligation. Their earlier contracts remain available for comparison.",
+     "serves": {
+      "scenario": "revision",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "turn": "agent"
@@ -79,11 +82,14 @@
      "by": "agent",
      "agent": {
       "glyph": "derive",
-      "says": "{CONFLICT} buttons conflict with the obligation they were accepted for, and {RETAINED} still hold. Nothing was replaced.",
+      "says": "Conversion observed the changed revision again. The results include {CONFLICT} conflicts and {RETAINED} retained decisions. I preserved the accepted contracts.",
       "evidence": [
        {
         "kind": "dispositions"
        }
+      ],
+      "press": [
+       "discover"
       ]
      }
     }
@@ -95,7 +101,13 @@
    "beats": [
     {
      "id": "circle",
-     "say": "Press the Circle button on the boundary. It's tied on adding an item again, and one tie is red.",
+     "say": "Follow the Circle action to the condition that failed.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "trigger:+ Circle"
@@ -104,7 +116,13 @@
     },
     {
      "id": "full",
-     "say": "Tie five is the full drawing. The declaration expects the drawing kept at capacity, but the button added one more.",
+     "say": "The drawing was already full. Adding one more item violates the requirement to preserve the drawing at capacity.",
+     "serves": {
+      "scenario": "outcome",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "tie:5"
@@ -113,7 +131,13 @@
     },
     {
      "id": "run",
-     "say": "Run the full case on the chip. It goes through the page kernel and reaches the wrong outcome. That's the counterexample, drawn where it happens.",
+     "say": "The extra item is a counterexample. Retain the starting drawing, action and observed change for future checks.",
+     "serves": {
+      "scenario": "outcome",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "run:full"
@@ -128,7 +152,13 @@
    "beats": [
     {
      "id": "revert",
-     "say": "The capacity change is reverted in the next revision.",
+     "say": "A later revision restores the earlier capacity behavior. Recheck the affected contract and its evidence.",
+     "serves": {
+      "scenario": "revision",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "turn": "agent"
@@ -137,7 +167,7 @@
      "by": "agent",
      "agent": {
       "glyph": "digest",
-      "says": "{revision} landed, and its SEJ matches the first revision's digest. The evidence kept for that digest answers it, so nothing is observed again.",
+      "says": "The SEJ in {revision} matches the first revision. Check the other evidence dependencies before relying on that match.",
       "evidence": [
        {
         "kind": "digests"
@@ -150,7 +180,13 @@
     },
     {
      "id": "retained",
-     "say": "Every button is retained again, on evidence it didn't have to gather twice.",
+     "say": "Matching evidence can support the original decisions again when the revision and all relevant dependencies agree.",
+     "serves": {
+      "scenario": "retain",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "tile:resolution"
@@ -159,7 +195,11 @@
     },
     {
      "id": "saves",
-     "say": "Here's what it saved, worked out from the runs it kept.",
+     "say": "Separate checks repeated for the changed behavior from evidence reused after restoration.",
+     "serves": {
+      "scenario": "work",
+      "subjects": []
+     },
      "do": [
       {
        "click": "gain"

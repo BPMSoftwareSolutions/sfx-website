@@ -7,7 +7,9 @@
  * it closes what covers a part before pressing behind it, and opens the place a part is on when it isn't shown yet. The agent's beats move
  * a cursor of its own. Each beat's words are its caption, held as long as the line takes to say. Step back and forward (each state is the
  * scene replayed to there, js/view.js seek), restart, change the speed, turn captions off, or take your turn: the player cues each part and
- * waits for your own click. Its words and timing are data (surface.json player, look.json player).
+ * waits for your own click. Its words and timing are data (surface.json player, look.json player). Where the shell gives lc.serves, the
+ * caption has beside it what it speaks for: the scenario of the design's experience contract the beat demonstrates, shown on inspection and
+ * never read out (docs/scenario-driven-architecture.md).
  *
  *   ?scene=<use case>&at=<beat, 0 the start>&play=0 (paused)&guided=1 (your turn)
  *   keys: Space play or pause, ← →, R restart, C captions, Esc leave
@@ -63,6 +65,7 @@ export function mount(lc, start) {
     const ch = shown ? chapterOf(shown) : null;
     const ended = cur === beats.length - 1 && busy < 0;
     const say = shown ? shown.say : scene.about;
+    const serves = shown && lc.serves ? lc.serves(shown) : '';
     let i = 0;
     const scrub = scene.chapters.map((/** @type {any} */ c, /** @type {number} */ ci) => {
       const ticks = c.beats.map((/** @type {any} */ x) => { const k = i++; const cls = k === (busy >= 0 ? busy : cur) ? 'now' : k <= cur ? 'done' : ''; return `<button type="button" class="pl-tick ${cls}" data-pl="jump" data-k="${k}" aria-label="${esc(fill(W.step, { n: k + 1, of: beats.length }))}: ${esc(x.say)}" title="${esc(`${k + 1}. ${x.say}`)}"></button>`; }).join('');
@@ -76,7 +79,7 @@ export function mount(lc, start) {
     const grip = bar.querySelector(':scope > .split-handle');
     grip?.remove();
     morph(bar, `<div class="pl-scrub">${scrub}</div>`
-      + `<div class="pl-say"><div class="pl-badge"><b>${esc(ch ? ch.title : scene.title)}</b><small>${esc(shown ? fill(W.step, { n: (busy >= 0 ? busy : cur) + 1, of: beats.length }) : W.scenes)}</small></div><p class="${captions ? '' : 'is-off'}${ended ? ' pl-end' : ''}" aria-live="polite">${esc(ended && !playing ? `${say} ${W.ended}` : say)}</p></div>`
+      + `<div class="pl-say"><div class="pl-badge"><b>${esc(ch ? ch.title : scene.title)}</b><small>${esc(shown ? fill(W.step, { n: (busy >= 0 ? busy : cur) + 1, of: beats.length }) : W.scenes)}</small></div><p class="${captions ? '' : 'is-off'}${ended ? ' pl-end' : ''}" aria-live="polite">${esc(ended && !playing ? `${say} ${W.ended}` : say)}</p>${serves}</div>`
       + `<div class="pl-bar"><span class="pl-title">${icon(GL.walkthrough)} ${esc(scene.title)}</span>`
       + btn('restart', GL.restart, W.restart) + btn('prev', GL.prev, W.prev)
       + btn('play', playing ? GL.pause : GL.play, playing ? W.pause : W.play, 'big')

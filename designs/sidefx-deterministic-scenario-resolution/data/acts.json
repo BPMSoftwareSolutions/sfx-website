@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/acts.draft.schema.json",
- "about": "What an open resolution calls for, each beside the answer it settles. Every one is an authored change the API capability catalogue makes and the estate stores: a binding supplied, an obligation declared, a choice kept. None asks a model.",
+ "about": "What an open resolution calls for, each beside the answer it settles. Every one is an authored change the API capability catalogue makes and the estate stores: a binding supplied, a candidate admitted, a choice kept. A model may infer candidates (data/inference.json); none of these asks one, and only the governing process admits.",
  "acts": [
   {
    "id": "supply-binding",
@@ -20,18 +20,17 @@
    "by": "bind-feature-obligation"
   },
   {
-   "id": "declare-move",
+   "id": "admit-candidate",
    "glyph": "contract",
-   "label": "Declare Move the selected item",
-   "about": "Declare the obligation this action serves, in its six facets, from the feature spec the agent scaffolds from the action's facts. Authored through the catalogue; the estate stores it, and every project resolves against it from now on.",
+   "label": "Admit {obligation}",
+   "about": "Admit the responsibility the rule left standing among the candidates the agent inferred: the catalogue declares it in its six facets from the feature spec the agent drafted, and the estate stores it. Only then does this project, or any other, resolve against it. The agent infers; it never admits.",
    "when": {
     "dispositions": [
      "NO_MATCH"
-    ],
-    "action": "Move right"
+    ]
    },
    "does": {
-    "declare": "drawing.move-selected-item"
+    "admit": true
    },
    "by": "declare-feature-obligation"
   },

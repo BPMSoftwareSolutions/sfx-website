@@ -94,7 +94,9 @@ What the model does is `data/model.json`, keyed by the line it read: each outcom
 
 A method's module boundary is data (`data/boundary.json`): each revision names the lines of each module and creates nothing. The writer writes each module from its lines by the same rules, as a scenario circuit of its own. A module is given what it reads from before it and hands back what is read after it, with the outcome it reached (extract method). The method becomes the composition that runs its modules in order, ending where a module ends. A merge writes code found the same at several sites once, as a module each site runs. `approve()` has <!--fact:modules-->six<!--/fact--> modules at revision 2 (<!--fact:module-ids-->`recheck-approver`, `load-reviewed-request`, `require-current-declaration`, `claim-submission`, `submit-approved-request` and `retain-admission-outcome`<!--/fact-->) and the merge `confirm-signed-in` at revision 3. A proposal is kept with its decision and the ties that decided it: the merge's three sites the same call over the same values, the split's reordered effect. Not a line of the code changes until the replacement is authorized.
 
-**Reason:** “Code quality and modularity is key in the transformation.” And the owner, 2026-12-16: “it's about transforming existing code to high quality design circuit and modularity.”
+Each module of revision 2 declares what it `requires` and what it `establishes`, and the guard it runs under (`condition`). Every arrow between modules is a handoff, from the module that establishes a product to each module that requires it, titled by that product, never drawn from line order. The boundary's `experience` names who the flow serves (the approving engineer), its input and result, and the cases it protects; its `bounded` entry is the two-contender race on `claim-submission`, explored in every order with its unconditional control. Draw the arrows from the handoffs, and hold the flow whole: every product a module requires is established before it, none twice, and the only one nobody consumes is the result the engineer receives.
+
+**Reason:** “Code quality and modularity is key in the transformation.” And the owner, 2026-12-16: “it's about transforming existing code to high quality design circuit and modularity.” And, 2026-12-22, on [the governing principle](scenario-driven-architecture.md): “anything that we build, anything that we refactor, any type of modernization needs to fully establish the upstream, downstream flow.”
 
 ### 7. Every case runs on the original and on the circuit, and parity decides
 
@@ -329,7 +331,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 - With nothing proposed: the empty state and Propose modules.
 - The structure before and after: circuits, the most steps in one circuit, the most ways one piece ends, and how many times the session check is written.
 - Each proposal as a guide with its decision (Accept and Decline, or the decision made).
-- The board: each module a chip holding its circuit, with its responsibility's glyph and lines, an arrow for the order, the merged module with an arrow from each site, and each tie numbered on the chips it ends on.
+- The board: each module a chip holding its circuit, with its responsibility's glyph and lines, an arrow for each handoff titled by its product, the merged module with an arrow from each site, and each tie numbered on the chips it ends on.
 - A tie pressed, opened on the board over the chips it ends on, never in a band between panels: each end outlined, its values in a callout numbered as the tie is (the merge's call at its first site beside the site pressed; the split's order as written, with the line that says why, beside its order as split), a line between the two ends, the verdict at the foot of the last. The callout is drawn in the board's own units (the look's `tie`), so it zooms and moves with the board, and the camera frames the ends with what opened over them.
 - Once the merge is accepted, the shared SEJ strip: each source the merge changed, before against after.
 
@@ -363,7 +365,7 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/foundry.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:eb656e29800e1b12c221909c67e89e65a82ff3d916ee4f9b39d9922ab748a47e`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:a96854ea0723005886ab2abe4e3c98627aab3eeb5efc7fa0efd2be792ee58899`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -385,6 +387,8 @@ This plan's coverage map names every scene of the foundry design, with every cha
 | `sidefx-foundry/run`: Run the original, and see it change what renders | `launch` · `change` | 5 | 0 | 0 |
 | `sidefx-foundry/transform`: Transform translate to SEJ, inspect it, and compare it with the original | `transform` · `inspect` · `compare` | 5 | 0 | 0 |
 | `sidefx-foundry/unverified`: Lose the backend: unverified, never same | `held` · `drop` · `back` | 4 | 0 | 0 |
+
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `sidefx-foundry` holds no experience contract: 84 beats name no scenario, and the map counts it as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 

@@ -48,6 +48,7 @@
           "run": { "$ref": "#/$defs/slug" },
           "held": { "type": "boolean", "description": "The beat replayed through the page's own step and the screen it leaves held what the design pins there." },
           "hooks": { "type": "object", "additionalProperties": { "enum": ["found", "missing"] }, "description": "Each hook the map names for the beat, as the replay found it on the screen the state before it draws." },
+          "reference": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "The scenario the reference beside the beat's caption names, as the replay found it drawn: where the map says the beat serves one." },
           "view": { "$ref": "#/$defs/digest", "description": "The digest of the view data the page drew after the beat." }
         }
       },

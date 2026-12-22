@@ -4796,6 +4796,9 @@
     "style": [
       "carried"
     ],
+    "served": [
+      "reference"
+    ],
     "kernels": [
       "recorded",
       "wired",
@@ -4808,6 +4811,8 @@
     "chapters": 0,
     "beats": 0,
     "sej": 0,
+    "served": 0,
+    "owed": 0,
     "agent": 0,
     "hooks": 0,
     "screens": 100,

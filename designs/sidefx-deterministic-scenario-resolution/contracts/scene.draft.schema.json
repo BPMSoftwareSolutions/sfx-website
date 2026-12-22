@@ -152,6 +152,7 @@
        "required": [
         "id",
         "say",
+        "serves",
         "do"
        ],
        "properties": {
@@ -169,6 +170,31 @@
          "type": "string",
          "minLength": 1,
          "maxLength": 500
+        },
+        "serves": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "scenario",
+          "subjects"
+         ],
+         "description": "What the beat demonstrates, upstream first: the scenario of the experience contract's feature (data/experience-contract.json) its caption speaks for, and the subject obligations it touches (data/obligations.json), none where it is about the reviewer alone. The caption says it in plain words; the reference is shown on inspection, never read out.",
+         "properties": {
+          "scenario": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "maxLength": 80
+          },
+          "subjects": {
+           "type": "array",
+           "uniqueItems": true,
+           "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+            "maxLength": 120
+           }
+          }
+         }
         },
         "do": {
          "type": "array",

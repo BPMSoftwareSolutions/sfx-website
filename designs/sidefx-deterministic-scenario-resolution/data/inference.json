@@ -1,0 +1,14 @@
+{
+ "$schema": "../contracts/inference.draft.schema.json",
+ "about": "The design's simulation of what the agent infers within conversion, where no declaration in scope explains an action. Each candidate is a responsibility the action's observed effects could be fulfilling, drafted as an obligation in six facets; the case named tells them apart. The resolver tries each by rule, and the person admits the survivor through the catalogue's authoring. Nothing here is a decision.",
+ "simulated": true,
+ "by": "propose-project-scenarios",
+ "inferences": [
+  {
+   "action": "Move right",
+   "from": "Its observed effects (the selected item's position changes and nothing else, or nothing changes at the layer's edge) and its source, a nudge callback that measures the room before the edge.",
+   "candidates": ["drawing.move-selected-item", "drawing.align-selected-right"],
+   "tells": "selected"
+  }
+ ]
+}

@@ -16,21 +16,29 @@
    "beats": [
     {
      "id": "open",
-     "by": "agent",
-     "say": "The rules view opens on the resolver itself, with its circuit and the fixtures it's proven on.",
+     "say": "The resolver must explain its decision from the same facts and obligations in every project.",
+     "serves": {
+      "scenario": "rules",
+      "subjects": []
+     },
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
       "glyph": "checklist",
-      "says": "The resolver is one capability written as SEJ. Its {fixtures} fixtures are the research's inventory cases in the six facets, some of them in both orders."
+      "says": "The resolver has {fixtures} fixtures. Some test the same candidate set in a different order."
      }
     },
     {
      "id": "run",
-     "say": "Run the fixtures, and each one runs through the kernel. It holds only by reaching the answer it declares.",
+     "say": "Compare each calculated disposition with the expectation declared for that fixture.",
+     "serves": {
+      "scenario": "rules",
+      "subjects": []
+     },
      "do": [
       {
        "click": "fixtures"
@@ -39,16 +47,20 @@
     },
     {
      "id": "held",
-     "by": "agent",
-     "say": "Every fixture holds, each at the answer it declares.",
+     "say": "The displayed results cover the listed fixtures. Their scope is limited to those inputs.",
+     "serves": {
+      "scenario": "rules",
+      "subjects": []
+     },
      "do": [
       {
        "turn": "agent"
       }
      ],
+     "by": "agent",
      "agent": {
       "glyph": "check-circle",
-      "says": "Every fixture reached the disposition it declares, and none of them passed by being refused.",
+      "says": "These examples reached their expected dispositions. This claim covers the cases exercised.",
       "evidence": [
        {
         "kind": "fixtures"
@@ -64,7 +76,11 @@
    "beats": [
     {
      "id": "open-competitor",
-     "say": "Press the fixture where a second declaration is still open. It's incomplete, because one of that declaration's cases hasn't been observed.",
+     "say": "One candidate still lacks an observation. The resolver can't justify a unique choice yet.",
+     "serves": {
+      "scenario": "rules",
+      "subjects": []
+     },
      "do": [
       {
        "click": "fixture:open-competitor"
@@ -73,7 +89,11 @@
     },
     {
      "id": "reversed",
-     "say": "Its twin lists the same declarations in reverse order, and the answer's the same.",
+     "say": "Reversing the candidate list leaves the same missing observation and the same incomplete decision.",
+     "serves": {
+      "scenario": "rules",
+      "subjects": []
+     },
      "do": [
       {
        "click": "fixture:open-competitor-reversed"
@@ -82,7 +102,11 @@
     },
     {
      "id": "step",
-     "say": "Press the disposition step. Its expression is the order the answers are tried in, written once for every project.",
+     "say": "Inspect the decision rule that gives missing evidence precedence over a premature match.",
+     "serves": {
+      "scenario": "rules",
+      "subjects": []
+     },
      "do": [
       {
        "click": "part:operation:disposition"
@@ -91,7 +115,11 @@
     },
     {
      "id": "saves",
-     "say": "Here's what it saved, worked out from the runs it kept.",
+     "say": "Review the measured work across the resolver cases, keeping the tested cases distinct from a general proof.",
+     "serves": {
+      "scenario": "work",
+      "subjects": []
+     },
      "do": [
       {
        "click": "gain"

@@ -26,6 +26,10 @@
  * Reads only this repository's files, in a second or two. Writes only docs/integration/coverage/, docs/integration/examples/, the
  * section between `<!-- coverage:begin` and `<!-- coverage:end -->` in each plan, and what stands between fact markers in each plan and
  * the README.
+ *
+ * The experience is the first upstream contract (docs/scenario-driven-architecture.md): a design that holds one (data/experience-contract.json)
+ * is named in the map by its service, feature and digest, and every beat of it names the feature's scenario it demonstrates (`serves`); a
+ * design that holds none is counted as owing one, so no plan can read a legacy design as the standard.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -49,6 +53,7 @@ export const EVIDENCE = {
   panel: ['handle', 'variable'],
   contract: ['held'],
   style: ['carried'],
+  served: ['reference'],
 };
 /** What the ledger must hold for the kernels, in a map whose plan draws circuits: each capture on a surface that draws them records its
  * providers and their kernels; each provider stands under one kernel of the document, wired once; by the rule; and each such surface has a
@@ -112,6 +117,8 @@ function plansOf() {
 }
 /** @param {string} design */
 const scenesDir = design => path.join(DESIGNS, design, 'data', 'scenes');
+/** A design's experience contract, the first upstream contract, where it holds one. @param {string} design */
+const experienceOf = design => { const f = path.join(DESIGNS, design, 'data', 'experience-contract.json'); return fs.existsSync(f) ? json(f) : null; };
 /** @param {string} design @returns {string[]} */
 const sceneIds = design => fs.existsSync(scenesDir(design)) ? fs.readdirSync(scenesDir(design)).filter(f => f.endsWith('.json')).sort().map(f => f.slice(0, -5)) : [];
 
@@ -185,7 +192,8 @@ export function mapOf(plan) {
     surface(d.surface, d.id);
     const owned = d.scenes === 'all' ? sceneIds(d.id) : d.scenes === 'none' ? [] : d.scenes;
     const docs = owned.map((/** @type {string} */ s) => json(path.join(scenesDir(d.id), `${s}.json`)));
-    if (owned.length) designs.push({ id: d.id, scenes: owned.length, digest: digestOf(docs) });
+    const xp = experienceOf(d.id);
+    if (owned.length) designs.push({ id: d.id, scenes: owned.length, digest: digestOf(docs), experience: xp ? { service: xp.service.id, feature: xp.feature.id, digest: digestOf(xp), scenarios: xp.feature.scenarios.map((/** @type {any} */ s) => s.id) } : 'owed' });
     for (const doc of docs) {
       const id = `${d.id}/${doc.id}`;
       const seen = new Set();
@@ -203,6 +211,12 @@ export function mapOf(plan) {
           beat.keys = [...new Set(acts.filter((/** @type {any} */ a) => typeof a.key === 'string').map((/** @type {any} */ a) => a.key))];
           // A beat's SEJ: the edits it carries, or, where a design's SEJ is written by rule, the writer's parts it picks and the mend it lands.
           beat.sej = Array.isArray(b.sej) ? b.sej.length : (Array.isArray(b.write) ? b.write.length : 0) + (b.mend ? 1 : 0);
+          // What the beat demonstrates, upstream: a scenario of its design's experience contract, never one the design doesn't hold.
+          if (b.serves) {
+            if (!xp) throw new Error(`${beat.id} serves ${b.serves.scenario}, and ${d.id} holds no experience contract`);
+            if (!xp.feature.scenarios.some((/** @type {any} */ s) => s.id === b.serves.scenario)) throw new Error(`${beat.id} serves ${b.serves.scenario}, which ${xp.feature.id} has no scenario for`);
+            beat.serves = { scenario: b.serves.scenario, subjects: b.serves.subjects || [] };
+          } else if (xp) throw new Error(`${beat.id} serves no scenario of ${xp.feature.id}`);
           return beat;
         });
         const screen = `${id}/${c.id}`;
@@ -301,6 +315,8 @@ export function mapOf(plan) {
       chapters: scenes.reduce((n, s) => n + s.chapters.length, 0),
       beats: beats.length,
       sej: beats.filter(b => b.sej > 0).length,
+      served: beats.filter(b => b.serves).length,
+      owed: designs.filter(d => d.experience === 'owed').length,
       agent: beats.filter(b => b.by).length,
       hooks: new Set(beats.flatMap(b => b.hooks)).size,
       screens: screens.length,
@@ -355,6 +371,16 @@ export function sectionOf(map, plan) {
       L.push(`| ${code(s.id)}: ${s.title}${after} | ${s.chapters.map((/** @type {any} */ c) => code(c.id)).join(' · ')} | ${bs.length} | ${bs.filter((/** @type {any} */ b) => b.sej).length} | ${bs.filter((/** @type {any} */ b) => b.by).length} |`);
     }
     L.push('');
+  }
+  {
+    const held = map.designs.filter((/** @type {any} */ d) => d.experience !== 'owed'), owed = map.designs.filter((/** @type {any} */ d) => d.experience === 'owed');
+    const beatsOf = (/** @type {string} */ id) => map.scenes.filter((/** @type {any} */ s) => s.design === id).flatMap((/** @type {any} */ s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats)).length;
+    if (held.length || owed.length) {
+      const words = held.map((/** @type {any} */ d) => `${code(d.id)} is a view of the service ${code(d.experience.service)}, whose canonical feature ${code(d.experience.feature)} is at \`${d.experience.digest}\`: each of its ${beatsOf(d.id)} beats names which of the feature's ${d.experience.scenarios.length} scenarios it demonstrates (\`serves\` in the map). Its caption speaks that scenario's language, and its reference is drawn beside the caption with the scenario in Gherkin (Given its input, When its event, Then its outcome), shown on inspection and never read out; the ledger records it as \`reference\`.`);
+      if (owed.length) words.push(`${owed.map((/** @type {any} */ d) => code(d.id)).join(', ')} ${owed.length === 1 ? 'holds' : 'hold'} no experience contract: ${owed.reduce((n, /** @type {any} */ d) => n + beatsOf(d.id), 0)} beats name no scenario, and the map counts ${owed.length === 1 ? 'it' : 'them'} as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.`);
+      L.push(`**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). ${words.join(' ')}`);
+      L.push('');
+    }
   }
   if ((plan.screens || []).length) {
     L.push('**Screens without a scene.** Each is reached at its address, then as it says.');
@@ -415,7 +441,7 @@ export function exampleOf(map) {
       { id: 'capture', tool: 'the capture tool: each screen reached by replaying its scene in the client, then shot', client: 'web', started: at, ended: at, log: file(`${dir}/capture-web.log`), passed: true },
       { id: 'contracts', tool: 'the contracts test', client: 'node', started: at, ended: at, log: file(`${dir}/contracts.log`), passed: true },
     ],
-    beats: Object.fromEntries(chapter.beats.map((/** @type {any} */ b) => [b.id, { run: 'replay', held: true, hooks: Object.fromEntries(b.hooks.map((/** @type {string} */ h) => [h, 'found'])), view: `sha256:${zero}` }])),
+    beats: Object.fromEntries(chapter.beats.map((/** @type {any} */ b) => [b.id, { run: 'replay', held: true, hooks: Object.fromEntries(b.hooks.map((/** @type {string} */ h) => [h, 'found'])), ...(b.serves ? { reference: b.serves.scenario } : {}), view: `sha256:${zero}` }])),
     captures: Object.fromEntries(screen.captures.filter((/** @type {string} */ c) => c.includes('@web-')).map((/** @type {string} */ c) => [c, {
       run: 'capture',
       screenshot: file(`${dir}/shots/${c.replace(/[/@]/g, '_')}.png`),
@@ -462,6 +488,7 @@ export function verify(map, ledger, o = {}) {
     ran('beat', b.id, e);
     if (rules.beat.includes('replay') && e.held !== true) add('beat', b.id, 'did not hold');
     if (rules.beat.includes('hooks')) for (const h of b.hooks) if ((e.hooks || {})[h] !== 'found') add('beat', b.id, `hook ${h} was not found`);
+    if (b.serves && (rules.served || []).includes('reference') && e.reference !== b.serves.scenario) add('beat', b.id, `its caption's reference names ${e.reference ?? 'nothing'}, not the scenario ${b.serves.scenario} it serves`);
   }
   for (const c of map.captures) {
     const e = (ledger.captures || {})[c.id];

@@ -760,7 +760,7 @@ The design plays no scenes: its screens are its pages, each reached at its addre
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/capability-experience.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/capability-experience.json`](integration/coverage/capability-experience.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:da41ca2ad58bf302e80144d5afdca2ecc0ad5eeb0a861ef4dbc36b36c4ce05c1`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/capability-experience.json`](integration/coverage/capability-experience.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:ecefa84bb21b8ea30f4d17ddfda606c12bce9bb5841a3501ab6e05536952387b`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|

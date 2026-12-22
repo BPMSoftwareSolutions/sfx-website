@@ -15,6 +15,9 @@
  *     rule, the scenarios and digests it names; and on what it saves the person (the way before beside this way, worked out from its runs,
  *     with the records behind it), and a scene that saves nothing fails;
  *   - every need names beats that exist, and what meets a need is named once; every use case plays in a scene;
+ *   - the experience contract is upstream of every beat: each beat serves a scenario of its feature and names only obligations the design
+ *     declares; every scenario of the feature and every obligation is demonstrated by a beat; the feature's story is the service's
+ *     consumer; and what realizes each side of the service, and each provider of the feature, is what a need is met by;
  *   - nothing the data holds (an obligation, a scenario, a disposition, an act, a fixture, a revision, an action, a case, a change or a
  *     glyph) is written in the design's code;
  *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
@@ -141,6 +144,23 @@ for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.i
   for (const a of D.acts) ok(D.needs.some((/** @type {any} */ x) => x.by.includes(a.by)), `act ${a.id} is met by ${a.by}, which no need names`);
 }
 for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
+
+// ---------------------------------------------------------------- the experience contract is upstream of every beat
+{
+  const X = D.experience, F = X.feature, scenarios = new Set(F.scenarios.map((/** @type {any} */ x) => x.id)), subjects = new Set(D.obligations.obligations.map((/** @type {any} */ o) => o.id));
+  const served = new Set(), touched = new Set();
+  for (const [id, scene] of Object.entries(D.scenes)) for (const b of beatsOf(scene)) {
+    ok(scenarios.has(b.serves.scenario), `${id} ${b.id} serves ${b.serves.scenario}, which ${F.id} has no scenario for`);
+    for (const o of b.serves.subjects) ok(subjects.has(o), `${id} ${b.id} touches ${o}, which no obligation declares`);
+    served.add(b.serves.scenario); b.serves.subjects.forEach((/** @type {string} */ o) => touched.add(o));
+  }
+  for (const x of scenarios) ok(served.has(x), `no beat demonstrates ${F.id}'s scenario ${x}`);
+  for (const o of subjects) ok(touched.has(o), `no beat touches the obligation ${o}`);
+  ok(F.story.as.toLowerCase() === X.service.consumer.toLowerCase(), `${F.id}'s story is for ${F.story.as}, and the service is for ${X.service.consumer}`);
+  const met = new Set(D.needs.flatMap((/** @type {any} */ x) => x.by));
+  for (const side of X.service.sides) for (const b of side.by) ok(met.has(b), `the service's ${side.side} is realized by ${b}, which no need is met by`);
+  for (const pr of F.providers) ok(met.has(pr.id), `${F.id} consumes ${pr.id}, which no need is met by`);
+}
 ok(Object.keys(D.scenes).every((id) => D.uses.some((/** @type {any} */ u) => u.scene === id)), 'every scene plays a use case');
 
 // ---------------------------------------------------------------- nothing the data holds is written in code

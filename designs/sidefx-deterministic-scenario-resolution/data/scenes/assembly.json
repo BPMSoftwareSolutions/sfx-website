@@ -39,7 +39,16 @@
    "beats": [
     {
      "id": "open",
-     "say": "After conversion the project opens on its assembly. The save flow's calls are only proposed, so they're drawn dashed.",
+     "say": "Saving depends on capturing the drawing and checking what the project retained. Follow each call from its owning operation.",
+     "serves": {
+      "scenario": "assembly",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
      "do": [
       {
        "turn": "agent"
@@ -48,7 +57,7 @@
      "by": "agent",
      "agent": {
       "glyph": "assembly",
-      "says": "The assembly holds {chips} chips and {calls} typed calls. The save flow's calls are proposed until a run goes through them.",
+      "says": "The assembly has {chips} chips and {calls} typed calls. I will check whether the evidence supports the save promise.",
       "evidence": [
        {
         "kind": "assembly"
@@ -58,7 +67,15 @@
     },
     {
      "id": "saved",
-     "say": "Overlay the verified save. Each call the run made turns solid, with how many times it went through.",
+     "say": "The saved case has matching write and readback digests. That comparison supports reporting the drawing as saved.",
+     "serves": {
+      "scenario": "outcome",
+      "subjects": [
+       "ide.save-drawing",
+       "project.write-file",
+       "project.read-file"
+      ]
+     },
      "do": [
       {
        "click": "run:saved"
@@ -67,7 +84,14 @@
     },
     {
      "id": "wire",
-     "say": "Press the readback call. It's typed by what reading a file takes and gives back, and the run went through it once.",
+     "say": "Readback supplies the bytes Save needs for comparison. The earlier file check uses the same reader for a different purpose.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "ide.save-drawing",
+       "project.read-file"
+      ]
+     },
      "do": [
       {
        "click": "wire:ide.save-drawing|readback"
@@ -76,7 +100,16 @@
     },
     {
      "id": "visits",
-     "say": "Every visit is held to the call it came through, and the run has one root.",
+     "say": "Trace the four child visits to their calling operations. Two belong to the same file reader.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
      "do": [
       {
        "turn": "agent"
@@ -85,7 +118,7 @@
      "by": "agent",
      "agent": {
       "glyph": "pointer",
-      "says": "The verified save made {visits} visits. Each one came through a declared call, and each answered an outcome its chip declares.",
+      "says": "I traced {visits} visits to their calling operations. The save still requires a matching readback.",
       "evidence": [
        {
         "kind": "trace"
@@ -101,7 +134,13 @@
    "beats": [
     {
      "id": "chip",
-     "say": "Now open the Save drawing chip. Its operations sit inline in the Event, each calling another chip or an adapter, and the verified save lights the path it took.",
+     "say": "Save owes the engineer the drawing as it appeared. Open the Event to inspect how it checks the retained file.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
      "do": [
       {
        "click": "chip:ide.save-drawing"
@@ -110,7 +149,13 @@
     },
     {
      "id": "facet",
-     "say": "The bindings facet lights the operations it governs. A facet is a dimension of this one chip, never a level of its own.",
+     "say": "Each binding identifies the responsibility an operation delegates and where to inspect the result.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
      "do": [
       {
        "click": "facet:bindings"
@@ -119,7 +164,14 @@
     },
     {
      "id": "capture",
-     "say": "Capture is the first operation, and it calls the Capture drawing chip. Pressing it opens that chip in its place.",
+     "say": "Save needs a snapshot of the drawing. Capture supplies an ordered set of rows or declines the request during a drag.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing"
+      ]
+     },
      "do": [
       {
        "click": "part:operation:capture"
@@ -128,7 +180,13 @@
     },
     {
      "id": "collect",
-     "say": "Inside Capture drawing, Collect is bound to the page's own circuits. Pressing it opens them at full size, with the steps the kernel ran lit.",
+     "say": "Collect supplies the ordered drawing rows. Its bound steps stay inside the capture responsibility.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "drawing.capture-drawing"
+      ]
+     },
      "do": [
       {
        "click": "part:operation:collect"
@@ -137,7 +195,13 @@
     },
     {
      "id": "step",
-     "say": "Each step opens to show how the kernel realizes it, with its expression, its provider and the kernel that runs it.",
+     "say": "This read contributes to the snapshot. Inspect its expression, provider and kernel in the context of Collect.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "drawing.capture-drawing"
+      ]
+     },
      "do": [
       {
        "click": "mech:src-main-each-line-192|operation:read-1"
@@ -152,7 +216,13 @@
    "beats": [
     {
      "id": "up",
-     "say": "Go back up to Save drawing.",
+     "say": "Return to the save obligation to judge the result against its own postcondition.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "ide.save-drawing"
+      ]
+     },
      "do": [
       {
        "click": "up:0"
@@ -161,7 +231,15 @@
     },
     {
      "id": "mismatch",
-     "say": "Now the readback mismatch. The same calls ran, but what came back differs, so the save ends unverified.",
+     "say": "The write was acknowledged. The readback differs, so the save remains unverified.",
+     "serves": {
+      "scenario": "outcome",
+      "subjects": [
+       "ide.save-drawing",
+       "project.write-file",
+       "project.read-file"
+      ]
+     },
      "do": [
       {
        "click": "run:mismatch"
@@ -170,7 +248,14 @@
     },
     {
      "id": "busy",
-     "say": "And a save during a drag. Capture refuses, so nothing after it runs.",
+     "say": "A drag is in progress. Capture declines the request and Save must leave storage untouched.",
+     "serves": {
+      "scenario": "outcome",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing"
+      ]
+     },
      "do": [
       {
        "click": "run:busy"
@@ -179,7 +264,16 @@
     },
     {
      "id": "top",
-     "say": "On the assembly only the capture call is solid. The file calls never ran.",
+     "say": "The refused run reached Capture only. The file operations remain part of the design and were never invoked in this case.",
+     "serves": {
+      "scenario": "assembly",
+      "subjects": [
+       "ide.save-drawing",
+       "drawing.capture-drawing",
+       "project.read-file",
+       "project.write-file"
+      ]
+     },
      "do": [
       {
        "click": "top"
@@ -188,7 +282,11 @@
     },
     {
      "id": "saves",
-     "say": "Here's what it saved, worked out from the runs it kept.",
+     "say": "Review the work measured for the analysis. The save outcome is established separately by the readback.",
+     "serves": {
+      "scenario": "work",
+      "subjects": []
+     },
      "do": [
       {
        "click": "gain"

@@ -39,7 +39,11 @@
    "beats": [
     {
      "id": "landed",
-     "say": "A revision lands that renames the buttons' callbacks. Nothing they do has changed.",
+     "say": "The callbacks have moved. Check whether the controls still deliver the same promised results.",
+     "serves": {
+      "scenario": "revision",
+      "subjects": []
+     },
      "do": [
       {
        "turn": "agent"
@@ -48,7 +52,7 @@
      "by": "agent",
      "agent": {
       "glyph": "revision",
-      "says": "{revision} landed. Its buttons' callbacks were renamed, so every answer is stale until they're observed again.",
+      "says": "The callbacks moved in {revision}. I will check whether the same inputs still produce the expected experience.",
       "evidence": [
        {
         "kind": "edit"
@@ -61,7 +65,11 @@
     },
     {
      "id": "binding",
-     "say": "The binding's digest has moved, because the code it's bound to sits somewhere else now.",
+     "say": "The binding changed location. That alone says nothing about a change in the user’s experience.",
+     "serves": {
+      "scenario": "revision",
+      "subjects": []
+     },
      "do": [
       {
        "click": "tile:binding"
@@ -69,17 +77,12 @@
      ]
     },
     {
-     "id": "observe",
-     "say": "Observe the revision again, and each button does what it did before, case by case.",
-     "do": [
-      {
-       "click": "observe"
-      }
-     ]
-    },
-    {
      "id": "answers",
-     "say": "Every button is retained.",
+     "say": "Observed again, the cases support retaining the accepted identities. The updated bindings identify where the work now runs.",
+     "serves": {
+      "scenario": "retain",
+      "subjects": []
+     },
      "do": [
       {
        "turn": "agent"
@@ -88,11 +91,14 @@
      "by": "agent",
      "agent": {
       "glyph": "digest",
-      "says": "All {RETAINED} buttons are retained. The meaning's digest is still {semantic}, and only the binding moved.",
+      "says": "Conversion repeated the cases on this revision. The review retained {RETAINED} decisions. The meaning digest is {semantic}, and the binding names the new location.",
       "evidence": [
        {
         "kind": "digests"
        }
+      ],
+      "press": [
+       "discover"
       ]
      }
     }
@@ -104,7 +110,13 @@
    "beats": [
     {
      "id": "restyle",
-     "say": "Open filling the selection on the assembly.",
+     "say": "Follow the selected item’s fill from the restyling contract to the operation that applies it.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "drawing.restyle-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "chip:drawing.restyle-selected-item"
@@ -113,7 +125,13 @@
     },
     {
      "id": "part",
-     "say": "Press its Apply operation. Each range it's bound to opens at full size, found by its content where it stands now.",
+     "say": "The Apply operation still uses the matching implementation content at its new location.",
+     "serves": {
+      "scenario": "explain",
+      "subjects": [
+       "drawing.restyle-selected-item"
+      ]
+     },
      "do": [
       {
        "click": "part:operation:apply"
@@ -122,7 +140,11 @@
     },
     {
      "id": "saves",
-     "say": "Here's what it saved, worked out from the runs it kept.",
+     "say": "Inspect which bindings were recovered by content and which observations were repeated.",
+     "serves": {
+      "scenario": "work",
+      "subjects": []
+     },
      "do": [
       {
        "click": "gain"

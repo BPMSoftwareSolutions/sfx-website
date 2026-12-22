@@ -336,7 +336,7 @@ function board(D, items, arrows, o = {}) {
     const tx = down ? q.x + q.w / 2 : q.x - 2, ty = down ? q.y - 2 : q.y + Math.min(q.h / 2, 60) + ((i % 3) - 1) * 8;
     const mx = (sx + tx) / 2;
     const d = down ? `M${sx},${sy} V${(sy + ty) / 2} H${tx} V${ty}` : `M${sx},${sy} H${mx} V${ty} H${tx}`;
-    out.push(`<path class="inv end-${a.tone ?? 'success'}" d="${d}" marker-end="url(#fy-arrow)"/><circle class="pin end-${a.tone ?? 'success'}" cx="${sx}" cy="${sy}" r="3.5"/>`);
+    out.push(`<path class="inv end-${a.tone ?? 'success'}" d="${d}" marker-end="url(#fy-arrow)">${a.title ? `<title>${esc(a.title)}</title>` : ''}</path><circle class="pin end-${a.tone ?? 'success'}" cx="${sx}" cy="${sy}" r="3.5"/>`);
     if (a.label) out.push(`<text class="fy-arrow-l" x="${mx + 4}" y="${Math.min(sy, ty) - 4}">${esc(a.label)}</text>`);
   });
   for (const c of all) {
@@ -691,7 +691,8 @@ function modulesPage(D, s) {
     ],
   }));
   if (merged) items.push({ id: merge.id, t: `module:${merge.id}`, on: s.pick === merge.id, col: 6, row: 0, w: 1, h: 2, title: D.boundary.revisions.find((/** @type {any} */ r) => r.n === 3).merges[0].name, sub: fill(W.sites, { n: merge.sites.length }), glyph: GL.merged, circuit: [s.writing, merge.id], tone: 'green' });
-  const arrows = mods.slice(1).map((/** @type {any} */ m, /** @type {number} */ i) => ({ from: mods[i].id, to: m.id }));
+  // A handoff for every product a module requires, from the module that establishes it: what flows, never the order of the lines.
+  const arrows = mods.flatMap((/** @type {any} */ m) => mods.filter((/** @type {any} */ f) => (m.requires ?? []).includes(f.establishes)).map((/** @type {any} */ f) => ({ from: f.id, to: m.id, title: f.establishes })));
   if (merged) for (const l of merge.sites) arrows.push({ from: siteOf(l), to: merge.id, tone: 'success' });
   const b = board(D, items, arrows, { title: fill(W.boardTitle, { member: D.code.method.name, n: mods.length }), tie: s.tie ? tieOfProposal(D, s, merge, split, siteOf) : null });
   const st = D.measures.structure, before = st[D.roles.first], after = st[s.writing];

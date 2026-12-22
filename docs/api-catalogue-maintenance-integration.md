@@ -1087,7 +1087,7 @@ The [coverage map](integration/coverage/api-catalogue-maintenance.json) covers t
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/api-catalogue-maintenance.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:685cb9bde42fed74079a714c74cad01d5e41c16e395896d0e33c8bb122776b46`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:0faab0c918dfe9618118f745522d7327ea9919630fd5aa58b8bbcbb53cc45e37`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -1164,6 +1164,8 @@ The [coverage map](integration/coverage/api-catalogue-maintenance.json) covers t
 | `capability-foundation/selection`: Select toward the objective, and stop when it’s met | `held` · `revised` | 23 | 0 | 0 |
 | `capability-foundation/source`: Derive capabilities from the live circuit’s own code | `differs` · `mended` | 22 | 0 | 0 |
 | `capability-foundation/verifier`: Revise the scenario verifier, then move every capability that verifies with it | `held` · `repin` · `repair` | 24 | 0 | 1 |
+
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `api-catalogue-maintenance`, `frontend-kernel`, `capability-foundation` hold no experience contract: 1050 beats name no scenario, and the map counts them as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 

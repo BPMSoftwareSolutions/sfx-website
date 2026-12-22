@@ -12,6 +12,10 @@
  *     to its bytes and to the part of it the assembly reads).
  *   - The resolver, an SEJ source held to circuit maintenance's contract and named by its digest (data/sej, data/ruleset.json), and its
  *     fixtures, each put together from the inventory example and its change (data/fixtures.json).
+ *   - What the agent infers for an action no declaration explains (data/inference.json): candidates, each an obligation in six facets,
+ *     and the case that tells them apart, the design's simulation; tried by the rule, admitted only through the catalogue.
+ *   - The experience contract, the first upstream contract (data/experience-contract.json, held to circuit maintenance's): the service the
+ *     scenes are views of and the canonical feature every beat's caption speaks for.
  *   - The screens' words, look, glyphs, use cases, scenes and needs, and the one shell as the parity design keeps it.
  *
  *   import { bundle } from './bundle.mjs'   bundle() → bundle.json; throws on the first contract a document breaks
@@ -42,7 +46,7 @@ export function validator() {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
   ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
-  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'panels', 'glyphs']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
+  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'experience-contract', 'panels', 'glyphs']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
   for (const f of dir('contracts')) ajv.addSchema(mine(`contracts/${f}`));
   return ajv;
 }
@@ -70,7 +74,15 @@ export function bundle() {
   const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = mine(file); hold(ajv, name, x, file); return x; };
   const project = doc('project', 'data/project.json'), evidence = doc('evidence', 'data/evidence.json'), obligations = doc('obligations', 'data/obligations.json');
   const ruleset = doc('ruleset', 'data/ruleset.json'), F = doc('fixtures', 'data/fixtures.json'), dispositions = doc('dispositions', 'data/dispositions.json');
-  const acts = doc('acts', 'data/acts.json'), wording = doc('wording', 'data/wording.json');
+  const acts = doc('acts', 'data/acts.json'), wording = doc('wording', 'data/wording.json'), inference = doc('inference', 'data/inference.json');
+  for (const x of inference.inferences) for (const c of x.candidates) {
+    const o = obligations.obligations.find((/** @type {any} */ y) => y.id === c);
+    if (!o) throw new Error(`data/inference.json infers ${c}, which no obligation declares`);
+    if (!o.evidence.cases.some((/** @type {any} */ k) => k.case === x.tells)) throw new Error(`data/inference.json tells ${x.action}'s candidates apart on ${x.tells}, which ${c} declares no case for`);
+  }
+  // The first upstream contract: the service every scene is a view of, and the canonical feature its captions speak for.
+  const experience = mine('data/experience-contract.json');
+  hold(ajv, CM('experience-contract'), experience, 'data/experience-contract.json');
   // The assembly's members, and the runs the assembly review kept for it, read where the review keeps them, by their bytes.
   const asm = doc('assembly', 'data/assembly.json'), traces = pinned(asm.runs.file, asm.runs.bytes).traces;
   hold(ajv, `${ID('assembly')}#/$defs/traces`, traces, asm.runs.file);
@@ -100,7 +112,7 @@ export function bundle() {
   return {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
-    dispositions, acts: acts.acts, wording, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
+    dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
     cm, languages, ...viewData(ajv),
   };
 }

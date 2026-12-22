@@ -10,6 +10,11 @@
  *     writes the session check once; at revision 1 exactly the cases that taught the learned rule differ, and at revision 2 every case holds
  *     and every outcome is reached;
  *   - the replacement keeps the method's annotations and head, and pins the composition's digest;
+ *   - approve()'s flow is whole, upstream to downstream (docs/scenario-driven-architecture.md): every product a module requires is the
+ *     experience's input or one an earlier module establishes, every product is consumed downstream but the result its consumer requires,
+ *     and the cases that protect the experience are the method's own; on every case at most one admission is attempted, each after its
+ *     claim, and an end the rows can hold is retained before it is returned; and the claim's race, explored over every interleaving of its
+ *     contenders, lets at most one send, where the unconditional claim (the negative control) lets more;
  *   - every glyph the data names is one of the app's sprite;
  *   - every scene: replayed as the player plays it, each part a beat names is on the screen at that beat (reached the way a person reaches
  *     it); the agent's words name only the bundle's facts; its narration is written to be heard (src/policy/video-production.json speech);
@@ -68,6 +73,40 @@ const R = D.replacement;
 const head = D.code.lines.slice(R.lines[0] - 1, D.code.method.line).join('\n');
 ok(R.after.startsWith(head.slice(0, head.lastIndexOf('{')).trimEnd()), 'the replacement keeps the annotations and the head');
 ok(/^sha256:[0-9a-f]{64}$/.test(R.pins.doc[D.writings['r2-b3'].root].digest), 'the composition is pinned by digest');
+
+// ---------------------------------------------------------------- approve()'s flow is whole, upstream to downstream
+{
+  const X = D.boundary.experience, mods = D.boundary.revisions.find((/** @type {any} */ r) => r.modules && r.modules.every((/** @type {any} */ m) => m.establishes)).modules;
+  const made = new Set([X.input]), used = new Set();
+  for (const m of mods) {
+    for (const p of m.requires) ok(made.has(p), `${m.id} requires ${p}, which neither the experience nor an earlier module establishes`);
+    ok(!made.has(m.establishes), `${m.id} establishes ${m.establishes} again`);
+    made.add(m.establishes); m.requires.forEach((/** @type {string} */ p) => used.add(p));
+  }
+  ok(JSON.stringify([...made].filter((p) => !used.has(p))) === JSON.stringify([X.result]), `every product but ${X.result} is consumed downstream: ${[...made].filter((p) => !used.has(p)).join(', ')} are not`);
+  const cases = new Map(D.cases.cases.map((/** @type {any} */ k) => [k.id, k.original]));
+  for (const p of X.protects) ok(cases.has(p), `the experience is protected by ${p}, which is no case of the method`);
+  // Over every case: at most one attempt, each after its claim (every retained row set starts at the one claim), and an end the rows can
+  // hold retained as the last row before it is returned.
+  const claims = new Set([...cases.values()].filter((o) => o.rows.length).map((o) => o.rows[0])), states = new Set([...cases.values()].flatMap((o) => o.rows));
+  ok(claims.size === 1, `every retained row set starts at one claim, not ${[...claims].join(', ')}`);
+  for (const [id, o] of cases) {
+    ok(o.admissions <= 1 && (o.admissions === 0 || o.rows.length > 0), `${id} attempts ${o.admissions} admissions${o.rows.length ? '' : ' without a claim'}`);
+    if (states.has(o.ends)) ok(o.rows.at(-1) === o.ends, `${id} returns ${o.ends} without retaining it`);
+  }
+  // The claim's race, explored whole within its bounds: every order of the contenders' steps, each contender's in its own order.
+  const B = D.boundary.bounded;
+  ok(mods.some((/** @type {any} */ m) => m.id === B.module), `the bounded exploration is of ${B.module}, which is no module`);
+  const who = Array.from({ length: B.contenders }, (_, i) => i), orders = new Set();
+  (function perm(/** @type {number[]} */ left, /** @type {number[]} */ seq) { if (!left.some((x) => x > 0)) return orders.add(seq.join('')); left.forEach((x, i) => { if (x > 0) perm(left.map((y, j) => (j === i ? y - 1 : y)), [...seq, i]); }); })(who.map(() => B.steps.length), []);
+  const sends = (/** @type {string} */ order, /** @type {boolean} */ conditional) => {
+    let ready = true; const at = who.map(() => 0), won = who.map(() => false), sent = [];
+    for (const c of order) { const i = Number(c), step = B.steps[at[i]++]; if (step === B.steps[0]) { won[i] = conditional ? ready : true; if (won[i]) ready = false; } else if (won[i]) sent.push(i); }
+    return sent.length;
+  };
+  ok(orders.size > 1 && [...orders].every((o) => sends(o, true) <= 1), `the claim lets more than one contender send in some order of ${orders.size}`);
+  ok([...orders].some((o) => sends(o, false) > 1), 'the negative control finds no order where the unconditional claim lets two send');
+}
 
 // ---------------------------------------------------------------- glyphs are data the sprite holds
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);

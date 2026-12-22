@@ -14,7 +14,8 @@
     {
       "id": "formal-verification",
       "scenes": 10,
-      "digest": "sha256:2cffbc7e85a83b10cc5cfd9724c238f1de537018ef002f704f947570881b7b51"
+      "digest": "sha256:2cffbc7e85a83b10cc5cfd9724c238f1de537018ef002f704f947570881b7b51",
+      "experience": "owed"
     }
   ],
   "surfaces": [
@@ -2449,6 +2450,9 @@
     "style": [
       "carried"
     ],
+    "served": [
+      "reference"
+    ],
     "kernels": [
       "recorded",
       "wired",
@@ -2461,6 +2465,8 @@
     "chapters": 22,
     "beats": 94,
     "sej": 0,
+    "served": 0,
+    "owed": 1,
     "agent": 18,
     "hooks": 70,
     "screens": 22,

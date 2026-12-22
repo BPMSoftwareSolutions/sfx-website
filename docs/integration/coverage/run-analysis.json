@@ -12,7 +12,8 @@
     {
       "id": "run-analysis",
       "scenes": 7,
-      "digest": "sha256:adf27b0ad5b3fc852eaf20a7090d3f0aec76f1556a5bea428d1b7e3b0bcdfca9"
+      "digest": "sha256:adf27b0ad5b3fc852eaf20a7090d3f0aec76f1556a5bea428d1b7e3b0bcdfca9",
+      "experience": "owed"
     }
   ],
   "surfaces": [
@@ -3135,6 +3136,9 @@
     "style": [
       "carried"
     ],
+    "served": [
+      "reference"
+    ],
     "kernels": [
       "recorded",
       "wired",
@@ -3147,6 +3151,8 @@
     "chapters": 32,
     "beats": 119,
     "sej": 1,
+    "served": 0,
+    "owed": 1,
     "agent": 2,
     "hooks": 138,
     "screens": 32,

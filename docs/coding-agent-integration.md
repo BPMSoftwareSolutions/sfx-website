@@ -954,7 +954,7 @@ This plan's coverage map names every scene of the coding agent, with every chapt
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/coding-agent.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/coding-agent.json`](integration/coverage/coding-agent.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:f4cfe667dba2f5aa17c35d733502d5bef31c0ede4ee64463035e1491bc7335d9`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/coding-agent.json`](integration/coverage/coding-agent.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:655241a1a08ec4219ac2ae95d75537357e896e06fcf657e9eee38a4c71e33625`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -979,6 +979,8 @@ This plan's coverage map names every scene of the coding agent, with every chapt
 | `coding-agent/repository`: Attach a Spring Boot repository, and get its circuit group | `project` · `attach` · `read` · `lay-out` · `check` · `live` · `kept` | 31 | 5 | 0 |
 | `coding-agent/resilience`: Stop, reconnect, queue, and work in the background | `stop` · `net` · `queue` · `background` · `keys` | 13 | 4 | 0 |
 | `coding-agent/reuse`: Make reusable capabilities of existing code, and replace the code with them | `project` · `graph` · `weigh` · `circuits` · `check` · `replace` · `tests` · `kept` | 33 | 3 | 0 |
+
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `coding-agent` holds no experience contract: 281 beats name no scenario, and the map counts it as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 

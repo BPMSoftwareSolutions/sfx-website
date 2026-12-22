@@ -2,6 +2,31 @@
   "$schema": "../contracts/boundary.draft.schema.json",
   "about": "approve()'s module boundary, with its revisions. A boundary names lines of the method and creates nothing: the writer writes each module from its lines by the same rules, as a scenario circuit of its own (given what it reads from before it, handing back what is read after it), and approve() becomes the composition that runs them in order. A merge writes code found the same at several sites once, as a module each site runs. Not a line of the Java changes until the replacement is authorized.",
   "method": "approve",
+  "experience": {
+    "says": "Submit only the request I reviewed, at most once, and tell me what can be confirmed without exposing a result after my session ends.",
+    "consumer": "Approving engineer",
+    "input": "approval-request",
+    "result": "approval-result",
+    "protects": [
+      "race-second",
+      "session-ended-in-admission",
+      "answer-breaks-contract",
+      "outcome-not-retained",
+      "approved-once"
+    ]
+  },
+  "bounded": {
+    "module": "claim-submission",
+    "says": "Two engineers approve the same ready request at once. Each claims it once, conditionally, then has one chance to send.",
+    "contenders": 2,
+    "steps": [
+      "claim",
+      "send"
+    ],
+    "holds": "At most one contender sends.",
+    "control": "With the claim made unconditional, both send.",
+    "assumes": "An atomic claim, one attempt each, no crash, retry or replay. It says nothing of database isolation, exact delivery or Java in general."
+  },
   "revisions": [
     {
       "n": 1,
@@ -22,7 +47,12 @@
             "id": "RECHECKED"
           },
           "name": "Re-check the approver",
-          "purpose": "Who is approving, from a session read again, never one remembered."
+          "purpose": "Who is approving, from a session read again, never one remembered.",
+          "requires": [
+            "approval-request"
+          ],
+          "establishes": "current-approver",
+          "condition": "The identity check succeeds at approval time."
         },
         {
           "id": "load-reviewed-request",
@@ -35,7 +65,13 @@
             "id": "REVIEWED"
           },
           "name": "Load the reviewed request",
-          "purpose": "The staged request, unchanged since it was reviewed, staged in this session."
+          "purpose": "The staged request, unchanged since it was reviewed, staged in this session.",
+          "requires": [
+            "approval-request",
+            "current-approver"
+          ],
+          "establishes": "reviewed-request",
+          "condition": "Owner, staging session, READY status, version and request digest match."
         },
         {
           "id": "require-current-declaration",
@@ -48,7 +84,12 @@
             "id": "CURRENT"
           },
           "name": "Require the declaration still current",
-          "purpose": "The declaration the request was prepared against is still the one in force."
+          "purpose": "The declaration the request was prepared against is still the one in force.",
+          "requires": [
+            "reviewed-request"
+          ],
+          "establishes": "declaration-current",
+          "condition": "The declaration is still current."
         },
         {
           "id": "claim-submission",
@@ -61,7 +102,14 @@
             "id": "CLAIMED"
           },
           "name": "Claim the submission",
-          "purpose": "One committed claim before any network call, so two approvals can never both send."
+          "purpose": "One committed claim before any network call, so two approvals can never both send.",
+          "requires": [
+            "current-approver",
+            "reviewed-request",
+            "declaration-current"
+          ],
+          "establishes": "submission-claim",
+          "condition": "The session is current and exactly one eligible row transitions to SUBMITTING before network I/O."
         },
         {
           "id": "submit-approved-request",
@@ -74,7 +122,14 @@
             "id": "SUBMITTED"
           },
           "name": "Submit the approved request",
-          "purpose": "Ask the Host to admit the run once, and decide what its answer means."
+          "purpose": "Ask the Host to admit the run once, and decide what its answer means.",
+          "requires": [
+            "submission-claim",
+            "reviewed-request",
+            "current-approver"
+          ],
+          "establishes": "admission-disposition",
+          "condition": "Check the session before sending. Distinguish accepted admission, a refusal and an uncertain result."
         },
         {
           "id": "retain-admission-outcome",
@@ -84,7 +139,14 @@
             124
           ],
           "name": "Retain the admission outcome",
-          "purpose": "Keep what the Host answered before anything is returned, and return only to a live session."
+          "purpose": "Keep what the Host answered before anything is returned, and return only to a live session.",
+          "requires": [
+            "submission-claim",
+            "admission-disposition",
+            "current-approver"
+          ],
+          "establishes": "approval-result",
+          "condition": "Retain the outcome before returning it. Return interaction details only to a current session."
         }
       ]
     },

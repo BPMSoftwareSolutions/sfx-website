@@ -71,13 +71,22 @@ export function initial(D, id) {
     trigger: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null),
     fixture: /** @type {string | null} */ (null), ranFixtures: !!st0.ranFixtures, edit: /** @type {any} */ (null), dock: !!st0.dock, said: /** @type {any[]} */ ([]),
     form: /** @type {Record<string, string>} */ ({}), quiet: false, presses: 0, runs: /** @type {string[]} */ ([]),
+    inferred: /** @type {Record<string, string[]>} */ ({}),
   };
 }
 
-/** What the state has resolved at its revision: nothing until Resolve is pressed there. @param {any} D @param {any} s */
+/** What the state has resolved at its revision: nothing until conversion's discovery has run there. @param {any} D @param {any} s */
 const resOf = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).resolution(s) : []);
 /** @param {any} D @param {any} s @param {string | null} [a] */
-const resAt = (D, s, a = s.trigger) => resOf(D, s).find((/** @type {any} */ x) => x.trigger.action === a) ?? null;
+const resAt = (D, s, a = s.trigger) => {
+  const r = resOf(D, s).find((/** @type {any} */ x) => x.trigger.action === a) ?? null;
+  // An action the rule leaves unresolved, where the agent has inferred candidates for it: the rule tried on them as well, for its tie-out
+  // alone. The answer stands as it is, and nothing is resolved against a candidate until the governing process admits it.
+  const cands = a ? s.inferred?.[a] : null;
+  if (!r || !cands || D.ruleset.resolved.includes(r.disposition)) return r;
+  const tried = ctx(D).resolution({ ...s, inScope: [...new Set([...s.inScope, ...cands])] }).find((/** @type {any} */ x) => x.trigger.action === a);
+  return tried ? { ...tried, disposition: r.disposition, tried: tried.disposition } : r;
+};
 /** The scenarios document at the state, once resolved there. @param {any} D @param {any} s */
 const docOf = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).document(s) : null);
 /** The assembly at the state, once resolved there. @param {any} D @param {any} s */
@@ -97,6 +106,7 @@ export function factsOf(D, s) {
     members: s.members.length, visits: tr?.visits.length ?? 0, run: s.run ? caseOf(D, s.run)?.label ?? s.run : null, chip: sc ? chipName(D, s, sc) : null,
     action: x?.trigger.action ?? null, disposition: x?.disposition ?? null, obligation: x?.ids[0] ? declOf(D, x.ids[0]).title : null, candidates: x?.ids.length ?? 0,
     semantic: doc ? short(doc.digests.semantic) : null, binding: doc ? short(doc.digests.binding) : null, declarations: s.inScope.length,
+    inferred: x ? s.inferred[x.trigger.action]?.length ?? 0 : 0,
     fixtures: D.fixtures.fixtures.length, ...counts,
   };
 }
@@ -113,7 +123,7 @@ export function begin(D, s, k) {
 }
 
 /** The presses that do the work. */
-const WORK = new Set(['resolve', 'observe', 'supply', 'declare', 'choose', 'accept', 'fixtures', 'run']);
+const WORK = new Set(['supply', 'declare', 'choose', 'accept', 'fixtures', 'run']);
 /** Nothing open beneath the assembly. */
 const SHUT = { chip: null, trail: [], op: null, exec: false, sel: null, tie: null, facet: null, focus: null };
 
@@ -127,11 +137,20 @@ export function apply(D, s, t) {
     case 'agent': return { ...s, dock: !s.dock };
     case 'ask': return { ...s, said: [...s.said, { you: true, says: s.form.ask ?? '' }], form: { ...s.form, ask: '' } };
     case 'view': return { ...s, ...SHUT, view: id, trigger: null, quiet: false };
-    case 'resolve': {
-      const x = { ...s, resolved: [...new Set([...s.resolved, s.rev])], asRead: false };
-      return { ...x, runs: [...s.runs, ...R.resolution(x).map((/** @type {any} */ r) => `${s.rev}|${r.trigger.action}|${r.disposition}`)] };
+    case 'discover': {
+      // Conversion's own discovery, which nobody presses: the revision observed through the page kernel unless a revision with the same SEJ
+      // already was (its evidence answers), then every action resolved by rule, and the assembly opens.
+      const same = s.observed.some((/** @type {string} */ r) => R.world(r).digest === R.world(s.rev).digest);
+      const x = { ...s, observed: same ? s.observed : [...s.observed, s.rev], resolved: [...new Set([...s.resolved, s.rev])], asRead: false };
+      return { ...x, runs: [...x.runs, ...R.resolution(x).map((/** @type {any} */ r) => `${x.rev}|${r.trigger.action}|${r.disposition}${same ? '' : '|observed'}`)] };
     }
-    case 'observe': { const x = { ...s, observed: [...new Set([...s.observed, s.rev])] }; return x.resolved.includes(x.rev) ? { ...x, runs: [...x.runs, ...R.resolution(x).map((/** @type {any} */ r) => `${x.rev}|${r.trigger.action}|${r.disposition}|observed`)] } : x; }
+    case 'infer': {
+      // The agent's candidates for an action no declaration explains (data/inference.json), tried by the rule; the chip opens on the one it proposes.
+      const inf = D.inference.inferences.find((/** @type {any} */ x) => x.action === id);
+      if (!inf) throw new Error(`no inference for ${id}`);
+      const x = { ...s, inferred: { ...s.inferred, [id]: inf.candidates }, tie: null, facet: null }, r = resAt(D, x, id);
+      return { ...x, chip: x.trigger === id ? r?.ids[0] ?? x.chip : x.chip, runs: [...x.runs, `${x.rev}|${id}|${r?.tried ?? r?.disposition}|tried`] };
+    }
     case 'supply': { const x = { ...s, supplied: [...new Set([...s.supplied, id])], tie: null }; return { ...x, runs: [...x.runs, ...rerun(D, x)] }; }
     case 'declare': { const x = { ...s, inScope: [...new Set([...s.inScope, id])], tie: null, focus: null }; return { ...x, runs: [...x.runs, ...rerun(D, x)], chip: id }; }
     case 'choose': { const [a, o] = id.split('|'); const x = { ...s, accepted: { ...s.accepted, [a]: o }, tie: null, chip: o }; return { ...x, runs: [...x.runs, ...rerun(D, x)] }; }
@@ -225,7 +244,7 @@ export function viaOf(D, s, t) {
   // A fixture is opened from the Rules view, everything of the assembly from the Assembly view: the person presses its tab first.
   const kind = t.split(':')[0], rules = D.surface.views[1].id, asm = D.surface.views[0].id;
   if ((kind === 'fixture' || kind === 'fixtures') && s.view !== rules) return `view:${rules}`;
-  if (['chip', 'trigger', 'run', 'resolve', 'asread', 'assembled'].includes(kind) && s.view !== asm) return `view:${asm}`;
+  if (['chip', 'trigger', 'run', 'asread', 'assembled'].includes(kind) && s.view !== asm) return `view:${asm}`;
   // A chip is pressed on the assembly: the person goes back to it first.
   if (kind === 'chip' && s.chip && s.chip !== t.slice(5)) return 'top';
   return null;
@@ -244,6 +263,28 @@ const btn = (/** @type {string} */ t, /** @type {string} */ inner, cls = '', lab
 const lens = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {string} */ title, /** @type {string} */ line, /** @type {string} */ body, cls = '', acts = '') => `<section class="lens ${cls}"><header class="lens-head tone-${tone}"><span class="medal">${icon(g)}</span><div class="lens-title"><h2 title="${esc(title)}">${esc(title)}</h2>${line ? `<p title="${esc(line)}">${esc(line)}</p>` : ''}</div>${acts ? `<span class="opts">${acts}</span>` : ''}</header>${body}</section>`;
 const tile = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {string} */ l, /** @type {any} */ v, /** @type {string} */ about, t = '', on = false, full = v) => `<div class="tile tone-${tone}${on ? ' on' : ''}" tabindex="0"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="tile-l">${esc(l)}</span><span class="tile-v">${esc(v)}</span><span class="pop" role="tooltip"><b>${esc(l)} · ${esc(full)}</b><span>${esc(about)}</span></span></div>`;
 const guide = (/** @type {string} */ g, /** @type {string} */ title, about = '', cls = '', t = '', extra = '') => `<span class="chips sr-g"><span class="chip ${cls}" tabindex="0" aria-label="${esc(title)}"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="chip-w">${esc(title)}</span><span class="pop" role="tooltip"><b>${esc(title)}</b>${extra}${about ? `<span>${esc(about)}</span>` : ''}</span></span></span>`;
+/**
+ * What a beat's caption speaks for, beside it on the player and never read out: the scenario of the experience contract it demonstrates
+ * (data/experience-contract.json), its Given, When and Then, and the obligations it touches by their specs. @param {any} D @param {any} b
+ */
+export function servesHtml(D, b) {
+  const F = D.experience.feature, x = F.scenarios.find((/** @type {any} */ y) => y.id === b.serves?.scenario);
+  if (!x) return '';
+  const W = D.surface.player, specs = b.serves.subjects.map((/** @type {string} */ o) => declOf(D, o)?.spec.id ?? o);
+  const rows = `<em>${esc(fill(W.serves, { feature: F.title, id: `${F.id}#${x.id}` }))}</em>${gherkinHtml(D, x)}${specs.length ? `<em>${esc(fill(W.touches, { specs: specs.join(', ') }))}</em>` : ''}`;
+  return guide(GL.serves, x.title, '', 'pl-ref', '', rows);
+}
+/**
+ * A scenario of the experience contract's feature, as Gherkin in colour: Given its input, When its event, Then its outcome, each keyword
+ * the player's words give (surface.json player.gherkin).
+ * @param {any} D @param {any} x a scenario of D.experience.feature
+ */
+export function gherkinHtml(D, x) {
+  const G = D.surface.player.gherkin, lines = (/** @type {string} */ k, /** @type {string[]} */ xs) => xs.map((line, i) => fill(i ? G.and : G[k], { line }));
+  return `<pre class="sej-out">${paintOf(D, 'gherkin', [fill(G.scenario, { title: x.title }), ...lines('given', x.given), ...lines('when', x.when), ...lines('then', x.then)].join('\n'))}</pre>`;
+}
+/** The feature's scenarios a scene demonstrates, in the order its beats first serve them. @param {any} D @param {any} scene */
+export const scenariosOf = (D, scene) => [...new Set(beatsOf(scene).map((/** @type {any} */ b) => b.serves?.scenario).filter(Boolean))].map((id) => D.experience.feature.scenarios.find((/** @type {any} */ x) => x.id === id));
 const json = (/** @type {any} */ D, /** @type {any} */ v) => `<pre class="sej-out">${paintOf(D, 'json', JSON.stringify(v, null, 2))}</pre>`;
 const place = (/** @type {any} */ D) => D.shell.places.find((/** @type {any} */ p) => p.id === D.surface.place);
 const camBar = (/** @type {any} */ D) => `<div class="cam sr-cam">${D.look.camera.controls.map((/** @type {string} */ k) => btn(`cam:${k}`, `${icon(k)}<span class="sr">${esc(D.surface.camera[k])}</span>`, 'tb icon-only', D.surface.camera[k])).join('')}</div>`;
@@ -657,12 +698,9 @@ function runsRow(D, s) {
 /** @param {any} D @param {any} s */
 function assemblyPage(D, s) {
   const W = D.surface.assembly, R = ctx(D), rd = R.reading(s.rev), res = resOf(D, s), w = R.world(s.rev), done = s.resolved.includes(s.rev), A = done ? R.assembly(s) : null;
+  // Discovery is conversion's own, so nothing here resolves or observes: the one act is accepting what the rule proposed.
   const stale = res.some((/** @type {any} */ r) => r.disposition === D.ruleset.stale), proposed = res.some((/** @type {any} */ r) => r.disposition === D.ruleset.proposes);
-  const acts = [
-    done ? '' : btn('resolve', `${icon(GL.resolve)}<span>${esc(W.resolve)}</span>`, 'act primary', W.resolveAbout),
-    done && stale ? btn('observe', `${icon(GL.observe)}<span>${esc(W.observe)}</span>`, 'act primary', W.observeAbout) : '',
-    done && proposed ? btn('accept', `${icon(GL.accept)}<span>${esc(W.accept)}</span>`, 'act primary', W.acceptAbout) : '',
-  ].join('');
+  const acts = done && proposed ? btn('accept', `${icon(GL.accept)}<span>${esc(W.accept)}</span>`, 'act primary', W.acceptAbout) : '';
   const sc = chipSc(D, s);
   if (!sc) {
     const read = !A || s.asRead, b = read ? readBoard(D, s) : assemblyBoard(D, s, A), lv = levelAt(D, OA.assembly);
@@ -698,9 +736,10 @@ function assemblyPage(D, s) {
   const more = sc.operations.some((/** @type {any} */ o) => o.at.length) ? btn('exec', `${icon(GL.exec)}<span>${esc(W.exec)}</span>`, 'act', W.execAbout) : '';
   const chipActs = tied ? actsFor(D, s, r, d) : '';
   const tone = tied ? toneOf(D, r.disposition) : 'info';
-  const line = tied ? fill(W.candidateLine, { action: r.trigger.action, disposition: r.disposition }) : lv.about;
+  const inferred = tied && r.tried != null && !s.inScope.includes(sc.obligation), V = inferred ? r.verdicts.find((/** @type {any} */ v) => v.id === sc.obligation) : null;
+  const line = inferred ? fill(W.trialLine, { action: r.trigger.action, verdict: verdictOf(D, V?.verdict).word }) : tied ? fill(W.candidateLine, { action: r.trigger.action, disposition: r.disposition }) : lv.about;
   const body = `${pathOf(D, s, sc)}${rows}${canvas(`chip-${sc.obligation}-${s.rev}-${s.run}-${s.trigger}`, c.w, c.h, c.svg, chipName(D, s, sc), `${s.tie ?? ''}/${s.sel ?? ''}/${s.facet ?? ''}`)}`;
-  return `<div class="sr-page">${tiles(D, s)}${lens(tone, d.glyph, `${lv.code} · ${chipName(D, s, sc)}${sc.candidate ? ` · ${W.candidate}` : ''}`, line, body, 'sr-run sr-asml', `${chipActs}${more}${acts}`)}</div>`;
+  return `<div class="sr-page">${tiles(D, s)}${lens(tone, d.glyph, `${lv.code} · ${chipName(D, s, sc)}${sc.candidate ? ` · ${inferred ? W.inferred : W.candidate}` : ''}`, line, body, 'sr-run sr-asml', `${chipActs}${more}${acts}`)}</div>`;
 }
 
 /** The ties of one action's resolution against one candidate: each facet, expected (the declaration) beside observed (the facts). @param {any} D @param {any} r @param {any} d */
@@ -718,8 +757,9 @@ export function tiesOf(D, r, d) {
 }
 /** What the open resolution calls for, each an act the data declares (data/acts.json). @param {any} D @param {any} s @param {any} r @param {any} d */
 function actsFor(D, s, r, d) {
-  return D.acts.filter((/** @type {any} */ a) => a.when.dispositions.includes(r.disposition) && (!a.when.action || a.when.action === r.trigger.action) && (!a.when.obligation || a.when.obligation === d.id) && !(a.does.supply && s.supplied.includes(a.does.supply)) && !(a.does.declare && s.inScope.includes(a.does.declare)))
-    .map((/** @type {any} */ a) => btn(a.does.supply ? `supply:${a.does.supply}` : a.does.declare ? `declare:${a.does.declare}` : `choose:${r.trigger.action}|${d.id}`, `${icon(a.glyph)}<span>${esc(fill(a.label, { obligation: d.title }))}</span>`, 'act primary', a.about)).join('');
+  // An admission is offered only on a candidate the rule proposes among those the agent inferred, never on one it rules out.
+  return D.acts.filter((/** @type {any} */ a) => a.when.dispositions.includes(r.disposition) && (!a.when.action || a.when.action === r.trigger.action) && (!a.when.obligation || a.when.obligation === d.id) && !(a.does.supply && s.supplied.includes(a.does.supply)) && !(a.does.admit && (r.tried == null || !r.ids.includes(d.id) || s.inScope.includes(d.id))))
+    .map((/** @type {any} */ a) => btn(a.does.supply ? `supply:${a.does.supply}` : a.does.admit ? `declare:${d.id}` : `choose:${r.trigger.action}|${d.id}`, `${icon(a.glyph)}<span>${esc(fill(a.label, { obligation: d.title }))}</span>`, 'act primary', a.about)).join('');
 }
 
 // ------------------------------------------------------------------ Rules

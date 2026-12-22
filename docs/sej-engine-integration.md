@@ -359,7 +359,7 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/sej-engine.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:aa6d7be1b278d3879df2b49033597ecc70a12d70e040750c8a9a97c67eed2615`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:dcbc6c73aef41a6268e58faa6b604adfb93fd80078e49ce47c590b3fca1d2af1`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -390,6 +390,8 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 | `circuit-maintenance/sweep`: Every declaration finding, in both designations, with one route each | `both` · `unreadable` · `read` · `catalogue` · `unbound` · `pattern` · `lands` · `close` | 20 | 0 | 0 |
 | `circuit-maintenance/troubleshoot`: A failed run, repaired from its circuits | `find` · `diagnose` · `repair` · `clean` · `run` · `submit` | 21 | 0 | 0 |
 
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `circuit-maintenance` holds no experience contract: 431 beats name no scenario, and the map counts it as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.
+
 **Screens without a scene.** Each is reached at its address, then as it says.
 
 | Screens | On | Address | Reached by | How many |
@@ -411,7 +413,7 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 
 **The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *Maintenance, drawn with the shared engine* and *The console: a capability's page*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (398 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
-**Taken from the designs.** Contracts: `circuit-maintenance`: `sej-source`, `sej-edit`, `sej`, `feature-spec`, `repairs`, `kernels`, `panels`, `graph`, `sweep`, `sej-vectors`, `fit`, `glyphs`, `glyph-forms`, `explorer`, `workspace`. Stylesheets: `circuit-maintenance`: `styles/circuit.css`. Each is in the map with the digest it was taken at.
+**Taken from the designs.** Contracts: `circuit-maintenance`: `sej-source`, `sej-edit`, `sej`, `feature-spec`, `experience-contract`, `repairs`, `kernels`, `panels`, `graph`, `sweep`, `sej-vectors`, `fit`, `glyphs`, `glyph-forms`, `explorer`, `workspace`. Stylesheets: `circuit-maintenance`: `styles/circuit.css`. Each is in the map with the digest it was taken at.
 
 <!-- coverage:end -->
 

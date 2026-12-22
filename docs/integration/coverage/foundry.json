@@ -14,7 +14,8 @@
     {
       "id": "sidefx-foundry",
       "scenes": 11,
-      "digest": "sha256:a0025399c8f7dddc2f119ffadaa2b98cf1af86d16218f57c0ce1495a98b499d1"
+      "digest": "sha256:a0025399c8f7dddc2f119ffadaa2b98cf1af86d16218f57c0ce1495a98b499d1",
+      "experience": "owed"
     }
   ],
   "surfaces": [
@@ -2746,7 +2747,7 @@
       {
         "design": "sidefx-foundry",
         "name": "boundary",
-        "digest": "sha256:efb2e01ab6f6e1d4433ab3342d9ce49097cef08ec3c3c977e9c08665659ded91"
+        "digest": "sha256:f87faef3d0f7eff6477cfc1bbc16f1dd32831f4e5e2764326a4fa91be74c3965"
       },
       {
         "design": "sidefx-foundry",
@@ -2850,6 +2851,9 @@
     "style": [
       "carried"
     ],
+    "served": [
+      "reference"
+    ],
     "kernels": [
       "recorded",
       "wired",
@@ -2862,6 +2866,8 @@
     "chapters": 30,
     "beats": 84,
     "sej": 4,
+    "served": 0,
+    "owed": 1,
     "agent": 6,
     "hooks": 90,
     "screens": 30,

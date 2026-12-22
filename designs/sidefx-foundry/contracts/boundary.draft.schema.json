@@ -24,6 +24,101 @@
       "type": "string",
       "minLength": 1
     },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "says",
+        "consumer",
+        "input",
+        "result",
+        "protects"
+      ],
+      "description": "The experience the method exists to fulfil, its first upstream contract (docs/scenario-driven-architecture.md): every module's product traces to it, and the cases that protect it are named by id.",
+      "properties": {
+        "says": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the consumer is promised, in their words."
+        },
+        "consumer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The product the experience starts from."
+        },
+        "result": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The product the consumer requires: the one no module consumes."
+        },
+        "protects": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "description": "The cases (data/cases.json) that protect the experience, by id."
+        }
+      }
+    },
+    "bounded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "says",
+        "contenders",
+        "steps",
+        "holds",
+        "control"
+      ],
+      "description": "An exhaustive bounded exploration of one module's claim: every interleaving of the contenders' steps, each contender's in order. It establishes behavior within its bounds and nothing beyond them.",
+      "properties": {
+        "module": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contenders": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "description": "The claim, then the one chance to send."
+        },
+        "holds": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The property: at most one contender sends."
+        },
+        "control": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The negative control: with the claim made unconditional, more than one sends."
+        },
+        "assumes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the bounds leave out."
+        }
+      }
+    },
     "revisions": {
       "type": "array",
       "items": {
@@ -88,6 +183,25 @@
                 "purpose": {
                   "type": "string",
                   "minLength": 1
+                },
+                "requires": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "description": "The products the module consumes: each the experience's input or one an earlier module establishes, never one read from the order of the lines."
+                },
+                "establishes": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "description": "The one product the module establishes for what consumes it downstream."
+                },
+                "condition": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What must hold for it to establish its product."
                 }
               }
             }

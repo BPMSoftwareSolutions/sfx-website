@@ -1,0 +1,246 @@
+{
+ "$schema": "../../circuit-maintenance/contracts/experience-contract.draft.schema.json",
+ "about": "The first upstream contract of deterministic scenario resolution: what an engineer responsible for a modernization must be able to accomplish in Project code, the service that fulfils it and the canonical feature that speaks for it. Every scene is a view of this service, and each beat names the scenario it demonstrates (serves) and the subject obligations it touches, so every caption speaks this feature and every claim traces down to the drawing project's own features, circuits and evidence. The owner's statement and its rule are docs/scenario-driven-architecture.md.",
+ "service": {
+  "id": "scenario-resolution",
+  "title": "Review a converted project in Project code",
+  "consumer": "An engineer responsible for a modernization",
+  "goal": "See which user promises the converted project can still fulfill, what changed, what is supported and what still needs a decision before replacement.",
+  "surface": "Project code, the coding agent's IDE for a project: its Assembly and Rules views",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "Project code opens on the circuit assembly after conversion and draws every answer, tie, run and decision on the canonical chip.",
+    "by": [
+     "ide-js",
+     "console-layout-js",
+     "scenarios-sej-js",
+     "invocation-join"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "Conversion reads the project, discovers its obligations by rule, tries what a model infers on the cases that tell candidates apart and keeps what the governing process admits.",
+    "by": [
+     "read-code-into-circuit",
+     "propose-project-scenarios",
+     "resolve-scenario-obligation",
+     "verify-scenario",
+     "declare-feature-obligation",
+     "bind-feature-obligation",
+     "retain-scenario-identity",
+     "node-page"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its micro frontend and backend realize two sides of this contract; where they deploy is not settled by it, and a boundary between them needs a reason of its own."
+ },
+ "feature": {
+  "id": "review-converted-project.v1",
+  "title": "Review the behavior of a converted project",
+  "status": "proposed-for-review",
+  "story": {
+   "as": "an engineer responsible for a modernization",
+   "want": "to see which user promises the converted project can still fulfill",
+   "soThat": "I can identify what changed, what is supported and what still needs a decision before replacement."
+  },
+  "purpose": "Discovery runs within conversion, and the review opens on the declared assembly. Trace each result to the obligation it serves, inspect conflicting evidence and retain the limits of the review. The review itself grants no authority to replace code.",
+  "input": {
+   "contract": "project-review-request.v1",
+   "fields": [
+    {
+     "name": "project",
+     "type": "string",
+     "says": "The project under review.",
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "revisionDigest",
+     "type": "string",
+     "says": "The exact converted revision.",
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "baselineRef",
+     "type": "string",
+     "says": "The accepted experience and contract revisions, or an explicit gap.",
+     "schema": {
+      "type": "string"
+     }
+    }
+   ]
+  },
+  "event": {
+   "id": "project-review-requested",
+   "responsibility": "Account for each in-scope experience obligation against this revision and identify the evidence or unresolved question behind each disposition."
+  },
+  "outcomeContract": "project-review-result.v1",
+  "outcomes": [
+   {
+    "id": "ACCOUNTED_FOR",
+    "classification": "success",
+    "says": "All in-scope obligations have an attributable disposition and current evidence at the required strength. This does not authorize replacement."
+   },
+   {
+    "id": "OPEN",
+    "classification": null,
+    "says": "At least one obligation, binding or evidence requirement remains unsettled."
+   },
+   {
+    "id": "CONFLICT",
+    "classification": "failure",
+    "says": "A witnessed behavior contradicts an accepted obligation."
+   }
+  ],
+  "providers": [
+   {
+    "id": "read-code-into-circuit",
+    "step": "observe",
+    "says": "Read the pinned source and its action inventory.",
+    "kind": "capability"
+   },
+   {
+    "id": "propose-project-scenarios",
+    "step": "discover",
+    "says": "Prepare candidate explanations for the observed actions.",
+    "kind": "capability"
+   },
+   {
+    "id": "resolve-scenario-obligation",
+    "step": "assess",
+    "says": "Assess each candidate against a versioned obligation.",
+    "kind": "capability"
+   },
+   {
+    "id": "verify-scenario",
+    "step": "check",
+    "says": "Check the evidence supporting a scenario outcome.",
+    "kind": "platform"
+   }
+  ],
+  "scenarios": [
+   {
+    "id": "discover",
+    "title": "Identify the obligations in a project",
+    "given": [
+     "A converted revision and its observable actions are available."
+    ],
+    "when": [
+     "The agent compares candidate obligations with declarations and the actions they must explain."
+    ],
+    "then": [
+     "Each public action has an explicit disposition or a named gap."
+    ]
+   },
+   {
+    "id": "assembly",
+    "title": "Follow the products that fulfill a goal",
+    "given": [
+     "The revision has a complete or partial set of obligations and bindings."
+    ],
+    "when": [
+     "Review the assembly for the selected experience."
+    ],
+    "then": [
+     "Each supported handoff is traceable at both ends and missing relationships remain visible."
+    ]
+   },
+   {
+    "id": "explain",
+    "title": "Inspect how a responsibility is fulfilled",
+    "given": [
+     "An obligation or operation is selected."
+    ],
+    "when": [
+     "Open the selected responsibility and follow its declared bindings."
+    ],
+    "then": [
+     "The consumer, implementation and supporting evidence are identifiable in their parent context."
+    ]
+   },
+   {
+    "id": "outcome",
+    "title": "Check the promised outcome",
+    "given": [
+     "A recorded case and an independently defined expected outcome are available."
+    ],
+    "when": [
+     "Compare the observed result with the governing postcondition."
+    ],
+    "then": [
+     "The result identifies what held, what failed or what remains unobserved."
+    ]
+   },
+   {
+    "id": "resolve-choice",
+    "title": "Distinguish competing obligations",
+    "given": [
+     "The same action fits more than one obligation."
+    ],
+    "when": [
+     "Compare the candidates and test distinguishing cases within the authorized scope."
+    ],
+    "then": [
+     "A unique match has a basis or the remaining business choice is explicit."
+    ]
+   },
+   {
+    "id": "retain",
+    "title": "Preserve an accepted decision",
+    "given": [
+     "An authorized decision identifies the intended obligation."
+    ],
+    "when": [
+     "Check its binding to the selected project and revision."
+    ],
+    "then": [
+     "A subsequent review can recover the decision and its scope."
+    ]
+   },
+   {
+    "id": "revision",
+    "title": "Determine the effect of a revision",
+    "given": [
+     "A previously reviewed behavior has changed code or dependencies."
+    ],
+    "when": [
+     "Recheck impacted obligations against the new revision."
+    ],
+    "then": [
+     "The review separates changed meaning, moved bindings, stale evidence and confirmed conflict."
+    ]
+   },
+   {
+    "id": "rules",
+    "title": "Check the decision rule",
+    "given": [
+     "The versioned resolver and its expected decisions are available."
+    ],
+    "when": [
+     "Exercise the resolver on the specified cases, including reordered inputs."
+    ],
+    "then": [
+     "Each observed disposition is compared with its expectation and the limits of coverage are visible."
+    ]
+   },
+   {
+    "id": "work",
+    "title": "Account for review work",
+    "given": [
+     "The review has retained measurements."
+    ],
+    "when": [
+     "Inspect the measured work and its basis."
+    ],
+    "then": [
+     "The review distinguishes performed checks from reuse and estimates."
+    ]
+   }
+  ],
+  "levels": []
+ }
+}

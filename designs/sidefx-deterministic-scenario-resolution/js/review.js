@@ -5,7 +5,7 @@
  */
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
-import { esc, beatsOf, seek, gainOf } from './view.js';
+import { esc, beatsOf, seek, gainOf, gherkinHtml, scenariosOf } from './view.js';
 
 const D = await fetch('bundle.json').then((r) => r.json());
 document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') ?? localStorage.getItem('sr-theme') ?? 'dark';
@@ -24,7 +24,7 @@ const html = [
   `<h2>${esc(R.scenes ?? '')}</h2>`,
   table(R.scenesHead ?? [], scenes.map((/** @type {any} */ s) => row([`<a href="prototype.html?scene=${esc(s.id)}">${esc(s.title)}</a>`, esc(s.about), String(beatsOf(s).length), esc(fill(D.surface.gain.by, { n: saved[s.id]?.before ?? 0 })), esc(fill(saved[s.id]?.here === 1 ? D.surface.gain.press : D.surface.gain.presses, { n: saved[s.id]?.here ?? 0 }))])), 'sr-scenes'),
   `<h2>${esc(R.uses ?? '')}</h2>`,
-  table(R.usesHead ?? [], D.uses.map((/** @type {any} */ u) => row([esc(u.title), esc(u.intent), `<a href="prototype.html?scene=${esc(u.scene)}">${esc(D.scenes[u.scene].title)}</a>`]))),
+  table(R.usesHead ?? [], D.uses.map((/** @type {any} */ u) => row([esc(u.title), esc(u.intent), `<a href="prototype.html?scene=${esc(u.scene)}">${esc(D.scenes[u.scene].title)}</a>`, scenariosOf(D, D.scenes[u.scene]).map((/** @type {any} */ x) => gherkinHtml(D, x)).join('')]))),
   `<h2>${esc(R.holds ?? '')}</h2>`,
   `<ol class="lede">${(R.rules ?? []).map((/** @type {any} */ r) => `<li><b>${esc(r.title)}</b> ${esc(r.says)}</li>`).join('')}</ol>`,
   `<h2>${esc(R.levels ?? '')}</h2>`,

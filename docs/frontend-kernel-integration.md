@@ -948,7 +948,7 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/frontend-kernel.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:4729a9ae0d901ccaa70ecd78620c4ee389872942f157a81ed8184b8a230ddd1b`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:b9ca94a65c876fee72af9aa61c4cb27cb63d6182d34ad0f5e4eb49ec0f31f83b`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -977,6 +977,8 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 | `frontend-kernel/inspect-export-flow`: One handler becomes four scenarios | `usecase` · `pages` · `scenario` | 10 | 0 | 0 |
 | `frontend-kernel/inspect-proposals`: Write a merge, decline a split | `merge` · `split` | 14 | 0 | 0 |
 | `frontend-kernel/inspect-structure`: Prove the modules are better | `measures` · `behavior` | 7 | 0 | 0 |
+
+**The experience contract, upstream of every beat** ([the rule](scenario-driven-architecture.md)). `frontend-kernel` holds no experience contract: 240 beats name no scenario, and the map counts it as owing one. A design that owes one is brought under the rule in the piece of work that next changes its scenes, and is never the pattern for a new one.
 
 **Screens without a scene.** Each is reached at its address, then as it says.
 

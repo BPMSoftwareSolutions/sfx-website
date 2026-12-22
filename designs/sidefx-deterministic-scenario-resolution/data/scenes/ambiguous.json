@@ -3,7 +3,7 @@
  "id": "ambiguous",
  "use": "choose",
  "title": "Settle an ambiguous action once",
- "about": "The layout team declares its own obligation for adding a container. The container button now fits two obligations on every facet, so the resolver answers ambiguous and leaves it on the boundary. The choice is made once, kept as the button's identity, and the assembly gains its chip.",
+ "about": "The layout team declares its own obligation for adding a container, and discovery answers again at once. The container button now fits two obligations on every facet, so the resolver answers ambiguous and leaves it on the boundary. The choice is made once, kept as the button's identity, and the assembly gains its chip.",
  "start": {
   "view": "assembly",
   "rev": "r1",
@@ -19,16 +19,26 @@
   "supplied": [
    "restyle-binding"
   ],
-  "dock": true
+  "dock": true,
+  "resolved": [
+   "r1"
+  ]
  },
  "chapters": [
   {
    "id": "read",
-   "title": "Read and resolve",
+   "title": "Discovery answers again",
    "beats": [
     {
      "id": "declared",
-     "say": "The layout team has declared its own obligation for adding a container. Now four declarations are in scope for the same seven buttons.",
+     "say": "The container control could add a general item or create a container for grouping. The intended promise needs to be identified.",
+     "serves": {
+      "scenario": "resolve-choice",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
      "do": [
       {
        "turn": "agent"
@@ -37,7 +47,7 @@
      "by": "agent",
      "agent": {
       "glyph": "contract",
-      "says": "{declarations} declarations are in scope. The layout team's covers adding a container, and I'll resolve the seven buttons against all four.",
+      "says": "The layout team declared a second obligation, so discovery answered again against {declarations} declarations. I'll check whether the container action identifies one.",
       "evidence": [
        {
         "kind": "declaration",
@@ -47,17 +57,15 @@
      }
     },
     {
-     "id": "resolve",
-     "say": "Resolve scenarios runs the resolver again, through the kernel.",
-     "do": [
-      {
-       "click": "resolve"
-      }
-     ]
-    },
-    {
      "id": "answers",
-     "say": "Six buttons are proposed, and one stays on the boundary as ambiguous.",
+     "say": "The container action remains ambiguous. Other actions can proceed to review independently.",
+     "serves": {
+      "scenario": "resolve-choice",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
      "do": [
       {
        "turn": "agent"
@@ -66,7 +74,7 @@
      "by": "agent",
      "agent": {
       "glyph": "derive",
-      "says": "{PROPOSED} buttons are proposed and {AMBIGUOUS} is ambiguous. The container button fits two obligations on every facet, so I won't pick one.",
+      "says": "The evidence supports {PROPOSED} proposed matches and leaves {AMBIGUOUS} ambiguous. The container action has two plausible purposes.",
       "evidence": [
        {
         "kind": "dispositions"
@@ -82,7 +90,14 @@
    "beats": [
     {
      "id": "container",
-     "say": "Press the container button on the boundary. Its ties open on the first chip it fits.",
+     "say": "Inspect the two candidate obligations for the container control.",
+     "serves": {
+      "scenario": "resolve-choice",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
      "do": [
       {
        "click": "trigger:+ Container"
@@ -91,7 +106,14 @@
     },
     {
      "id": "input",
-     "say": "Tie three is the input. A container is a kind that adding an item accepts, so nothing here tells them apart.",
+     "say": "A container is an allowed kind of item. Input compatibility alone can't tell these obligations apart.",
+     "serves": {
+      "scenario": "resolve-choice",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
      "do": [
       {
        "click": "tie:3"
@@ -100,7 +122,13 @@
     },
     {
      "id": "other",
-     "say": "Now the layout team's obligation. It fits on every tie as well.",
+     "say": "The grouping obligation also explains the observed result.",
+     "serves": {
+      "scenario": "resolve-choice",
+      "subjects": [
+       "drawing.add-one-container"
+      ]
+     },
      "do": [
       {
        "click": "cand:drawing.add-one-container"
@@ -109,7 +137,14 @@
     },
     {
      "id": "verdicts",
-     "say": "Both match, and the evidence can't decide between them.",
+     "say": "Both interpretations fit the available evidence. The choice depends on the intended experience.",
+     "serves": {
+      "scenario": "resolve-choice",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
      "do": [
       {
        "turn": "agent"
@@ -118,7 +153,7 @@
      "by": "agent",
      "agent": {
       "glyph": "comparison",
-      "says": "Both obligations match on identity, policy, input and every case. Which one this button serves is your call, and I'll keep whatever you choose.",
+      "says": "Both explain the observed result. The remaining question is whether grouping has its own promise.",
       "evidence": [
        {
         "kind": "verdicts"
@@ -134,7 +169,13 @@
    "beats": [
     {
      "id": "choose",
-     "say": "Choose the layout team's obligation. It's kept as the button's identity, so the question doesn't come back.",
+     "say": "This choice assigns the container control to the grouping obligation for this project.",
+     "serves": {
+      "scenario": "retain",
+      "subjects": [
+       "drawing.add-one-container"
+      ]
+     },
      "do": [
       {
        "click": "choose:+ Container|drawing.add-one-container"
@@ -143,7 +184,11 @@
     },
     {
      "id": "accept",
-     "say": "Accept the other proposals, and every button stands retained.",
+     "say": "Other accepted bindings can be reused while their supporting facts still hold.",
+     "serves": {
+      "scenario": "retain",
+      "subjects": []
+     },
      "do": [
       {
        "click": "accept"
@@ -152,7 +197,14 @@
     },
     {
      "id": "scenarios",
-     "say": "The assembly now holds a chip for adding a container beside the others.",
+     "say": "Two chips now reflect separate user promises, even though both add an object to the drawing.",
+     "serves": {
+      "scenario": "assembly",
+      "subjects": [
+       "drawing.add-one-selected-item",
+       "drawing.add-one-container"
+      ]
+     },
      "do": [
       {
        "click": "top"
@@ -161,7 +213,11 @@
     },
     {
      "id": "saves",
-     "say": "Here's what it saved, worked out from the runs it kept.",
+     "say": "Review how much comparison work was performed and which decision still required judgment.",
+     "serves": {
+      "scenario": "work",
+      "subjects": []
+     },
      "do": [
       {
        "click": "gain"

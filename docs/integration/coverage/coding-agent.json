@@ -12,7 +12,8 @@
     {
       "id": "coding-agent",
       "scenes": 14,
-      "digest": "sha256:9780ca7e92a5dec1505010262a94b9af2f033918723470530d2f653aa18e1bac"
+      "digest": "sha256:9780ca7e92a5dec1505010262a94b9af2f033918723470530d2f653aa18e1bac",
+      "experience": "owed"
     }
   ],
   "surfaces": [
@@ -6366,6 +6367,9 @@
     "style": [
       "carried"
     ],
+    "served": [
+      "reference"
+    ],
     "kernels": [
       "recorded",
       "wired",
@@ -6378,6 +6382,8 @@
     "chapters": 69,
     "beats": 281,
     "sej": 36,
+    "served": 0,
+    "owed": 1,
     "agent": 2,
     "hooks": 148,
     "screens": 69,

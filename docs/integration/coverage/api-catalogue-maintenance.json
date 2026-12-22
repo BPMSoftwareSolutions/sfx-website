@@ -12,17 +12,20 @@
     {
       "id": "api-catalogue-maintenance",
       "scenes": 41,
-      "digest": "sha256:fe2970b389a40107419c8c2940bd28b591637d7842f62fbb2b17c0409ced8cb3"
+      "digest": "sha256:fe2970b389a40107419c8c2940bd28b591637d7842f62fbb2b17c0409ced8cb3",
+      "experience": "owed"
     },
     {
       "id": "frontend-kernel",
       "scenes": 4,
-      "digest": "sha256:ac82ebbbdbde8c7f14d7ec5712df32fb53fa9c18916c4504a54e37ef7261bd6a"
+      "digest": "sha256:ac82ebbbdbde8c7f14d7ec5712df32fb53fa9c18916c4504a54e37ef7261bd6a",
+      "experience": "owed"
     },
     {
       "id": "capability-foundation",
       "scenes": 19,
-      "digest": "sha256:87d209ea6837e26f61407f0a8a992e375164990b8ddd0ab6b7d4f4d40eab69c0"
+      "digest": "sha256:87d209ea6837e26f61407f0a8a992e375164990b8ddd0ab6b7d4f4d40eab69c0",
+      "experience": "owed"
     }
   ],
   "surfaces": [
@@ -22664,6 +22667,9 @@
     "style": [
       "carried"
     ],
+    "served": [
+      "reference"
+    ],
     "kernels": [
       "recorded",
       "wired",
@@ -22676,6 +22682,8 @@
     "chapters": 231,
     "beats": 1050,
     "sej": 102,
+    "served": 0,
+    "owed": 3,
     "agent": 2,
     "hooks": 604,
     "screens": 231,
