@@ -114,6 +114,16 @@ try {
         assert.equal(i,trace.visits.length);
       }
       assert.deepEqual(page.errors.filter(s=>!s.includes('favicon')),[]);
+      // Only the project fixture interprets item order and pointer state. The display contract accepts any rendered interface.
+      for (const key of ['ui', 'reopened']) {
+        if (!result[key]) continue;
+        const {svg, controls, selection, items, dragging} = result[key];
+        result[key] = {
+          image:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), description:items.join(', '),
+          ...(dragging ? {annotation:'Drag active · ' + selection} : {}), facts:{ selection, items, dragging, controls }
+        };
+      }
+      result.inputDigest = digest(JSON.stringify(result.input));
       result.trace = digest(JSON.stringify(trace));
       frames.push(result);
     } finally { await page.close(); }

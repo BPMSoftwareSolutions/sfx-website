@@ -31,6 +31,14 @@ The manually assigned membership in this fixture cannot establish that the agent
 
 The [original patch](sfx-platform-contract.patch) records the proposal at the pinned revision. Its suggested workflow and ownership rules are superseded by the [experience contract](../data/experience-contract.json) and the [authoring decision](../../../docs/authoring-flight-foundation.md#the-api-capability-catalogue-authors-the-estate-only-stores).
 
+## Browser evidence for the Execute design
+
+The [engineering feature](../data/features/execute-scenario-circuit.v1.feature) requires the user-facing output of the selected invocation. This project demonstrates the UI branch. The controls, gestures and file names here belong to the example.
+
+[The browser recorder](record-output.mjs) opens the imported SEJ in Chromium with the platform’s page kernel at the pinned revision. It compares the actual provider calls with each recorded capture, checks the file bytes against the corresponding visits and reopens a verified file through the page provider. A second snapshot must preserve the original values and selection. In the refusal case it holds a real pointer down and moves the rectangle to make the drag visible. The storage boundary stays in memory.
+
+The recorder takes the pinned checkout’s `live-circuit/circuit` directory as its argument and prints the three records for [run-output.json](../data/run-output.json). Compare the resulting records with the file’s `records` array. Keep the record for each run together with the corresponding visits. Replacing a project changes the observations in `facts` and the scene’s expected values. The engineering scenario and [output contract](../contracts/run-output.draft.schema.json) stay the same.
+
 ## Reproduce
 
 Use Node 24. No package installation is necessary. From the extracted directory, run the following against the included observations and offline board.

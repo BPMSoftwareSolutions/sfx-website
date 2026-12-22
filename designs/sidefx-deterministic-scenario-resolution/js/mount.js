@@ -18,6 +18,8 @@ const root = document.documentElement;
 root.dataset.theme = q.get('theme') ?? localStorage.getItem('sr-theme') ?? 'dark';
 /** @type {any} */
 const D = await fetch('bundle.json').then((r) => r.json());
+// A previously started design host may still serve its original bundle projection.
+D.output ??= await fetch('data/run-output.json').then(r => r.json());
 /** @type {HTMLElement} */ (document.getElementById('sprite')).innerHTML = await fetch('/designs/circuit-maintenance/icons.svg').then((r) => r.text());
 const app = /** @type {HTMLElement} */ (document.getElementById('app'));
 const sceneId = D.scenes[q.get('scene') ?? ''] ? /** @type {string} */ (q.get('scene')) : Object.keys(D.scenes)[0];

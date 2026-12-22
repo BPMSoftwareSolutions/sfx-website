@@ -143,7 +143,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
         html.includes(`data-run="${s.run}" data-visit="${result.visit}" data-view="${result.view}"`) && html.includes('class="sr-canvas"'),
         `${id} ${b.id}: expected this run’s output beside its circuit`);
       if (result?.kind === 'ui') {
-        ok(html.includes(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.frame.svg)}`),
+        ok(html.includes(result.frame.image),
           `${id} ${b.id}: the application must display the recorded state`);
         ok(html.includes('data-t="output:reopened"') === !!result.record.reopened && html.includes('data-t="output:file"') === !!result.record.file,
           `${id} ${b.id}: the available artifacts must belong to this run`);
@@ -221,9 +221,9 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
 // A CLI uses the same output contract. Verify literal streams, empty output and non-zero status independently of the UI recording.
 {
   const accepts = ajv.getSchema('https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/run-output.draft.json#/$defs/output');
-  const { root, run, revision, circuit, trace, outcome } = D.output.records[0];
+  const { root, run, revision, circuit, trace, outcome, input, inputDigest } = D.output.records[0];
   for (const exitCode of [0, 2]) {
-    const terminal = { root, run, revision, circuit, trace, outcome, input: {}, kind: 'cli', command: 'tool --check', stdout: exitCode ? '' : 'one\\ntwo\\n', stderr: exitCode ? '<error> & details' : '', exitCode };
+    const terminal = { root, run, revision, circuit, trace, outcome, input, inputDigest, kind: 'cli', command: 'tool --check', stdout: exitCode ? '' : 'one\\ntwo\\n', stderr: exitCode ? '<error> & details' : '', exitCode };
     const rendered = terminalHtml(terminal, D.output.words);
     ok(accepts?.(terminal) && rendered.includes(terminal.command) && rendered.includes(`data-exit="${exitCode}"`) &&
       rendered.includes('data-stream="stdout"') && rendered.includes('data-stream="stderr"') &&
@@ -242,7 +242,7 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
   const examples = new Set([
     D.project.name, ...D.project.from.files.map((/** @type {any} */ file) => file.path),
     ...R.reading(D.project.revisions[0].id).triggers.map((/** @type {any} */ t) => t.action),
-    ...subjects.flatMap((/** @type {any} */ o) => [o.id, o.title, o.intent.scenario]),
+    ...D.obligations.obligations.flatMap((/** @type {any} */ o) => [o.id, o.title, o.intent.scenario]),
     ...D.obligations.cases.map((/** @type {any} */ c) => c.label)
   ]);
   const roles = new Map(/** @type {[string, string[]][]} */ (X.consumers.map((/** @type {any} */ c) => [c.id, c.serves])));

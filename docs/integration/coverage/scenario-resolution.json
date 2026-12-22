@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 4,
-      "digest": "sha256:559fe2f29ae72ffb8a1b2e8de03d66a3224014c7b3981e97971ad880c83761f5",
+      "digest": "sha256:6a0ab9b3a25e3995234b45107a8a40bebe01b49560f0cf19d2a1162d2f2257e3",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -151,7 +151,7 @@
       "title": "Execute and inspect the application or terminal",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:7bc5efa0c93019d3cc7711fef962144d033d0be095a2945f5119907bda5067fe",
+      "digest": "sha256:b8c780c69c3496a794b553f4ae3b6ac416f5f1178c4274b85f75812c6b716eb2",
       "chapters": [
         {
           "id": "run",
@@ -178,8 +178,8 @@
                 "visuals": {
                   "given": [
                     "entryDigest",
-                    "output.selected",
-                    "output.count"
+                    "output.frame.facts.selection",
+                    "output.frame.facts.items.length"
                   ],
                   "when": [
                     "entry",
@@ -290,9 +290,9 @@
                     "output.record.file.visit"
                   ],
                   "then": [
-                    "output.count",
-                    "output.selected",
-                    "output.frame.items"
+                    "output.frame.facts.items.length",
+                    "output.frame.facts.selection",
+                    "output.frame.facts.items"
                   ]
                 }
               }
@@ -365,9 +365,9 @@
                     "title"
                   ],
                   "then": [
-                    "output.count",
+                    "output.frame.facts.items.length",
                     "answers.1",
-                    "output.frame.items"
+                    "output.frame.facts.items"
                   ]
                 }
               }
@@ -466,7 +466,7 @@
                 ],
                 "visuals": {
                   "given": [
-                    "output.selected",
+                    "output.frame.facts.selection",
                     "given"
                   ],
                   "when": [

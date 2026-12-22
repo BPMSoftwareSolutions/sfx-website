@@ -27,8 +27,6 @@
     "stderr",
     "exit",
     "empty",
-    "active",
-    "items",
     "missing",
     "expand",
     "shrink"
@@ -70,14 +68,6 @@
      "type": "string",
      "minLength": 1
     },
-    "active": {
-     "type": "string",
-     "minLength": 1
-    },
-    "items": {
-     "type": "string",
-     "minLength": 1
-    },
     "missing": {
      "type": "string",
      "minLength": 1
@@ -105,37 +95,26 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "svg",
-    "controls",
-    "selection",
-    "items",
-    "dragging"
+    "image",
+    "description",
+    "facts"
    ],
    "properties": {
-    "svg": {
+    "image": {
      "type": "string",
-     "pattern": "^<svg .*<\\/svg>$"
+     "pattern": "^data:image/(svg\\+xml;charset=utf-8,|(?:png|jpeg|webp);base64,).+"
     },
-    "controls": {
-     "type": "array",
-     "items": {
-      "type": "string",
-      "minLength": 1
-     }
-    },
-    "selection": {
+    "description": {
      "type": "string",
      "minLength": 1
     },
-    "items": {
-     "type": "array",
-     "items": {
-      "type": "string",
-      "minLength": 1
-     }
+    "annotation": {
+     "type": "string",
+     "minLength": 1
     },
-    "dragging": {
-     "type": "boolean"
+    "facts": {
+     "type": "object",
+     "description": "The observation fields selected by the subject project and checked in its scene."
     }
    }
   },
@@ -153,7 +132,8 @@
       "outcome",
       "input",
       "kind",
-      "ui"
+      "ui",
+      "inputDigest"
      ],
      "properties": {
       "run": {
@@ -181,22 +161,7 @@
        "minLength": 1
       },
       "input": {
-       "type": "object",
-       "additionalProperties": false,
-       "required": [
-        "name",
-        "drawing"
-       ],
-       "properties": {
-        "name": {
-         "type": "string",
-         "minLength": 1
-        },
-        "drawing": {
-         "type": "string",
-         "pattern": "^sha256:[a-f0-9]{64}$"
-        }
-       }
+       "type": "object"
       },
       "kind": {
        "const": "ui"
@@ -234,6 +199,10 @@
       },
       "reopened": {
        "$ref": "#/$defs/frame"
+      },
+      "inputDigest": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
       }
      }
     },
@@ -252,7 +221,8 @@
       "command",
       "stdout",
       "stderr",
-      "exitCode"
+      "exitCode",
+      "inputDigest"
      ],
      "properties": {
       "run": {
@@ -297,6 +267,10 @@
       },
       "exitCode": {
        "type": "integer"
+      },
+      "inputDigest": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
       }
      }
     }

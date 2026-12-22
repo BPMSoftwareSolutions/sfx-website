@@ -859,11 +859,12 @@ function outputOf(D, s) {
   if (!trace?.holds || !root) return null;
   const record = D.output.records.find((/** @type {any} */ r) => r.revision === trace.revision && r.run === trace.case &&
     r.root === root.id && r.circuit === root.sc.id && r.outcome === root.result);
-  if (!record) return null;
+  const source = D.assembly.runs.traces.find((/** @type {any} */ item) => item.test === trace.case && item.revision === trace.revision);
+  if (!record || !source || record.trace !== sha256(JSON.stringify(source)) || record.inputDigest !== sha256(JSON.stringify(record.input))) return null;
   const view = s.outputView ?? record.kind;
   const frame = view === 'reopened' ? record.reopened : record.ui;
-  return { record, view, frame, status: root.variant.label, count: frame?.items.length, selected: frame?.selection,
-    active: frame?.dragging, file: record.file?.path, run: record.run, visit: root.id, kind: record.kind };
+  return { record, view, frame, status: root.variant.label,
+    file: record.file?.path, run: record.run, visit: root.id, kind: record.kind };
 }
 
 /** Terminal streams remain literal, including whitespace and an empty stream.
@@ -885,7 +886,7 @@ function besideOutput(D, s, drawing) {
   const options = record.kind === 'cli' ? esc(W.terminal) : `<div class="seg">${control('ui', W.editor)}${record.reopened ? control('reopened', W.open) : ''}${record.file ? control('file', W.file) : ''}</div>`;
   const title = s.enlarged ? W.shrink : W.expand;
   const expand = btn('output:zoom', icon(s.enlarged ? GL.close : GL.enlarge), 'tb', title);
-  const image = frame && `<img alt="${esc(frame.items.join(', '))}" src="data:image/svg+xml;charset=utf-8,${esc(encodeURIComponent(frame.svg))}">`;
+  const image = frame && `<img alt="${esc(frame.description)}" src="${esc(frame.image)}">`;
   const body = record.kind === 'cli' ? terminalHtml(record, W) : view === 'file' ?
     `<pre class="sr-artifact">${esc(record.file.text)}</pre>` :
     `<figure class="sr-application">${image}</figure>`;
@@ -895,7 +896,7 @@ function besideOutput(D, s, drawing) {
       <div class="sr-result-title"><strong>${esc(D.project.name)}</strong><span>${esc(W.recording)} · ${esc(record.root)}</span>${expand}</div>
       <div class="sr-output-tools">${options}<b class="tone-${traceOf(D, s).visits[0].variant.classification === 'success' ? 'green' : 'amber'}">${esc(output.status)}</b></div>
       ${body}
-      <div class="sr-output-foot">${output.active ? `<strong>${esc(W.active)} · ${esc(output.selected)}</strong>` : ''}<span>${esc(note)}</span></div>
+      <div class="sr-output-foot">${frame?.annotation ? `<strong>${esc(frame.annotation)}</strong>` : ''}<span>${esc(note)}</span></div>
     </section></div>`;
 }
 

@@ -67,7 +67,7 @@ Evidence follows the same revision, feature and scenario identities back to the 
 
 #### Review a circuit against the original code
 
-The [Verify feature](data/features/verify-repository.v1.feature) shows a team reviewing the **Dropped on a group** fixture. Select a component on the transformed circuit. The circuit stays on that case, the selection lights up and the dock shows the matching code. The engineer can open the lines on GitHub or copy a link to use in the team’s code review. Each link pins the repository, commit, file and line range.
+The [Verify feature](data/features/verify-repository.v1.feature) requires a link from any selected circuit component to its original implementation. The drawing project demonstrates the rule with the **Dropped on a group** fixture. Select a component on the transformed circuit. The circuit stays on that case, the selection lights up and the dock shows the matching code. The engineer can open the lines on GitHub or copy a link to use in the team’s code review. Each link pins the repository, commit, file and line range.
 
 | Selection | What the team can check |
 |---|---|
@@ -101,12 +101,19 @@ Given a published scenario circuit at the verified revision and an input that me
 When the engineer selects the scenario, supplies the input and chooses Execute
 Then SideFX runs that circuit’s SEJ through the kernel or kernels its bindings specify
 And each provider’s result reaches the operation that consumes it
-And the engineer sees the actual outcome and effects on the circuit that ran
+And the engineer sees what the user received in the application or terminal beside that circuit
 ```
 
-SideFX resolves the selected feature, scenario and circuit by identity and digest. The current project state can supply the input, as it does for Save. The run follows the declared calls across kernels. Each provider runs under its designated kernel with no mocked answers. The engineer can inspect the input, event, operations, provider calls, returned values and outcome along the path that lit up.
+SideFX resolves the selected feature, scenario and circuit by identity and digest. The current project state can supply the input, when the input contract allows it. The run follows the declared calls across kernels. Each provider runs under its designated kernel with no mocked answers. The engineer can inspect the input, event, operations, provider calls, returned values and outcome along the path that lit up.
 
-**Execute is complete when a new run has delivered its declared outcome to the consumer and the evidence shows what happened.** Trace the run to the exact revision and circuit, including the calls made, their order and the observed effects. A declared failure must reach the consumer as a failure. A missing binding, an unanswered call or a stopped run cannot be reported as success.
+**Execute is complete when the declared outcome reaches the consumer and the engineer can inspect that invocation’s output.** The [Execute feature](data/features/execute-scenario-circuit.v1.feature) applies to any transformed project. The [output contract](contracts/run-output.draft.schema.json) links the displayed result to the same revision, input, circuit, run and responsible visits.
+
+| Interface declared by the project | Evidence the engineer sees beside the circuit |
+|---|---|
+| Application | The actual rendered state, including visible changes, selection, refusals and errors. When a result can be reopened, inspect what the consumer received. |
+| Command line | The invoked command, standard output and standard error as separate literal streams, and the exit status. An empty stream stays distinguishable from a missing stream. |
+
+Inspecting a provider preserves the output. Selecting another run replaces the circuit evidence and output together. Show which downstream effects a refusal prevented. A declared refusal or failure is a result the user can receive. Missing or unrelated output leaves the execution unconfirmed, as does a missing binding, an unanswered call or a stopped run.
 
 Verify answers whether the circuit meets its obligations on controlled cases. Execute answers what that same circuit did for the supplied input. A fixture verdict, a replay of an earlier trace or a publication record cannot stand in for a new invocation.
 
@@ -146,6 +153,10 @@ The [resolver check](scripts/check.mjs) repeats the trial in both candidate orde
 
 ## How each step gets its caption
 
+**The engineering process is independent of the example repository.** A change of project, language, framework or interface must leave the four engineering features intact. Their scenario IDs, titles, Given, When, Then and provider tags express reusable responsibilities. The sample project supplies the actual operations, data, sources and outcomes through its own subject features, scene bindings, fixtures and run evidence.
+
+For example, `inspect-refusal` requires the engineer to see the refusal and which effects it prevented. The drawing fixture supplies the active gesture, the selected rectangle and the absence of file access. Replacing that project changes those facts. The governing scenario stays the same.
+
 [Transform](data/features/transform-repository.v1.feature), [Verify](data/features/verify-repository.v1.feature), [Publish](data/features/publish-repository.v1.feature) and [Execute](data/features/execute-scenario-circuit.v1.feature) each have a canonical feature file. It describes the scene’s goal, inputs, event, outcomes and providers, followed by the scenarios in playback order. **One player step is exactly one tagged scenario.** The Gherkin summaries above describe each scene’s goal. The player reads its steps directly from the feature file.
 
 ```gherkin
@@ -156,9 +167,9 @@ Scenario: Explain a new behavior
   Then the resolver confirms the choice against every case
 ```
 
-The [scene contract](contracts/scene.draft.schema.json) binds the step’s ID and `serves.scenario` to the same `@scenario`. The caption shows the exact Given, When and Then. The provider names in the event and outcome are highlighted. Their `@providers` identities must resolve to consumers serving that scenario or providers declared on the step’s subject features. In a refused Save, only Capture runs. Neither the file reader nor the writer gets credit for an effect.
+The [scene contract](contracts/scene.draft.schema.json) binds each step’s ID and `serves.scenario` to the same `@scenario`. The caption shows the feature’s exact Given, When and Then. Each `@providers` entry names a service consumer responsible for this scenario and highlights its spoken name in When or Then. The project supplies concrete provider and kernel identities on the circuit and in the visit record. An implementation name cannot stand in for a service role.
 
-The [shared reader](../circuit-maintenance/scripts/experience.mjs) checks each JSON projection, the one-to-one mapping, provider names and the order of the callouts.
+The [shared reader](../circuit-maintenance/scripts/experience.mjs) checks each JSON projection, the one-to-one mapping, provider names and the order of the callouts. The [design check](scripts/check.mjs) also checks the features against project and fixture identifiers and requires every tagged provider to serve the scenario in the service contract. During review, apply the substitution test to the meaning of every clause. Changing the example repository must never require rewriting a process scenario.
 
 ## What the engineer must see at every step
 
@@ -211,9 +222,9 @@ The [consumer contracts](data/experience-contract.json) describe how the service
 | Scene | How the work reaches the engineer |
 |---|---|
 | Transform | `read-code-into-circuit` supplies facts and SEJ. The agent and `propose-project-scenarios` use observations and candidate responsibilities. `resolve-scenario-obligation` applies the rule. `bind-feature-obligation` binds operations by content. Project code draws the resulting features and typed calls. |
-| Verify | `verify-scenario` runs the fixtures on the bound kernels. The page kernel separates setup, event and probes. Recorded invocations and results light the corresponding calls. The resolver also runs on its own [fixtures](data/fixtures.json) in both declaration orders. `ide-js` keeps the selected component and result in view while `scenarios-js` resolves the original source for code review. |
+| Verify | `verify-scenario` runs the fixtures on the bound kernels. The `bound-kernel` role separates setup, event and probes according to the project binding. Recorded invocations and results light the corresponding calls. The resolver also runs on its own [fixtures](data/fixtures.json) in both declaration orders. `ide-js` keeps the selected component and result in view while `scenarios-js` resolves the original source for code review. |
 | Publish | `declare-feature-obligation` declares the verified features under the approved pattern. `retain-scenario-identity` preserves each accepted choice. `publish-project-scenarios` persists the features and circuits by digest and returns the publication record. |
-| Execute | `run-scenario-circuit` consumes the published revision and SEJ. It runs the supplied input through the bound kernels. `invocation-join` links the resulting `scenario-run.v1` visits to the declared calls so the engineer can inspect the run. |
+| Execute | `run-scenario-circuit` runs the published circuit on the supplied input. `invocation-join` binds the `scenario-run.v1` visits to their declared calls and displays the matching `run-output.v1` beside the circuit. |
 
 The [scenarios document](contracts/document.draft.schema.json) and [resolution record](contracts/resolution.draft.schema.json) show what the agent derived and why. Verification requires the fixture results. Publication requires evidence of persistence. The [use cases](data/uses.json), [scenes](data/scenes), [backend needs](data/needs.json) and [integration plan](../../docs/scenario-resolution-integration.md) must follow the experience contract.
 
@@ -235,7 +246,7 @@ The following IDs identify earlier prototype demonstrations. They have no author
 The [research](research.md), [resolution proposal](SideFX-Deterministic-Scenario-Resolution.md), [offline qualification](qualification/README.md) and [assembly review](assembly-review/README.md) record earlier experiments. Their scope, measurements, proposed interfaces and screen sequences describe those experiments only.
 
 - The [drawing project revision](data/taken/tiny-svg-editor.revision-1.sej.json) contained 31 source circuits and 778 steps. The [qualification](qualification/results/summary.json) matched five controls to the add-item obligation and accounted for 213 steps for that obligation. This is partial evidence for one responsibility. It establishes neither whole-repository coverage nor a target number of circuits.
-- The [Execute scene](data/scenes/execute.json) illustrates the required runtime behavior with [recorded Save visits](assembly-review/observations.json). The [recording setup](assembly-review/README.md#scope-and-provenance) used the project’s SEJ for capture and in-memory adapters for storage. The prototype replays the successful save and the active drag. These visits cannot prove a fresh invocation on the engineer’s input, a live file write or cloud publication.
+- The [Execute scene](data/scenes/execute.json) pairs the [Save visits](assembly-review/observations.json) with [recorded Chromium output](data/run-output.json). The [recorder](assembly-review/record-output.mjs) runs the imported SEJ through the pinned page kernel, checks the provider calls and file digests against the fixture, and reopens the verified readback. The drawing project demonstrates a UI. Terminal output is covered by contract checks. The recording uses in-memory file adapters and cannot establish a fresh platform invocation or cloud publication.
 - The [other revisions](data/edits), [additional observations](data/evidence.json), [inferred responsibilities](data/inference.json) and [wording](data/wording.json) illustrate design behavior. The [shared player](../language-foundry/js/player.js) and [surface data](data/surface.json) present that behavior. A simulation cannot establish a live run or durable storage.
 
 ## Run it

@@ -10,8 +10,6 @@
   "stderr": "Standard error",
   "exit": "Exit",
   "empty": "(empty)",
-  "active": "Drag active",
-  "items": "{n} items",
   "missing": "The output for this run could not be confirmed.",
   "expand": "Enlarge output",
   "shrink": "Show beside circuit"
@@ -29,24 +27,27 @@
     "drawing": "sha256:6601044752a4b21040aa562ce8d65459b5fb5bf69eeb73fab1168358af32fc17"
    },
    "ui": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"940\" viewBox=\"0 0 760 412\" aria-label=\"Drawing canvas\"><rect width=\"760\" height=\"412\" rx=\"14\" fill=\"#f2f6fb\"/><line x1=\"18\" y1=\"362\" x2=\"742\" y2=\"362\" stroke=\"#d3ddea\"/><g id=\"containers\"><g data-kind=\"Container\" data-name=\"Container 1\" data-container=\"Container 1\" cursor=\"grab\" stroke-width=\"2\" transform=\"translate(568, 152)\" stroke=\"none\"><rect x=\"-144\" y=\"-110\" width=\"288\" height=\"220\" rx=\"14\" fill=\"#deebfb\"/><rect x=\"-144\" y=\"-110\" width=\"288\" height=\"220\" rx=\"14\" fill=\"none\" stroke=\"#6b94c4\" stroke-dasharray=\"7 5\"/><text x=\"-127\" y=\"-83\" fill=\"#315f91\" stroke=\"none\" font-weight=\"600\" font-size=\"15\">Container 1</text></g></g><g id=\"shapes\"><g data-kind=\"Rectangle\" data-name=\"Rectangle 1\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(84, 85)\" stroke=\"#173c68\"><rect x=\"-38\" y=\"-29\" rx=\"8\" width=\"76\" height=\"58\" fill=\"steelblue\"/></g><g data-kind=\"Circle\" data-name=\"Circle 2\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(197, 85)\" stroke=\"none\"><circle r=\"33\" fill=\"#ee9556\"/></g><g data-kind=\"Diamond\" data-name=\"Diamond 3\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(310, 85)\" stroke=\"none\"><polygon points=\"0,-35 37,0 0,35 -37,0\" fill=\"#14ad98\"/></g></g><text x=\"20\" y=\"389\" fill=\"#344863\" font-size=\"15\" font-weight=\"600\">Rectangle 1  /  Canvas</text><text x=\"740\" y=\"389\" fill=\"#526780\" font-size=\"14\" text-anchor=\"end\">Drag shapes or containers inside or back out</text></svg>",
-    "controls": [
-     "+ Rectangle",
-     "+ Circle",
-     "+ Triangle",
-     "+ Diamond",
-     "+ Container",
-     "Paint it red",
-     "Move right"
-    ],
-    "selection": "Rectangle 1",
-    "items": [
-     "Container 1",
-     "Rectangle 1",
-     "Circle 2",
-     "Diamond 3"
-    ],
-    "dragging": false
+    "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22940%22%20viewBox%3D%220%200%20760%20412%22%20aria-label%3D%22Drawing%20canvas%22%3E%3Crect%20width%3D%22760%22%20height%3D%22412%22%20rx%3D%2214%22%20fill%3D%22%23f2f6fb%22%2F%3E%3Cline%20x1%3D%2218%22%20y1%3D%22362%22%20x2%3D%22742%22%20y2%3D%22362%22%20stroke%3D%22%23d3ddea%22%2F%3E%3Cg%20id%3D%22containers%22%3E%3Cg%20data-kind%3D%22Container%22%20data-name%3D%22Container%201%22%20data-container%3D%22Container%201%22%20cursor%3D%22grab%22%20stroke-width%3D%222%22%20transform%3D%22translate(568%2C%20152)%22%20stroke%3D%22none%22%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22%23deebfb%22%2F%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%236b94c4%22%20stroke-dasharray%3D%227%205%22%2F%3E%3Ctext%20x%3D%22-127%22%20y%3D%22-83%22%20fill%3D%22%23315f91%22%20stroke%3D%22none%22%20font-weight%3D%22600%22%20font-size%3D%2215%22%3EContainer%201%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20id%3D%22shapes%22%3E%3Cg%20data-kind%3D%22Rectangle%22%20data-name%3D%22Rectangle%201%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(84%2C%2085)%22%20stroke%3D%22%23173c68%22%3E%3Crect%20x%3D%22-38%22%20y%3D%22-29%22%20rx%3D%228%22%20width%3D%2276%22%20height%3D%2258%22%20fill%3D%22steelblue%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Circle%22%20data-name%3D%22Circle%202%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(197%2C%2085)%22%20stroke%3D%22none%22%3E%3Ccircle%20r%3D%2233%22%20fill%3D%22%23ee9556%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Diamond%22%20data-name%3D%22Diamond%203%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(310%2C%2085)%22%20stroke%3D%22none%22%3E%3Cpolygon%20points%3D%220%2C-35%2037%2C0%200%2C35%20-37%2C0%22%20fill%3D%22%2314ad98%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Ctext%20x%3D%2220%22%20y%3D%22389%22%20fill%3D%22%23344863%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%3ERectangle%201%20%20%2F%20%20Canvas%3C%2Ftext%3E%3Ctext%20x%3D%22740%22%20y%3D%22389%22%20fill%3D%22%23526780%22%20font-size%3D%2214%22%20text-anchor%3D%22end%22%3EDrag%20shapes%20or%20containers%20inside%20or%20back%20out%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "description": "Container 1, Rectangle 1, Circle 2, Diamond 3",
+    "facts": {
+     "selection": "Rectangle 1",
+     "items": [
+      "Container 1",
+      "Rectangle 1",
+      "Circle 2",
+      "Diamond 3"
+     ],
+     "dragging": false,
+     "controls": [
+      "+ Rectangle",
+      "+ Circle",
+      "+ Triangle",
+      "+ Diamond",
+      "+ Container",
+      "Paint it red",
+      "Move right"
+     ]
+    }
    },
    "file": {
     "path": "drawings/Demo.drawing.json",
@@ -55,26 +56,30 @@
     "digest": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
    },
    "reopened": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"940\" viewBox=\"0 0 760 412\" aria-label=\"Drawing canvas\"><rect width=\"760\" height=\"412\" rx=\"14\" fill=\"#f2f6fb\"/><line x1=\"18\" y1=\"362\" x2=\"742\" y2=\"362\" stroke=\"#d3ddea\"/><g id=\"containers\"><g data-kind=\"Container\" data-name=\"Container 1\" data-container=\"Container 1\" cursor=\"grab\" stroke-width=\"2\" transform=\"translate(568, 152)\"><rect x=\"-144\" y=\"-110\" width=\"288\" height=\"220\" rx=\"14\" fill=\"#deebfb\"/><rect x=\"-144\" y=\"-110\" width=\"288\" height=\"220\" rx=\"14\" fill=\"none\" stroke=\"#6b94c4\" stroke-dasharray=\"7 5\"/><text x=\"-127\" y=\"-83\" fill=\"#315f91\" stroke=\"none\" font-weight=\"600\" font-size=\"15\">Container 1</text></g></g><g id=\"shapes\"><g data-kind=\"Rectangle\" data-name=\"Rectangle 1\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(84, 85)\" stroke=\"#173c68\"><rect x=\"-38\" y=\"-29\" rx=\"8\" width=\"76\" height=\"58\" fill=\"steelblue\"/></g><g data-kind=\"Circle\" data-name=\"Circle 2\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(197, 85)\"><circle r=\"33\" fill=\"#ee9556\"/></g><g data-kind=\"Diamond\" data-name=\"Diamond 3\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(310, 85)\"><polygon points=\"0,-35 37,0 0,35 -37,0\" fill=\"#14ad98\"/></g></g><text x=\"20\" y=\"389\" fill=\"#344863\" font-size=\"15\" font-weight=\"600\">Rectangle 1  /  Canvas</text><text x=\"740\" y=\"389\" fill=\"#526780\" font-size=\"14\" text-anchor=\"end\">Drag shapes or containers inside or back out</text></svg>",
-    "controls": [
-     "+ Rectangle",
-     "+ Circle",
-     "+ Triangle",
-     "+ Diamond",
-     "+ Container",
-     "Paint it red",
-     "Move right"
-    ],
-    "selection": "Rectangle 1",
-    "items": [
-     "Container 1",
-     "Rectangle 1",
-     "Circle 2",
-     "Diamond 3"
-    ],
-    "dragging": false
+    "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22940%22%20viewBox%3D%220%200%20760%20412%22%20aria-label%3D%22Drawing%20canvas%22%3E%3Crect%20width%3D%22760%22%20height%3D%22412%22%20rx%3D%2214%22%20fill%3D%22%23f2f6fb%22%2F%3E%3Cline%20x1%3D%2218%22%20y1%3D%22362%22%20x2%3D%22742%22%20y2%3D%22362%22%20stroke%3D%22%23d3ddea%22%2F%3E%3Cg%20id%3D%22containers%22%3E%3Cg%20data-kind%3D%22Container%22%20data-name%3D%22Container%201%22%20data-container%3D%22Container%201%22%20cursor%3D%22grab%22%20stroke-width%3D%222%22%20transform%3D%22translate(568%2C%20152)%22%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22%23deebfb%22%2F%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%236b94c4%22%20stroke-dasharray%3D%227%205%22%2F%3E%3Ctext%20x%3D%22-127%22%20y%3D%22-83%22%20fill%3D%22%23315f91%22%20stroke%3D%22none%22%20font-weight%3D%22600%22%20font-size%3D%2215%22%3EContainer%201%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20id%3D%22shapes%22%3E%3Cg%20data-kind%3D%22Rectangle%22%20data-name%3D%22Rectangle%201%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(84%2C%2085)%22%20stroke%3D%22%23173c68%22%3E%3Crect%20x%3D%22-38%22%20y%3D%22-29%22%20rx%3D%228%22%20width%3D%2276%22%20height%3D%2258%22%20fill%3D%22steelblue%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Circle%22%20data-name%3D%22Circle%202%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(197%2C%2085)%22%3E%3Ccircle%20r%3D%2233%22%20fill%3D%22%23ee9556%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Diamond%22%20data-name%3D%22Diamond%203%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(310%2C%2085)%22%3E%3Cpolygon%20points%3D%220%2C-35%2037%2C0%200%2C35%20-37%2C0%22%20fill%3D%22%2314ad98%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Ctext%20x%3D%2220%22%20y%3D%22389%22%20fill%3D%22%23344863%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%3ERectangle%201%20%20%2F%20%20Canvas%3C%2Ftext%3E%3Ctext%20x%3D%22740%22%20y%3D%22389%22%20fill%3D%22%23526780%22%20font-size%3D%2214%22%20text-anchor%3D%22end%22%3EDrag%20shapes%20or%20containers%20inside%20or%20back%20out%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "description": "Container 1, Rectangle 1, Circle 2, Diamond 3",
+    "facts": {
+     "selection": "Rectangle 1",
+     "items": [
+      "Container 1",
+      "Rectangle 1",
+      "Circle 2",
+      "Diamond 3"
+     ],
+     "dragging": false,
+     "controls": [
+      "+ Rectangle",
+      "+ Circle",
+      "+ Triangle",
+      "+ Diamond",
+      "+ Container",
+      "Paint it red",
+      "Move right"
+     ]
+    }
    },
-   "trace": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf"
+   "trace": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf",
+   "inputDigest": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3"
   },
   {
    "kind": "ui",
@@ -88,26 +93,31 @@
     "drawing": "sha256:6c732510eb88458b7ec470b7e2337a18d9e4ea1328a2fb28959ac236c85edea6"
    },
    "ui": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"940\" viewBox=\"0 0 760 412\" aria-label=\"Drawing canvas\"><rect width=\"760\" height=\"412\" rx=\"14\" fill=\"#f2f6fb\"/><line x1=\"18\" y1=\"362\" x2=\"742\" y2=\"362\" stroke=\"#d3ddea\"/><g id=\"containers\"><g data-kind=\"Container\" data-name=\"Container 1\" data-container=\"Container 1\" cursor=\"grab\" stroke-width=\"2\" transform=\"translate(568, 152)\" stroke=\"none\"><rect x=\"-144\" y=\"-110\" width=\"288\" height=\"220\" rx=\"14\" fill=\"#deebfb\"/><rect x=\"-144\" y=\"-110\" width=\"288\" height=\"220\" rx=\"14\" fill=\"none\" stroke=\"#6b94c4\" stroke-dasharray=\"7 5\"/><text x=\"-127\" y=\"-83\" fill=\"#315f91\" stroke=\"none\" font-weight=\"600\" font-size=\"15\">Container 1</text></g></g><g id=\"shapes\"><g data-kind=\"Circle\" data-name=\"Circle 2\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(197, 85)\" stroke=\"none\"><circle r=\"33\" fill=\"#ee9556\"/></g><g data-kind=\"Diamond\" data-name=\"Diamond 3\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(310, 85)\" stroke=\"none\"><polygon points=\"0,-35 37,0 0,35 -37,0\" fill=\"#14ad98\"/></g><g data-kind=\"Rectangle\" data-name=\"Rectangle 1\" cursor=\"grabbing\" stroke-width=\"3\" transform=\"translate(184, 205)\" stroke=\"#173c68\" pointer-events=\"none\"><rect x=\"-38\" y=\"-29\" rx=\"8\" width=\"76\" height=\"58\" fill=\"steelblue\"/></g></g><text x=\"20\" y=\"389\" fill=\"#344863\" font-size=\"15\" font-weight=\"600\">Rectangle 1  /  Canvas</text><text x=\"740\" y=\"389\" fill=\"#526780\" font-size=\"14\" text-anchor=\"end\">Drag shapes or containers inside or back out</text></svg>",
-    "controls": [
-     "+ Rectangle",
-     "+ Circle",
-     "+ Triangle",
-     "+ Diamond",
-     "+ Container",
-     "Paint it red",
-     "Move right"
-    ],
-    "selection": "Rectangle 1",
-    "items": [
-     "Container 1",
-     "Circle 2",
-     "Diamond 3",
-     "Rectangle 1"
-    ],
-    "dragging": true
+    "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22940%22%20viewBox%3D%220%200%20760%20412%22%20aria-label%3D%22Drawing%20canvas%22%3E%3Crect%20width%3D%22760%22%20height%3D%22412%22%20rx%3D%2214%22%20fill%3D%22%23f2f6fb%22%2F%3E%3Cline%20x1%3D%2218%22%20y1%3D%22362%22%20x2%3D%22742%22%20y2%3D%22362%22%20stroke%3D%22%23d3ddea%22%2F%3E%3Cg%20id%3D%22containers%22%3E%3Cg%20data-kind%3D%22Container%22%20data-name%3D%22Container%201%22%20data-container%3D%22Container%201%22%20cursor%3D%22grab%22%20stroke-width%3D%222%22%20transform%3D%22translate(568%2C%20152)%22%20stroke%3D%22none%22%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22%23deebfb%22%2F%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%236b94c4%22%20stroke-dasharray%3D%227%205%22%2F%3E%3Ctext%20x%3D%22-127%22%20y%3D%22-83%22%20fill%3D%22%23315f91%22%20stroke%3D%22none%22%20font-weight%3D%22600%22%20font-size%3D%2215%22%3EContainer%201%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20id%3D%22shapes%22%3E%3Cg%20data-kind%3D%22Circle%22%20data-name%3D%22Circle%202%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(197%2C%2085)%22%20stroke%3D%22none%22%3E%3Ccircle%20r%3D%2233%22%20fill%3D%22%23ee9556%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Diamond%22%20data-name%3D%22Diamond%203%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(310%2C%2085)%22%20stroke%3D%22none%22%3E%3Cpolygon%20points%3D%220%2C-35%2037%2C0%200%2C35%20-37%2C0%22%20fill%3D%22%2314ad98%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Rectangle%22%20data-name%3D%22Rectangle%201%22%20cursor%3D%22grabbing%22%20stroke-width%3D%223%22%20transform%3D%22translate(184%2C%20205)%22%20stroke%3D%22%23173c68%22%20pointer-events%3D%22none%22%3E%3Crect%20x%3D%22-38%22%20y%3D%22-29%22%20rx%3D%228%22%20width%3D%2276%22%20height%3D%2258%22%20fill%3D%22steelblue%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Ctext%20x%3D%2220%22%20y%3D%22389%22%20fill%3D%22%23344863%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%3ERectangle%201%20%20%2F%20%20Canvas%3C%2Ftext%3E%3Ctext%20x%3D%22740%22%20y%3D%22389%22%20fill%3D%22%23526780%22%20font-size%3D%2214%22%20text-anchor%3D%22end%22%3EDrag%20shapes%20or%20containers%20inside%20or%20back%20out%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "description": "Container 1, Circle 2, Diamond 3, Rectangle 1",
+    "annotation": "Drag active · Rectangle 1",
+    "facts": {
+     "selection": "Rectangle 1",
+     "items": [
+      "Container 1",
+      "Circle 2",
+      "Diamond 3",
+      "Rectangle 1"
+     ],
+     "dragging": true,
+     "controls": [
+      "+ Rectangle",
+      "+ Circle",
+      "+ Triangle",
+      "+ Diamond",
+      "+ Container",
+      "Paint it red",
+      "Move right"
+     ]
+    }
    },
-   "trace": "sha256:3609d348acebc7c1df4d9b09ad21cc4eec7898a9c3a547aa531cd634aab3d547"
+   "trace": "sha256:3609d348acebc7c1df4d9b09ad21cc4eec7898a9c3a547aa531cd634aab3d547",
+   "inputDigest": "sha256:6a272077d9b6963ad0e8515b980e20f6836699bdfd7d6222d39ea69084ff5ad2"
   },
   {
    "kind": "ui",
@@ -121,24 +131,27 @@
     "drawing": "sha256:7d457ed4e368898c036e8bff59f909a0bcc09976cb3f1a38cdd2c5139ef127c8"
    },
    "ui": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"940\" viewBox=\"0 0 760 412\" aria-label=\"Drawing canvas\"><rect width=\"760\" height=\"412\" rx=\"14\" fill=\"#f2f6fb\"/><line x1=\"18\" y1=\"362\" x2=\"742\" y2=\"362\" stroke=\"#d3ddea\"/><g id=\"containers\"><g data-kind=\"Container\" data-name=\"Container 1\" data-container=\"Container 1\" cursor=\"grab\" stroke-width=\"2\" transform=\"translate(568, 152)\" stroke=\"none\"><rect x=\"-144\" y=\"-110\" width=\"288\" height=\"220\" rx=\"14\" fill=\"#deebfb\"/><rect x=\"-144\" y=\"-110\" width=\"288\" height=\"220\" rx=\"14\" fill=\"none\" stroke=\"#6b94c4\" stroke-dasharray=\"7 5\"/><text x=\"-127\" y=\"-83\" fill=\"#315f91\" stroke=\"none\" font-weight=\"600\" font-size=\"15\">Container 1</text></g></g><g id=\"shapes\"><g data-kind=\"Circle\" data-name=\"Circle 2\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(197, 85)\" stroke=\"none\"><circle r=\"33\" fill=\"#ee9556\"/></g><g data-kind=\"Diamond\" data-name=\"Diamond 3\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(310, 85)\" stroke=\"none\"><polygon points=\"0,-35 37,0 0,35 -37,0\" fill=\"#14ad98\"/></g><g data-kind=\"Rectangle\" data-name=\"Rectangle 1\" cursor=\"grab\" stroke-width=\"3\" transform=\"translate(84, 85)\" stroke=\"#173c68\" pointer-events=\"inherit\"><rect x=\"-38\" y=\"-29\" rx=\"8\" width=\"76\" height=\"58\" fill=\"steelblue\"/></g></g><text x=\"20\" y=\"389\" fill=\"#344863\" font-size=\"15\" font-weight=\"600\">Rectangle 1  /  Canvas</text><text x=\"740\" y=\"389\" fill=\"#526780\" font-size=\"14\" text-anchor=\"end\">Drag shapes or containers inside or back out</text></svg>",
-    "controls": [
-     "+ Rectangle",
-     "+ Circle",
-     "+ Triangle",
-     "+ Diamond",
-     "+ Container",
-     "Paint it red",
-     "Move right"
-    ],
-    "selection": "Rectangle 1",
-    "items": [
-     "Container 1",
-     "Circle 2",
-     "Diamond 3",
-     "Rectangle 1"
-    ],
-    "dragging": false
+    "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22940%22%20viewBox%3D%220%200%20760%20412%22%20aria-label%3D%22Drawing%20canvas%22%3E%3Crect%20width%3D%22760%22%20height%3D%22412%22%20rx%3D%2214%22%20fill%3D%22%23f2f6fb%22%2F%3E%3Cline%20x1%3D%2218%22%20y1%3D%22362%22%20x2%3D%22742%22%20y2%3D%22362%22%20stroke%3D%22%23d3ddea%22%2F%3E%3Cg%20id%3D%22containers%22%3E%3Cg%20data-kind%3D%22Container%22%20data-name%3D%22Container%201%22%20data-container%3D%22Container%201%22%20cursor%3D%22grab%22%20stroke-width%3D%222%22%20transform%3D%22translate(568%2C%20152)%22%20stroke%3D%22none%22%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22%23deebfb%22%2F%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%236b94c4%22%20stroke-dasharray%3D%227%205%22%2F%3E%3Ctext%20x%3D%22-127%22%20y%3D%22-83%22%20fill%3D%22%23315f91%22%20stroke%3D%22none%22%20font-weight%3D%22600%22%20font-size%3D%2215%22%3EContainer%201%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20id%3D%22shapes%22%3E%3Cg%20data-kind%3D%22Circle%22%20data-name%3D%22Circle%202%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(197%2C%2085)%22%20stroke%3D%22none%22%3E%3Ccircle%20r%3D%2233%22%20fill%3D%22%23ee9556%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Diamond%22%20data-name%3D%22Diamond%203%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(310%2C%2085)%22%20stroke%3D%22none%22%3E%3Cpolygon%20points%3D%220%2C-35%2037%2C0%200%2C35%20-37%2C0%22%20fill%3D%22%2314ad98%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Rectangle%22%20data-name%3D%22Rectangle%201%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(84%2C%2085)%22%20stroke%3D%22%23173c68%22%20pointer-events%3D%22inherit%22%3E%3Crect%20x%3D%22-38%22%20y%3D%22-29%22%20rx%3D%228%22%20width%3D%2276%22%20height%3D%2258%22%20fill%3D%22steelblue%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Ctext%20x%3D%2220%22%20y%3D%22389%22%20fill%3D%22%23344863%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%3ERectangle%201%20%20%2F%20%20Canvas%3C%2Ftext%3E%3Ctext%20x%3D%22740%22%20y%3D%22389%22%20fill%3D%22%23526780%22%20font-size%3D%2214%22%20text-anchor%3D%22end%22%3EDrag%20shapes%20or%20containers%20inside%20or%20back%20out%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "description": "Container 1, Circle 2, Diamond 3, Rectangle 1",
+    "facts": {
+     "selection": "Rectangle 1",
+     "items": [
+      "Container 1",
+      "Circle 2",
+      "Diamond 3",
+      "Rectangle 1"
+     ],
+     "dragging": false,
+     "controls": [
+      "+ Rectangle",
+      "+ Circle",
+      "+ Triangle",
+      "+ Diamond",
+      "+ Container",
+      "Paint it red",
+      "Move right"
+     ]
+    }
    },
    "file": {
     "path": "drawings/Demo.drawing.json",
@@ -146,7 +159,8 @@
     "text": "different",
     "digest": "sha256:9d6f965ac832e40a5df6c06afe983e3b449c07b843ff51ce76204de05c690d11"
    },
-   "trace": "sha256:66d489f46f1cb7ea4b7e272b85b4147ac4f29d26c64841d072e3241d3e3afa06"
+   "trace": "sha256:66d489f46f1cb7ea4b7e272b85b4147ac4f29d26c64841d072e3241d3e3afa06",
+   "inputDigest": "sha256:e627de34440f040318578d654b55819aa6c2326d470b6cddfd4f45b1709b1e95"
   }
  ]
 }

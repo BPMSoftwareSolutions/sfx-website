@@ -4,6 +4,12 @@
 
 The engineer starts with a repository of code and asks the SideFX agent to transform it. The [four scenes](../README.md#the-scenes) are **Transform**, **Verify**, **Publish** and **Execute**, in that order. The [original review](review.md) records the earlier design. Its six demonstrations, proposed patches and counts are historical evidence. Where any example or instruction conflicts with the engineer’s experience, correct the downstream work.
 
+## Keep the engineering process independent of the example
+
+The four [canonical features](../data/features) govern the engineer’s work across repositories. Each scenario names a reusable responsibility, an observable event and a result the engineer can check. Its providers are roles in the service’s consumer contracts. Put concrete project actions, controls, fixtures, source locations, counts and provider bindings in the project evidence and scene data. A different repository must be able to demonstrate the same process without changing the engineering features.
+
+Execution includes the user-facing response. Keep the application’s rendered state or the command, standard output, standard error and exit status beside the circuit for that same invocation. Follow the response to its provider and any downstream effects. Replace the output when the run changes. Missing or mismatched output cannot confirm the experience.
+
 ## Apply the same rule at every entry
 
 1. **Design.** The canonical feature owns the actor, goal, conditions, event and outcomes. Each player step is one scenario. Its caption shows the actual Given, When and Then from the feature file and calls out the providers that drive the effects. Show identifiers on inspection. A visible status requires evidence.

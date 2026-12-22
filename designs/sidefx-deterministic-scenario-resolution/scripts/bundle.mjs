@@ -98,11 +98,11 @@ export function bundle() {
     const r = matches[0], root = t.visits.find((/** @type {any} */ v) => !v.parent);
     if (matches.length !== 1 || r.root !== root.id || r.circuit !== root.chip || r.outcome !== root.result ||
         r.trace !== digest(JSON.stringify(t))) throw Error(`No unique output for ${t.test} and its recorded visits`);
-    if (r.kind === 'ui' && digest(r.ui.svg) !== r.input.drawing) throw Error(`Wrong drawing for ${t.test}`);
+    if (digest(JSON.stringify(r.input)) !== r.inputDigest) throw Error(`Wrong input for ${t.test}`);
     if (r.file && (!t.visits.some((/** @type {any} */ v) => v.id === r.file.visit && v.digest === r.file.digest) ||
         digest(r.file.text) !== r.file.digest)) throw Error(`Wrong readback for ${t.test}`);
     if (r.reopened && (!r.file || !t.visits.some((/** @type {any} */ v) => v.id !== r.file.visit && v.digest === r.file.digest) ||
-        r.ui.selection !== r.reopened.selection || JSON.stringify(r.ui.items) !== JSON.stringify(r.reopened.items)))
+        JSON.stringify(r.ui.facts) !== JSON.stringify(r.reopened.facts)))
       throw Error(`The restored application does not match the verified file for ${t.test}`);
   }
   if (output.records.length !== traces.length) throw Error('Unmatched invocation output');

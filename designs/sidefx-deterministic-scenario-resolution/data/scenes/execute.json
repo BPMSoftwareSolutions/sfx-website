@@ -79,7 +79,7 @@
       "given": {
        "glyph": "layers",
        "label": "Selected in the editor",
-       "value": "{entryDigest} · {output.selected} · {output.count} items"
+       "value": "{entryDigest} · {output.frame.facts.selection} · {output.frame.facts.items.length} items"
       },
       "when": {
        "glyph": "play",
@@ -97,9 +97,9 @@
        "result": "saved",
        "output.view": "ui",
        "output.kind": "ui",
-       "output.count": 4,
-       "output.selected": "Rectangle 1",
-       "output.active": false,
+       "output.frame.facts.items.length": 4,
+       "output.frame.facts.selection": "Rectangle 1",
+       "output.frame.facts.dragging": false,
        "output.record.outcome": "@result",
        "output.record.circuit": "@entry",
        "output.run": "@runCase"
@@ -226,15 +226,15 @@
       "then": {
        "glyph": "layers",
        "label": "Restored selection",
-       "value": "{output.count} items · {output.selected}",
-       "list": "output.frame.items",
+       "value": "{output.frame.facts.items.length} items · {output.frame.facts.selection}",
+       "list": "output.frame.facts.items",
        "style": "tags"
       },
       "require": {
        "equal": true,
        "output.view": "reopened",
-       "output.count": "@rows",
-       "output.selected": "@output.record.ui.selection",
+       "output.frame.facts.items.length": "@rows",
+       "output.frame.facts.selection": "@output.record.ui.facts.selection",
        "output.record.file.visit": "saved-5"
       }
      }
@@ -316,8 +316,8 @@
       "then": {
        "glyph": "history",
        "label": "Collection order",
-       "value": "{output.count} items · {answers.1}",
-       "list": "output.frame.items",
+       "value": "{output.frame.facts.items.length} items · {answers.1}",
+       "list": "output.frame.facts.items",
        "style": "tags"
       },
       "require": {
@@ -325,7 +325,7 @@
        "state.chip": "drawing.capture-drawing",
        "rows": 4,
        "handoff.outcome": "captured",
-       "output.count": "@rows"
+       "output.frame.facts.items.length": "@rows"
       }
      }
     },
@@ -450,7 +450,7 @@
       "given": {
        "glyph": "pointer",
        "label": "Dragging",
-       "value": "{output.selected} · {given}"
+       "value": "{output.frame.facts.selection} · {given}"
       },
       "when": {
        "glyph": "play",
@@ -470,8 +470,8 @@
        "result": "refused",
        "answers.1": "drag-active",
        "output.kind": "ui",
-       "output.active": true,
-       "output.selected": "Rectangle 1",
+       "output.frame.facts.dragging": true,
+       "output.frame.facts.selection": "Rectangle 1",
        "output.view": "ui",
        "output.record.outcome": "@result",
        "output.run": "@runCase"
