@@ -8,7 +8,7 @@
   "coding-agent",
   "frontend-kernel"
  ],
- "about": "An engineer asks the SideFX agent to transform a repository, in Project code: Transform comes back as canonical features and monotonic scenario circuits, every step accounted for and only a choice no case decides brought back once; Verify runs every case through its kernel and the deciding rule on its fixtures; Publish declares the features through the catalogue and stores their circuits in cloud storage by digest; Execute runs a published circuit on the engineer’s input through its bound kernels. The project opens on its circuit assembly, every scenario the ontology’s canonical chip, granularity a drill-down OA3 to OA8, runs an overlay on a stable topology. Every consumer of the experience contract, the agent and its models included, holds a consumer contract. The design’s scenes are its acceptance, replayed and captured in both clients and themes.",
+ "about": "In Project code, the engineer asks the SideFX agent to transform a whole repository into canonical features and executable, monotonic scenario circuits. Verify checks each outcome and its downstream consumers with computational fixtures. Publish declares the verified features through the catalogue and persists the features and circuits in cloud storage by digest. Execute runs a published circuit on the engineer’s input through its bound kernels. Each scene traces to the service’s experience contract.",
  "kernels": {
   "design": "circuit-maintenance",
   "file": "data/kernels.json"
@@ -113,8 +113,9 @@
   },
   "scene-ids": {
    "design": "sidefx-deterministic-scenario-resolution",
-   "folder": "data/scenes",
-   "list": "",
+   "file": "data/uses.json",
+   "list": "/uses",
+   "key": "scene",
    "form": "codes"
   },
   "uses": {

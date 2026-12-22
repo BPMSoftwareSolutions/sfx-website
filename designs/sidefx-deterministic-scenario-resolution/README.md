@@ -14,7 +14,7 @@ The SideFX agent transforms the whole repository into canonical features and exe
 
 The [owner’s original statement](experience-contract/owner's%20original%20statement.md) puts the engineer’s experience first. The [review](experience-contract/review.md#1-the-complete-contractual-hierarchy) traces it down to physical effects and back. The [adopted rules](experience-contract/README.md#apply-the-same-rule-at-every-entry) apply to the design, the agent and the code it modernizes.
 
-The four scenes describe one service. The canonical feature for **the engineer’s task** governs the conversation in Project code and the work behind it. The canonical features **discovered in the repository** each describe what their own consumers need.
+The four scenes describe one service, `repository-transformation`. Its canonical feature, `transform-repository.v1`, describes the engineer’s task in Project code. The features the agent discovers in the repository each describe what their own consumers need.
 
 ## The scenes
 
@@ -33,9 +33,9 @@ And the engineer can follow each scenario from its input to the consumer of its 
 
 The agent reads the code into SEJ and inventories public behavior and effects. It identifies who needs each result, the preconditions, the responsibility and the independently testable outcome. A thousand-line method might yield thirty scenarios. One scenario might cross several files. The responsibilities determine the count. A helper stays visible beneath the operation it serves.
 
-A **monotonic scenario circuit** runs forward from one input through one event and its provider calls to exactly one outcome. Where the code branches to different outcomes, the agent gives each path its own scenario. Each connection shows who supplies a value, which operation consumes it and under what condition. The path ends at a downstream consumer, a declared external boundary or a terminal effect.
+A **monotonic scenario circuit** moves forward from its input through one event and its provider calls. Each invocation reaches exactly one of the scenario’s declared outcomes. Each connection shows who supplies a value, which operation consumes it and under what condition. The path ends at a downstream consumer, a declared external boundary or a terminal effect.
 
-The first result shows named features and connected circuits. If several explanations fit, the agent looks for a fixture that distinguishes them. A versioned rule evaluates the evidence. Only a business choice that the evidence cannot settle comes back to the engineer, once, with both consequences. The agent keeps the choice while the evidence holds.
+The result opens on the connected features. The agent works out the bindings, including behavior that starts without a button press. If several explanations fit, the agent looks for a fixture that distinguishes them. A versioned rule evaluates the evidence. The agent drafts the feature the evidence supports. Only a business choice that the evidence cannot settle comes back to the engineer, once, with both consequences. The agent keeps the choice while the evidence holds.
 
 **Transform is complete when every behavior and every step has a traceable responsibility and every resulting circuit can run through its bound kernels.** A diagram without executable SEJ or a provider without a kernel leaves the work incomplete. The same holds for sampled code, hidden gaps and unclaimed steps.
 
@@ -98,7 +98,7 @@ Verify answers whether the circuit meets its obligations on controlled cases. Ex
 
 ## One example through all four scenes
 
-In the drawing project, the engineer asks the agent to transform the repository. One feature it finds is [Save a drawing to its project file](data/obligations.json). The editor consumes the result of capturing the drawing, writing the file and reading it back. The agent separates the three outcomes and verifies them against the [recorded runs](assembly-review/observations.json).
+In the drawing project, one canonical feature is [Save a drawing to its project file](data/obligations.json). The engineer needs the file to contain exactly the drawing on screen. That obligation yields one Save scenario with three possible outcomes. These [recorded cases](assembly-review/observations.json) show what its computational fixtures must distinguish.
 
 | Given | When | Then | Evidence the engineer can inspect |
 |---|---|---|---|
@@ -106,7 +106,9 @@ In the drawing project, the engineer asks the agent to transform the repository.
 | A drag is active | The engineer saves it | The editor reports `refused` | Capture reports the active drag and no write occurs. |
 | The write was acknowledged | The editor reads back different content | The editor reports `unverified` | The two digests differ, so the editor cannot claim success. |
 
-Here `refused` is a declared result of the editor’s Save operation. Its fixture must run to that result and establish that no write occurred. A refusal to execute the fixture proves nothing about Save and fails verification.
+The two runs that reach the file have the same calls in the same order. Only the comparison of the written bytes with the bytes read back distinguishes `saved` from `unverified`. A successful write response cannot prove that the engineer’s drawing was saved.
+
+Here `refused` is a declared result of the editor’s Save operation. Its fixture must run to that result and establish that neither read nor write occurred. A refusal to execute the fixture proves nothing about Save and fails verification.
 
 Publish stores the **Save** feature and its circuits alongside the rest of the verified transformation. In Execute, the drawing session and file name supply the input. The Node kernel coordinates Save. The page kernel captures the drawing. Save checks the file, writes it and reads it back through the file providers on Node. It compares the returned bytes before reporting success. During a drag, capture declines and neither file provider should run.
 
@@ -120,8 +122,10 @@ The [experience contract](data/experience-contract.json) names the service, its 
 | Every connection has a reason | The caller names the operation, input source, condition and result it consumes. Trace each visit to that call. Layout, source order and scene order cannot establish a dependency. |
 | Every consumer has a contract | Each participant, including the transformation agent and the models it calls, declares the contracts it consumes and produces, the scenarios it serves, its Given, When and Then, the limits of its authority and how its work is checked. |
 | The agent works within its authority | The agent loop checks each response against its contract. The inference model proposes responsibilities and distinguishing cases. The rule decides from evidence. The wording model can label a settled scenario. Neither model can admit or publish a declaration. |
-| The engineer can inspect the result | Open the canonical chip to see its specification and SEJ. Follow the operations to providers under their kernels. Replay a recorded path on the same topology and compare expected with observed results. Show time or work saved only when the underlying measurements support the comparison. |
+| The engineer can inspect the result | Follow a feature’s circuit to its specification, SEJ, operations, providers and kernels. A run lights the calls it took on the same topology. Keep the order and count of repeated calls, including both reads in Save. Show time or work saved only when the underlying measurements support the comparison. |
 | Every scene is accountable | Each [beat](contracts/scene.draft.schema.json) names the feature scenario and obligations it demonstrates in `serves`. Every scenario and obligation has a beat. Captions speak the feature’s language. The player shows the Gherkin reference on inspection. Each visible status requires its own evidence. |
+
+**Assembly and Rules are views within Project code.** After Transform, Assembly shows each scenario as the [canonical chip](data/surface.json) with its input, event, operations, providers, kernels and outcomes. Open a part to see the work behind it and the evidence in the dock. During Verify, Rules shows how the resolver performs on its own fixtures. Neither view adds a scene or requires an extra action to complete the transformation.
 
 ## What the backend must add
 
@@ -154,7 +158,7 @@ The following IDs identify earlier prototype demonstrations. They have no author
 The [research](research.md), [resolution proposal](SideFX-Deterministic-Scenario-Resolution.md), [offline qualification](qualification/README.md) and [assembly review](assembly-review/README.md) record earlier experiments. Their scope, measurements, proposed interfaces and screen sequences describe those experiments only.
 
 - The [drawing project revision](data/taken/tiny-svg-editor.revision-1.sej.json) contained 31 source circuits and 778 steps. The [qualification](qualification/results/summary.json) matched five controls to the add-item obligation and accounted for 213 steps for that obligation. This is partial evidence for one responsibility. It establishes neither whole-repository coverage nor a target number of circuits.
-- The [Execute scene](data/scenes/execute.json) illustrates the required runtime behavior with [recorded Save visits](assembly-review/observations.json). The prototype replays the successful save and the active drag. These recordings establish the paths in the example. They cannot prove a fresh invocation on the engineer’s input, a live file write or cloud publication.
+- The [Execute scene](data/scenes/execute.json) illustrates the required runtime behavior with [recorded Save visits](assembly-review/observations.json). The [recording setup](assembly-review/README.md#scope-and-provenance) used the project’s SEJ for capture and in-memory adapters for storage. The prototype replays the successful save and the active drag. These visits cannot prove a fresh invocation on the engineer’s input, a live file write or cloud publication.
 - The [other revisions](data/edits), [additional observations](data/evidence.json), [inferred responsibilities](data/inference.json) and [wording](data/wording.json) illustrate design behavior. The [shared player](../language-foundry/js/player.js) and [surface data](data/surface.json) present that behavior. A simulation cannot establish a live run or durable storage.
 
 ## Run it
