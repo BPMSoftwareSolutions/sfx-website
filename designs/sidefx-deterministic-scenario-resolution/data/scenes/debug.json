@@ -152,6 +152,218 @@
    ]
   },
   {
+   "id": "watch",
+   "title": "Step through the failure",
+   "beats": [
+    {
+     "id": "set-breakpoint",
+     "serves": {
+      "scenario": "set-breakpoint",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:open:circuits/add-item.sej.json"
+      },
+      {
+       "click": "ide:point:check"
+      }
+     ],
+     "shows": {
+      "source": "05584ff23c49e5b706f78631df221c9992065841bf3a1ca6ab80bb833ce25b1d",
+      "given": {
+       "glyph": "braces",
+       "label": "Circuit file",
+       "value": "{workspace.file} · {issue.operation}"
+      },
+      "when": {
+       "glyph": "target",
+       "label": "Breakpoint",
+       "value": "{workspace.pointSteps}"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Breakpoints",
+       "value": "{workspace.points} · {workspace.pointSteps}"
+      },
+      "require": {
+       "workspace.file": "add-item.sej.json",
+       "workspace.points": 1,
+       "workspace.pointSteps": "check"
+      }
+     }
+    },
+    {
+     "id": "condition-breakpoint",
+     "serves": {
+      "scenario": "condition-breakpoint",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:condition:circuits/add-item.sej.json#check"
+      },
+      {
+       "type": "input:condition",
+       "text": "{\"op\":\"greater-than\",\"left\":{\"op\":\"length\",\"value\":{\"op\":\"path\",\"path\":\"drawing\"}},\"right\":63}"
+      },
+      {
+       "click": "ide:keep"
+      }
+     ],
+     "shows": {
+      "source": "d3fc2b7e53a38fbbad6cf6a36a571cd65ee20ac55fdacfad0f98fe3fe5e090a5",
+      "given": {
+       "glyph": "target",
+       "label": "Breakpoint",
+       "value": "{workspace.pointSteps}"
+      },
+      "when": {
+       "glyph": "funnel",
+       "label": "Condition (SEJ)",
+       "value": "{workspace.pointSteps} · {workspace.conditionOp}"
+      },
+      "then": {
+       "glyph": "checklist",
+       "label": "Reads in scope",
+       "value": "{workspace.conditionReads}"
+      },
+      "require": {
+       "workspace.conditional": 1,
+       "workspace.conditionReads": "drawing",
+       "workspace.editing": false
+      }
+     }
+    },
+    {
+     "id": "debug-fixtures",
+     "serves": {
+      "scenario": "debug-fixtures",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:every"
+      }
+     ],
+     "shows": {
+      "source": "0b06d65e8166541d1601982dc7bc4547b30936db0a00dac9c218ebc04fdaa69e",
+      "given": {
+       "glyph": "funnel",
+       "label": "Conditional breakpoint",
+       "value": "{workspace.pointSteps} · {workspace.conditionOp} · reads {workspace.conditionReads}"
+      },
+      "when": {
+       "glyph": "fixture",
+       "label": "Every fixture",
+       "value": "{workspace.fixtureAt} of {workspace.fixtures}"
+      },
+      "then": {
+       "glyph": "target",
+       "label": "Paused where it holds",
+       "value": "{workspace.debugCase} · passed {workspace.skippedCases}"
+      },
+      "require": {
+       "workspace.focus": "check",
+       "workspace.hit": "check",
+       "workspace.debugCase": "Drawing full",
+       "workspace.conditionValue": true,
+       "workspace.skipped": 1,
+       "workspace.skippedCases": "Room for one",
+       "workspace.screenItems": "@issue.input"
+      }
+     }
+    },
+    {
+     "id": "run-to-cursor",
+     "serves": {
+      "scenario": "run-to-cursor",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:cursor:position"
+      },
+      {
+       "click": "ide:to-cursor"
+      }
+     ],
+     "shows": {
+      "source": "1df715737ae1c1cda98e2f6753a1d2bbf033d62703273166423c3f6d5e34b5b8",
+      "given": {
+       "glyph": "pointer",
+       "label": "Paused before",
+       "value": "{workspace.from} · {workspace.debugCase}"
+      },
+      "when": {
+       "glyph": "step-fwd",
+       "label": "Run to cursor",
+       "value": "{workspace.focus}"
+      },
+      "then": {
+       "glyph": "target",
+       "label": "Paused at the cursor",
+       "value": "{workspace.focus} · after {workspace.last}"
+      },
+      "require": {
+       "workspace.from": "check",
+       "workspace.focus": "position",
+       "workspace.last": "create",
+       "workspace.debugCase": "Drawing full"
+      }
+     }
+    },
+    {
+     "id": "watch-application",
+     "serves": {
+      "scenario": "watch-application",
+      "subjects": [
+       "drawing.add-one-selected-item"
+      ]
+     },
+     "do": [
+      {
+       "click": "ide:over"
+      }
+     ],
+     "shows": {
+      "source": "9aa74d3d4a4131bd9e01573e6a7cd057099d6e30fdcd1720e5b0720aa0c8de9b",
+      "given": {
+       "glyph": "eye",
+       "label": "Screen before the step",
+       "value": "{workspace.priorItems} items · {workspace.priorSelection}"
+      },
+      "when": {
+       "glyph": "step-fwd",
+       "label": "Step over",
+       "value": "{workspace.last}"
+      },
+      "then": {
+       "glyph": "eye",
+       "label": "Screen after the step",
+       "value": "{workspace.screenItems} items · {workspace.screenSelection}"
+      },
+      "require": {
+       "workspace.focus": "observe",
+       "workspace.last": "position",
+       "workspace.priorItems": "@issue.after",
+       "workspace.priorSelection": "Diamond 63",
+       "workspace.screenItems": "@issue.after",
+       "workspace.screenSelection": "Circle 64"
+      }
+     }
+    }
+   ]
+  },
+  {
    "id": "fix",
    "title": "Review and apply",
    "beats": [
@@ -165,6 +377,9 @@
       ]
      },
      "do": [
+      {
+       "click": "ide:stop"
+      },
       {
        "click": "proposal"
       }

@@ -37,7 +37,7 @@ import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../circuit-maintena
 import { captionOf, gherkinOf } from '../../circuit-maintenance/js/feature.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { inputsOf, runCopy, eventsOf } from './trials.js';
-import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles } from './project-files.js';
+import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
@@ -322,6 +322,7 @@ const rerun = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).resolution(s).map((
 /** @param {any} s @param {string} t @param {string} text */
 export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
   if (t === 'input:sej') return editBuffer(s,text);
+  if (t === 'input:condition' && s.ide.editing) return { ...s, ide: { ...s.ide, editing: { ...s.ide.editing, text } } };
   if (t.startsWith('input:trial-') && s.trial) {
     const x = reviseTrial(D, s, t.slice('input:trial-'.length), text);
     const action = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
@@ -692,7 +693,7 @@ function caseRunOf(D, s, sc, c, selected = /** @type {any} */ (null), edited = /
     for (const st of src.steps) if (st.provider) answers[st.name] = { [X.change]: o?.change ?? null };
   }
   const v = d.contracts.variants.find((/** @type {any} */ x) => x.id === d.evidence.cases.find((/** @type {any} */ k) => k.case === c)?.variant);
-  return { ...fixtureRunOf(src, { label: c, given: trial?.record?.input ?? {}, answers, expect: v ? { outcome: v.outcome } : null }, { world: {}, kernels: K.kernels, kernel: K.kernel }), visit, recorded: !!visit };
+  return { ...fixtureRunOf(src, { label: c, given: edited?.given ?? trial?.record?.input ?? {}, answers, expect: v ? { outcome: v.outcome } : null }, { world: {}, kernels: K.kernels, kernel: K.kernel }), visit, recorded: !!visit };
 }
 
 /**
@@ -1026,7 +1027,7 @@ function outputOf(D, s) {
  * @param {any} record @param {any} W */
 export function terminalHtml(record, W) {
   const stream = (/** @type {string} */ name) => `<b>${esc(W[name])}</b><pre data-stream="${name}">${esc(record[name])}</pre>${record[name] === '' ? `<em>${esc(W.empty)}</em>` : ''}`;
-  return `<div class="sr-terminal"><pre data-command>$ ${esc(record.command)}</pre>${stream('stdout')}${stream('stderr')}<strong data-exit="${record.exitCode}">${esc(W.exit)} ${record.exitCode}</strong></div>`;
+  return `<div class="sr-terminal"><pre data-command>$ ${esc(record.command)}</pre>${stream('stdout')}${stream('stderr')}${record.exitCode == null ? '' : `<strong data-exit="${record.exitCode}">${esc(W.exit)} ${record.exitCode}</strong>`}</div>`;
 }
 
 /** @param {any} D @param {any} s */
@@ -1167,6 +1168,22 @@ function besideOutput(D, s, drawing) {
       ${s.playback ? '' : `<div class="sr-output-tools">${options}<b class="tone-${traceOf(D, s).visits[0].variant.classification === 'success' ? 'green' : 'amber'}">${esc(output.status)}</b></div>`}
       ${body}
       <div class="sr-output-foot">${frame?.annotation ? `<strong>${esc(frame.annotation)}</strong>` : ''}<span>${esc(note)}</span></div>
+    </section></div>`;
+}
+
+/** The application beside the paused debugger: the page, or a command-line project's terminal, as the step before the paused one left it.
+ * It is the run's own capture at this revision; where the run has none, it says so. @param {any} D @param {any} s @param {string} editor */
+export function besideScreen(D, s, editor) {
+  const W = D.surface.workspace.words, O = D.output.words, ide = s.ide, top = ide.frames.at(-1), screen = screenAt(ide);
+  const done = top.index > 0 ? top.events[top.index - 1].name : null;
+  const expand = btn('output:zoom', icon(s.enlarged ? GL.close : GL.enlarge), 'tb', s.enlarged ? O.shrink : O.expand);
+  const body = !screen ? `<p class="ed-note">${esc(W.noScreen)}</p>` : screen.image ? `<figure class="sr-application"><img alt="${esc(screen.description)}" src="${esc(screen.image)}"></figure>` : terminalHtml(screen, O);
+  const facts = screen?.facts ? `<div class="sr-output-foot"><strong>${esc(screen.facts.caption)}</strong><span>${screen.facts.items.length} · ${esc(screen.facts.selection ?? '')}</span></div>` : '';
+  return `<div class="sr-execution${s.enlarged ? ' enlarged' : ''}">${editor}
+    <section class="sr-output" data-output="${screen?.image ? 'ui' : screen ? 'cli' : 'none'}" data-screen="${esc(screen?.ref ?? '')}" data-step="${esc(done ?? '')}" aria-label="${esc(W.application)}">
+      <div class="sr-result-title"><strong>${esc(D.project.name)}</strong><span>${esc(W.application)} · ${esc(ide.frames[0].fixture)}</span>${expand}</div>
+      <div class="sr-output-tools"><span>${icon(GL.visit)}${esc(done ? `${W.after} ${done}` : W.beforeRun)}</span><b class="tone-amber">${esc(W.paused)} · ${esc(top.events[top.index].name)}</b></div>
+      ${body}${facts}
     </section></div>`;
 }
 
@@ -1555,8 +1572,11 @@ export function workspaceApi(D, s) {
       const span = op && spansOf(D,s,sc,'operation:'+op.id)[0];
       return span && { ...span, operation:op.label, step:op.id };
     },
-    run: (/** @type {any} */ sc, /** @type {string} */ id, /** @type {any} */ source, /** @type {any} */ visit, /** @type {any} */ returns) =>
-      caseRunOf(D,{...s,trial:null},sc,id,visit,{source,returns}),
+    run: (/** @type {any} */ sc, /** @type {string} */ id, /** @type {any} */ source, /** @type {any} */ visit, /** @type {any} */ returns, /** @type {any} */ given) =>
+      caseRunOf(D,{...s,trial:null},sc,id,visit,{source,returns,given}),
+    // What the user sees after each step: the capture of this circuit and case at this revision's own SEJ digest, and nothing else.
+    capture: (/** @type {string} */ circuit, /** @type {string} */ kase) => D.screens.captures.find((/** @type {any} */ c) => c.digest === R.world(s.rev).digest && c.circuit === circuit && c.case === kase) ?? null,
+    screen: (/** @type {string} */ ref) => D.screens.frames[ref] ? { ref, ...D.screens.frames[ref] } : null,
   };
 }
 
@@ -1597,6 +1617,6 @@ export function shellHtml(D, s) {
   const api=workspaceApi(D,s);
   const sidebar = explorerHtml(D,{...s.ide,tracked:explorerPath(D,s)},projectFiles(D,api));
   const editor = editing ? editorHtml(D,s,api,diagnosticHtml(D,s)) : '';
-  const main = editing ? (output ? besideOutput(D,s,editor) : editor) : page(D,s);
+  const main = editing ? (output ? besideOutput(D,s,editor) : s.ide.frames.length ? besideScreen(D,s,editor) : editor) : page(D,s);
   return `<div id="sr" class="app sr-app${editing?' sr-editing':''}">${top(D,s)}${viewbar(D,s)}<main class="stage sr-stage${sidebar?' has-explorer':''}${s.dock?' has-dock':''}">${sidebar}${main}${s.dock ? dock(D,s) : ''}</main></div>`;
 }

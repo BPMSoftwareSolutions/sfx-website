@@ -574,7 +574,9 @@
      "feature-spec",
      "run-output.v1",
      "circuit-selection.v1",
-     "project-assembly.v1"
+     "project-assembly.v1",
+     "debug-session.v1",
+     "debug-pause.v1"
     ]
    },
    "Step 1: the governing documents, in sfx-platform": {
@@ -668,6 +670,25 @@
      "scenario-debug-request.v1",
      "scenario-repair.v1",
      "scenario-debug-result.v1"
+    ]
+   },
+   "Breakpoints, conditions and the application beside the step": {
+    "scenarios": [
+     "debug/set-breakpoint",
+     "debug/condition-breakpoint",
+     "debug/debug-fixtures",
+     "debug/run-to-cursor",
+     "debug/watch-application"
+    ],
+    "consumers": [
+     "sej-editor",
+     "run-scenario-circuit",
+     "invocation-join"
+    ],
+    "contracts": [
+     "debug-session.v1",
+     "debug-pause.v1",
+     "run-output.v1"
     ]
    },
    "The SEJ project in the editor": {

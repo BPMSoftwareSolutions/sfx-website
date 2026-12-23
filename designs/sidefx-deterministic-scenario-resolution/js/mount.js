@@ -171,6 +171,8 @@ app.addEventListener('click', async (ev) => {
     }
     return;
   }
+  const code = /** @type {HTMLTextAreaElement | null} */ (/** @type {Element} */ (ev.target).closest('.ed-code textarea'));
+  if (code && S.ide.frames.length) { dispatch('ide:caret:' + code.value.slice(0, code.selectionStart).split('\n').length - 1 + ''); return; }
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));
   if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
   const t = /** @type {string} */ (el.dataset.t ?? el.getAttribute('data-t'));
@@ -209,9 +211,15 @@ app.addEventListener('input', (ev) => {
   }
   if (el.dataset.form) {
     S = typeIn(S, `input:${el.dataset.form}`, el.value, D);
-    if (el.dataset.form.startsWith('trial-')) render();
+    // A condition is painted in colour, and checked, as it is typed.
+    if (el.dataset.form.startsWith('trial-') || el.dataset.form === 'condition') render();
   }
 });
+// A condition's colours scroll with the field it is typed into.
+document.addEventListener('scroll', (ev) => {
+  const el = ev.target;
+  if (el instanceof HTMLInputElement && el.dataset.form === 'condition' && el.previousElementSibling) el.previousElementSibling.scrollLeft = el.scrollLeft;
+}, true);
 document.addEventListener('keydown', (ev) => {
   const tag = /** @type {HTMLElement} */ (ev.target).tagName;
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase()==='b' && !ev.altKey && !ev.shiftKey) {
@@ -220,16 +228,24 @@ document.addEventListener('keydown', (ev) => {
     return;
   }
   if (tag === 'SELECT') return;
+  if (/** @type {HTMLElement} */ (ev.target).dataset?.form === 'condition' && (ev.key === 'Enter' || ev.key === 'Escape')) {
+    ev.preventDefault();
+    dispatch(ev.key === 'Enter' ? 'ide:keep' : 'ide:cancel');
+    return;
+  }
   if (S.ide.enabled && tag !== 'INPUT' && (tag !== 'TEXTAREA' || /** @type {Element} */ (ev.target).closest('.ed-code'))) {
     const input = /** @type {HTMLTextAreaElement|null} */ (app.querySelector('.ed-code textarea'));
     const ctrl = ev.ctrlKey || ev.metaKey;
     const suggest = S.ide.suggestions.length;
     const shortcut = ctrl && (ev.code==='Space' || ev.key===' ') && input && !input.readOnly ? 'suggest:'+input.selectionStart :
-      ctrl && ev.key.toLowerCase()==='s' ? 'save' : ev.key==='F5' ? (S.ide.frames.length?'resume':'debug') :
-      ev.key==='F10' ? 'over' : ev.key==='F11' ? (ev.shiftKey?'out':'into') :
+      ctrl && ev.key.toLowerCase()==='s' ? 'save' : ev.key==='F5' ? (ev.shiftKey?'stop':S.ide.frames.length?'resume':'debug') :
+      ev.key==='F9' && input ? 'point:@'+(input.value.slice(0,input.selectionStart).split('\n').length-1) :
+      ev.key==='F10' ? (ctrl?'to-cursor':'over') : ev.key==='F11' ? (ev.shiftKey?'out':'into') :
       suggest && ev.key==='Escape' ? 'dismiss' : suggest && ev.key==='ArrowDown' ? 'next' :
       suggest && ev.key==='ArrowUp' ? 'previous' : suggest && ['Enter','Tab'].includes(ev.key) ? 'accept:'+S.ide.pick : '';
-    if (shortcut && (shortcut.startsWith('suggest:') || ['dismiss','next','previous'].includes(shortcut) ||
+    // Run to cursor takes the caret's step as the cursor first, as an IDE does.
+    if (shortcut === 'to-cursor' && input && S.ide.frames.length) { ev.preventDefault(); dispatch('ide:caret:'+(input.value.slice(0,input.selectionStart).split('\n').length-1)); dispatch('ide:to-cursor'); return; }
+    if (shortcut && (shortcut.startsWith('suggest:') || shortcut.startsWith('point:@') || ['dismiss','next','previous'].includes(shortcut) ||
         app.querySelector('[data-t="ide:'+shortcut+'"]'))) {
       ev.preventDefault();
       dispatch('ide:'+shortcut);

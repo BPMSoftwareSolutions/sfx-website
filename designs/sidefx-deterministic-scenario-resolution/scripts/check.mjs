@@ -15,6 +15,11 @@
  *     reason by rule (none, where it says so), the scenarios and digests it names, verified with every fixture holding or published where
  *     it says so; and on what it saves the person (the way before beside this way, worked out from its runs, with the records behind it),
  *     and a scene that saves nothing fails;
+ *   - the debugger: the screens are what the project's own code draws at each step (scripts/screens.mjs), every declared run captured and
+ *     the recorded application's screen among them; a breakpoint and its condition change no file's digest; a condition reading a later
+ *     step or no kernel operator can't be kept; debugging every fixture pauses exactly in the fixtures where the kernel finds the condition
+ *     true on that fixture's scope and passes every other; run to cursor pauses at each later step it is set on; the screen beside each
+ *     pause is the one captured after the last step that ran, and a CLI project's terminal stands there as a UI project's screen does;
  *   - every need names beats that exist, and what meets a need is named once; every use case plays in a scene;
  *   - the experience contract is upstream of every beat: every scene has a feature file of its own, each beat serves a scenario of its
  *     scene's feature and names only obligations the design declares; every scenario of each feature and every obligation is demonstrated
@@ -41,7 +46,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
-import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
+import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, besideScreen, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
 import { bufferOf, projectFiles } from '../js/project-files.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { visualFindings } from '../../circuit-maintenance/js/visual.js';
@@ -49,6 +54,7 @@ import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
 import { captionOf } from '../../circuit-maintenance/js/feature.js';
 import { checkedDefault } from '../js/resolve.js';
+import { preview } from '../../circuit-maintenance/js/sej.js';
 
 const ROOT = path.resolve(DESIGNS, '..');
 let n = 0;
@@ -370,6 +376,65 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
     ok(accepts?.(terminal) && rendered.includes(terminal.command) && rendered.includes(`data-exit="${exitCode}"`) &&
       rendered.includes('data-stream="stdout"') && rendered.includes('data-stream="stderr"') &&
       rendered.includes(exitCode ? '&lt;error&gt; &amp; details' : terminal.stdout), 'CLI output must preserve command, separate literal streams and exit status');
+  }
+}
+
+// ---------------------------------------------------------------- the debugger, and the application beside the paused step
+{
+  const { written } = await import(pathToFileURL(path.join(DESIGN, 'scripts/screens.mjs')).href);
+  ok(await written(D) === fs.readFileSync(path.join(DESIGN, 'data/screens.json'), 'utf8'), "data/screens.json must be what the project's own code draws (node designs/sidefx-deterministic-scenario-resolution/scripts/screens.mjs)");
+  const captureOf = (/** @type {any} */ r) => D.screens.captures.find((/** @type {any} */ c) => c.revision === r.revision && c.circuit === r.circuit && c.case === r.case);
+  for (const r of D.screens.runs) ok(captureOf(r), `${r.circuit} ${r.case} at ${r.revision} must be captured`);
+  const factsOfScreen = (/** @type {any} */ f) => { const { caption, ...rest } = f; return canonical(rest); };
+  for (const rec of D.output.records) for (const c of D.screens.captures.filter((/** @type {any} */ c) => c.circuit === rec.circuit && c.case === rec.run))
+    ok(factsOfScreen(D.screens.frames[Object.values(c.after).at(-1)].facts) === factsOfScreen(rec.ui.facts), `the screen captured for ${c.circuit} ${c.case} at ${c.revision} must be the recorded application's`);
+
+  // The scene's own session, to the beat that keeps its condition.
+  const W = D.surface.workspace.words, beats = beatsOf(D.scenes.debug);
+  const set = beats.findIndex((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click?.startsWith('ide:point:')));
+  const kept = beats.findIndex((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.type === 'input:condition'));
+  let s = initial(D, 'debug');
+  for (let k = 0; k <= kept; k++) { s = begin(D, s, k); for (const a of beats[k].do) s = a.click ? apply(D, s, a.click) : a.type ? typeIn(s, a.type, a.text ?? '', D) : s; }
+  const plain = (() => { let x = initial(D, 'debug'); for (let k = 0; k < set; k++) { x = begin(D, x, k); for (const a of beats[k].do) if (a.click) x = apply(D, x, a.click); } return apply(D, x, 'ide:open:' + s.ide.file); })();
+  const digests = (/** @type {any} */ x) => { const files = projectFiles(D, workspaceApi(D, x)); return canonical(Object.keys(files).map((p) => bufferOf(D, files, x.ide, p).digest)); };
+  const [[path0, points]] = Object.entries(s.ide.points), [[step, point]] = Object.entries(/** @type {any} */ (points));
+  ok(point.condition && digests(s) === digests(plain), 'a breakpoint and its condition must change no file and no digest');
+  const file = bufferOf(D, projectFiles(D, workspaceApi(D, s)), s.ide, path0), steps = file.value.steps.map((/** @type {any} */ x) => x.name);
+  const later = steps[steps.indexOf(step) + 1], editing = apply(D, s, `ide:condition:${path0}#${step}`);
+  for (const [text, says] of [[JSON.stringify({ op: 'path', path: later }), W.conditionUnread], [JSON.stringify({ op: 'not-an-operator' }), W.conditionOperator]]) {
+    const typed = typeIn(editing, 'input:condition', text, D);
+    ok(!targets(D, typed).has('ide:keep') && String(visualData(D, typed).workspace.conditionError).startsWith(says), `a condition (${text}) the kernel can't evaluate at ${step} must not be kept`);
+  }
+  // Where the kernel finds the condition true, on each fixture's own scope at the breakpoint, and nowhere else.
+  const expected = file.cases.filter((/** @type {any} */ c) => {
+    const at = apply(D, apply(D, plain, 'ide:fixture:' + c.id), 'ide:debug').ide.frames[0].events.find((/** @type {any} */ e) => e.name === step);
+    return preview(JSON.parse(point.condition), { input: at.scope }).value === true;
+  }).map((/** @type {any} */ c) => c.id);
+  let x = apply(D, s, 'ide:every'); const paused = [], first = x;
+  for (let guard = 0; x.ide.frames.length && guard < 1000; guard++) { if (x.ide.hit) paused.push(x.ide.frames[0].id); x = apply(D, x, 'ide:resume'); }
+  ok(expected.length > 0 && expected.length < file.cases.length && canonical(paused) === canonical(expected) && x.ide.results.length === file.cases.length &&
+    canonical(x.ide.skipped.map((/** @type {any} */ k) => k.fixture)) === canonical(file.cases.map((/** @type {any} */ c) => c.id).filter((/** @type {string} */ id) => !expected.includes(id))),
+    `debugging every fixture must pause exactly where the condition holds (${expected.join(', ')}), not at ${paused.join(', ')}`);
+  // Run to cursor, to every later step; the application beside each pause is the screen captured after the last step that ran.
+  const top = first.ide.frames.at(-1), world = R.world(first.rev).digest;
+  const capture = D.screens.captures.find((/** @type {any} */ c) => c.digest === world && c.circuit === file.sc.id && c.case === top.id);
+  ok(capture, `the paused fixture ${top.id} of ${file.sc.id} must have its screens captured at its revision`);
+  for (const ev of top.events.slice(top.index + 1)) {
+    const cursor = apply(D, first, 'ide:cursor:' + ev.name), there = apply(D, cursor, 'ide:to-cursor'), at = there.ide.frames.at(-1), done = at.events[at.index - 1].name;
+    const drawn = shellHtml(D, there);
+    ok(targets(D, cursor).has('ide:to-cursor') && there.ide.focus === ev.name && at.events[at.index].name === ev.name, `run to cursor must pause at ${ev.name}`);
+    ok(drawn.includes(`data-step="${done}"`) && drawn.includes(`data-screen="${at.events[at.index - 1].screen?.ref}"`) && capture?.after[done] === at.events[at.index - 1].screen?.ref,
+      `the application beside ${ev.name} must be the screen captured after ${done}`);
+  }
+  // A CLI project's terminal stands beside the step as a UI project's screen does.
+  const contract = JSON.parse(fs.readFileSync(path.join(DESIGN, 'contracts/screens.draft.schema.json'), 'utf8'));
+  for (const example of contract.examples ?? []) {
+    holds('screens', example, "the screens contract's example");
+    for (const [ref, frame] of Object.entries(/** @type {any} */ (example.frames)).filter(([, f]) => /** @type {any} */ (f).command != null)) {
+      const swapped = { ...first, ide: { ...first.ide, frames: [...first.ide.frames.slice(0, -1), { ...top, events: top.events.map((/** @type {any} */ e, /** @type {number} */ i) => i === top.index - 1 ? { ...e, screen: { ref, ...frame } } : e) }] } };
+      const drawn = besideScreen(D, swapped, '');
+      ok(drawn.includes('data-output="cli"') && drawn.includes(`data-screen="${ref}"`) && drawn.includes('data-command') && drawn.includes('data-stream="stdout"'), "a CLI project's terminal must stand beside the paused step");
+    }
   }
 }
 

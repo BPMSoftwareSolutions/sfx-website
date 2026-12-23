@@ -94,6 +94,8 @@ export function bundle() {
   const asm = doc('assembly', 'data/assembly.json'), traces = pinned(asm.runs.file, asm.runs.bytes).traces;
   hold(ajv, `${ID('assembly')}#/$defs/traces`, traces, asm.runs.file);
   const output = doc('run-output', 'data/run-output.json');
+  // What the user sees after each step of a run, captured from the project's own code (scripts/screens.mjs) and held to its contract.
+  const screens = doc('screens', 'data/screens.json');
   const digest = (/** @type {string} */ value) => 'sha256:' + crypto.createHash('sha256').update(value).digest('hex');
   for (const t of traces) {
     const matches = output.records.filter((/** @type {any} */ r) => r.run === t.test && r.revision === t.revision);
@@ -190,7 +192,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, review: { ...review, origins }, featureFiles: sources, ...views,
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, ...views,
   };
 }
 
