@@ -20,7 +20,8 @@
  *     step or no kernel operator can't be kept; debugging every fixture pauses exactly in the fixtures where the kernel finds the condition
  *     true on that fixture's scope and passes every other; run to cursor pauses at each later step it is set on; the screen beside each
  *     pause is the one captured after the last step that ran, and a CLI project's terminal stands there as a UI project's screen does;
- *   - every need names beats that exist, and what meets a need is named once; every use case plays in a scene;
+ *   - every need names beats that exist, and what meets a need is named once; a need met by consumers names exactly the steps whose
+ *     scenarios tag them; every use case plays in a scene;
  *   - the experience contract is upstream of every beat: every scene has a feature file of its own, each beat serves a scenario of its
  *     scene's feature and names only obligations the design declares; every scenario of each feature and every obligation is demonstrated
  *     by a beat; each feature's story is the service's consumer; and what realizes each side of the service, and each provider of a feature,
@@ -33,7 +34,10 @@
  *   - every contract a consumer names has its schema in contracts/flow, one per id: a versioned one requires its own contractId, a
  *     scene's request is exactly its feature's input, its outcome's statuses exactly its feature's outcomes; every example holds, and the
  *     scenarios document, resolution record, assembly, inferences and outputs the design computes hold theirs; every word a model labels a
- *     scenario with is the project's own, its feature's or a plain word data/wording.json lists;
+ *     scenario with is the project's own, its feature's or a plain word data/wording.json lists; each provider row's spec is its own id
+ *     and it takes exactly the contracts it consumes that are its scene's input or another of the scene's providers produces; one pattern
+ *     names a project in every contract; every outcome counts what it handled; and a scene is played as an agent's turn only where an
+ *     agent consumes its input;
  *   - nothing the data holds (an obligation, a scenario, a disposition, an act, a fixture, a revision, an action, a case, a change or a
  *     glyph) is written in the design's code;
  *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
@@ -250,6 +254,16 @@ for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.i
   /** @type {Map<string, string>} */ const met = new Map();
   for (const x of D.needs) for (const c of x.by) { ok(!met.has(c), `${c} meets ${met.get(c)} and ${x.id}`); met.set(c, x.id); }
   for (const a of D.acts) ok(D.needs.some((/** @type {any} */ x) => x.by.includes(a.by)), `act ${a.id} is met by ${a.by}, which no need names`);
+  // A need met by consumers of the experience lists exactly the steps whose scenarios those consumers drive, as each feature tags them.
+  const consumers = new Set(D.experience.consumers.map((/** @type {any} */ c) => c.id));
+  const tagged = new Map(/** @type {any[]} */ (D.experience.features).flatMap((f) => f.feature.scenarios.map((/** @type {any} */ x) => [x.id, x.providers])));
+  const steps = Object.entries(D.scenes).flatMap(([sid, S]) => /** @type {any} */ (S).chapters.flatMap((/** @type {any} */ ch) => ch.beats.map((/** @type {any} */ b) => ({ ref: `${sid}#${ch.id}/${b.id}`, scenario: b.serves.scenario }))));
+  for (const x of D.needs) {
+    const own = x.by.filter((/** @type {string} */ c) => consumers.has(c));
+    if (!own.length) continue;
+    const want = steps.filter((st) => (tagged.get(st.scenario) ?? []).some((/** @type {string} */ p) => own.includes(p))).map((st) => st.ref);
+    ok([...x.beats].sort().join(' ') === [...want].sort().join(' '), `need ${x.id} lists ${x.beats.filter((/** @type {string} */ b) => !want.includes(b)).join(', ') || 'no extra step'} and leaves out ${want.filter((b) => !x.beats.includes(b)).join(', ') || 'no step'}`);
+  }
 }
 for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
 
@@ -569,6 +583,34 @@ for (const rec of D.inference.inferences) {
       ok(bare(o.properties?.status?.enum) === bare(F.outcomes.map((/** @type {any} */ x) => x.id)), `${F.outcomeContract}'s statuses aren't ${F.id}'s outcomes`);
       ok((o.examples ?? []).length > 0, `${F.outcomeContract} has no example`);
     }
+  }
+  // Every provider row names its own spec and the contracts it is handed in its scene: the scene's request, or what another provider of the
+  // scene produces, never another scene's request.
+  const inputs = new Set(FS.map((F) => F.input.contract));
+  for (const F of FS) for (const p of F.providers) {
+    const c = cs.find((x) => x.id === p.id), others = cs.filter((x) => x.id !== p.id && F.providers.some((/** @type {any} */ q) => q.id === x.id));
+    const want = (c?.consumes ?? []).filter((/** @type {string} */ k) => k === F.input.contract || (!inputs.has(k) && others.some((o) => o.produces.includes(k))));
+    ok(p.spec === p.id && bare(p.takes ?? []) === bare(want), `${F.id}'s provider ${p.id} takes ${(p.takes ?? []).join(', ') || 'nothing'} with spec ${p.spec}, and is handed ${want.join(', ')}`);
+  }
+  // One project id: every contract holds a project to the same pattern, identity's, which a digit first and a capital pass.
+  {
+    /** @type {Set<string>} */ const patterns = new Set();
+    const walk = (/** @type {any} */ o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'project' && v && typeof v === 'object' && /** @type {any} */ (v).pattern) patterns.add(/** @type {any} */ (v).pattern); walk(v); } };
+    for (const dir of ['contracts', 'contracts/flow']) for (const f of fs.readdirSync(path.join(DESIGN, dir)).filter((/** @type {string} */ x) => x.endsWith('.json'))) walk(JSON.parse(fs.readFileSync(path.join(DESIGN, dir, f), 'utf8')));
+    ok(patterns.size === 1, `contracts hold a project id to ${patterns.size} patterns: ${[...patterns].join(' ')}`);
+    const [pattern] = patterns, ids = ['f6180f81-0b5e-4f0e-9a51-1c2d3e4f5a6b', '0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d', 'TinySvgEditor'];
+    ok(!!pattern && ids.every((x) => new RegExp(pattern).test(x)), `the project pattern ${pattern} refuses an id identity issues`);
+  }
+  // Each scene's outcome carries what its producer handled, the counts the Saves tile reads (gainOf's record), so no view works one out.
+  {
+    const counts = ['compared', 'placed', 'checked', 'traced', 'proved', 'stored'];
+    for (const F of FS) { const h = flow.get(F.outcomeContract)?.properties?.handled; ok(!!h && flow.get(F.outcomeContract).required.includes('handled') && bare(h.required) === bare(counts), `${F.outcomeContract} doesn't carry what its producer handled`); }
+  }
+  // Only a scene an agent consumes the request of is played as an agent's turn: Execute's request goes straight to the scenario runner.
+  for (const F of FS) {
+    const byAgent = cs.some((c) => c.kind === 'agent' && c.consumes.includes(F.input.contract)), S = Object.values(D.scenes).find((/** @type {any} */ x) => x.chapters.some((/** @type {any} */ ch) => ch.beats.some((/** @type {any} */ b) => F.scenarios.some((/** @type {any} */ y) => y.id === b.serves.scenario))));
+    const turns = /** @type {any} */ (S)?.chapters.flatMap((/** @type {any} */ ch) => ch.beats.filter((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.turn))) ?? [];
+    ok(byAgent || !turns.length, `${F.id} is no agent's turn, and ${turns.map((/** @type {any} */ b) => b.id).join(', ')} play one`);
   }
   // What the design computes, and the contracts with no example, are held to the contracts the consumers name.
   for (const rec of D.inference.inferences) holds('flow/scenario-inference.v1', { ...rec, contractId: 'scenario-inference.v1' }, `the inference for ${rec.action}`);

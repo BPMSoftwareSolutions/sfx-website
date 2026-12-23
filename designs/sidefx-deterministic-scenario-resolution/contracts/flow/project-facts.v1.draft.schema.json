@@ -21,15 +21,17 @@
   },
   "project": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]*$",
-   "maxLength": 120
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
   },
   "repository": {
    "type": "string"
   },
   "commit": {
    "type": "string",
-   "pattern": "^[0-9a-f]{40}$"
+   "pattern": "^([0-9a-f]{40}|sha256:[0-9a-f]{64})$",
+   "description": "The full commit hash read, or the stored import’s digest where that commit no longer stands on its host."
   },
   "revision": {
    "type": "string",
@@ -42,7 +44,8 @@
     "files",
     "read",
     "holes",
-    "complete"
+    "complete",
+    "entries"
    ],
    "properties": {
     "files": {
@@ -90,6 +93,37 @@
     },
     "complete": {
      "type": "boolean"
+    },
+    "entries": {
+     "type": "array",
+     "description": "Every file of the commit, by path, the digest of its bytes and the language a reading profile reads it in (null for data): the original tree the explorer draws.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "digest",
+       "language"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "pattern": "\\S"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "language": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     }
     }
    }
   },
@@ -246,7 +280,29 @@
     "files": 4,
     "read": 4,
     "holes": [],
-    "complete": true
+    "complete": true,
+    "entries": [
+     {
+      "path": "src/index.ts",
+      "digest": "sha256:eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539",
+      "language": "typescript"
+     },
+     {
+      "path": "src/main.js",
+      "digest": "sha256:1ecd57380240e67aaddd5f2b671f7fe3c885547c5113eab2c5172f704b59ddcf",
+      "language": "javascript"
+     },
+     {
+      "path": "agent/js/drawings.js",
+      "digest": "sha256:5ec7d75949e1de3bca7adf87c3fa3275786c666acb31ce32fde3f42f23ef4ef1",
+      "language": "javascript"
+     },
+     {
+      "path": "agent/js/page.js",
+      "digest": "sha256:f85d48ac3dc0f0e9f6909189f91d10eee6d5bcd9e9b673b315cba406fed71068",
+      "language": "javascript"
+     }
+    ]
    },
    "actions": [
     {

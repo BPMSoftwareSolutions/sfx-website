@@ -15,9 +15,7 @@
     "docs/coding-agent/propose-project-scenarios/question.json (at most four proposed scenarios, each tied to an event port)"
    ],
    "beats": [
-    "transform#ask/decompose",
-    "transform#ask/infer",
-    "transform#see/distinguish-alternatives"
+    "transform#ask/decompose"
    ]
   },
   {
@@ -30,7 +28,10 @@
    "beats": [
     "verify#rule/rules",
     "transform#ask/exception",
-    "transform#see/distinguish-alternatives"
+    "transform#see/distinguish-alternatives",
+    "transform#ask/infer",
+    "transform#decide/compare-alternatives",
+    "transform#see/check-default"
    ]
   },
   {
@@ -41,8 +42,8 @@
     "declare-feature-obligation"
    ],
    "beats": [
-    "publish#publish/publish",
-    "publish#publish/inspect-spec"
+    "publish#publish/inspect-spec",
+    "publish#publish/persist-features"
    ]
   },
   {
@@ -59,14 +60,13 @@
   },
   {
    "id": "retain",
-   "title": "An accepted or chosen identity kept by project, action and revision, and read by the resolver as accepted, so a question settled once doesn't come back and a contradiction is a conflict, never a silent replacement. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
+   "title": "The engineer’s one choice kept by project, action and revision, with the evidence it was accepted on, and read by the resolver as accepted, so a question settled once doesn’t come back and a contradiction is a conflict, never a silent replacement. Its answer names the scenarios document with the identity in it, by digest. A published identity is its declaration, never retained here. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
    "for": "API capability catalogue",
    "by": [
     "retain-scenario-identity"
    ],
    "beats": [
-    "transform#decide/retain-decision",
-    "publish#publish/publish"
+    "transform#decide/retain-decision"
    ]
   },
   {
@@ -92,7 +92,8 @@
    ],
    "beats": [
     "transform#ask/read-behavior",
-    "publish#moved/moved"
+    "verify#cases/inspect-fixtures",
+    "verify#cases/inspect-effect"
    ]
   },
   {
@@ -112,7 +113,8 @@
     "verify#cases/review-provider",
     "verify#cases/review-outcome",
     "verify#cases/review-operation",
-    "debug#diagnose/locate-divergence"
+    "debug#diagnose/locate-divergence",
+    "transform#see/account-for-steps"
    ]
   },
   {
@@ -158,9 +160,11 @@
    "beats": [
     "verify#verify/verify",
     "verify#verify/check-outcomes",
-    "verify#cases/inspect-effect",
     "verify#cases/verify-counterexample",
-    "debug#regression/verify-fix"
+    "debug#regression/verify-fix",
+    "verify#cases/inspect-fixtures",
+    "verify#rule/verify-savings",
+    "publish#moved/moved"
    ]
   },
   {
@@ -175,7 +179,8 @@
    ],
    "beats": [
     "transform#see/inspect-assembly",
-    "transform#ask/decompose"
+    "transform#see/word-scenarios",
+    "transform#see/transform-savings"
    ]
   },
   {
@@ -200,7 +205,6 @@
     "execute#trials/edit-fixture",
     "execute#trials/invalid-fixture",
     "execute#trials/reset-fixture",
-    "execute#trials/run-integrated",
     "execute#trials/compare-fixtures",
     "debug#diagnose/locate-divergence",
     "debug#fix/apply-fix",
@@ -218,8 +222,7 @@
     "live-circuit/circuit/agent/js/scenarios.js (sequential dependencies between operations)"
    ],
    "beats": [
-    "execute#run/check-delivery",
-    "execute#drill/inspect-supplier"
+    "transform#see/inspect-assembly"
    ]
   },
   {
@@ -235,15 +238,22 @@
     "execute#run/execute-providers",
     "execute#run/inspect-output",
     "execute#drill/inspect-refusal",
-    "execute#trials/run-fixture",
     "execute#trials/edit-fixture",
     "execute#trials/invalid-fixture",
-    "execute#trials/reset-fixture",
     "execute#trials/run-integrated",
     "execute#trials/compare-fixtures",
     "debug#diagnose/reproduce-issue",
     "debug#fix/retry-failure",
-    "debug#watch/watch-application"
+    "debug#watch/watch-application",
+    "execute#run/check-delivery",
+    "execute#drill/inspect-visits",
+    "execute#drill/inspect-supplier",
+    "execute#drill/trace-handoff",
+    "execute#drill/inspect-kernel",
+    "execute#trials/review-execution",
+    "debug#stepping/step-into",
+    "debug#stepping/step-over",
+    "debug#stepping/step-out"
    ]
   },
   {
@@ -256,8 +266,6 @@
    "beats": [
     "transform#ask/transform",
     "transform#ask/exception",
-    "verify#verify/verify",
-    "publish#moved/moved",
     "debug#fix/propose-fix",
     "debug#fix/apply-fix"
    ]
@@ -272,7 +280,7 @@
    ],
    "beats": [
     "transform#ask/infer",
-    "transform#see/distinguish-alternatives"
+    "transform#see/word-scenarios"
    ]
   },
   {
@@ -285,7 +293,9 @@
    "beats": [
     "publish#publish/publish",
     "publish#publish/persist-features",
-    "publish#moved/publish-binding"
+    "publish#moved/publish-binding",
+    "publish#publish/inspect-publication",
+    "publish#moved/publish-savings"
    ]
   },
   {
@@ -297,20 +307,21 @@
    ],
    "beats": [
     "execute#run/execute",
-    "execute#run/inspect-output",
     "execute#drill/trace-handoff",
     "execute#drill/inspect-refusal",
     "execute#trials/run-fixture",
     "execute#trials/edit-fixture",
-    "execute#trials/invalid-fixture",
     "execute#trials/reset-fixture",
     "execute#trials/run-integrated",
-    "execute#trials/compare-fixtures",
     "debug#diagnose/reproduce-issue",
     "debug#fix/retry-failure",
     "debug#watch/debug-fixtures",
     "debug#watch/run-to-cursor",
-    "debug#watch/watch-application"
+    "debug#watch/watch-application",
+    "execute#run/run-file",
+    "execute#run/execute-providers",
+    "execute#run/check-delivery",
+    "debug#stepping/pause-file"
    ]
   },
   {
@@ -341,6 +352,20 @@
     "debug#watch/condition-breakpoint",
     "debug#watch/debug-fixtures",
     "debug#watch/run-to-cursor"
+   ]
+  },
+  {
+   "id": "store",
+   "title": "Cloud storage keeps every document of the experience by its digest, at projects/{project}/{kind}/{digest}.json (data/surface.json publish.at): written only where absent, read back by digest, and held to its kind’s contract where it is written and where it is read. The page, the agent, the editor, the verifier, the runner and the publisher read each document there by the digest a request or an outcome names, never handed in memory or kept in a conversation. Kept is not published: Publish’s record names what is published.",
+   "for": "sfx-platform",
+   "by": [
+    "project-store"
+   ],
+   "beats": [
+    "transform#ask/transform",
+    "verify#verify/verify",
+    "publish#publish/persist-features",
+    "publish#publish/inspect-publication"
    ]
   }
  ]

@@ -163,22 +163,9 @@
      },
      "do": [
       {
-       "turn": "agent"
+       "click": "view:assembly"
       }
      ],
-     "by": "agent",
-     "agent": {
-      "glyph": "play",
-      "says": "Save ran through {kernels} kernels and made {visits} visits, each through a declared call.",
-      "evidence": [
-       {
-        "kind": "trace"
-       }
-      ],
-      "press": [
-       "view:assembly"
-      ]
-     },
      "shows": {
       "source": "4c88fcdbd65c89ebdf3dc36156ad1f57e8f3bdb55bae78e4029cbe1225168b16",
       "given": {

@@ -13,7 +13,8 @@
   "working",
   "cases",
   "handoffs",
-  "rules"
+  "rules",
+  "handled"
  ],
  "properties": {
   "contractId": {
@@ -37,7 +38,7 @@
   "working": {
    "type": "string",
    "pattern": "^sha256:[0-9a-f]{64}$",
-   "description": "The working SEJ the cases ran on (working-project.v1), by its digest."
+   "description": "The working project it ran, by the working-project.v1 digest its request named. A changed buffer makes the verification stale."
   },
   "cases": {
    "type": "array",
@@ -51,7 +52,10 @@
      "kernel",
      "expected",
      "observed",
-     "holds"
+     "holds",
+     "input",
+     "answers",
+     "effects"
     ],
     "properties": {
      "scenario": {
@@ -90,6 +94,23 @@
       "minLength": 1,
       "maxLength": 300,
       "pattern": "\\S"
+     },
+     "input": {
+      "type": "object",
+      "description": "The case’s input, as it ran."
+     },
+     "answers": {
+      "type": "object",
+      "description": "Each mocked provider’s answer, by the provider it answers for."
+     },
+     "effects": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 400
+      },
+      "description": "The effects observed, in the order they happened."
      }
     }
    }
@@ -184,7 +205,59 @@
      },
      "holds": {
       "type": "boolean"
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "\\S",
+      "description": "Why it doesn’t hold: a twin that answers otherwise, a fixture with no twin, or a run the kernel refused."
      }
+    }
+   }
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "What the verification handled, read from its own record: what the Saves tile counts for Verify.",
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every facet the resolver compared."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every step its scenarios placed."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every bound range checked by content."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every visit of a run held to its call."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every case run through its kernel and held."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every artifact stored by digest."
     }
    }
   }
@@ -241,6 +314,58 @@
      }
     ]
    }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "UNVERIFIED"
+     }
+    }
+   },
+   "then": {
+    "anyOf": [
+     {
+      "properties": {
+       "cases": {
+        "contains": {
+         "properties": {
+          "holds": {
+           "const": false
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "handoffs": {
+        "contains": {
+         "properties": {
+          "holds": {
+           "const": false
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "rules": {
+        "contains": {
+         "properties": {
+          "holds": {
+           "const": false
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
   }
  ],
  "examples": [
@@ -249,7 +374,7 @@
    "status": "VERIFIED",
    "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
    "scenarios": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
-   "working": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "working": "sha256:c2ce55ae940a28f8182fa34515041541f795a61f77f62443ce8c65ffd42d7d30",
    "cases": [
     {
      "scenario": "drag-item",
@@ -257,7 +382,14 @@
      "kernel": "node",
      "expected": "insert-one-and-select",
      "observed": "insert-one-and-select",
-     "holds": true
+     "holds": true,
+     "input": {
+      "rows": 63
+     },
+     "answers": {},
+     "effects": [
+      "insert-one-and-select"
+     ]
     },
     {
      "scenario": "drag-item",
@@ -265,31 +397,14 @@
      "kernel": "node",
      "expected": "preserve-and-report-capacity",
      "observed": "preserve-and-report-capacity",
-     "holds": true
-    },
-    {
-     "scenario": "drag-item",
-     "case": "drag",
-     "kernel": "node",
-     "expected": "preserve-during-gesture",
-     "observed": "preserve-during-gesture",
-     "holds": true
-    },
-    {
-     "scenario": "drag-item",
-     "case": "selected",
-     "kernel": "node",
-     "expected": "insert-one-and-select",
-     "observed": "insert-one-and-select",
-     "holds": true
-    },
-    {
-     "scenario": "drag-item",
-     "case": "edge",
-     "kernel": "node",
-     "expected": "insert-one-and-select",
-     "observed": "insert-one-and-select",
-     "holds": true
+     "holds": true,
+     "input": {
+      "rows": 64
+     },
+     "answers": {},
+     "effects": [
+      "preserve-and-report-capacity"
+     ]
     }
    ],
    "handoffs": [],
@@ -315,7 +430,15 @@
      "reversed": "RETAINED",
      "holds": true
     }
-   ]
+   ],
+   "handled": {
+    "compared": 117,
+    "placed": 0,
+    "checked": 49,
+    "traced": 5,
+    "proved": 24,
+    "stored": 0
+   }
   }
  ]
 }

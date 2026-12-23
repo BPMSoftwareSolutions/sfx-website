@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 5,
-      "digest": "sha256:4ab912fcf4e1dfadf8a802482641294d10bf2043bff97fff340756d3f958164d",
+      "digest": "sha256:59e8adb654e38b6f42dcf49b07675c99272a67b6efe1a76f3994d5cf30277b79",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -132,7 +132,7 @@
             ]
           }
         ],
-        "digest": "sha256:795aa31ad7e94a6b46f897976c9c1540f64a25bdef7bcfa3f895f02d5219f3aa"
+        "digest": "sha256:d9bb4e3c97fb1fe6b5d1d3309a79f8dbbbdc953d97fcdc9af85582aff27f164b"
       }
     }
   ],
@@ -896,7 +896,7 @@
       "title": "Execute the integrated circuit and watch the application respond",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:63c447303bb815122561cf6a4fdb45b9ec04e654a0f41032c75bfc9b1223036f",
+      "digest": "sha256:adb1babcfd1d218cfb5e46c4f15355bdf5ed2dacea2d394992d57fabf04abe25",
       "chapters": [
         {
           "id": "run",
@@ -976,8 +976,9 @@
             },
             {
               "id": "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
-              "by": "agent",
-              "hooks": [],
+              "hooks": [
+                "view:assembly"
+              ],
               "keys": [],
               "sej": 0,
               "serves": {
@@ -3780,7 +3781,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "obligations",
-        "digest": "sha256:6e6e6889813ecdfb88929ed4e1af99d8f8c1006af7cb93115e7945766cfa70df"
+        "digest": "sha256:9e25929e324088a4274a4f44fd66c9744bc9998e25e65985d3ef47034b678257"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3790,7 +3791,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "fixtures",
-        "digest": "sha256:acb06d85c198df818a3e5b84dcb83c8db46e610ac903ce4efc70b87949b46905"
+        "digest": "sha256:beaa7cb72aff2d9fbd2e2cd858d78061b7a19f38c6bb3e7246d18a4c1443453d"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3810,7 +3811,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "resolution",
-        "digest": "sha256:b69a2fff7c3c675a1c441d160a89b21be81a410c268adeefc3d28ed603217c6c"
+        "digest": "sha256:642fc54a96f672a68e3e0a6478ae0b8fdc69d40eef30ce69f40a9fd009c42288"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -7551,8 +7552,8 @@
     "sej": 0,
     "served": 78,
     "owed": 0,
-    "agent": 9,
-    "hooks": 69,
+    "agent": 8,
+    "hooks": 70,
     "screens": 16,
     "captures": 74,
     "panels": 4,

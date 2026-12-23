@@ -11,7 +11,8 @@
   "cause",
   "change",
   "consumers",
-  "state"
+  "state",
+  "reason"
  ],
  "properties": {
   "contractId": {
@@ -120,6 +121,33 @@
   "workingRevision": {
    "type": "string",
    "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "reason": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600,
+   "pattern": "\\S",
+   "description": "Why the change repairs the failure, in the words the screen shows."
+  },
+  "approval": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "by",
+    "at"
+   ],
+   "description": "Who approved it and when, from the approval the page sent.",
+   "properties": {
+    "by": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "at": {
+     "type": "string",
+     "format": "date-time"
+    }
+   }
   }
  },
  "allOf": [
@@ -133,7 +161,8 @@
    },
    "then": {
     "required": [
-     "workingRevision"
+     "workingRevision",
+     "approval"
     ]
    }
   }
@@ -143,24 +172,92 @@
    "contractId": "scenario-repair.v1",
    "issue": "sha256:a3726932f6f790a6112abc31458e820b97a7ed4d419ea3e88587fc1377aef216",
    "cause": {
-    "operation": "pick",
-    "circuit": "src-main-start",
-    "kernel": "node",
+    "operation": "check",
+    "circuit": "src-main-full",
+    "kernel": "node-page",
     "source": {
      "path": "src/main.js",
      "lines": [
-      93,
-      95
+      60,
+      60
      ]
     }
    },
    "change": {
-    "file": "circuits/save-drawing.sej.json",
-    "before": [],
-    "after": []
+    "file": "circuits/add-item.sej.json",
+    "before": [
+     {
+      "name": "operate-4",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "operate",
+        "name": "<",
+        "args": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "item": {
+             "op": "path",
+             "path": "operate-3.value.item"
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "item": 65
+           }
+          }
+         ]
+        }
+       }
+      },
+      "provider": "embody"
+     }
+    ],
+    "after": [
+     {
+      "name": "operate-4",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "operate",
+        "name": "<",
+        "args": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "item": {
+             "op": "path",
+             "path": "operate-3.value.item"
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "item": 64
+           }
+          }
+         ]
+        }
+       }
+      },
+      "provider": "embody"
+     }
+    ]
    },
-   "consumers": [],
-   "state": "PROPOSED"
+   "consumers": [
+    "drawing.drag-item",
+    "drawing.move-selected-item"
+   ],
+   "state": "PROPOSED",
+   "reason": "The capacity check compares the drawing’s count with 65 instead of 64, so a full drawing takes one more item."
   }
  ]
 }
