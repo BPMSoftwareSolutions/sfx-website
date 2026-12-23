@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 7,
-      "digest": "sha256:65ad98f223a8c92eb48510a8d04e9a470eb5c875aa44241644482b755958a679",
+      "digest": "sha256:56352b8c2e8b5df4dc01d9b0aa98cc2de21f82fc93400bafeeef16d41798ce8b",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -177,7 +177,7 @@
             ]
           }
         ],
-        "digest": "sha256:68ff03a532a20a7988e7793e53f4fc38e3ac061e0dbae125f6152607a87880b4"
+        "digest": "sha256:9dc24cab4997e15c347127f092c6a3474d86397f9de123e58f7e1a7bbb2de120"
       }
     }
   ],
@@ -229,7 +229,7 @@
       "title": "Arrange the windows of the workspace",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:a32e2e9fc80c7aad7c26c84d90bc425c8a57ac08df9e2e4fa210bb757e31266f",
+      "digest": "sha256:bf9361adb606024d187cf0d7f1a3baf6a9220ec2a201844464d20e45801b586e",
       "chapters": [
         {
           "id": "dock",
@@ -301,7 +301,7 @@
               "serves": {
                 "scenario": "hide-window",
                 "subjects": [],
-                "caption": "Given the Inspector is tabbed with SEJ changes\nWhen the engineer hides it and picks it again in the Window menu\nThen the workspace puts the Inspector back in its own group",
+                "caption": "Given the Inspector is tabbed with SEJ changes\nWhen the engineer hides it and picks it again in the Window menu\nThen the workspace puts the Inspector back in the same group",
                 "providers": [
                   "workspace-layout-js"
                 ],

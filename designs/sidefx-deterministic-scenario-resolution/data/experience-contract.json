@@ -643,7 +643,7 @@
        "the engineer hides it and picks it again in the Window menu"
       ],
       "then": [
-       "the workspace puts the Inspector back in its own group"
+       "the workspace puts the Inspector back in the same group"
       ],
       "providers": [
        "workspace-layout-js"

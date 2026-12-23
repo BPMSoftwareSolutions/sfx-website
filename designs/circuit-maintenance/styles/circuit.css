@@ -405,6 +405,11 @@ pre > code.ca-paint { font: inherit; color: var(--text); tab-size: var(--wb-ls-t
 .step-series.step-chain div:not(:last-child)::after { content: "→"; color: var(--blue); }
 .step-change { width: 100%; height: auto; color: var(--blue); margin: 5px 0 0; }
 .step-destination { fill: var(--green); }
+/* A step's evidence in a wide window (a tool window docked along the bottom) lays its Given, When and Then across, so all three stand in view. */
+@container wl-body (min-width: 720px) {
+  .step-show { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 18px; }
+  .step-phase:not(:last-child)::before { display: none; }
+}
 @media (max-height: 840px) {
   .step-phase { padding: 6px 0; }
   .step-phase:not(:last-child)::before { top: 32px; bottom: -6px; }
@@ -1310,7 +1315,7 @@ body.is-resizing { user-select: none; }
 .wl-b:hover, .wl-b.on, .wl-b.is-hover { background: var(--panel); color: var(--ink); }
 .wl-b .ic { width: 14px; height: 14px; }
 .wl-x { width: 20px; height: 20px; margin-right: 3px; }
-.wl-body { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: auto; }
+.wl-body { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: auto; container: wl-body / inline-size; }
 .wl-body > * { flex: 1 1 auto; min-height: 0; min-width: 0; }
 .wl-maxed { flex: 1 1 auto; }
 

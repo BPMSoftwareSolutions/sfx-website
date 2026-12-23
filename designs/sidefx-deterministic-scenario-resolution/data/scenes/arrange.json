@@ -108,7 +108,7 @@
       }
      ],
      "shows": {
-      "source": "8d91a6dde1eea8476d089f2786a14f12959f32c0b02a51368e1c256743b3932d",
+      "source": "01d06b3fbbfa95dcfeb9e0e0ac00c0d49a60c6162051b626b3b5f22b05705480",
       "given": {
        "glyph": "blocks",
        "label": "Tabbed with",
@@ -121,8 +121,8 @@
       },
       "then": {
        "glyph": "arrange",
-       "label": "Back in its own group",
-       "value": "{layout.title.inspector} · {layout.with.inspector}"
+       "label": "Back in the same group",
+       "value": "{layout.title.inspector}, tabbed with {layout.with.inspector}"
       },
       "require": {
        "layout.last": "hide,show",

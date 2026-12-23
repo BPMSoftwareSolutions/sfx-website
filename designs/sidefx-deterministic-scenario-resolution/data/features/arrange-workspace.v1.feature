@@ -38,7 +38,7 @@ Feature: Arrange the windows of the workspace
   Scenario: Hide a window and bring it back
     Given the Inspector is tabbed with SEJ changes
     When the engineer hides it and picks it again in the Window menu
-    Then the workspace puts the Inspector back in its own group
+    Then the workspace puts the Inspector back in the same group
 
   @scenario:flip-split @providers:workspace-layout-js
   Scenario: Change the orientation of a split
