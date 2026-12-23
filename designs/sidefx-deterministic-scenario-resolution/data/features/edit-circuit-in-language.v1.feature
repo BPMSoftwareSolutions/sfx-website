@@ -43,7 +43,7 @@ Feature: Edit a circuit expression in its language
   @scenario:replay-recorded @providers:run-scenario-circuit,sej-editor
   Scenario: Debug a recorded answer without calling its provider
     Given a fixture holds the answer each provider gave when it was recorded
-    When the scenario runner replays it to a breakpoint in the projected source
+    When the scenario runner replays it to a breakpoint
     Then the project editor shows each recorded answer beside the expression reading it
 
   @scenario:review-change @providers:read-expression-into-sej,sej-editor

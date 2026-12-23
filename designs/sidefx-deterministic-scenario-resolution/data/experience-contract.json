@@ -1076,7 +1076,7 @@
        "a fixture holds the answer each provider gave when it was recorded"
       ],
       "when": [
-       "the scenario runner replays it to a breakpoint in the projected source"
+       "the scenario runner replays it to a breakpoint"
       ],
       "then": [
        "the project editor shows each recorded answer beside the expression reading it"
@@ -1367,6 +1367,7 @@
        "circuit-selection.v1",
        "scenario-run.v1",
        "debug-pause.v1",
+       "expression-projection.v1",
        "program-admission.v1",
        "kernel-comparison.v1",
        "end-to-end-proof-result.v1"
@@ -1410,10 +1411,10 @@
       "id": "run-scenario-circuit",
       "kind": "platform",
       "takes": [
-       "end-to-end-proof-request.v1",
        "working-project.v1",
        "sej-source",
-       "debug-session.v1"
+       "debug-session.v1",
+       "end-to-end-proof-request.v1"
       ],
       "spec": "run-scenario-circuit",
       "says": "Run every fixture on each kernel named against a fresh copy of its database, and run the two capabilities end to end."
@@ -1424,7 +1425,8 @@
       "kind": "capability",
       "takes": [
        "end-to-end-proof-request.v1",
-       "scenario-run.v1"
+       "scenario-run.v1",
+       "scenario-execution-result.v1"
       ],
       "spec": "compare-kernel-runs",
       "says": "Compare each run’s outcome and rows across the kernels and name the first pointer where two differ."
@@ -1472,10 +1474,10 @@
        "the project holds no capability yet"
       ],
       "when": [
-       "the engineer types the backend capability’s feature in the project editor"
+       "the engineer types the backend’s feature in the project editor"
       ],
       "then": [
-       "the Gherkin compiler writes its SEJ with a step for each database call"
+       "the Gherkin compiler writes its SEJ, one step per database call"
       ],
       "providers": [
        "sej-editor",
@@ -1509,7 +1511,7 @@
        "the program admitter reaches that operator"
       ],
       "then": [
-       "the project editor marks its pointer with the refusal and keeps the SEJ as it was"
+       "the project editor marks its pointer with the refusal and keeps the SEJ"
       ],
       "providers": [
        "admit-sej-program",
@@ -4491,8 +4493,7 @@
    "produces": [
     "scenario-run.v1",
     "run-output.v1",
-    "debug-pause.v1",
-    "end-to-end-proof-result.v1"
+    "debug-pause.v1"
    ],
    "serves": [
     "execute",
@@ -5433,10 +5434,12 @@
    "side": "backend",
    "consumes": [
     "end-to-end-proof-request.v1",
-    "scenario-run.v1"
+    "scenario-run.v1",
+    "scenario-execution-result.v1"
    ],
    "produces": [
-    "kernel-comparison.v1"
+    "kernel-comparison.v1",
+    "end-to-end-proof-result.v1"
    ],
    "serves": [
     "find-divergence",
@@ -5444,7 +5447,8 @@
     "prove-end-to-end"
    ],
    "given": [
-    "every run of every fixture on every kernel named, each with its outcome, its answer, each step's values and the database rows it left, by digest"
+    "every run of every fixture on every kernel named, each with its outcome, its answer, each step's values and the database rows it left, by digest",
+    "each end-to-end case as the run overlay joined it: the frontend’s steps and the backend call each kernel answered"
    ],
    "when": [
     "the scenario runner has run every fixture on every kernel, and each time it runs one again"
@@ -5453,7 +5457,8 @@
     "each fixture's outcome and rows are compared across the kernels, and the fixture agrees only when every kernel matches",
     "the first pointer where a kernel parts from the others is named with its value beside theirs",
     "the comparison names the kernels, the fixtures and the revision it was made on, by digest",
-    "agreement on every fixture and every end-to-end case proves the revision, and only that revision"
+    "agreement on every fixture and every end-to-end case proves the revision, and only that revision",
+    "the proof answers PROVEN or UNPROVEN in end-to-end-proof-result.v1, naming each projection, fixture and case it holds and counting what it handled"
    ],
    "never": [
     "call a model: it compares by rule",
@@ -5462,7 +5467,7 @@
    ],
    "proven": {
     "by": "fixtures",
-    "says": "Runs that agree compare as AGREE, and the implementation before its repair parts at the pointer the comparer names, each answer held to kernel-comparison.v1."
+    "says": "Runs that agree compare as AGREE, the implementation before its repair parts at the pointer the comparer names, and the proof of the revision is held to end-to-end-proof-result.v1, each comparison to kernel-comparison.v1."
    }
   }
  ]

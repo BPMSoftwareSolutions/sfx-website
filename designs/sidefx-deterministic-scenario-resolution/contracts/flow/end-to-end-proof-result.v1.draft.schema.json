@@ -15,7 +15,8 @@
   "projections",
   "backendFixtures",
   "cases",
-  "status"
+  "status",
+  "handled"
  ],
  "properties": {
   "contractId": {
@@ -148,6 +149,51 @@
    "items": {
     "type": "string"
    }
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "description": "What the proof handled, read from its own record: the Saves tile's counts.",
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each value the kernel comparer compared, kernel beside kernel and projection beside kernel."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each SEJ form the Gherkin compiler and the language projector wrote."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each expression a kernel's contract admitted or refused, and each port bound."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each step replayed to a breakpoint."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each fixture run that reached its outcome, on a kernel or natively."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each proof kept by digest."
+    }
+   }
   }
  },
  "examples": [
@@ -248,7 +294,15 @@
     }
    ],
    "status": "PROVEN",
-   "backendFixtures": 6
+   "backendFixtures": 6,
+   "handled": {
+    "compared": 51,
+    "placed": 244,
+    "checked": 48,
+    "traced": 0,
+    "proved": 67,
+    "stored": 1
+   }
   }
  ]
 }

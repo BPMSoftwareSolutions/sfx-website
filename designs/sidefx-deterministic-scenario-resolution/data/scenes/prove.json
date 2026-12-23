@@ -50,7 +50,7 @@
       }
      ],
      "shows": {
-      "source": "705cad5ba6e886b2e50cd04a76b1fc968eae514ce91066bf6c7122b8dbd8ce4e",
+      "source": "79125d21344dc072d3ab7b8a19c153f4ee7ef4443e87b628f20dfc5ff5306d54",
       "given": {
        "glyph": "folder",
        "label": "Project",
@@ -120,7 +120,7 @@
       }
      ],
      "shows": {
-      "source": "50c23074468334e8c5e7afcb718eacabcbe82aeebf25aa533983031f2e99f536",
+      "source": "8462516e1d546b7d3e7f34c454772a6e3cc1e15c6a4b63473a1d3d9d5ad5bb7e",
       "given": {
        "glyph": "braces",
        "label": "Draft",
