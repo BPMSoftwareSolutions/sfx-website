@@ -392,6 +392,10 @@ const P = D.look.player;
 /** The part a beat names, as a person would find it. @param {string} t */
 const el = (t) => [...app.querySelectorAll(`[data-t="${CSS.escape(t)}"]`)].find((x) => x.getClientRects().length) ?? null;
 let player = /** @type {any} */ (null);
+/** The part a drag picks up: a tab, a sash or a floating window's title. @param {string} d */
+const heldOf = (d) => { const [kind, ...rest] = d.split(':'), id = CSS.escape(rest.join(':'));
+  const at = { window: `.wl-tab[data-window="${id}"]`, sash: `.wl-sash[data-sash="${id}"]`, float: `.wl-grab[data-place="${id}"]` }[kind] ?? '';
+  return at ? [...app.querySelectorAll(at)].find((x) => x.getClientRects().length) ?? null : null; };
 const address = () => { const u = new URL(location.href); u.searchParams.set('scene', sceneId); u.searchParams.set('at', String(player?.at ?? S.at)); u.searchParams.set('play', '0'); return u.toString(); };
 render();
 player = mountPlayer({
@@ -406,11 +410,18 @@ player = mountPlayer({
   dispatch: (/** @type {string} */ t) => dispatch(t, el(t)),
   type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text, D); render(); },
   setState: (/** @type {number} */ k) => { S = mine(seek(D, sceneId, k)); render(); history.replaceState(null, '', address()); },
-  // A drag: the tab or sash it picks up, the presses it makes, and where a sash lets go. A key: the press the workspace answers it with.
-  held: (/** @type {string} */ d) => { const [kind, ...rest] = d.split(':'), id = rest.join(':');
-    return [...app.querySelectorAll(kind === 'window' ? `.wl-tab[data-window="${CSS.escape(id)}"]` : `.wl-sash[data-sash="${CSS.escape(id)}"]`)].find((x) => x.getClientRects().length) ?? null; },
+  // A drag: the tab, sash or floating window's title it picks up, the presses it makes, and where a sash or a floating window lets go.
+  // A key: the press the workspace answers it with.
+  held: heldOf,
   drops: (/** @type {any} */ a) => pressesOf(D, S, a),
-  point: (/** @type {any} */ a) => { const sash = /** @type {HTMLElement} */ (app.querySelector(`.wl-sash[data-sash="${CSS.escape(a.drag.slice(5))}"]`)), x = sides(sash), r = sash.getBoundingClientRect(), at = x.start + Number(a.to) * x.room;
+  point: (/** @type {any} */ a) => {
+    if (a.drag.startsWith('float:')) {
+      // The title carried with the window to its new box: the same spot on the title, over the box the drag names.
+      const grab = /** @type {HTMLElement} */ (heldOf(a.drag)), win = /** @type {HTMLElement} */ (grab.closest('.wl-float')), wl = /** @type {HTMLElement} */ (grab.closest('.wl')).getBoundingClientRect();
+      const g = grab.getBoundingClientRect(), r = win.getBoundingClientRect(), [bx, by] = String(a.to).split(':').map(Number);
+      return { x: wl.left + bx * wl.width + (g.left + g.width / 2 - r.left), y: wl.top + by * wl.height + (g.top + g.height / 2 - r.top) };
+    }
+    const sash = /** @type {HTMLElement} */ (app.querySelector(`.wl-sash[data-sash="${CSS.escape(a.drag.slice(5))}"]`)), x = sides(sash), r = sash.getBoundingClientRect(), at = x.start + Number(a.to) * x.room;
     return x.across ? { x: at, y: r.top + r.height / 2 } : { x: r.left + r.width / 2, y: at }; },
   keyOf: (/** @type {string} */ k) => keyPress(D.windows, S.lay, modeOf(D, S), k, { active: activeOf(D, S) }),
   left: () => { player = null; history.replaceState(null, '', address()); },

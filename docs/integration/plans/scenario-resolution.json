@@ -525,6 +525,33 @@
      "debug-pause.v1"
     ]
    },
+   "Arrange the windows of the workspace": {
+    "scenarios": [
+     "arrange/dock-window",
+     "arrange/tab-windows",
+     "arrange/hide-window",
+     "arrange/flip-split",
+     "arrange/resize-split",
+     "arrange/auto-hide",
+     "arrange/split-editor",
+     "arrange/float-window",
+     "arrange/maximize-window",
+     "arrange/save-layout",
+     "arrange/reset-layout",
+     "arrange/apply-layout",
+     "arrange/arrange-savings"
+    ],
+    "consumers": [
+     "workspace-layout-js",
+     "keep-workspace-layout"
+    ],
+    "contracts": [
+     "workspace-layout-request.v1",
+     "workspace-arrangement.v1",
+     "workspace-layout.v1",
+     "workspace-layout-result.v1"
+    ]
+   },
    "21. Every consumer holds a consumer contract": {
     "scenarios": [
      "*/*"
@@ -551,7 +578,9 @@
      "sej-editor",
      "compile-gherkin",
      "bind-provider-port",
-     "assemble-software"
+     "assemble-software",
+     "workspace-layout-js",
+     "keep-workspace-layout"
     ]
    },
    "22. Any part of a circuit traces to its original lines": {
@@ -980,28 +1009,40 @@
    "count": "/features",
    "form": "word"
   },
-  "transform-scenarios": {
+  "build-scenarios": {
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
    "count": "/features/0/feature/scenarios",
    "form": "word"
   },
-  "verify-scenarios": {
+  "arrange-scenarios": {
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
    "count": "/features/1/feature/scenarios",
    "form": "word"
   },
-  "publish-scenarios": {
+  "transform-scenarios": {
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
    "count": "/features/2/feature/scenarios",
    "form": "word"
   },
-  "execute-scenarios": {
+  "verify-scenarios": {
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
    "count": "/features/3/feature/scenarios",
+   "form": "word"
+  },
+  "publish-scenarios": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "count": "/features/4/feature/scenarios",
+   "form": "word"
+  },
+  "execute-scenarios": {
+   "design": "sidefx-deterministic-scenario-resolution",
+   "file": "data/experience-contract.json",
+   "count": "/features/5/feature/scenarios",
    "form": "word"
   },
   "consumers": {
@@ -1025,7 +1066,7 @@
   "debug-scenarios": {
    "design": "sidefx-deterministic-scenario-resolution",
    "file": "data/experience-contract.json",
-   "count": "/features/4/feature/scenarios",
+   "count": "/features/6/feature/scenarios",
    "form": "word"
   },
   "flow-contracts": {

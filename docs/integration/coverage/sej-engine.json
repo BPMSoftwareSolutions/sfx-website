@@ -10730,13 +10730,18 @@
         "design": "circuit-maintenance",
         "name": "workspace",
         "digest": "sha256:1a31d785f43398b50ba5949ac16338631a442207bc512debd31d95986a23f6e1"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "windows",
+        "digest": "sha256:e191f85a252f49fbc763c93ae5e3f296d0966bfd0fcb1a2c0d75c068fd17628b"
       }
     ],
     "styles": [
       {
         "design": "circuit-maintenance",
         "name": "styles/circuit.css",
-        "digest": "sha256:83b41a5c5183acb01817217084bf16caf56fdc0f7f4c5000916846526f116cb3"
+        "digest": "sha256:382a09ac0ef8514a7421643388cd9d466cb75b27f47e340db7c99f0a6d124418"
       }
     ]
   },
@@ -10821,7 +10826,7 @@
     "screens": 108,
     "captures": 482,
     "panels": 8,
-    "contracts": 16,
+    "contracts": 17,
     "styles": 1,
     "kernels": 398
   }

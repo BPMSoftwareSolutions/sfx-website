@@ -14,11 +14,11 @@ Software of any kind is built from a new SEJ project, the SideFX agent included.
 
 The [owner’s original statement](experience-contract/owner's%20original%20statement.md) puts the engineer’s experience first. The [review](experience-contract/review.md#1-the-complete-contractual-hierarchy) traces it down to physical effects and back. The [adopted rules](experience-contract/README.md#apply-the-same-rule-at-every-entry) apply to the design, the agent and the code it modernizes.
 
-The six scenes describe one service, `repository-transformation`. The engineer’s goals have distinct canonical features named `build-software.v1`, `transform-repository.v1`, `verify-repository.v1`, `publish-repository.v1`, `execute-scenario-circuit.v1` and `debug-scenario-circuit.v1`. Each scene starts from its own request and ends on its own outcome: Build on `software-build-result.v1`, Transform on `repository-transformation-result.v1`, Verify on `scenario-verification.v1`, Publish on `published-scenarios.v1`, Execute on `scenario-execution-result.v1` and Debug on `scenario-debug-result.v1`. The features discovered in the repository describe what their own consumers need.
+The seven scenes describe one service, `repository-transformation`. The engineer’s goals have distinct canonical features named `build-software.v1`, `arrange-workspace.v1`, `transform-repository.v1`, `verify-repository.v1`, `publish-repository.v1`, `execute-scenario-circuit.v1` and `debug-scenario-circuit.v1`. Each scene starts from its own request and ends on its own outcome: Build on `software-build-result.v1`, Arrange on `workspace-layout-result.v1`, Transform on `repository-transformation-result.v1`, Verify on `scenario-verification.v1`, Publish on `published-scenarios.v1`, Execute on `scenario-execution-result.v1` and Debug on `scenario-debug-result.v1`. The features discovered in the repository describe what their own consumers need.
 
 ## The scenes
 
-[Build](#build) comes first, because the agent that transforms is software and all software is built the same way. Then start with [Transform](#1-transform), then [Verify](#2-verify), [Publish](#3-publish) and [Execute](#4-execute). [Debug](#5-debug) is available when verification or execution exposes an issue. It can start before publication. Feature, scenario, revision, fixture and invocation identities connect the work.
+[Build](#build) comes first, because the agent that transforms is software and all software is built the same way. [Arrange](#arrange) starts where Build ends: every window of the workspace is the engineer's to arrange, in every scene. Then start with [Transform](#1-transform), then [Verify](#2-verify), [Publish](#3-publish) and [Execute](#4-execute). [Debug](#5-debug) is available when verification or execution exposes an issue. It can start before publication. Feature, scenario, revision, fixture and invocation identities connect the work.
 
 ### Build
 
@@ -38,6 +38,21 @@ The engineer builds software of any kind from a new SEJ project: a CLI, a UI, an
 The owner, 2026-12-22: “The only way for the "Transform" feature can be developed is via the "Build" process. So we're missing a "Build" process where we can "build" an app (e.g., CLI, UI, API, etc.) via a "new" SEJ project. In fact, the agent that will be used to do the "Transform" needs to built.” And: “This is a "Build" feature. A transformation-agent is a bespoke feature that we're using for the example.” And: “We build software. An agent is software.” And: “the build process involves testing and debugging”.
 
 The owner, 2026-12-23: “we are not using inference (build agent) in this build process. We want to demonstrate how an engineer can build a transformation agent from scratch. Make sure .feature gherkin has colour in the editor. All source should have colour.” And: “The first thing you need to do is update the canonical feature”. And: “we need a gherkin compiler as a provider to validate the gherkin, and autogenerate the SEJ scaffold. We need scenarios for the engineer updating the gherkin and seeing the SEJ auto-magically updating and staying in sync (no drift).” And: “that "Project code agent" should not be visible in the build scene”.
+
+### Arrange
+
+[Read how the engineer arranges the windows of the workspace](data/features/arrange-workspace.v1.feature).
+
+Every window of Project code is the engineer's to arrange, as Visual Studio Professional arranges its windows, so no tool or source is crowded out and any source can have the whole view. The windows are the Explorer, the project editor's sources, the circuit view, SEJ changes, the Inspector, the project view and the application. Circuit maintenance's one layout engine ([`js/windows.js`](../circuit-maintenance/js/windows.js), contract [`windows`](../circuit-maintenance/contracts/windows.draft.schema.json)) lays them out from [`data/windows.json`](data/windows.json). Building, editing code and the assembly each keep an arrangement of their own, and the view decides nothing about where a window stands.
+
+1. **Dock, tab and hide.** Drag a window's tab and the dock guides show. Drop it on an edge guide to dock it there, or on a group's centre guide to tab it into that group. Hide a window and pick it again in the Window menu, which lists every window.
+2. **Split, flip and resize.** Drag the sash between two parts, or move it with the arrow keys. Flip a split from across to down. Fold a tool window to its edge (Auto hide) and slide it out when it's needed. Open a source in a new vertical document group, and the feature and its SEJ stand side by side, each in colour.
+3. **Float and maximize.** Drag a tab anywhere but a guide to float it, then drag it by its title or size it by its corner. Shift+Alt+Enter maximizes the active window and restores it.
+4. **Save, reset and apply layouts.** Save window layout keeps the arrangement under a name. The layout keeper keeps it by the digest of the arrangement, never a file or a project's digest. Reset window layout returns the mode to its first arrangement, and Ctrl+Alt+1 applies the saved one exactly.
+
+Each part of a split is drawn no smaller than its windows' least size, and the design's check holds that no window stands under its least size at any step. Every arrangement is held to the contract's `$defs/arrangement`. Arrange ends with `ARRANGED`, every window placed and the layout kept, else `UNARRANGED` naming the window that failed. Outside the scene, the engineer's arrangement is kept in the browser and restored on the next visit.
+
+The owner, 2026-12-23: “As an engineer, I want to control my views in the project editor and IDE so that my software tools and panels are not crowded and I can focus on any source I want at any given time. I want the ability to resize split views, change the orientation of windows and panels just like I'm used to in Visual Studio Profressional. As an engineer, I don't want to be limited to some fixed view of my project windows.”
 
 ### 1. Transform
 
@@ -243,7 +258,7 @@ node docs/integration/scripts/coverage.mjs
 
 ## What it holds to
 
-The [experience contract](data/experience-contract.json) names the service, its canonical feature and its downstream consumers. Follow an input to the work it starts, then follow each result to the next consumer. Use the same identities to trace the evidence back to the engineer. A scene may demonstrate several scenarios. The six scene names describe the engineer’s goals. They place no limit on the number of scenarios, features, providers or fixtures.
+The [experience contract](data/experience-contract.json) names the service, its canonical feature and its downstream consumers. Follow an input to the work it starts, then follow each result to the next consumer. Use the same identities to trace the evidence back to the engineer. A scene may demonstrate several scenarios. The scene names describe the engineer’s goals. They place no limit on the number of scenarios, features, providers or fixtures.
 
 | What to check | Evidence that establishes it |
 |---|---|
@@ -306,7 +321,7 @@ The [research](research.md), [resolution proposal](SideFX-Deterministic-Scenario
 
 ## Run it
 
-The prototype uses recorded and simulated data. It calls no live model, admits no estate run and writes nothing to cloud storage. Start the local server from the repository root, then open [Transform](prototype.html?scene=transform), [Verify](prototype.html?scene=verify), [Publish](prototype.html?scene=publish), [Execute](prototype.html?scene=execute) or [Debug](prototype.html?scene=debug) at the address it prints.
+The prototype uses recorded and simulated data. It calls no live model, admits no estate run and writes nothing to cloud storage. Start the local server from the repository root, then open [Build](prototype.html?scene=build), [Arrange](prototype.html?scene=arrange), [Transform](prototype.html?scene=transform), [Verify](prototype.html?scene=verify), [Publish](prototype.html?scene=publish), [Execute](prototype.html?scene=execute) or [Debug](prototype.html?scene=debug) at the address it prints.
 
 ```sh
 node designs/sidefx-deterministic-scenario-resolution/scripts/serve.mjs

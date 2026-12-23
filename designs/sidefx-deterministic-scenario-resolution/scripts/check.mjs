@@ -21,6 +21,10 @@
  *     (scripts/build-examples.mjs); every document a fixture mocks is one Transform produces or a contract's example holds, by digest;
  *     the feature typed ends as the example's file, which the Gherkin compiler compiles; its SEJ never drifts from it at any beat; every
  *     completion is what the bound ports' contracts give (completionsOf), and every condition, fixture and breakpoint typed is the data's;
+ *   - Arrange: every window of the workspace is laid out by circuit maintenance's windows engine (js/windows.js) from data/windows.json;
+ *     each drag and key is replayed as the person makes it (the tab, sash or floating window's title it picks up on the screen, every
+ *     guide it drops on a part the screen draws); at every beat each mode's arrangement holds the windows contract's $defs/arrangement and
+ *     no window stands under its least size at the document's frame; it ends arranged, a layout kept and applied to the same set;
  *   - the debugger: the screens are what the project's own code draws at each step (scripts/screens.mjs), every declared run captured and
  *     the recorded application's screen among them; a breakpoint and its condition change no file's digest; a condition reading a later
  *     step or no kernel operator can't be kept; debugging every fixture pauses exactly in the fixtures where the kernel finds the condition

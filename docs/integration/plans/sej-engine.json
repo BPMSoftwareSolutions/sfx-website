@@ -78,7 +78,8 @@
         "glyphs",
         "glyph-forms",
         "explorer",
-        "workspace"
+        "workspace",
+        "windows"
       ],
       "styles": [
         "styles/circuit.css"
