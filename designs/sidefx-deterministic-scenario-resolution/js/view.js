@@ -348,6 +348,8 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
     return { ...x, showing: !!landed };
   }
   if (t === 'input:condition' && s.ide.editing) return { ...s, ide: { ...s.ide, editing: { ...s.ide.editing, text } } };
+  // The name a layout is kept under, typed in the Window menu.
+  if (t === 'input:lay-name' && s.lay.naming != null) return { ...s, lay: { ...s.lay, naming: text } };
   if (t.startsWith('input:trial-') && s.trial) {
     const x = reviseTrial(D, s, t.slice('input:trial-'.length), text);
     const action = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
@@ -357,7 +359,7 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
 };
 /** What a beat types leaves in its field. @param {any} D @param {any} s @param {any} a */
 export function typedOf(D, s, a) {
-  const was = String(s.form[String(a.type).replace(/^input:/, '')] ?? '');
+  const was = String((a.type === 'input:lay-name' ? s.lay.naming : s.form[String(a.type).replace(/^input:/, '')]) ?? '');
   if (a.after == null) return a.append ? was + a.text : a.text;
   const at = was.indexOf(a.after);
   if (at < 0 || was.indexOf(a.after, at + 1) >= 0) throw new Error(`${a.type}: what it types after is not in the field exactly once`);

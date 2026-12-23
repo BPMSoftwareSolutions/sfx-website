@@ -3,7 +3,11 @@
  * Deterministic scenario resolution in the browser: it reads bundle.json and the app's icon sprite, draws each state with js/view.js in place (circuit
  * maintenance's morph), resizes every panel with the shared splitter, fits each drawing with its camera, and with ?scene=<id> hands the page
  * to the shared scene player (language foundry's js/player.js, circuit maintenance's player with its hooks given): a beat begins (the agent
- * takes its turn), then its actions are played by the cursor as a person would.
+ * takes its turn), then its actions are played by the cursor as a person would. Every window is the engineer's to arrange (circuit
+ * maintenance's js/windows.js): a sash dragged (or moved by the arrow keys with its focus), a tab dragged onto a dock guide or away from
+ * them to float, a floating window moved by its title and sized by its corner (a double click docks it again), Shift Alt Enter and the
+ * saved layouts' keys; the arrangements and the layouts kept stay in the browser, and a page opened paused (play=0) on a scene that doesn't
+ * arrange windows itself opens in them.
  *
  *   prototype.html?scene=<id>[&at=<beat>][&play=0][&guided=1][&theme=light|dark]
  */
@@ -11,7 +15,8 @@ import { morph } from '../../circuit-maintenance/js/morph.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from '../../language-foundry/js/player.js';
 import { camera } from './camera.js';
-import { apply, advanceIntegrated, startIntegrated, begin, beatsOf, seek, servesHtml, shellHtml, targets, typeIn, viaOf } from './view.js';
+import { keyPress } from '../../circuit-maintenance/js/windows.js';
+import { apply, advanceIntegrated, startIntegrated, begin, beatsOf, seek, servesHtml, shellHtml, targets, typeIn, viaOf, pressesOf, modeOf, activeOf } from './view.js';
 
 const q = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -25,7 +30,12 @@ const app = /** @type {HTMLElement} */ (document.getElementById('app'));
 const sceneId = D.scenes[q.get('scene') ?? ''] ? /** @type {string} */ (q.get('scene')) : Object.keys(D.scenes)[0];
 const scene = D.scenes[sceneId];
 const beats = beatsOf(scene);
-let S = seek(D, sceneId, Number(q.get('at') ?? 0) || 0);
+// The engineer's own arrangements and kept layouts, in the browser. A scene that arranges windows itself plays its own.
+const KEPT = 'sr-layout', arranges = beats.some((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.drag || a.key || String(a.click ?? '').startsWith('lay:')));
+const kept = () => { try { const v = JSON.parse(localStorage.getItem(KEPT) ?? 'null'); return v && typeof v === 'object' && v.modes && Array.isArray(v.saved) ? v : null; } catch { return null; } };
+/** A state in the engineer's own layout, where the page is theirs. @param {any} s */
+const mine = (s) => { const k = !arranges && q.get('play') === '0' ? kept() : null; return k ? { ...s, lay: { ...s.lay, modes: k.modes, saved: k.saved } } : s; };
+let S = mine(seek(D, sceneId, Number(q.get('at') ?? 0) || 0));
 document.title = `${scene.title} · ${D.surface.title}`;
 const cam = camera(app, D.look.camera);
 new ResizeObserver(() => { cam.frame(); syncEditors(); }).observe(app);
@@ -167,8 +177,11 @@ async function dispatch(t, from = null) {
   }
   S = apply(D, S, t);
   render();
+  if (t.startsWith('lay:') && !arranges) localStorage.setItem(KEPT, JSON.stringify({ modes: S.lay.modes, saved: S.lay.saved }));
   hooks.onDispatch?.(t);
 }
+/** The code field of the file being worked on: the active window's, else the only one. */
+const activeCode = () => /** @type {HTMLTextAreaElement | null} */ (app.querySelector(`.wl-body[data-window="file:${CSS.escape(S.ide.file ?? '')}"] .ed-code textarea`) ?? app.querySelector('.ed-code textarea'));
 app.addEventListener('click', async (ev) => {
   const copy = /** @type {HTMLElement | null} */ (/** @type {Element} */ (ev.target).closest('[data-copy-source]'));
   if (copy) {
@@ -191,6 +204,7 @@ app.addEventListener('click', async (ev) => {
   }
   const code = /** @type {HTMLTextAreaElement | null} */ (/** @type {Element} */ (ev.target).closest('.ed-code textarea'));
   if (code && S.ide.frames.length) { dispatch('ide:caret:' + code.value.slice(0, code.selectionStart).split('\n').length - 1 + ''); return; }
+  if (dragged) { dragged = false; return; }
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));
   if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
   const t = /** @type {string} */ (el.dataset.t ?? el.getAttribute('data-t'));
@@ -198,7 +212,7 @@ app.addEventListener('click', async (ev) => {
   if (cam.dragged()) return;
   if (hooks.guard && !hooks.guard(t)) return;
   if (t === 'ide:suggest' && !S.issue) {
-    const editor=/** @type {HTMLTextAreaElement|null} */ (app.querySelector('.ed-code textarea'));
+    const editor=activeCode();
     if (editor && !S.ide.suggestions.length && editor.selectionStart>0) {
       dispatch('ide:suggest:'+editor.selectionStart);
       return;
@@ -216,7 +230,7 @@ app.addEventListener('input', (ev) => {
     updateEditor = requestAnimationFrame(() => {
       const pos=el.selectionStart, y=el.scrollTop, x=el.scrollLeft;
       render();
-      const current = /** @type {HTMLTextAreaElement|null} */ (app.querySelector('.ed-code textarea'));
+      const current = activeCode();
       if (current && current!==el) {
         current.focus({preventScroll:true});
         current.setSelectionRange(pos,pos);
@@ -246,13 +260,17 @@ document.addEventListener('keydown', (ev) => {
     return;
   }
   if (tag === 'SELECT') return;
+  // The workspace's keys, as Visual Studio has them: maximize or restore the window worked in, a saved layout's key, Escape out of a move.
+  const lay = keyPress(D.windows, S.lay, modeOf(D, S), chordOf(ev), { active: activeOf(D, S) });
+  if (lay && (tag !== 'INPUT' || lay === 'lay:cancel') && (!hooks.guard || hooks.guard(lay))) { ev.preventDefault(); dispatch(lay); return; }
+  if (/** @type {HTMLElement} */ (ev.target).dataset?.form === 'lay-name' && ev.key === 'Enter') { ev.preventDefault(); dispatch('lay:save'); return; }
   if (/** @type {HTMLElement} */ (ev.target).dataset?.form === 'condition' && (ev.key === 'Enter' || ev.key === 'Escape')) {
     ev.preventDefault();
     dispatch(ev.key === 'Enter' ? 'ide:keep' : 'ide:cancel');
     return;
   }
   if (S.ide.enabled && tag !== 'INPUT' && (tag !== 'TEXTAREA' || /** @type {Element} */ (ev.target).closest('.ed-code'))) {
-    const input = /** @type {HTMLTextAreaElement|null} */ (app.querySelector('.ed-code textarea'));
+    const input = activeCode();
     const ctrl = ev.ctrlKey || ev.metaKey;
     const suggest = S.ide.suggestions.length;
     const shortcut = ctrl && (ev.code==='Space' || ev.key===' ') && input && !input.readOnly ? 'suggest:'+input.selectionStart :
@@ -279,6 +297,95 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') player?.leave();
 });
 
+// ------------------------------------------------------------------ the windows, arranged by hand
+
+/** A key as the windows document writes it (Shift+Alt+Enter, Ctrl+Alt+1): its modifiers and the key, a digit or a letter by its place on the board. @param {KeyboardEvent} ev */
+function chordOf(ev) {
+  const k = ev.code.startsWith('Digit') ? ev.code.slice(5) : ev.code.startsWith('Key') ? ev.code.slice(3) : ev.key;
+  return [ev.ctrlKey && 'Ctrl', ev.altKey && 'Alt', ev.shiftKey && 'Shift', ev.metaKey && 'Meta', k].filter(Boolean).join('+');
+}
+let dragged = false;
+/** A press the engineer's hand makes on the workspace, as a click would. @param {string} t */
+const hand = (t) => { if (!hooks.guard || hooks.guard(t)) dispatch(t); };
+/** The two parts a sash stands between, and the room they share along its split. @param {HTMLElement} sash */
+function sides(sash) {
+  const a = /** @type {HTMLElement} */ (sash.previousElementSibling), b = /** @type {HTMLElement} */ (sash.nextElementSibling), across = sash.getAttribute('aria-orientation') === 'vertical';
+  const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+  return { a, b, across, start: across ? ra.left : ra.top, room: across ? ra.width + rb.width : ra.height + rb.height, grow: (parseFloat(a.style.flexGrow) || 0) + (parseFloat(b.style.flexGrow) || 0) };
+}
+const r3 = (/** @type {number} */ x) => Math.round(x * 1000) / 1000;
+app.addEventListener('pointerdown', (ev) => {
+  const target = /** @type {HTMLElement} */ (ev.target);
+  if (ev.button !== 0) return;
+  // A file worked on in a window of its own: pressing into its editor makes it the file being worked on first.
+  const body = /** @type {HTMLElement | null} */ (target.closest('.wl-body[data-window^="file:"]'));
+  if (body && target.closest('.ed-code, .sr-bfeature') && body.dataset.window !== `file:${S.ide.file}`) hand(`ide:open:${/** @type {string} */ (body.dataset.window).slice(5)}`);
+  // A sash: the two parts beside it share their room as it is dragged, and keep it when it is let go.
+  const sash = /** @type {HTMLElement | null} */ (target.closest('.wl-sash'));
+  if (sash && !target.closest('.wl-flip')) {
+    ev.preventDefault();
+    const x = sides(sash);
+    let f = -1;
+    sash.classList.add('is-dragging'); document.body.classList.add('is-arranging');
+    const move = (/** @type {PointerEvent} */ e) => {
+      f = Math.min(0.95, Math.max(0.05, ((x.across ? e.clientX : e.clientY) - x.start) / x.room));
+      x.a.style.flexGrow = String(x.grow * f); x.b.style.flexGrow = String(x.grow * (1 - f));
+      cam.frame();
+    };
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); sash.classList.remove('is-dragging'); document.body.classList.remove('is-arranging'); if (f >= 0) hand(`lay:share:${sash.dataset.sash}:${r3(f)}`); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+    return;
+  }
+  // A tab: dragged, it is picked up and the dock guides show; let go on a guide it docks there, on the rest of the workspace it floats.
+  const tab = /** @type {HTMLElement | null} */ (target.closest('.wl-tab[data-window]'));
+  if (tab && !target.closest('.wl-float')) {
+    const x0 = ev.clientX, y0 = ev.clientY, id = /** @type {string} */ (tab.dataset.window);
+    let held = false;
+    const move = (/** @type {PointerEvent} */ e) => { if (!held && Math.hypot(e.clientX - x0, e.clientY - y0) > 6) { held = true; document.body.classList.add('is-arranging'); hand(`lay:grip:${id}`); } };
+    const up = (/** @type {PointerEvent} */ e) => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      if (!held) return;
+      dragged = true; setTimeout(() => { dragged = false; }, 0);
+      document.body.classList.remove('is-arranging');
+      const on = /** @type {HTMLElement | null} */ (document.elementFromPoint(e.clientX, e.clientY)?.closest('.wl-guide, .wl-cover') ?? null);
+      hand(on?.dataset.t ?? 'lay:cancel');
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+    return;
+  }
+  // A floating window: moved by its title, sized by its corner, each kept as fractions of the workspace when let go.
+  const grab = /** @type {HTMLElement | null} */ (target.closest('.wl-grab, .wl-corner'));
+  if (grab && !target.closest('button')) {
+    const win = /** @type {HTMLElement} */ (grab.closest('.wl-float')), wl = /** @type {HTMLElement} */ (grab.closest('.wl')).getBoundingClientRect(), r = win.getBoundingClientRect();
+    const sizing = grab.classList.contains('wl-corner'), x0 = ev.clientX, y0 = ev.clientY, id = /** @type {string} */ (win.dataset.float);
+    let box = { x: (r.left - wl.left) / wl.width, y: (r.top - wl.top) / wl.height, w: r.width / wl.width, h: r.height / wl.height }, moved = false;
+    ev.preventDefault(); document.body.classList.add('is-arranging');
+    const move = (/** @type {PointerEvent} */ e) => {
+      const dx = (e.clientX - x0) / wl.width, dy = (e.clientY - y0) / wl.height;
+      box = sizing ? { ...box, w: r.width / wl.width + dx, h: r.height / wl.height + dy } : { ...box, x: (r.left - wl.left) / wl.width + dx, y: (r.top - wl.top) / wl.height + dy };
+      moved = true;
+      Object.assign(win.style, { left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` });
+    };
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); document.body.classList.remove('is-arranging'); if (moved) hand(`lay:place:${id}:${r3(box.x)}:${r3(box.y)}:${r3(box.w)}:${r3(box.h)}`); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  }
+});
+app.addEventListener('dblclick', (ev) => {
+  const grab = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('.wl-grab'));
+  if (grab && !(/** @type {HTMLElement} */ (ev.target).closest('button'))) hand(`lay:dock:${grab.dataset.place}`);
+});
+// A sash with the keyboard's focus moves by the arrow keys along its split.
+app.addEventListener('keydown', (ev) => {
+  const sash = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest?.('.wl-sash'));
+  if (!sash || ev.target !== sash) return;
+  const across = sash.getAttribute('aria-orientation') === 'vertical', step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[ev.key];
+  if (!step || (across ? ev.key.startsWith('ArrowU') || ev.key.startsWith('ArrowD') : ev.key.startsWith('ArrowL') || ev.key.startsWith('ArrowR'))) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const f = Math.min(0.95, Math.max(0.05, Number(sash.getAttribute('aria-valuenow')) / 100 + step * 0.02));
+  hand(`lay:share:${sash.dataset.sash}:${r3(f)}`);
+  requestAnimationFrame(() => /** @type {HTMLElement | null} */ (app.querySelector(`[data-sash="${CSS.escape(/** @type {string} */ (sash.dataset.sash))}"]`))?.focus());
+});
+
 // ------------------------------------------------------------------ the scene player
 
 const P = D.look.player;
@@ -298,6 +405,13 @@ player = mountPlayer({
   begin: (/** @type {number} */ k) => { S = begin(D, S, k); render(); },
   dispatch: (/** @type {string} */ t) => dispatch(t, el(t)),
   type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text, D); render(); },
-  setState: (/** @type {number} */ k) => { S = seek(D, sceneId, k); render(); history.replaceState(null, '', address()); },
+  setState: (/** @type {number} */ k) => { S = mine(seek(D, sceneId, k)); render(); history.replaceState(null, '', address()); },
+  // A drag: the tab or sash it picks up, the presses it makes, and where a sash lets go. A key: the press the workspace answers it with.
+  held: (/** @type {string} */ d) => { const [kind, ...rest] = d.split(':'), id = rest.join(':');
+    return [...app.querySelectorAll(kind === 'window' ? `.wl-tab[data-window="${CSS.escape(id)}"]` : `.wl-sash[data-sash="${CSS.escape(id)}"]`)].find((x) => x.getClientRects().length) ?? null; },
+  drops: (/** @type {any} */ a) => pressesOf(D, S, a),
+  point: (/** @type {any} */ a) => { const sash = /** @type {HTMLElement} */ (app.querySelector(`.wl-sash[data-sash="${CSS.escape(a.drag.slice(5))}"]`)), x = sides(sash), r = sash.getBoundingClientRect(), at = x.start + Number(a.to) * x.room;
+    return x.across ? { x: at, y: r.top + r.height / 2 } : { x: r.left + r.width / 2, y: at }; },
+  keyOf: (/** @type {string} */ k) => keyPress(D.windows, S.lay, modeOf(D, S), k, { active: activeOf(D, S) }),
   left: () => { player = null; history.replaceState(null, '', address()); },
 }, { at: S.at, play: q.get('play') !== '0', guided: q.get('guided') === '1' });

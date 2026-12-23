@@ -56,7 +56,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
-import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, besideScreen, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/view.js';
+import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, besideScreen, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf, pressesOf, presentOf, arrangedOf } from '../js/view.js';
+import { underOf } from '../../circuit-maintenance/js/windows.js';
 import { bufferOf, projectFiles } from '../js/project-files.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { visualFindings } from '../../circuit-maintenance/js/visual.js';
@@ -101,8 +102,8 @@ const holds = (name, doc, where) => { try { hold(ajv, name, doc, where); n++; } 
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const sprite = new Set([...String(iconSprite().value ?? iconSprite()).matchAll(/id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));
 const glyphs = new Set();
-(function walk(/** @type {any} */ x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk); for (const [k, v] of Object.entries(x)) { if (k === 'glyph' && typeof v === 'string') glyphs.add(v); else walk(v); } })({ s: D.surface, o: D.obligations, d: D.dispositions, a: D.acts, p: D.project, sc: D.scenes, sh: D.shell.places, sb: D.shell.bar, b: D.build });
-for (const g of [...glyphs, ...Object.entries(D.glyphs).filter(([k]) => !k.startsWith('$')).map(([, v]) => v), ...D.look.camera.controls]) ok(sprite.has(g), `no glyph ${g} in the app's sprite`);
+(function walk(/** @type {any} */ x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk); for (const [k, v] of Object.entries(x)) { if (k === 'glyph' && typeof v === 'string') glyphs.add(v); else walk(v); } })({ s: D.surface, o: D.obligations, d: D.dispositions, a: D.acts, p: D.project, sc: D.scenes,  sh: D.shell.places, sb: D.shell.bar, b: D.build, w: D.windows.windows });
+for (const g of [...glyphs, ...Object.values(D.windows.glyphs), ...Object.entries(D.glyphs).filter(([k]) => !k.startsWith('$')).map(([, v]) => v), ...D.look.camera.controls]) ok(sprite.has(g), `no glyph ${g} in the app's sprite`);
 
 // ---------------------------------------------------------------- every scene, replayed as the player plays it
 const speech = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/video-production.json'), 'utf8')).speech.rules;
@@ -151,12 +152,31 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       for (const e of t.evidence) ok(e.value != null, `${id} ${b.id}: the agent rests on ${e.label}, which holds nothing`);
     }
     for (const a of b.do) {
+      // A drag picks up a part the screen draws (a window's tab, a sash) and lets go on parts it draws when it lets go (a dock guide); a key
+      // presses what the workspace answers it with, where its part is.
+      if (a.drag || a.key) {
+        if (a.drag) { const [kind, ...rest] = a.drag.split(':'), w = rest.join(':'); ok(shellHtml(D, s).includes(kind === 'window' ? `data-window="${w}"` : `data-sash="${w}"`), `${id} beat ${k + 1} (${b.id}): ${a.drag} is not on the screen to pick up`); }
+        if (a.on) ok(targets(D, s).has(a.on), `${id} beat ${k + 1} (${b.id}): the key's part ${a.on} is not on the screen`);
+        const ps = pressesOf(D, s, a);
+        ok(ps.length > 0, `${id} beat ${k + 1} (${b.id}): ${a.key ?? a.drag} presses nothing here`);
+        for (const [i, p] of ps.entries()) {
+          if (a.drag?.startsWith('window:') && i > 0) ok(targets(D, s).has(p), `${id} beat ${k + 1} (${b.id}): ${p} is not on the screen to let go on`);
+          try { s = apply(D, s, p); } catch (e) { ok(false, `${id} beat ${k + 1} (${b.id}): ${p} fails: ${/** @type {any} */ (e).message}`); break; }
+        }
+        continue;
+      }
       const t = a.click ?? a.hover ?? a.type;
       if (!t) continue;
       if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
       ok(targets(D, s).has(t) && shellHtml(D, s).includes(`data-t="${t}"`), `${id} beat ${k + 1} (${b.id}): ${t} is not on the screen`);
       if (!targets(D, s).has(t)) break;
       if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a), D);
+    }
+    // Every window stands at its least size or more at the frame the windows document gives, laid out by an arrangement its contract holds.
+    {
+      const L = D.windows, a = arrangedOf(D, s), under = underOf(L, a, new Set(presentOf(D, s)), L.frame.w, L.frame.h);
+      ok(under.length === 0, `${id} beat ${k + 1} (${b.id}): ${under.join(', ')} stand under their least size at ${L.frame.w} by ${L.frame.h}`);
+      holds('https://www.sidefx.io/designs/circuit-maintenance/windows.draft.json#/$defs/arrangement', a, `${id} beat ${k + 1} (${b.id}) arrangement`);
     }
     // Every element the screen draws for pressing does something when pressed: what is displayed is selectable, and pressed shows its data.
     // (The tab already open is the one press allowed to change nothing; the camera and the theme act on the page, not the state.)

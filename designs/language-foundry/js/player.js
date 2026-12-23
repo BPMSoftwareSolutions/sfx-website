@@ -7,7 +7,10 @@
  * it closes what covers a part before pressing behind it, and opens the place a part is on when it isn't shown yet. The agent's beats move
  * a cursor of its own. Each beat's words are its caption, held as long as the line takes to say. Step back and forward (each state is the
  * scene replayed to there, js/view.js seek), restart, change the speed, turn captions off, or take your turn: the player cues each part and
- * waits for your own click. Its words and timing are data (surface.json player, look.json player). Where the shell gives lc.serves, the
+ * waits for your own click. A drag is played as a hand drags: the cursor picks up what the shell holds for it (lc.held), carries it to each
+ * part the drag lets go on, pressed there (lc.drops), or along to the point where a sash lets go (lc.point). A key is pressed where the
+ * cursor rests, its chord shown beside it, and the shell answers it with a press (lc.keyOf). Its words and timing are data (surface.json
+ * player, look.json player). Where the shell gives lc.serves, the
  * caption has beside it what it speaks for: the scenario of the design's experience contract the beat demonstrates, shown on inspection and
  * never read out (docs/scenario-driven-architecture.md).
  *
@@ -141,6 +144,18 @@ export function mount(lc, start) {
     gx = x; gy = y;
     await sleep(ms, t);
   }
+  /** The cursor carried to a point of the page. @param {{ x: number, y: number }} p @param {number} t */
+  async function moveToPoint(p, t) {
+    const d = Math.hypot(p.x - gx, p.y - gy), ms = Math.min(P.most, Math.max(P.least, d * 0.9)) / speed();
+    ghost.style.transitionDuration = `${ms}ms`;
+    ghost.style.transform = `translate(${p.x - 4}px, ${p.y - 2}px)`;
+    gx = p.x; gy = p.y;
+    await sleep(ms, t);
+  }
+  const keycap = document.createElement('kbd');
+  keycap.className = 'pl-keycap';
+  keycap.hidden = true;
+  document.body.appendChild(keycap);
   const ripple = () => { const r = document.createElement('div'); r.className = 'ripple'; r.style.left = `${gx}px`; r.style.top = `${gy}px`; document.body.appendChild(r); setTimeout(() => r.remove(), 700); };
 
   /** The part a beat acts on, brought into view. @param {string} target @param {number} t */
@@ -202,6 +217,64 @@ export function mount(lc, start) {
     }
   }
 
+  /**
+   * A drag, as a hand makes it: picked up where the shell holds it, carried to each part it lets go on and pressed there, or along to the
+   * point a sash lets go at. In your turn the held part is cued, and the drag is yours: its last press ends it (a sash at the share your
+   * hand chooses). @param {any} a @param {number} t
+   */
+  async function drag(a, t) {
+    const from = /** @type {HTMLElement | null} */ (lc.held?.(a.drag) ?? null), presses = /** @type {string[]} */ (lc.drops(a)), last = /** @type {string} */ (presses.at(-1));
+    if (!from) throw new Error(`nothing to pick up at ${a.drag}`);
+    await lc.reveal(from);
+    if (guided) {
+      const lets = presses.length === 1 ? last.slice(0, last.lastIndexOf(':') + 1) : null;
+      await new Promise((done, fail) => {
+        from.classList.add('is-cue');
+        const r = from.getBoundingClientRect();
+        hint.textContent = W.yourTurn; hint.style.left = `${r.left + r.width / 2}px`; hint.style.top = `${r.top}px`; hint.hidden = false; ghost.style.opacity = '0';
+        lc.hooks.guard = (/** @type {string} */ at) => presses.includes(at) || (!!lets && at.startsWith(lets));
+        lc.hooks.onDispatch = (/** @type {string} */ at) => { if (at === last || (lets && at.startsWith(lets))) finish(); };
+        const watch = setInterval(() => { if (t !== tok) { finish(); fail(new Cancel()); } }, 150);
+        function finish() { clearInterval(watch); lc.hooks.guard = null; lc.hooks.onDispatch = null; hint.hidden = true; ghost.style.opacity = ''; from.classList.remove('is-cue'); done(undefined); }
+      });
+      live(t);
+      await sleep(P.gap / speed(), t);
+      return;
+    }
+    await moveTo(from, t);
+    ripple();
+    ghost.classList.add('is-holding');
+    try {
+      if (presses.length === 1) { await moveToPoint(lc.point(a), t); await lc.dispatch(last); }
+      else {
+        await lc.dispatch(presses[0]);
+        for (const p of presses.slice(1)) { live(t); const el = await find(p, t); await moveTo(el, t); el.classList.add('is-hover'); await sleep(P.click / speed(), t); await lc.dispatch(p); }
+      }
+    } finally { ghost.classList.remove('is-holding'); }
+    live(t);
+    await sleep(P.gap / speed(), t);
+  }
+  /** A key pressed where the cursor rests (on the part it names, when it names one), its chord shown beside the cursor. @param {any} a @param {number} t */
+  async function key(a, t) {
+    if (a.on) { await reach(a.on, t); await moveTo(await find(a.on, t), t); }
+    const target = lc.keyOf(a.key);
+    if (!target) throw new Error(`the key ${a.key} presses nothing here`);
+    keycap.textContent = String(a.key).replaceAll('+', ' ');
+    keycap.style.left = `${gx + 18}px`; keycap.style.top = `${gy + 14}px`; keycap.hidden = false;
+    try {
+      if (guided) {
+        await new Promise((done, fail) => {
+          lc.hooks.guard = (/** @type {string} */ at) => at === target;
+          lc.hooks.onDispatch = (/** @type {string} */ at) => { if (at === target) finish(); };
+          const watch = setInterval(() => { if (t !== tok) { finish(); fail(new Cancel()); } }, 150);
+          function finish() { clearInterval(watch); lc.hooks.guard = null; lc.hooks.onDispatch = null; done(undefined); }
+        });
+      } else { await sleep(P.click / speed(), t); await lc.dispatch(target); }
+    } finally { keycap.hidden = true; }
+    live(t);
+    await sleep(P.gap / speed(), t);
+  }
+
   /** Play one beat on the shell. @param {number} k @param {number} t */
   async function playBeat(k, t) {
     const b = beats[k];
@@ -233,6 +306,8 @@ export function mount(lc, start) {
       if (a.turn) { await sleep(P.hold / speed(), t); continue; }
       if (a.wait) { await sleep(a.wait / speed(), t); continue; }
       if (a.hover) { await reach(a.hover, t); const el = await find(a.hover, t); await moveTo(el, t); el.classList.add('is-hover'); await sleep(P.hover / speed(), t); el.classList.remove('is-hover'); continue; }
+      if (a.drag) { await drag(a, t); continue; }
+      if (a.key) { await key(a, t); continue; }
       if (!a.click) continue;
       await reach(a.click, t);
       await press(a.click, t);
@@ -291,7 +366,7 @@ export function mount(lc, start) {
   function leave() {
     tok += 1;
     lc.hooks.guard = null; lc.hooks.onDispatch = null; lc.hooks.speed = 1;
-    bar.remove(); ghost.remove(); hint.remove();
+    bar.remove(); ghost.remove(); hint.remove(); keycap.remove();
     document.body.classList.remove('has-player');
     lc.left();
   }
