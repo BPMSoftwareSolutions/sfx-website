@@ -668,7 +668,9 @@
      "project-sej-expression",
      "read-expression-into-sej",
      "verify-expression-projection",
-     "apply-circuit-edit"
+     "apply-circuit-edit",
+     "admit-sej-program",
+     "compare-kernel-runs"
     ]
    },
    "22. Any part of a circuit traces to its original lines": {

@@ -116,9 +116,9 @@ Feature: Prove a frontend and a backend capability end to end on every kernel
 
   @scenario:prove-end-to-end @providers:run-scenario-circuit,compare-kernel-runs
   Scenario: Prove the end-to-end run on every kernel
-    Given the end-to-end run reached the frontend’s outcome
-    When the scenario runner runs it again with the backend on each other kernel
-    Then the kernel comparer finds the same answer and the same rows on every kernel
+    Given an end-to-end run reached the frontend’s outcome
+    When the scenario runner repeats it on the backend’s other kernels
+    Then the kernel comparer finds the same answer and rows on each
 
   @scenario:proof-savings @providers:sej-editor
   Scenario: See what proving on every kernel saved

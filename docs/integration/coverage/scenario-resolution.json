@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 9,
-      "digest": "sha256:a8c47fdde92fbf79cda4367866b6a69659a0aa04e37c2cbc434d6cd3deb48847",
+      "digest": "sha256:068fc46b2b882b200ccec4aa4ac7bb0bc713d8abb86e0aa909ea7c9759762ebd",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -224,7 +224,7 @@
             ]
           }
         ],
-        "digest": "sha256:f056a98e8b57f2e550e61db1f6dfcd1054f62e01dfa736cd60cdb26a6df917da"
+        "digest": "sha256:4a1ba2e36c7410fcfa18cccf33e648c5bba5af16a2a2e2d9cd23abd36fc1d6d2"
       }
     }
   ],
@@ -3198,7 +3198,7 @@
       "title": "Prove a capability end to end on every kernel",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:95c18ef405f5c5ccf28d76a819ccff418c264d85b21a541e1f44515f16e3f657",
+      "digest": "sha256:132b0b5d33dc586c04b5537121d5d6387e3b31721c481d2b629d6a0b2650ed83",
       "chapters": [
         {
           "id": "backend",
@@ -3649,7 +3649,7 @@
               "serves": {
                 "scenario": "prove-end-to-end",
                 "subjects": [],
-                "caption": "Given the end-to-end run reached the frontend’s outcome\nWhen the scenario runner runs it again with the backend on each other kernel\nThen the kernel comparer finds the same answer and the same rows on every kernel",
+                "caption": "Given an end-to-end run reached the frontend’s outcome\nWhen the scenario runner repeats it on the backend’s other kernels\nThen the kernel comparer finds the same answer and rows on each",
                 "providers": [
                   "run-scenario-circuit",
                   "compare-kernel-runs"
@@ -9949,7 +9949,9 @@
         "project-sej-expression",
         "read-expression-into-sej",
         "verify-expression-projection",
-        "apply-circuit-edit"
+        "apply-circuit-edit",
+        "admit-sej-program",
+        "compare-kernel-runs"
       ],
       "contracts": [],
       "beats": [

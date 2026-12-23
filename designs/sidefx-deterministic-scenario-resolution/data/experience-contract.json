@@ -1709,13 +1709,13 @@
       "id": "prove-end-to-end",
       "title": "Prove the end-to-end run on every kernel",
       "given": [
-       "the end-to-end run reached the frontend’s outcome"
+       "an end-to-end run reached the frontend’s outcome"
       ],
       "when": [
-       "the scenario runner runs it again with the backend on each other kernel"
+       "the scenario runner repeats it on the backend’s other kernels"
       ],
       "then": [
-       "the kernel comparer finds the same answer and the same rows on every kernel"
+       "the kernel comparer finds the same answer and rows on each"
       ],
       "providers": [
        "run-scenario-circuit",
