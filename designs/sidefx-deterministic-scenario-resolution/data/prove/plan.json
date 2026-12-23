@@ -1,0 +1,32 @@
+{
+ "$schema": "../../contracts/prove.draft.schema.json",
+ "about": "What the proof proves: the backend project run on every kernel and projected into every language, and the frontend project that calls it, end to end. The backend program's admission on every kernel: as written it's admitted, and with an operator the program contract's profile doesn't hold it's refused before anything runs.",
+ "backend": "shop",
+ "frontend": "shop-web",
+ "admission": [
+  {
+   "label": "As written",
+   "expect": {
+    "admitted": true
+   }
+  },
+  {
+   "label": "Trim the SKU in the backend",
+   "edit": {
+    "source": "place-order",
+    "change": "/steps/item/expression/fields/sku",
+    "to": {
+     "op": "trim",
+     "value": {
+      "op": "path",
+      "path": "sku"
+     }
+    },
+    "note": "Trim the SKU where the backend reads it."
+   },
+   "expect": {
+    "refused": "SEJ_EXPRESSION_REJECTED"
+   }
+  }
+ ]
+}

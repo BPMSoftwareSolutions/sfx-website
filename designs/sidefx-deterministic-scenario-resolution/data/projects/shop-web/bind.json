@@ -1,0 +1,73 @@
+[
+ {
+  "source": "order-form",
+  "provider": {
+   "id": "order-page/show",
+   "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "tone",
+     "order",
+     "totalCents",
+     "refusal"
+    ],
+    "properties": {
+     "tone": {
+      "enum": [
+       "placed",
+       "refused",
+       "invalid"
+      ]
+     },
+     "order": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "totalCents": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "refusal": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "title": "Notice"
+   },
+   "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "shown"
+    ],
+    "properties": {
+     "shown": {
+      "type": "string"
+     }
+    },
+    "title": "Shown"
+   }
+  },
+  "note": "The page shows the shopper the notice: placed with its total, refused with the reason, or a whole number asked for."
+ },
+ {
+  "source": "order-form",
+  "provider": {
+   "id": "place-order",
+   "request": {
+    "$ref": "capability/place-order#given"
+   },
+   "answer": {
+    "$ref": "capability/place-order#answer"
+   }
+  },
+  "note": "The backend capability bound by its port: the request it takes and the receipt it answers, read from its own circuit."
+ }
+]

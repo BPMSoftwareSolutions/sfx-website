@@ -40,8 +40,9 @@ import { inputsOf, runCopy, eventsOf } from './trials.js';
 import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
-import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildWindows, buildEvidence } from './build.js';
+import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildWindows, buildEvidence, projectData } from './build.js';
 import { langStart, langPress, langType, langData, langCounts, langActs, langWindows, langEvidence, langPresent, langActive } from './language.js';
+import { proveStart, provePress, proveType, proveData, proveCounts, proveWindows, proveEvidence, provePresent, proveActive, proveOpened } from './prove.js';
 import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, windowOf } from '../../circuit-maintenance/js/windows.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
@@ -87,7 +88,7 @@ export function initial(D, id) {
     const x = m.get(st0.from);
     return { ...x, scene: id, at: 0, showing: false, said: [], focus: null, quiet: false, dock: st0.dock ?? x.dock, build: x.build && { ...x.build, sel: null, focus: null },
       // A scene that edits the circuit in its languages opens with none open yet (js/language.js).
-      ...(st0.lang ? { lang: langStart() } : {}) };
+      ...(st0.lang ? { lang: langStart() } : {}), ...(x.prove ? { prove: { ...x.prove, sel: null, focus: null, front: false } } : {}) };
   }
   return {
     scene: id, at: 0, view: st0.view ?? D.surface.views[0].id, rev: st0.rev ?? D.project.revisions[0].id,
@@ -102,7 +103,10 @@ export function initial(D, id) {
     form: /** @type {Record<string, string>} */ ({}), quiet: false, presses: 0, runs: /** @type {string[]} */ ([]), lay: layStart(),
     inferred: /** @type {Record<string, string[]>} */ ({ ...(st0.inferred ?? {}) }),
     // Build starts a new project: nothing named, the editor open on nothing yet (js/build.js).
-    ...(st0.build ? { build: buildStart(), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] } } : {}),
+    // A scene that builds starts a new project: data/build.json's, or the one it names (D.projects).
+    ...(st0.build ? { build: buildStart(typeof st0.build === 'string' ? st0.build : null), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] } } : {}),
+    // A scene that proves its project on every kernel keeps the proof beside it (js/prove.js).
+    ...(st0.prove ? { prove: proveStart() } : {}),
   };
 }
 
@@ -163,6 +167,8 @@ const WORK = new Set(['transform', 'verify', 'publish', 'execute', 'choose', 'fi
 const BUILD_WORK = new Set(['interface', 'create', 'feature', 'stage', 'edit', 'keep', 'condition', 'run-fixtures', 'debug', 'debug-all', 'assemble', 'run']);
 /** The language views' presses that do the work; the rest select and inspect. */
 const LANG_WORK = new Set(['open', 'edit', 'break', 'replay', 'run', 'compare', 'accept', 'discard']);
+/** The proof's presses that do its work (js/prove.js): a selection only shows a record. */
+const PROVE_WORK = new Set(['write', 'admit', 'try', 'run', 'compare', 'repair', 'prove', 'project', 'web', 'web-write', 'web-bind', 'web-run', 'submit', 'every']);
 /** Nothing open beneath the assembly. */
 const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: null };
 
@@ -192,17 +198,20 @@ export function apply(D, s, t) {
 /** @param {any} D @param {any} s @param {string} t */
 function press(D, s, t) {
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
-  if (WORK.has(kind) || (kind === 'build' && BUILD_WORK.has(rest[0])) || (kind === 'lang' && LANG_WORK.has(rest[0]))) s = { ...s, presses: s.presses + 1 };
+  if (WORK.has(kind) || (kind === 'build' && BUILD_WORK.has(rest[0])) || (kind === 'lang' && LANG_WORK.has(rest[0])) || (kind === 'prove' && PROVE_WORK.has(rest[0]))) s = { ...s, presses: s.presses + 1 };
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
   const R = ctx(D);
   switch (kind) {
     case 'explorer': return workspaceAction(D,{...s,ide:{...s.ide,tracked:explorerPath(D,s)}},workspaceApi(D,s),'explorer');
     case 'build': {
       // A part, a tile or a record of Build's pressed: the inspector shows it, in place of a language view's record.
-      const y = buildPress(D, s, id);
-      return y.lang && /^(part|tile|show|strip):/.test(id) ? { ...y, lang: { ...y.lang, focus: null } } : y;
+      // In the proof, a kernel pressed above a provider opens that kernel's implementation of it (js/prove.js).
+      const y = proveOpened(D, s, buildPress(D, s, id), id);
+      const z = y.prove && /^(part|tile|show|strip):/.test(id) ? { ...y, prove: { ...y.prove, sel: null, focus: null } } : y;
+      return z.lang && /^(part|tile|show|strip):/.test(id) ? { ...z, lang: { ...z.lang, focus: null } } : z;
     }
     case 'lang': return langPress(D, s, id);
+    case 'prove': { const y = provePress(D, s, id); return y.build && y !== s && /^(cell|proj|case|part|back|admission|diff|strip):/.test(id) ? { ...y, build: { ...y.build, sel: null, focus: null } } : y; }
     case 'ide': {
       if (s.build && id.startsWith('open:')) { const y = buildPress(D, s, id); return y.lang ? { ...y, lang: { ...y.lang, active: false } } : y; }
       if (s.build && id.startsWith('close:')) return buildPress(D, s, `shut:${id.slice(6)}`);
@@ -340,7 +349,7 @@ function press(D, s, t) {
     case 'worded': return { ...s, worded: !s.worded };
     case 'fixtures': return { ...s, ranFixtures: true, runs: [...s.runs, ...D.fixtures.fixtures.map((/** @type {any} */ f) => `fixture|${f.id}`)] };
     case 'fixture': return s.fixture === id ? { ...s, fixture: null } : open({ ...s, fixture: id, sel: null, focus: null });
-    case 'close': return s.lang?.focus && !s.focus ? { ...s, lang: { ...s.lang, focus: null } } : s.build && !s.focus && (s.build.sel || s.build.focus) ? buildPress(D, s, 'close') : s.focus ? { ...s, focus: null, facet: null } : s.sel ? { ...s, sel: null } : s.fixture ? { ...s, fixture: null } : { ...s, quiet: true };
+    case 'close': return (s.prove?.sel || s.prove?.focus) && !s.focus ? provePress(D, s, 'close') : s.lang?.focus && !s.focus ? { ...s, lang: { ...s.lang, focus: null } } : s.build && !s.focus && (s.build.sel || s.build.focus) ? buildPress(D, s, 'close') : s.focus ? { ...s, focus: null, facet: null } : s.sel ? { ...s, sel: null } : s.fixture ? { ...s, fixture: null } : { ...s, quiet: true };
     case 'cam': case 'theme': return s;
     default: throw new Error(`no target ${t}`);
   }
@@ -354,6 +363,12 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
   if (t.startsWith('input:build-') && s.build) {
     // The beat's visual shows once what its last action types has landed: all of it, where it goes.
     const x = buildType(D, s, t, text), a = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
+    const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.append ? text.endsWith(a.text) : text === a.text);
+    return { ...x, showing: !!landed };
+  }
+  if (t === 'input:prove-feature' && s.prove) {
+    // As Build's fields: the beat's visual shows once what its last action types has landed.
+    const x = proveType(D, s, t, text), a = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
     const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.append ? text.endsWith(a.text) : text === a.text);
     return { ...x, showing: !!landed };
   }
@@ -416,6 +431,8 @@ export function act(D, s, a) {
 export function viaOf(D, s, t) {
   if (s.ide.hidden && /^(ide:open|ide:follow|ide:folder):/.test(t)) return 'explorer';
   if (!s.dock && /^(input:ask|ask:go)$/.test(t)) return 'agent';
+  // What the proof window draws is pressed with the window in front: the person presses its tab first (js/prove.js).
+  if (t.startsWith('prove:') && t !== 'prove:front' && s.prove && !s.prove.front && provePresent(D, s).length) return 'prove:front';
   // A fixture is opened from the Rules view, everything of the assembly from the Assembly view: the person presses its tab first.
   const kind = t.split(':')[0], rules = D.surface.views[1].id, asm = D.surface.views[0].id;
   if ((kind === 'fixture' || kind === 'fixtures') && s.view !== rules) return `view:${rules}`;
@@ -937,7 +954,7 @@ function chipDrawing(D, s, sc) {
 /** @param {any} D @param {any} s */
 function top(D, s) {
   const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = place(D), v = D.surface.views.find((/** @type {any} */ x) => x.id === s.view);
-  const B0 = s.build ? D.build : null, project = B0 ? [B0.glyph, s.build.created ? B0.name : B0.words.newTitle] : [D.project.glyph, D.project.name];
+  const B0 = s.build ? projectData(D, s.build.project).build : null, project = B0 ? [B0.glyph, s.build.created ? B0.name : B0.words.newTitle] : [D.project.glyph, D.project.name];
   const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(GL.code)}<span>${esc(D.surface.code)}</span></span>`, `<span class="crumb">${icon(project[0])}<span>${esc(project[1])}</span></span>`];
   if (!B0 || s.ide.file) crumbs.push(`<span class="crumb here">${icon(s.ide.enabled ? GL.files : v.glyph)}<span>${esc(s.ide.enabled ? s.ide.file.split('/').at(-1) : v.label)}</span></span>`);
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
@@ -958,7 +975,7 @@ function viewbar(D, s) {
   const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
   // Build is a new project of its own: none of the transformed project's views stand over it.
   const windows = menuButton(D.windows, s.lay, { icon });
-  if (s.build) return `<div class="viewbar">${sidebar}${windows}<span class="hint">${esc(s.build.created ? `${D.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
+  if (s.build) { const B = projectData(D, s.build.project).build; return `<div class="viewbar">${sidebar}${windows}<span class="hint">${esc(s.build.created ? `${B.name} / ${B.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : B.words.newTitle)}</span>${gain}</div>`; }
   return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div><span class="hint">${esc(s.ide.enabled ? D.project.name + ' / ' + ctx(D).world(s.rev).label : now)}</span>${gain}${command}</div>`;
 }
 
@@ -1396,7 +1413,7 @@ export function visualData(D, s) {
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
   const review = reviewOf(D, s), spans = review?.spans ?? [];
   return {
-    ...factsOf(D, s), gain: gainOf(D, s), state: s, build: buildData(D, s), lang: langData(D, s), layout: layoutData(D, s), output: outputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
+    ...factsOf(D, s), gain: gainOf(D, s), state: s, build: buildData(D, s), lang: langData(D, s), prove: proveData(D, s), layout: layoutData(D, s), output: outputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
     suiteVisits: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.trace.visits.length, 0),
     motionFrames: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + eventsOf(D, b).filter((/** @type {any} */ e) => !e.count).length, 0),
     part: s.sel?.startsWith('part:') ? s.sel.slice(5).split(':').slice(1).join(':') : undefined,
@@ -1532,6 +1549,8 @@ export function gainOf(D, s) {
     if (kind === 'build') { const c = buildCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
     // What editing in a language handled: each range written and mapped, verdict read, step replayed, fixture proved, value compared and document kept.
     if (kind === 'lang') { const c = langCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
+    // What proving on every kernel handled: each expression admitted, fixture run on a kernel, value compared, range written and read back, port bound.
+    if (kind === 'prove') { const c = proveCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
     // What the workspace placed: each window it moved or resized, each drawing it fitted again and each layout it kept by digest.
     if (kind === 'layout') { const [n, f, k] = key.split('|').slice(3).map(Number); wrote += n; bound += f; stored += k; continue; }
     if (kind === 'fixture') { const f = D.fixtures.fixtures.find((/** @type {any} */ x) => `fixture|${x.id}` === key); compared += (fixtureRun(D, f).result?.candidates ?? []).reduce((n, /** @type {any} */ c) => n + 3 + c.cases.length, 0); continue; }
@@ -1574,7 +1593,7 @@ function evidenceHtml(D, s) {
       return wrap(`${head(GL.gain, G.word, G.about)}<div class="sr-gain">${bar(G.before, g.before, fill(G.by, { n: g.before }), 'amber')}${bar(G.here, g.here, fill(g.here === 1 ? G.press : G.presses, { n: g.here }), 'green')}</div><ul class="sr-gainl">${lines.map(([gl, w]) => `<li>${icon(gl)}<span>${esc(w)}</span></li>`).join('')}</ul>${block(G.from, g.records)}${proc(E.processes.gain)}`);
     }
   }
-  if (s.build) return langEvidence(D, s, { head, block, proc, wrap, paint: paint(D) }) || buildEvidence(D, s, { head, block, proc, wrap, paint: paint(D) });
+  if (s.build) return proveEvidence(D, s, { head, block, proc, wrap, paint: paint(D) }) || langEvidence(D, s, { head, block, proc, wrap, paint: paint(D) }) || buildEvidence(D, s, { head, block, proc, wrap, paint: paint(D) });
   if (s.focus?.startsWith('tile:')) {
     const t = D.surface.tiles.find((/** @type {any} */ x) => `tile:${x.id}` === s.focus), doc = docOf(D, s), w = R.world(s.rev);
     const v = t.shows === 'revision' ? { id: w.id, digest: w.digest, reported: w.reported ?? null, edits: w.edits ?? null, circuits: Object.keys(w.sources).length }
@@ -1647,7 +1666,7 @@ function page(D, s) {
  * @param {any} D @param {any} s */
 export function workspaceApi(D, s) {
   const R = ctx(D);
-  if (s.build) return { files: buildFiles(D, s), doc: null, world: { label: D.build.name, digest: '' }, issue: null, span: () => null };
+  if (s.build) return { files: buildFiles(D, s), doc: null, world: { label: projectData(D, s.build.project).build.name, digest: '' }, issue: null, span: () => null };
   return {
     doc: docOf(D, s), world: R.world(s.rev), issue: issueOf(D, s), spec:s.issue?.spec,
     declaration: (/** @type {any} */ sc) => declOf(D, sc.obligation),
@@ -1710,7 +1729,7 @@ export function presentOf(D, s) {
   if (mode === 'assembly') return [...out, 'page', ...(s.dock ? ['agent'] : [])];
   const files = mode === 'build' ? buildFiles(D, s) : projectFiles(D, workspaceApi(D, s));
   const open = s.ide.tabs.filter((/** @type {string} */ p) => files[p]).map((/** @type {string} */ p) => `file:${p}`);
-  if (mode === 'build') return [...out, 'circuit', ...open, ...langPresent(D, s), 'changes', ...(s.dock ? ['inspector'] : [])];
+  if (mode === 'build') return [...out, 'circuit', ...open, ...langPresent(D, s), ...provePresent(D, s), 'changes', ...(s.dock ? ['inspector'] : [])];
   return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length ? ['application'] : []), ...(s.dock ? ['agent'] : [])];
 }
 /** Is a window on the screen: drawn by the mode, not hidden, folded away (but the one slid out), behind another tab or the one maximized. @param {any} D @param {any} s @param {string} id */
@@ -1719,7 +1738,7 @@ export function drawnOf(D, s, id) {
   return presentOf(D, s).includes(id) && !a.hidden.includes(id) && (a.maxed ? a.maxed === id : true) && (a.auto.some((/** @type {any} */ f) => f.window === id) ? s.lay.peek === id : true) && (!group || group.on === id);
 }
 /** The window the engineer works in: the file open, else the mode's page. @param {any} D @param {any} s */
-export function activeOf(D, s) { return modeOf(D, s) === 'assembly' ? 'page' : langActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null); }
+export function activeOf(D, s) { return modeOf(D, s) === 'assembly' ? 'page' : langActive(D, s) ?? proveActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null); }
 /** The arrangement the state's mode stands in, every window drawn placed. @param {any} D @param {any} s */
 export const arrangedOf = (D, s) => settled(D.windows, s.lay, modeOf(D, s), presentOf(D, s), activeOf(D, s));
 
@@ -1810,7 +1829,7 @@ export function shellHtml(D, s) {
   if (s.build) {
     // Build: a new project in the same shell, its Explorer the project's own files, the circuit view, a project editor for each file open,
     // what the last step changed in the SEJ, and the inspector.
-    const B = D.build, files = buildFiles(D, s);
+    const B = projectData(D, s.build.project).build, files = buildFiles(D, s);
     const ui = { btn, lens, tile, guide, canvas, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gainTile: gainTile(D, s),
       circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => { const c = laid(D, src, K.kernel, K.kernels); return { svg: circuitSvg(D, src, K, o), w: c.lay.w, h: c.lay.h }; },
       lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run), acts: '' };
@@ -1821,6 +1840,9 @@ export function shellHtml(D, s) {
     for (const p of s.ide.tabs) { const f = bw.file(p); if (f) add(`file:${p}`, { html: f.html, title: f.title, sub: f.sub, press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined }); }
     // A language view for each profile open: the circuit written in its language (js/language.js).
     for (const id of s.lang?.open ?? []) add(`${D.language.window}:${id}`, { ...lw[id], press: `lang:front:${id}`, close: `lang:close:${id}` });
+    // The proof: every kernel's runs of the project, the projections and the frontend on the backend (js/prove.js).
+    const pw = proveWindows(D, s, ui);
+    if (pw) add(D.prove.window, { html: pw.proof, press: 'prove:front' });
     add('changes', { html: bw.changes });
     if (s.dock) add('inspector', { html: dock(D, s, true) });
   } else if (s.ide.enabled) {

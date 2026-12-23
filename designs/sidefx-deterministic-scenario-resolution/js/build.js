@@ -16,7 +16,7 @@
  * evaluates (preview) on each fixture's scope before its step; the assembler's manifest names every file by its digest. Every word is
  * data/build.json's, every glyph a role of data/glyphs.json; nothing the data holds is written here.
  *
- *   buildStart() · buildPress(D, s, id) · buildType(D, s, t, text) · buildFiles(D, s) · buildData(D, s) · buildCounts(key) · buildRequest(D, s)
+ *   buildStart(project) · projectData(D, project) · buildPress(D, s, id) · buildType(D, s, t, text) · buildFiles(D, s) · buildData(D, s) · buildCounts(key) · buildRequest(D, s)
  *   buildManifest(D, s) · buildResult(D, s) · buildWindows(D, s, ui) · buildEvidence(D, s, ui) · worldOf(D, w) · completionsOf(src, step)
  *   compileOf(D, text) · syncOf(D, b) · groupOf(edit) · runOf(D, src, f) · offersOf(D, w, src)
  */
@@ -44,18 +44,34 @@ const sum = (/** @type {number[]} */ xs) => xs.reduce((n, x) => n + x, 0);
 const isOpen = (v) => !!v && v.op === 'literal' && v.value === null;
 
 /** A new project's state: nothing named, nothing written. */
-export const buildStart = () => ({ name: '', iface: /** @type {string | null} */ (null), invalid: false, created: false, feature: /** @type {string | null} */ (null), spec: /** @type {any} */ (null), line: /** @type {number | null} */ (null),
+export const buildStart = (/** @type {string | null} */ project = null) => ({ project, name: '', iface: /** @type {string | null} */ (null), invalid: false, created: false, feature: /** @type {string | null} */ (null), spec: /** @type {any} */ (null), line: /** @type {number | null} */ (null),
   done: /** @type {string[]} */ ([]), typed: /** @type {Record<string, any>} */ ({}), writing: /** @type {any} */ (null), ran: /** @type {string | null} */ (null),
   fixture: /** @type {string | null} */ (null), debug: /** @type {string | null} */ (null), condition: /** @type {any} */ (null), pauses: /** @type {string | null} */ (null),
   covered: /** @type {string | null} */ (null), assembled: /** @type {any} */ (false), executed: false, sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null),
-  extra: /** @type {any[]} */ ([]) });
+  extra: /** @type {any[]} */ ([]), repaired: false });
 
 // ------------------------------------------------------------------ the project, worked out from what the engineer wrote
 
+const bound = new WeakMap();
+/**
+ * The data Build reads for a project: data/build.json's, or a project the bundle keeps beside it (D.projects, each under the build-project
+ * contract), its own members over data/build.json's shared words, tiles and contracts, kept once per project so every cache keyed by it holds.
+ * @param {any} D @param {string | null | undefined} project
+ */
+export function projectData(D, project) {
+  if (!project || !D.projects?.[project] || D.build.project === project) return D;
+  if (!bound.has(D)) bound.set(D, new Map());
+  const m = bound.get(D);
+  if (!m.has(project)) m.set(project, { ...D, build: { ...D.build, ...D.projects[project] } });
+  return m.get(project);
+}
 /** The Build feature the scene speaks for: its input fields hold what the engineer names. @param {any} D @param {any} s */
 const featureOf = (D, s) => D.experience.features.find((/** @type {any} */ f) => f.scene === s.scene)?.feature ?? null;
-/** The kernel the run takes, and the kernel each provider's profile names. @param {any} D */
-const kernelsOf = (D) => ({ kernel: D.build.kernel, kernels: { kernels: D.cm.kernels.kernels, profiles: Object.fromEntries(Object.entries(D.build.profiles).map(([p, k]) => [p, { kernel: k }])) } });
+/**
+ * The kernel the run takes, and the kernel each provider's profile names: a provider named with several kernels is resolved by the first
+ * and drawn under every one of them. @param {any} D
+ */
+export const kernelsOf = (D) => ({ kernel: D.build.kernel, kernels: { kernels: D.cm.kernels.kernels, profiles: Object.fromEntries(Object.entries(D.build.profiles).map(([p, k]) => [p, Array.isArray(k) ? { kernel: k[0], kernels: k } : { kernel: k }])) } });
 /** The group an edit writes: the step or outcome its pointer names, the outcome a fixture reaches, the provider a port binds. @param {any} e @returns {string} */
 export const groupOf = (e) => (e.change ? e.change.split('/')[2] : e.example ? e.example.expect?.outcome ?? e.example.label : e.provider?.id ?? '');
 const keyOf = (/** @type {string} */ stage, /** @type {string} */ group) => `${stage}:${group}`;
@@ -70,7 +86,7 @@ const fieldOf = (e) => (e.change?.split('/')[4] === 'fields' ? e.change.split('/
 /** Whether the engineer has written an edit (or the whole step, for one written in a press). @param {any} w @param {any} st @param {any} e */
 const wrote = (w, st, e) => w.done.includes(st.id) || w.done.includes(editKey(st, e));
 /** What the engineer's steps have written over the feature as it last compiled, and each change accepted after (an expression edited in its language), the key a world is kept under. @param {any} b */
-export const workOf = (b) => ({ spec: b.spec, done: b.done, typed: b.typed, extra: b.extra ?? [] });
+export const workOf = (b) => ({ project: b.project ?? null, spec: b.spec, done: b.done, typed: b.typed, extra: b.extra ?? [] });
 /** Whether an edit has its place in a circuit: the step or outcome it writes, the provider a step calls, the outcome a fixture reaches. @param {any} src @param {any} e */
 function fits(src, e) {
   if (!src) return false;
@@ -90,6 +106,7 @@ const worlds = new WeakMap();
  * @param {any} D @param {{ spec: any, done: string[], typed: Record<string, any>, extra?: any[] }} w
  */
 export function worldOf(D, w) {
+  D = projectData(D, w.project);
   if (!worlds.has(D)) worlds.set(D, new Map());
   const m = worlds.get(D), key = canonical([w.spec, [...w.done].sort(), w.typed, w.extra ?? []]);
   if (!m.has(key)) {
@@ -159,6 +176,7 @@ function pendingOf(w, src, st, group, required) {
  * @returns {{ stage: string, how: string, group: string, kind: string, edits: any[] }[]}
  */
 export function offersOf(D, w, src) {
+  D = projectData(D, w.project);
   if (!src) return [];
   const out = /** @type {any[]} */ ([]), closed = openIn(circuitOf(src)) === 0;
   for (const st of D.build.stages) for (const g of groupsOf(st)) {
@@ -231,6 +249,7 @@ export function compileOf(D, text) {
  * and no other, and while the feature is refused, the SEJ as it last compiled. @param {any} D @param {any} b
  */
 export function syncOf(D, b) {
+  D = projectData(D, b.project);
   const src = sourcesOf(D, workOf(b))[0] ?? null, spec = b.spec, c = compileOf(D, b.feature);
   if (!spec || !src) return { compiled: false, refused: !!c?.refused, drift: [], open: 0 };
   const rows = spec.providers.map((/** @type {any} */ p) => p.step), steps = src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.name);
@@ -247,7 +266,7 @@ const fileSets = new WeakMap();
 /** Every file the project holds, by path: its features, each circuit, its ports and fixtures, and its manifest. @param {any} D @param {any} b */
 function filesOf(D, b) {
   if (!fileSets.has(D)) fileSets.set(D, new Map());
-  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled]);
+  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled, !!b.repaired]);
   if (m.has(key)) return m.get(key);
   const P = D.surface.workspace.paths, files = /** @type {Record<string, any>} */ ({});
   const put = (/** @type {string} */ path, /** @type {string} */ kind, /** @type {string} */ language, /** @type {any} */ value, text = `${JSON.stringify(value, null, 2)}\n`) => { files[path] = { path, name: path.split('/').at(-1), kind, language, value, text, digest: sha256(text) }; };
@@ -257,6 +276,14 @@ function filesOf(D, b) {
     for (const p of src.providers ?? []) put(`${P.bindings}/${p.id}.json`, 'binding', 'json', keptPort(D, p));
     if (src.examples?.length) put(`${P.fixtures}/${src.id}.json`, 'fixtures', 'json', src.examples);
   }
+  // A project whose ports are implemented in each kernel's language keeps each implementation, and the schema of the database they reach,
+  // once the steps that bind its ports are written.
+  if (D.build.implementations && D.build.stages.filter((/** @type {any} */ st) => st.edits.some((/** @type {any} */ e) => e.provider)).every((/** @type {any} */ st) => b.done.includes(st.id))) {
+    // The implementation the project repairs stands as it was written until the engineer repairs it: each edit's text after taken back.
+    const R = D.build.repair, before = (/** @type {string} */ text) => [...R.edits].reverse().reduce((t, /** @type {any} */ e) => t.replace(e.after, e.before), text);
+    for (const x of D.build.implementations) put(`${P.providers}/${x.path.split('/').at(-1)}`, 'provider', x.language, null, R && x.path === R.file && !b.repaired ? before(x.text) : x.text);
+    if (D.build.database) put(`${P.database}/${D.build.database.path.split('/').at(-1)}`, 'database', D.build.database.language, null, D.build.database.text);
+  }
   const listed = Object.values(files);
   // Once assembled, the manifest is the one the assembler kept, never rewritten by a later change: what was built stays what was built.
   put(P.manifest, 'manifest', 'json', b.assembled ? b.assembled : { project: b.name, interface: b.iface, files: listed.map((f) => ({ path: f.path, kind: f.kind, digest: f.digest })) });
@@ -264,9 +291,9 @@ function filesOf(D, b) {
   return files;
 }
 /** @param {any} D @param {any} s */
-export const buildFiles = (D, s) => (s.build?.created ? filesOf(D, s.build) : {});
+export const buildFiles = (D, s) => (s.build?.created ? filesOf(projectData(D, s.build.project), s.build) : {});
 /** The working revision, by digest: every file the project keeps but its manifest, each by its path and digest. @param {any} D @param {any} b */
-export const revisionOf = (D, b) => sha256(canonical(Object.values(filesOf(D, b)).filter((f) => f.path !== D.surface.workspace.paths.manifest).map((f) => [f.path, f.digest])));
+export const revisionOf = (D, b) => sha256(canonical(Object.values(filesOf(projectData(D, b.project), b)).filter((f) => f.path !== D.surface.workspace.paths.manifest).map((f) => [f.path, f.digest])));
 /** The feature files' digests, as the engineer wrote them. @param {any} D @param {any} b */
 const featureDigests = (D, b) => { const P = D.surface.workspace.paths, files = filesOf(D, b); return D.build.features.map((/** @type {any} */ f) => files[`${P.features}/${f.spec.id}.feature`]?.digest ?? sha256(f.text)); };
 /** A run key for every fixture of a world, as it runs there. @param {any} D @param {any} w */
@@ -299,9 +326,9 @@ function manifestNow(D, b) {
 /** Whether the project still is what was assembled: every file at the digest the kept manifest names. @param {any} D @param {any} b */
 const asBuilt = (D, b) => !!b.assembled && canonical(manifestNow(D, b)) === canonical(b.assembled);
 /** @param {any} D @param {any} s */
-export const buildManifest = (D, s) => filesOf(D, s.build)[D.surface.workspace.paths.manifest].value;
+export const buildManifest = (D, s) => filesOf(projectData(D, s.build.project), s.build)[D.surface.workspace.paths.manifest].value;
 /** The request Assemble sends: the project, how its user reaches it, each feature by its digest. @param {any} D @param {any} s */
-export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, project: s.build.name, interface: s.build.iface, features: featureDigests(D, s.build) });
+export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, project: s.build.name, interface: s.build.iface, features: featureDigests(projectData(D, s.build.project), s.build) });
 
 /**
  * What a run key counts toward what the scene saved: each expression the compiler wrote and each the editor completed from a contract, each
@@ -326,6 +353,7 @@ const handledOf = (s) => [...new Set(s.runs.filter((/** @type {string} */ k) => 
 
 /** Where the build ends: each feature, its circuit and its fixtures, every document by digest, and what it handled. @param {any} D @param {any} s */
 export function buildResult(D, s) {
+  D = projectData(D, s.build?.project);
   const b = s.build, files = filesOf(D, b), P = D.surface.workspace.paths, C = D.build.contracts, w = workOf(b), digests = featureDigests(D, b);
   const feats = (b.spec ? [b.spec] : []).filter((f) => worldOf(D, w)[f.id]).map((f, i) => {
     const src = worldOf(D, w)[f.id], rs = (src?.examples ?? []).map((/** @type {any} */ x) => runOf(D, src, x));
@@ -351,6 +379,7 @@ export function buildResult(D, s) {
 
 /** The state after a press of Build's. @param {any} D @param {any} s @param {string} id the target after `build:` */
 export function buildPress(D, s, id) {
+  D = projectData(D, s.build?.project);
   const b = s.build, [cmd, ...rest] = id.split(':'), arg = rest.join(':'), P = D.surface.workspace.paths;
   const set = (/** @type {any} */ x, /** @type {any} */ more = {}) => ({ ...s, ...more, build: { ...b, ...x } });
   const open = (/** @type {string} */ path) => ({ ide: { ...s.ide, file: path, tabs: [...new Set([...s.ide.tabs, path])], expanded: path.includes('/') ? [...new Set([...s.ide.expanded, path.split('/')[0]])] : s.ide.expanded } });
@@ -465,6 +494,7 @@ export function buildPress(D, s, id) {
  * run runs again on it. @param {any} D @param {any} s @param {string} t @param {string} text
  */
 export function buildType(D, s, t, text) {
+  D = projectData(D, s.build?.project);
   const b = s.build, field = t.replace(/^input:/, ''), form = { ...s.form, [field]: text };
   if (field === 'build-name') return { ...s, form, build: { ...b, name: text, invalid: false } };
   if (field === 'build-feature') {
@@ -487,6 +517,7 @@ export function buildType(D, s, t, text) {
 
 /** @param {any} D @param {any} s */
 export function buildData(D, s) {
+  D = projectData(D, s.build?.project);
   const b = s.build;
   if (!b) return null;
   const W = D.build.words, P = D.surface.workspace.paths, files = buildFiles(D, s), F = D.build.features[0], w = workOf(b), src = sourcesOf(D, w)[0] ?? null;
@@ -644,6 +675,7 @@ function belowHtml(D, s, d, f, ui) {
  * @returns {{ circuit: string, title: string, file: (path: string) => { html: string, title: string, sub: string } | null, changes: string }}
  */
 export function buildWindows(D, s, ui) {
+  D = projectData(D, s.build?.project);
   const b = s.build, W = D.build.words, d = /** @type {any} */ (buildData(D, s));
   if (!b.created) {
     const kinds = D.build.interfaces.map((/** @type {any} */ i) => ui.btn(`build:interface:${i.id}`, `${icon(i.glyph)}<span>${esc(i.word)}</span>`, `seg-b${b.iface === i.id ? ' on' : ''}`, `${W.interface} · ${i.word}`)).join('');
@@ -703,6 +735,7 @@ export function buildWindows(D, s, ui) {
 
 /** The record behind what is pressed in Build, at its pointer, with what produced it. @param {any} D @param {any} s @param {any} ui */
 export function buildEvidence(D, s, ui) {
+  D = projectData(D, s.build?.project);
   const b = s.build, W = D.build.words, E = D.build.evidence, w = workOf(b), src = sourcesOf(D, w)[0] ?? null, files = buildFiles(D, s), P = D.surface.workspace.paths;
   if (b.sel && src) {
     // A part revealed: the piece of the canonical feature it comes from beside the SEJ it became, linked.

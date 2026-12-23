@@ -1,0 +1,71 @@
+[
+ {
+  "source": "order-form",
+  "example": {
+   "label": "Three mugs typed",
+   "given": {
+    "sku": " MUG-01 ",
+    "quantity": "3"
+   },
+   "answers": {
+    "order": {
+     "placed": true,
+     "refusal": null,
+     "order": 1,
+     "totalCents": 3750
+    },
+    "notice": {
+     "shown": "Order 1 placed · $37.50"
+    }
+   },
+   "expect": {
+    "outcome": "CONFIRMED"
+   }
+  },
+  "note": "The backend’s answer is the one it gave on every kernel, recorded by the proof."
+ },
+ {
+  "source": "order-form",
+  "example": {
+   "label": "Pens past the limit typed",
+   "given": {
+    "sku": "PEN-03",
+    "quantity": "12"
+   },
+   "answers": {
+    "order": {
+     "placed": false,
+     "refusal": "OVER_LIMIT",
+     "order": null,
+     "totalCents": null
+    },
+    "notice": {
+     "shown": "Not placed · OVER_LIMIT"
+    }
+   },
+   "expect": {
+    "outcome": "DECLINED"
+   }
+  },
+  "note": "The backend’s answer is the one it gave on every kernel, recorded by the proof."
+ },
+ {
+  "source": "order-form",
+  "example": {
+   "label": "Quantity in words",
+   "given": {
+    "sku": "MUG-01",
+    "quantity": "three"
+   },
+   "answers": {
+    "notice": {
+     "shown": "Quantity must be a whole number"
+    }
+   },
+   "expect": {
+    "outcome": "NOT_A_NUMBER"
+   }
+  },
+  "note": "The backend’s answer is the one it gave on every kernel, recorded by the proof."
+ }
+]

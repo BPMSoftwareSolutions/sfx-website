@@ -29,7 +29,7 @@ import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { cutsOf, editOf, lineOf } from '../../coding-agent/js/syntax.js';
-import { worldOf, workOf, runOf, revisionOf, buildPress } from './build.js';
+import { worldOf, workOf, runOf, revisionOf, buildPress, projectData } from './build.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -131,6 +131,7 @@ const keyOf = (D, s, r) => `${revisionOf(D, s.build)}|${sha256(canonical([s.lang
 
 /** Every document the edit answers at the state, each held to its flow contract. @param {any} D @param {any} s */
 export function langDocs(D, s) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, C = D.language.contracts, W = D.language.words, b = s.build;
   if (!l || !b) return null;
   const { src } = circuitOf(D, b);
@@ -179,6 +180,7 @@ export function langCounts(key) {
 
 /** The state after a press of the language views'. @param {any} D @param {any} s @param {string} id the target after `lang:` */
 export function langPress(D, s, id) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, [cmd, ...rest] = id.split(':'), arg = rest.join(':'), b = s.build, { src } = circuitOf(D, b), L = D.language;
   const set = (/** @type {any} */ x, /** @type {any} */ more = {}) => ({ ...s, ...more, lang: { ...l, ...x } });
   const kept = (/** @type {string[]} */ keys) => ({ runs: [...s.runs, ...keys] });
@@ -288,6 +290,7 @@ function decide(D, s, decision) {
  * it leaving the runs and the comparison of the last draft behind. @param {any} D @param {any} s @param {string} text
  */
 export function langType(D, s, text) {
+  D = projectData(D, s.build?.project);
   const l = s.lang;
   if (!l?.draft) return { ...s, form: { ...s.form, 'lang-draft': text } };
   const x = { ...s, form: { ...s.form, 'lang-draft': text }, lang: { ...l, draft: { ...l.draft, text }, ran: null, compared: null, fixture: null, result: null, focus: 'change' } };
@@ -306,6 +309,7 @@ export const langActive = (D, s) => (s.lang?.active && s.lang.front && s.lang.op
 
 /** @param {any} D @param {any} s */
 export function langData(D, s) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, b = s.build;
   if (!l || !b) return null;
   const { src } = circuitOf(D, b), docs = /** @type {any} */ (langDocs(D, s)), W = D.language.words;
@@ -342,6 +346,7 @@ export function langData(D, s) {
 
 /** Each language the circuit can be written in, beside the circuit's own actions. @param {any} D @param {any} s @param {any} ui */
 export function langActs(D, s, ui) {
+  D = projectData(D, s.build?.project);
   if (!s.lang || !s.build?.created || !circuitOf(D, s.build).src) return '';
   const W = D.language.words;
   return D.language.profiles && Object.values(D.language.profiles).map((/** @type {any} */ p) => ui.btn(`lang:open:${p.id}`, `${icon(GL.language)}<span>${esc(fill(W.open, p))}</span>`, `act${s.lang.open.includes(p.id) ? ' on' : ''}`, fill(W.openAbout, p))).join('');
@@ -366,6 +371,7 @@ function marked(D, colour, text, from, to) {
  * @returns {Record<string, { html: string, title: string, sub: string }>}
  */
 export function langWindows(D, s, ui) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, b = s.build, W = D.language.words, { src } = circuitOf(D, b), out = /** @type {Record<string, any>} */ ({});
   if (!l || !src) return out;
   const d = /** @type {any} */ (langData(D, s)), docs = /** @type {any} */ (langDocs(D, s)), slots = new Set(slotsOf(src)), rev = short(revisionOf(D, b));
@@ -446,6 +452,7 @@ function draftHtml(D, s, d, docs, ui, P) {
 
 /** The record behind what is pressed in a language view, at its pointer, with what produced it. @param {any} D @param {any} s @param {any} ui */
 export function langEvidence(D, s, ui) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, E = D.language.evidence, C = D.language.contracts, W = D.language.words;
   if (!l?.focus) return '';
   const docs = /** @type {any} */ (langDocs(D, s)), d = /** @type {any} */ (langData(D, s));

@@ -1,0 +1,167 @@
+[
+ {
+  "source": "order-form",
+  "step": {
+   "name": "count",
+   "expression": {
+    "op": "try-parse-json",
+    "value": {
+     "op": "path",
+     "path": "quantity"
+    }
+   }
+  },
+  "before": "order",
+  "note": "Read the quantity as typed into a number, or say it doesn’t read."
+ },
+ {
+  "source": "order-form",
+  "step": {
+   "name": "order",
+   "provider": "place-order",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "count.disposition"
+    },
+    "right": {
+     "op": "literal",
+     "value": "PARSED"
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "sku": {
+      "op": "trim",
+      "value": {
+       "op": "path",
+       "path": "sku"
+      }
+     },
+     "quantity": {
+      "op": "path",
+      "path": "count.value"
+     }
+    }
+   }
+  },
+  "note": "Place the order only when the quantity reads, the SKU as typed with its spaces trimmed."
+ },
+ {
+  "source": "order-form",
+  "step": {
+   "name": "notice",
+   "provider": "order-page/show",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "tone": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "count.disposition"
+       },
+       "right": {
+        "op": "literal",
+        "value": "PARSED"
+       }
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "order.placed"
+       },
+       "then": {
+        "op": "literal",
+        "value": "placed"
+       },
+       "else": {
+        "op": "literal",
+        "value": "refused"
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": "invalid"
+      }
+     },
+     "order": {
+      "op": "path",
+      "path": "order.order"
+     },
+     "totalCents": {
+      "op": "path",
+      "path": "order.totalCents"
+     },
+     "refusal": {
+      "op": "path",
+      "path": "order.refusal"
+     }
+    }
+   }
+  },
+  "note": "Show what happened: placed, refused or a quantity that doesn’t read."
+ },
+ {
+  "source": "order-form",
+  "outcome": {
+   "id": "CONFIRMED",
+   "classification": "success",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "order.placed"
+    },
+    "right": {
+     "op": "literal",
+     "value": true
+    }
+   }
+  },
+  "note": "Selected by what the page shows."
+ },
+ {
+  "source": "order-form",
+  "outcome": {
+   "id": "DECLINED",
+   "classification": "failure",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "order.placed"
+    },
+    "right": {
+     "op": "literal",
+     "value": false
+    }
+   }
+  },
+  "note": "Selected by what the page shows."
+ },
+ {
+  "source": "order-form",
+  "outcome": {
+   "id": "NOT_A_NUMBER",
+   "classification": "failure",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "count.disposition"
+    },
+    "right": {
+     "op": "literal",
+     "value": "NOT_PARSED"
+    }
+   }
+  },
+  "note": "Selected by what the page shows."
+ }
+]

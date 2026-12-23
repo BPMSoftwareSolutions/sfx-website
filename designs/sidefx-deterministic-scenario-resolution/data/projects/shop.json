@@ -1,0 +1,82 @@
+{
+ "$schema": "../../contracts/build-project.draft.schema.json",
+ "about": "The shop's backend: placing an order against its SQLite database, one circuit run on every kernel, its database port implemented once in each kernel's language.",
+ "project": "shop",
+ "name": "Shop orders",
+ "glyph": "database",
+ "interface": "api",
+ "features": [
+  "data/projects/shop/place-order.feature"
+ ],
+ "kernel": "node",
+ "profiles": {
+  "orders-db/find-item": [
+   "node",
+   "java",
+   "csharp",
+   "python"
+  ],
+  "orders-db/place-order": [
+   "node",
+   "java",
+   "csharp",
+   "python"
+  ]
+ },
+ "stages": [
+  {
+   "id": "write",
+   "how": "type",
+   "word": "The circuit written in SEJ",
+   "glyph": "pencil",
+   "edits": "data/projects/shop/write.json"
+  },
+  {
+   "id": "fixtures",
+   "how": "type",
+   "word": "A fixture for each outcome",
+   "glyph": "fixture",
+   "edits": "data/projects/shop/fixtures.json"
+  },
+  {
+   "id": "bind",
+   "how": "press",
+   "word": "The database bound by its port",
+   "glyph": "connect",
+   "act": "Bind the database",
+   "about": "Have the binder bind the orders database's port, implemented in every kernel's language.",
+   "edits": "data/projects/shop/bind.json"
+  }
+ ],
+ "database": {
+  "schema": "data/projects/shop/shop.sql",
+  "engine": "sqlite"
+ },
+ "implementations": [
+  {
+   "port": "orders-db",
+   "kernel": "node",
+   "path": "data/projects/shop/providers/orders-db.mjs",
+   "language": "javascript"
+  },
+  {
+   "port": "orders-db",
+   "kernel": "java",
+   "path": "data/projects/shop/providers/OrdersDb.java",
+   "language": "java"
+  },
+  {
+   "port": "orders-db",
+   "kernel": "csharp",
+   "path": "data/projects/shop/providers/OrdersDb.cs",
+   "language": "csharp"
+  },
+  {
+   "port": "orders-db",
+   "kernel": "python",
+   "path": "data/projects/shop/providers/orders_db.py",
+   "language": "python"
+  }
+ ],
+ "repair": "data/projects/shop/repair.json"
+}

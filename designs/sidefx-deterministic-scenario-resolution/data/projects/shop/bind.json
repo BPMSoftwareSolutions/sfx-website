@@ -1,0 +1,112 @@
+[
+ {
+  "source": "place-order",
+  "provider": {
+   "id": "orders-db/find-item",
+   "request": {
+    "title": "FindItem",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "sku"
+    ],
+    "properties": {
+     "sku": {
+      "type": "string"
+     }
+    }
+   },
+   "answer": {
+    "title": "Item",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "found",
+     "name",
+     "priceCents",
+     "stock",
+     "limit"
+    ],
+    "properties": {
+     "found": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "priceCents": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "stock": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "limit": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "note": "The database finds an item by its SKU: found, and its name, price, stock and per-order limit, any of them null where the shop keeps none."
+ },
+ {
+  "source": "place-order",
+  "provider": {
+   "id": "orders-db/place-order",
+   "request": {
+    "title": "PlaceOrder",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "sku",
+     "quantity",
+     "totalCents"
+    ],
+    "properties": {
+     "sku": {
+      "type": "string"
+     },
+     "quantity": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "totalCents": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "answer": {
+    "title": "PlacedOrder",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "totalCents"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "totalCents": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "note": "The database takes the stock and keeps the order in one transaction, answering the order’s id and its total."
+ }
+]

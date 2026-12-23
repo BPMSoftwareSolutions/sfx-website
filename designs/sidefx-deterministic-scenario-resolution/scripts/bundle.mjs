@@ -19,6 +19,8 @@
  *   - The software the Build scene builds (data/build.json): a new SEJ project as data, its canonical features each a .feature file held
  *     to circuit maintenance's feature spec, and each step's SEJ edits after the scaffold held to its SEJ edit contract; a port's contract
  *     named by reference is the flow contract itself, read where it is kept.
+ *   - The projects Build keeps beside its own (data/projects), the Prove scene's backend and frontend, each port implemented in every
+ *     kernel's language, and what scripts/prove/prove.mjs proved of them on every kernel (data/prove/proof.json, held to its inputs' bytes).
  *   - The languages a circuit is written in (data/language.json): each profile under circuit maintenance's language profile, by digest.
  *   - The screens' words, look, glyphs, windows (each mode's arrangement, circuit maintenance's windows contract), use cases, scenes and
  *     needs, and the one shell as the parity design keeps it.
@@ -34,6 +36,7 @@ import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
 import { readExperience, stepCaptions } from '../../circuit-maintenance/scripts/experience.mjs';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { featureOfGherkin } from '../../circuit-maintenance/js/feature.js';
+import { applySejEdits, takesOf } from '../../circuit-maintenance/js/from-sej.js';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DESIGNS = path.resolve(DESIGN, '..');
@@ -43,7 +46,7 @@ const NAME = path.basename(DESIGN);
 export const read = (p) => JSON.parse(fs.readFileSync(path.join(DESIGNS, p), 'utf8'));
 const mine = (/** @type {string} */ p) => read(`${NAME}/${p}`);
 const dir = (/** @type {string} */ p) => fs.readdirSync(path.join(DESIGN, p)).filter((f) => f.endsWith('.json')).sort();
-const ID = (/** @type {string} */ n) => `https://www.sidefx.io/designs/${NAME}/${n}.draft.json`;
+export const ID = (/** @type {string} */ n) => `https://www.sidefx.io/designs/${NAME}/${n}.draft.json`;
 const CM = (/** @type {string} */ n) => `https://www.sidefx.io/designs/circuit-maintenance/${n}.draft.json`;
 /** A file's own bytes, digested, as the documents that name it record them. @param {string} p a path under this design */
 const bytesOf = (p) => `sha256:${crypto.createHash('sha256').update(fs.readFileSync(path.join(DESIGN, p))).digest('hex')}`;
@@ -185,10 +188,10 @@ export function bundle() {
   const K = read('frontend-kernel/data/kernels.json'), cm = { ...cmDrawing(), kernels: { kernels: K.kernels, profiles: K.profiles } };
   // Code in colour: the app's language profiles, where the coding agent design and the app keep them (rule 6).
   const L = read('coding-agent/data/languages.json').languages, policy = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/learning-source.json'), 'utf8')).languages;
-  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: policy.gherkin, java: policy.java, python: L.python };
+  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: policy.gherkin, java: policy.java, python: L.python, csharp: L.csharp, sql: policy.sql };
   for (const x of project.from.files) if (!languages[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
 
-  const build = buildOf(ajv), language = languageOf(ajv, languages);
+  const build = buildOf(ajv), language = languageOf(ajv, languages), { projects } = projectsOf(ajv, languages), prove = proveOf(ajv);
   const views = viewData(ajv);
   const scenes = Object.values(views.scenes ?? {});
   const captions = stepCaptions(experience, scenes, obligations.obligations);
@@ -199,7 +202,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, language, ...views,
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, projects, prove, language, ...views,
   };
 }
 
@@ -244,6 +247,92 @@ function buildOf(ajv) {
     return { ...st, file: st.edits, kept, edits: resolved(kept) };
   });
   return { ...B, features, stages };
+}
+
+/**
+ * The projects Build keeps beside its own (data/projects/<project>.json, under the build-project contract): each one's canonical features,
+ * its steps' SEJ edits with every port's contract named by reference resolved (a flow contract, or another project's capability: what it
+ * takes and what it answers, read from that capability's circuit as its own project writes it), and each port's implementation in the
+ * language of every kernel its profile names, painted in colour and named by its bytes. The Prove scene draws them and
+ * scripts/prove/prove.mjs runs them, so the page and the proof read one project.
+ *   → { projects: { [project]: data }, worlds: { [project]: { [capability]: SEJ source with every step written } } }
+ * @param {any} ajv @param {Record<string, any> | null} [languages] the colour profiles; null where nothing is painted
+ */
+export function projectsOf(ajv, languages = null) {
+  const flow = (/** @type {string} */ id) => { const { examples, ...s } = mine(`contracts/flow/${id}.draft.schema.json`); return s; };
+  /** @type {Record<string, any>} */ const capabilities = {}, projects = {}, worlds = {};
+  /** @type {(v: any) => any} */
+  const resolved = (v) => {
+    if (Array.isArray(v)) return v.map(resolved);
+    if (!v || typeof v !== 'object') return v;
+    if (typeof v.$ref === 'string' && v.$ref.startsWith('flow/')) return flow(v.$ref.slice(5));
+    if (typeof v.$ref === 'string' && v.$ref.startsWith('capability/')) {
+      const [id, part] = v.$ref.slice(11).split('#'), src = capabilities[id];
+      if (!src) throw new Error(`no project builds the capability ${id}`);
+      if (part !== 'given' && part !== 'answer') throw new Error(`${v.$ref}: a capability is named by what it takes (#given) or answers (#answer)`);
+      return structuredClone(part === 'given' ? takesOf(src) : src.answer);
+    }
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolved(x)]));
+  };
+  const refsOf = (/** @type {any} */ v) => [...JSON.stringify(v).matchAll(/"\$ref":"capability\/([^"#]+)/g)].map((m) => m[1]);
+  let pending = dir('data/projects').map((f) => {
+    const P = mine(`data/projects/${f}`);
+    hold(ajv, 'build-project', P, `data/projects/${f}`);
+    if (`${P.project}.json` !== f) throw new Error(`data/projects/${f} names itself ${P.project}`);
+    return { P, kept: P.stages.map((/** @type {any} */ st) => { const kept = mine(st.edits); hold(ajv, CM('sej-edit'), kept, st.edits); return kept; }) };
+  });
+  // A project that binds another's capability is written after it, so the capability's port is read from its circuit as written.
+  while (pending.length) {
+    const ready = pending.filter((x) => x.kept.flatMap(refsOf).every((id) => capabilities[id]));
+    if (!ready.length) throw new Error(`${pending.map((x) => x.P.project).join(', ')} bind a capability no project builds`);
+    for (const { P, kept } of ready) {
+      const features = P.features.map((/** @type {string} */ p) => {
+        const text = fs.readFileSync(path.join(DESIGN, p), 'utf8'), { spec } = featureOfGherkin(text);
+        hold(ajv, CM('feature-spec'), spec, p);
+        return { path: p, text, spec };
+      });
+      const stages = P.stages.map((/** @type {any} */ st, /** @type {number} */ i) => ({ ...st, file: st.edits, kept: kept[i], edits: resolved(kept[i]) }));
+      let world = applySejEdits({}, features.map((/** @type {any} */ f) => ({ source: f.spec.id, feature: f.spec })));
+      for (const st of stages) world = applySejEdits(world, st.edits);
+      for (const [id, src] of Object.entries(world)) capabilities[id] = src;
+      const implementations = P.implementations.map((/** @type {any} */ x) => {
+        if (languages && !languages[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
+        return { ...x, text: fs.readFileSync(path.join(DESIGN, x.path), 'utf8'), digest: bytesOf(x.path) };
+      });
+      const extra = (/** @type {string | undefined} */ p, /** @type {string} */ language) => (p ? { path: p, language, text: fs.readFileSync(path.join(DESIGN, p), 'utf8'), digest: bytesOf(p) } : null);
+      projects[P.project] = { ...P, features, stages, implementations, ...(P.database ? { database: { ...P.database, ...extra(P.database.schema, 'sql') } } : {}), ...(P.repair ? { repair: { path: P.repair, ...mine(P.repair) } } : {}) };
+      worlds[P.project] = world;
+    }
+    pending = pending.filter((x) => !ready.includes(x));
+  }
+  return { projects, worlds };
+}
+
+/**
+ * What the proof proved (data/prove/proof.json, held to the prove contract, written by scripts/prove/prove.mjs), held to every input it names by its bytes: a proof
+ * of anything since changed is no proof, and the bundle stops until it is run again.
+ */
+/** @param {any} ajv */
+function proofOf(ajv) {
+  const file = 'data/prove/proof.json';
+  if (!fs.existsSync(path.join(DESIGN, file))) throw new Error(`${file} is missing: run node scripts/prove/prove.mjs --write`);
+  const proof = mine(file);
+  hold(ajv, `${ID('prove')}#/$defs/proof`, proof, file);
+  const stale = Object.entries(proof.inputs ?? {}).filter(([p, d]) => {
+    const f = path.resolve(DESIGN, p);
+    return !fs.existsSync(f) || `sha256:${crypto.createHash('sha256').update(fs.readFileSync(f, 'utf8')).digest('hex')}` !== d;
+  }).map(([p]) => p);
+  if (stale.length) throw new Error(`${file} proves what has since changed (${stale.join(', ')}): run node scripts/prove/prove.mjs --write`);
+  if (proof.verdict !== 'PROVEN') throw new Error(`${file} is ${proof.verdict}: ${(proof.failures ?? []).join('; ')}`);
+  return proof;
+}
+/** The Prove scene's data: its words and glyph roles (data/prove.json), the plan the proof ran and what it proved. @param {any} ajv */
+function proveOf(ajv) {
+  const view = mine('data/prove.json'), plan = mine('data/prove/plan.json');
+  hold(ajv, `${ID('prove')}#/$defs/view`, view, 'data/prove.json');
+  hold(ajv, `${ID('prove')}#/$defs/plan`, plan, 'data/prove/plan.json');
+  const { $schema, ...rest } = view;
+  return { ...rest, plan, proof: proofOf(ajv) };
 }
 
 /** The screens' own data: words, look, glyphs, use cases, scenes, needs and the shell. @param {any} ajv */

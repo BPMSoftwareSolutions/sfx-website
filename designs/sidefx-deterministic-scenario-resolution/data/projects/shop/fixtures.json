@@ -1,0 +1,140 @@
+[
+ {
+  "source": "place-order",
+  "example": {
+   "label": "Three mugs",
+   "given": {
+    "sku": "MUG-01",
+    "quantity": 3
+   },
+   "answers": {
+    "item": {
+     "found": true,
+     "name": "Mug",
+     "priceCents": 1250,
+     "stock": 40,
+     "limit": null
+    },
+    "order": {
+     "id": 1,
+     "totalCents": 3750
+    }
+   },
+   "expect": {
+    "outcome": "PLACED"
+   }
+  },
+  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+ },
+ {
+  "source": "place-order",
+  "example": {
+   "label": "Ten pens, at the limit",
+   "given": {
+    "sku": "PEN-03",
+    "quantity": 10
+   },
+   "answers": {
+    "item": {
+     "found": true,
+     "name": "Pen",
+     "priceCents": 199,
+     "stock": 500,
+     "limit": 10
+    },
+    "order": {
+     "id": 1,
+     "totalCents": 1990
+    }
+   },
+   "expect": {
+    "outcome": "PLACED"
+   }
+  },
+  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+ },
+ {
+  "source": "place-order",
+  "example": {
+   "label": "Pens past the limit",
+   "given": {
+    "sku": "PEN-03",
+    "quantity": 12
+   },
+   "answers": {
+    "item": {
+     "found": true,
+     "name": "Pen",
+     "priceCents": 199,
+     "stock": 500,
+     "limit": 10
+    }
+   },
+   "expect": {
+    "outcome": "OVER_LIMIT"
+   }
+  },
+  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+ },
+ {
+  "source": "place-order",
+  "example": {
+   "label": "More shirts than stocked",
+   "given": {
+    "sku": "TEE-02",
+    "quantity": 3
+   },
+   "answers": {
+    "item": {
+     "found": true,
+     "name": "T-shirt",
+     "priceCents": 2400,
+     "stock": 2,
+     "limit": null
+    }
+   },
+   "expect": {
+    "outcome": "OUT_OF_STOCK"
+   }
+  },
+  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+ },
+ {
+  "source": "place-order",
+  "example": {
+   "label": "No such item",
+   "given": {
+    "sku": "HAT-09",
+    "quantity": 1
+   },
+   "answers": {
+    "item": {
+     "found": false,
+     "name": null,
+     "priceCents": null,
+     "stock": null,
+     "limit": null
+    }
+   },
+   "expect": {
+    "outcome": "UNKNOWN_ITEM"
+   }
+  },
+  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+ },
+ {
+  "source": "place-order",
+  "example": {
+   "label": "Nothing ordered",
+   "given": {
+    "sku": "MUG-01",
+    "quantity": 0
+   },
+   "answers": {},
+   "expect": {
+    "outcome": "INVALID_QUANTITY"
+   }
+  },
+  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+ }
+]

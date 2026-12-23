@@ -1,0 +1,425 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/prove.draft.json",
+ "title": "The proof of a capability on every kernel",
+ "description": "What scripts/prove/prove.mjs proves (plan), with which tools (toolchain), the repair the engineer makes to one implementation (repair), and what it proved, by digest (proof).",
+ "$defs": {
+  "plan": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "about",
+    "backend",
+    "frontend",
+    "admission"
+   ],
+   "properties": {
+    "$schema": {
+     "type": "string"
+    },
+    "about": {
+     "type": "string"
+    },
+    "backend": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9-]{1,80}$",
+     "description": "The backend project (data/projects/<project>.json): its capability runs on every kernel its ports are implemented for."
+    },
+    "frontend": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9-]{1,80}$",
+     "description": "The frontend project: its capability calls the backend's by its port."
+    },
+    "admission": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "expect"
+      ],
+      "properties": {
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+       },
+       "edit": {
+        "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-edit.draft.json#/items"
+       },
+       "expect": {
+        "oneOf": [
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "admitted"
+          ],
+          "properties": {
+           "admitted": {
+            "const": true
+           }
+          }
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "refused"
+          ],
+          "properties": {
+           "refused": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "toolchain": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sda",
+    "java",
+    "csharp"
+   ],
+   "properties": {
+    "sda": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "profile",
+      "contract",
+      "node",
+      "python",
+      "java",
+      "csharp"
+     ],
+     "properties": {
+      "profile": {
+       "type": "string",
+       "minLength": 1
+      },
+      "contract": {
+       "type": "string",
+       "minLength": 1
+      },
+      "node": {
+       "type": "string",
+       "minLength": 1
+      },
+      "python": {
+       "type": "string",
+       "minLength": 1
+      },
+      "java": {
+       "type": "string",
+       "minLength": 1
+      },
+      "csharp": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "java": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "release",
+      "libraries"
+     ],
+     "properties": {
+      "release": {
+       "type": "integer",
+       "minimum": 17
+      },
+      "libraries": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "url",
+         "sha256"
+        ],
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string",
+          "pattern": "^https://"
+         },
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         }
+        }
+       }
+      }
+     }
+    },
+    "csharp": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "framework",
+      "packages"
+     ],
+     "properties": {
+      "framework": {
+       "type": "string",
+       "pattern": "^net[0-9.]+$"
+      },
+      "packages": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "version"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "version": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "repair": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kernel",
+    "file",
+    "edits"
+   ],
+   "properties": {
+    "kernel": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "file": {
+     "type": "string",
+     "pattern": "^data/projects/[a-z0-9-]+/providers/[A-Za-z0-9._-]+$"
+    },
+    "edits": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "before",
+       "after"
+      ],
+      "properties": {
+       "before": {
+        "type": "string"
+       },
+       "after": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "proof": {
+   "type": "object",
+   "required": [
+    "proven",
+    "verdict",
+    "failures",
+    "seconds",
+    "kernels",
+    "sda",
+    "toolchains",
+    "inputs",
+    "program",
+    "projections",
+    "admission",
+    "backend",
+    "divergence",
+    "frontend",
+    "endToEnd"
+   ],
+   "properties": {
+    "proven": {
+     "type": "string",
+     "format": "date"
+    },
+    "verdict": {
+     "enum": [
+      "PROVEN",
+      "UNPROVEN"
+     ]
+    },
+    "failures": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "seconds": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kernels": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     }
+    },
+    "sda": {
+     "type": "object",
+     "required": [
+      "revision",
+      "clean",
+      "contract",
+      "profile"
+     ]
+    },
+    "toolchains": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "inputs": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "description": "Every file the proof read, by its bytes: the proof holds only while each is unchanged."
+    },
+    "program": {
+     "type": "object",
+     "required": [
+      "digest",
+      "transformations"
+     ],
+     "properties": {
+      "digest": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "transformations": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    },
+    "projections": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "file",
+       "lines",
+       "digest",
+       "readBack",
+       "implementations"
+      ]
+     }
+    },
+    "admission": {
+     "type": "array"
+    },
+    "backend": {
+     "type": "array",
+     "minItems": 1
+    },
+    "divergence": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "frontend": {
+     "type": "array"
+    },
+    "endToEnd": {
+     "type": "array"
+    }
+   }
+  },
+  "view": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "about",
+    "window",
+    "words",
+    "glyphs"
+   ],
+   "properties": {
+    "$schema": {
+     "type": "string"
+    },
+    "about": {
+     "type": "string"
+    },
+    "window": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "The window the proof is drawn in (data/windows.json)."
+    },
+    "words": {
+     "type": "object",
+     "required": [
+      "title",
+      "line",
+      "processes",
+      "record"
+     ],
+     "properties": {
+      "processes": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+       }
+      }
+     },
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     }
+    },
+    "glyphs": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     }
+    }
+   }
+  }
+ }
+}

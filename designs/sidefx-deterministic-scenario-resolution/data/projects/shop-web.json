@@ -1,0 +1,48 @@
+{
+ "$schema": "../../contracts/build-project.draft.schema.json",
+ "about": "The shop's order page: the form a shopper fills in, calling the shop's backend capability by its port and showing what happened.",
+ "project": "shop-web",
+ "name": "Shop order page",
+ "glyph": "desktop",
+ "interface": "ui",
+ "features": [
+  "data/projects/shop-web/order-form.feature"
+ ],
+ "kernel": "node-page",
+ "profiles": {
+  "order-page/show": "node-page"
+ },
+ "stages": [
+  {
+   "id": "write",
+   "how": "type",
+   "word": "The circuit written in SEJ",
+   "glyph": "pencil",
+   "edits": "data/projects/shop-web/write.json"
+  },
+  {
+   "id": "fixtures",
+   "how": "type",
+   "word": "A fixture for each outcome",
+   "glyph": "fixture",
+   "edits": "data/projects/shop-web/fixtures.json"
+  },
+  {
+   "id": "bind",
+   "how": "press",
+   "word": "The page bound by its port",
+   "glyph": "connect",
+   "act": "Bind the page",
+   "about": "Have the binder bind the page's port and the backend capability's port.",
+   "edits": "data/projects/shop-web/bind.json"
+  }
+ ],
+ "implementations": [
+  {
+   "port": "order-page",
+   "kernel": "node-page",
+   "path": "data/projects/shop-web/providers/order-page.mjs",
+   "language": "javascript"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "kernel": "java",
+  "file": "data/projects/shop/providers/OrdersDb.java",
+  "edits": [
+    {
+      "before": "row.getLong(\"per_order_limit\")",
+      "after": "nullable(row, \"per_order_limit\")"
+    },
+    {
+      "before": "\n    @Override\n    public void close()",
+      "after": "\n    private static Long nullable(ResultSet row, String column) throws SQLException {\n        long value = row.getLong(column);\n        return row.wasNull() ? null : value;\n    }\n\n    @Override\n    public void close()"
+    }
+  ]
+}

@@ -392,7 +392,12 @@ export function applySejEdits(world, edits = []) {
       const s = next[k];
       if (!s) throw Error('No source ' + k);
       if (e.given) upsert((s.given ??= []), 'name', e.given);
-      else if (e.step) upsert((s.steps ??= []), 'name', e.step);
+      else if (e.step) {
+        // A step added before another (`before`, by its name) stands there, so it runs before the step that reads it; else it is added last.
+        const steps = (s.steps ??= []), at = e.before ? steps.findIndex((/** @type {any} */ x) => x.name === e.before) : -1;
+        if (at >= 0 && !steps.some((/** @type {any} */ x) => x.name === e.step.name)) steps.splice(at, 0, structuredClone(e.step));
+        else upsert(steps, 'name', e.step);
+      }
       else if (e.outcome) upsert((s.outcomes ??= []), 'id', e.outcome);
       else if (e.named) upsert((s.named ??= []), 'id', e.named);
       else if (e.continues) upsert((s.continues ??= []), 'outcome', e.continues);
@@ -445,7 +450,7 @@ export function applySejEdits(world, edits = []) {
  *       caught: { step, side: 'request'|'answer'|'refused'|'unmocked'|'limit', errors } | null, outcome, expect, holds }
  */
 /** What a source on the screen takes, as a JSON Schema: an object of its inputs, each by its schema. @param {any} src */
-const takesOf = (src) => ({
+export const takesOf = (src) => ({
   type: 'object',
   required: (src.given ?? []).filter((/** @type {any} */ f) => f.required !== false).map((/** @type {any} */ f) => f.name),
   properties: Object.fromEntries((src.given ?? []).map((/** @type {any} */ f) => [f.name, f.schema ?? (['string', 'number', 'integer', 'boolean', 'array', 'object'].includes(f.type) ? { type: f.type } : {})])),

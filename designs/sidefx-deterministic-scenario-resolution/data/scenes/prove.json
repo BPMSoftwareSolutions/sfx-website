@@ -1,0 +1,606 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "prove",
+ "use": "prove",
+ "title": "Prove a capability end to end on every kernel",
+ "about": "The engineer builds a backend capability on a SQLite database and proves it on the Node, Python, Java and C# kernels. Its SEJ is admitted as a program, an operator the backend’s profile leaves out is refused, and every fixture runs on every kernel. Java parts on one fixture, the comparer names the pointer, and the repair brings it level. The circuit is written in every language and run natively, then a frontend built on the backend runs end to end on every kernel. Every value is what the proof ran.",
+ "start": {
+  "build": "shop",
+  "dock": true,
+  "prove": true
+ },
+ "gain": {
+  "about": "What proving on every kernel saved you: every expression each kernel admitted, every fixture run on every kernel and in every language, every value compared and every expression read back, beside the presses it took. Pressed, the records behind it.",
+  "tile": "{n} by hand",
+  "placed": "{n} expressions you don’t write and read back in four languages by hand",
+  "checked": "{n} admissions and bindings you don’t check by hand",
+  "proved": "{n} runs you don’t make on each kernel by hand",
+  "compared": "{n} values you don’t compare across kernels by hand",
+  "stored": "{n} proofs you don’t keep by digest by hand"
+ },
+ "chapters": [
+  {
+   "id": "backend",
+   "title": "Build the backend",
+   "beats": [
+    {
+     "id": "write-backend",
+     "serves": {
+      "scenario": "write-backend",
+      "subjects": []
+     },
+     "do": [
+      {
+       "type": "input:build-name",
+       "text": "shop"
+      },
+      {
+       "click": "build:interface:api"
+      },
+      {
+       "click": "build:create"
+      },
+      {
+       "click": "build:feature"
+      },
+      {
+       "type": "input:build-feature",
+       "text": "@capability:place-order\nFeature: Place an order for an item the shop stocks\n  As a shopper\n  I want to order an item in a quantity the shop can fill\n  So that I get a receipt for what I ordered, or the reason it can't be placed.\n\n  The circuit finds the item in the orders database and refuses a quantity under one, an item the shop doesn't stock, more than it holds and more than its per-order limit. Otherwise it places the order, taking the stock and keeping the order in one transaction. It answers the receipt either way.\n\n  Background:\n    Given the input order-request.v1\n      | field    | type    | what it is                      | schema                                            |\n      | sku      | string  | The item’s stock-keeping unit.  | {\"type\":\"string\",\"pattern\":\"^[A-Z]{3}-[0-9]{2}$\"} |\n      | quantity | integer | How many the shopper asks for.  | {\"type\":\"integer\",\"minimum\":-1000,\"maximum\":1000} |\n    When Place the order within the item’s stock and its per-order limit, and answer the receipt.\n    Then it ends at one of its outcomes in order-receipt.v1\n      | outcome          | classification | what it means                           | decided by |\n      | PLACED           | success        | The order is kept and the stock taken.  |            |\n      | INVALID_QUANTITY | failure        | The quantity is under one.              |            |\n      | UNKNOWN_ITEM     | failure        | The shop stocks no item by that SKU.    |            |\n      | OUT_OF_STOCK     | failure        | The shop holds fewer than asked.        |            |\n      | OVER_LIMIT       | failure        | The item allows fewer in one order.     |            |\n    And it calls its providers\n      | step  | provider              | kind     | takes                     | spec      | what it is asked for                 |\n      | item  | orders-db/find-item   | platform | sku                       | orders-db | Find the item by its SKU.            |\n      | order | orders-db/place-order | platform | sku, quantity, totalCents | orders-db | Take the stock and keep the order.   |\n\n  @scenario:place-order @providers:orders-db/find-item,orders-db/place-order\n  Scenario: Place an order within stock and limit\n    Given the shop stocks the item with enough left and no lower limit\n    When the shopper orders it\n    Then it answers PLACED with the order kept and its total\n\n    Examples: the fixtures that prove it\n      | fixture                |\n      | Three mugs             |\n      | Ten pens, at the limit |\n\n  @scenario:refuse-quantity @providers:orders-db/find-item\n  Scenario: Refuse a quantity under one\n    Given the shopper asks for none\n    When the shopper orders it\n    Then it answers INVALID_QUANTITY without asking the database\n\n    Examples: the fixtures that prove it\n      | fixture         |\n      | Nothing ordered |\n\n  @scenario:refuse-unknown @providers:orders-db/find-item\n  Scenario: Refuse an item the shop doesn't stock\n    Given the database holds no item by that SKU\n    When the shopper orders it\n    Then it answers UNKNOWN_ITEM\n\n    Examples: the fixtures that prove it\n      | fixture      |\n      | No such item |\n\n  @scenario:refuse-stock @providers:orders-db/find-item\n  Scenario: Refuse more than the shop holds\n    Given the shop holds fewer than the shopper asks for\n    When the shopper orders it\n    Then it answers OUT_OF_STOCK and takes nothing\n\n    Examples: the fixtures that prove it\n      | fixture                  |\n      | More shirts than stocked |\n\n  @scenario:refuse-limit @providers:orders-db/find-item\n  Scenario: Refuse more than one order allows\n    Given the item allows fewer in one order than the shopper asks for\n    When the shopper orders it\n    Then it answers OVER_LIMIT and takes nothing\n\n    Examples: the fixtures that prove it\n      | fixture             |\n      | Pens past the limit |\n",
+       "paste": true
+      }
+     ],
+     "shows": {
+      "source": "705cad5ba6e886b2e50cd04a76b1fc968eae514ce91066bf6c7122b8dbd8ce4e",
+      "given": {
+       "glyph": "folder",
+       "label": "Project",
+       "value": "{build.project} · {build.interface}"
+      },
+      "when": {
+       "glyph": "stages",
+       "label": "Gherkin compiler",
+       "value": "{build.feature} · {build.lines} lines"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "SEJ scaffold",
+       "value": "{build.parsed.steps} database calls · {build.steps} steps"
+      },
+      "require": {
+       "build.features": 1,
+       "build.sync.inSync": true
+      }
+     }
+    },
+    {
+     "id": "admit-backend",
+     "serves": {
+      "scenario": "admit-backend",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:write"
+      },
+      {
+       "click": "prove:admit"
+      }
+     ],
+     "shows": {
+      "source": "17c930e90001d00c603592bade408caf2e470ecfeaa55e5d1150068e0c4e6422",
+      "given": {
+       "glyph": "pencil",
+       "label": "Written in SEJ",
+       "value": "{prove.steps} steps · {prove.transformations} expressions"
+      },
+      "when": {
+       "glyph": "shield",
+       "label": "Program admitter",
+       "value": "{prove.profile}"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Admitted",
+       "value": "{prove.admitted} of {prove.kernels} kernels"
+      },
+      "require": {
+       "prove.admitted": 4
+      }
+     }
+    },
+    {
+     "id": "refuse-operator",
+     "serves": {
+      "scenario": "refuse-operator",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:try"
+      }
+     ],
+     "shows": {
+      "source": "50c23074468334e8c5e7afcb718eacabcbe82aeebf25aa533983031f2e99f536",
+      "given": {
+       "glyph": "braces",
+       "label": "Draft",
+       "value": "{prove.refused.operator} at {prove.refused.pointer}"
+      },
+      "when": {
+       "glyph": "shield",
+       "label": "Program admitter",
+       "value": "{prove.refused.kernels} kernels"
+      },
+      "then": {
+       "glyph": "finding",
+       "label": "Refused",
+       "value": "{prove.refused.code}"
+      },
+      "require": {
+       "prove.refused.kernels": 4,
+       "prove.refused.kept": true
+      }
+     }
+    },
+    {
+     "id": "bind-database",
+     "serves": {
+      "scenario": "bind-database",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:stage:bind"
+      }
+     ],
+     "shows": {
+      "source": "2f8b0b40ac0a31531cfaeefbb238d26824a2c15cccc67604c3519c111365a22b",
+      "given": {
+       "glyph": "route",
+       "label": "Database steps",
+       "value": "{prove.calls} calls"
+      },
+      "when": {
+       "glyph": "connect",
+       "label": "Binder",
+       "value": "{build.ports} ports"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Kernels above the provider",
+       "value": "{prove.above} kernels",
+       "list": "prove.kernelRows",
+       "style": "table",
+       "columns": [
+        "Provider",
+        "Kernels"
+       ]
+      },
+      "require": {
+       "prove.above": 4
+      }
+     }
+    },
+    {
+     "id": "read-implementation",
+     "serves": {
+      "scenario": "read-implementation",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:part:kernel:java"
+      }
+     ],
+     "shows": {
+      "source": "0bbc9bf8f54600271318b071c07962ef4532d41d36cdbea18cb9a27e964cdbe8",
+      "given": {
+       "glyph": "layers",
+       "label": "Bound",
+       "value": "{prove.implementations} implementations on {prove.above} kernels"
+      },
+      "when": {
+       "glyph": "route",
+       "label": "Circuit view",
+       "value": "{prove.opened.kernel}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Project editor",
+       "value": "{prove.opened.file} · {prove.opened.lines} lines"
+      },
+      "require": {
+       "prove.opened.kernel": "Java"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "kernels",
+   "title": "Prove it on every kernel",
+   "beats": [
+    {
+     "id": "run-every-kernel",
+     "serves": {
+      "scenario": "run-every-kernel",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:run"
+      }
+     ],
+     "shows": {
+      "source": "118af74f226df01abc9dc73b7cb34cc8434ad4ca5e00e328406813238e23679e",
+      "given": {
+       "glyph": "fixture",
+       "label": "Fixtures",
+       "value": "{prove.fixtures} on a fresh database"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Scenario runner",
+       "value": "{prove.runs} runs"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Run overlay",
+       "value": "{prove.agree} of {prove.fixtures} agree"
+      },
+      "require": {
+       "prove.parted": 1
+      }
+     }
+    },
+    {
+     "id": "find-divergence",
+     "serves": {
+      "scenario": "find-divergence",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:compare"
+      }
+     ],
+     "shows": {
+      "source": "0a8507adfdaccbd82f8b5ec85223700c6444b282cb49eb8f26336a03be3ad19a",
+      "given": {
+       "glyph": "finding",
+       "label": "Parts",
+       "value": "{prove.divergence.kernel} on {prove.divergence.fixture}"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Kernel comparer",
+       "value": "{prove.divergence.pointer}"
+      },
+      "then": {
+       "glyph": "equal",
+       "label": "Expected beside observed",
+       "value": "{prove.divergence.expected} · {prove.divergence.observed}"
+      },
+      "require": {
+       "prove.divergence.pointer": "/steps/item/answer/limit"
+      }
+     }
+    },
+    {
+     "id": "repair-implementation",
+     "serves": {
+      "scenario": "repair-implementation",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:repair"
+      }
+     ],
+     "shows": {
+      "source": "bd928dba9d90fa5271112f00b24ca03230775c5276ce5f69b26133cde582b518",
+      "given": {
+       "glyph": "braces",
+       "label": "Implementation",
+       "value": "{prove.divergence.file}"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Scenario runner",
+       "value": "{prove.kernels} kernels"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Project editor",
+       "value": "{prove.agree} of {prove.fixtures} agree"
+      },
+      "require": {
+       "prove.repaired.agree": true
+      }
+     }
+    },
+    {
+     "id": "prove-backend",
+     "serves": {
+      "scenario": "prove-backend",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:prove"
+      }
+     ],
+     "shows": {
+      "source": "94417f4d34c3d49e09d134d02fab292e1d4037693b6c3842233b07412d5a9264",
+      "given": {
+       "glyph": "play",
+       "label": "Runs",
+       "value": "{prove.runs} on {prove.kernels} kernels"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Kernel comparer",
+       "value": "{prove.proven.rows} of {prove.fixtures} by digest"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Project editor",
+       "value": "{prove.proven.verdict} on {prove.proven.revision}"
+      },
+      "require": {
+       "prove.proven.verdict": "PROVEN"
+      }
+     }
+    },
+    {
+     "id": "prove-projection",
+     "serves": {
+      "scenario": "prove-projection",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:project"
+      }
+     ],
+     "shows": {
+      "source": "86e70d54d368662de87ce89f6f69ab599693730b2688dc422f8a729ef36ac4c9",
+      "given": {
+       "glyph": "layers",
+       "label": "Agreeing kernels",
+       "value": "{prove.kernels}"
+      },
+      "when": {
+       "glyph": "globe",
+       "label": "Language projector",
+       "value": "{prove.projections.files}"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Scenario runner",
+       "value": "{prove.projections.agree} of {prove.fixtures} agree · {prove.projections.held} of {prove.projections.expressions} read back"
+      },
+      "require": {
+       "prove.projections.agree": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "frontend",
+   "title": "Build the frontend on it",
+   "beats": [
+    {
+     "id": "write-frontend",
+     "serves": {
+      "scenario": "write-frontend",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:web"
+      },
+      {
+       "type": "input:prove-feature",
+       "text": "@capability:order-form\nFeature: Order from the shop's page\n  As a shopper\n  I want to type the item and how many I want, and see at once what happened to my order\n  So that I know it's placed, or why it isn't, without asking anyone.\n\n  The form reads the quantity as a number and, when it reads, asks the place-order capability to place the order with the SKU as typed, spaces trimmed. The page shows the order and its total when it's placed, the reason when it isn't, and asks for a whole number when the quantity doesn't read.\n\n  Background:\n    Given the input order-form.v1\n      | field    | type   | what it is                      | schema                           |\n      | sku      | string | The item’s SKU, as typed.       | {\"type\":\"string\",\"maxLength\":40} |\n      | quantity | string | How many, as typed.             | {\"type\":\"string\",\"maxLength\":12} |\n    When Read the quantity, place the order through the place-order capability, and show what happened.\n    Then it ends at one of its outcomes in order-notice.v1\n      | outcome      | classification | what it means                                      | decided by |\n      | CONFIRMED    | success        | The order is placed and the page shows its total.  |            |\n      | DECLINED     | failure        | The order isn’t placed and the page shows why.     |            |\n      | NOT_A_NUMBER | failure        | The quantity doesn’t read as a number.             |            |\n    And it calls its providers\n      | step   | provider        | kind       | takes                             | spec        | what it is asked for          |\n      | order  | place-order     | capability | sku, quantity                     | place-order | Place the order.              |\n      | notice | order-page/show | module     | tone, order, totalCents, refusal  | order-page  | Show the shopper what happened. |\n\n  @scenario:confirm-order @providers:place-order,order-page/show\n  Scenario: Confirm an order the shop places\n    Given the shopper types an item the shop can fill\n    When the shopper submits the form\n    Then the page shows the order and its total\n\n    Examples: the fixtures that prove it\n      | fixture          |\n      | Three mugs typed |\n\n  @scenario:decline-order @providers:place-order,order-page/show\n  Scenario: Say why an order isn't placed\n    Given the shop refuses the order\n    When the shopper submits the form\n    Then the page shows the reason\n\n    Examples: the fixtures that prove it\n      | fixture                   |\n      | Pens past the limit typed |\n\n  @scenario:ask-for-number @providers:order-page/show\n  Scenario: Ask for a whole number\n    Given the quantity doesn’t read as a number\n    When the shopper submits the form\n    Then the page asks for a whole number without placing anything\n\n    Examples: the fixtures that prove it\n      | fixture           |\n      | Quantity in words |\n",
+       "paste": true
+      }
+     ],
+     "shows": {
+      "source": "b9373d2049132e3018200e699c28a52feb19a44cb3956ca802e8f7c9cb364aa9",
+      "given": {
+       "glyph": "check-circle",
+       "label": "Backend",
+       "value": "{prove.backend}"
+      },
+      "when": {
+       "glyph": "stages",
+       "label": "Gherkin compiler",
+       "value": "{prove.web.steps} steps"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Step that calls it",
+       "value": "{prove.web.calls}"
+      },
+      "require": {
+       "prove.web.calls": "order"
+      }
+     }
+    },
+    {
+     "id": "bind-backend",
+     "serves": {
+      "scenario": "bind-backend",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:web-bind"
+      }
+     ],
+     "shows": {
+      "source": "2fe2b867040353b0ce6ed22bc83d7cd207cfed1b18f352e63663793dbb09751c",
+      "given": {
+       "glyph": "route",
+       "label": "Unbound step",
+       "value": "{prove.web.calls}"
+      },
+      "when": {
+       "glyph": "connect",
+       "label": "Binder",
+       "value": "{prove.backend}"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Circuit view",
+       "value": "the backend inside {prove.web.calls}"
+      },
+      "require": {
+       "prove.web.bound": true
+      }
+     }
+    },
+    {
+     "id": "run-frontend",
+     "serves": {
+      "scenario": "run-frontend",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:web-write"
+      },
+      {
+       "click": "prove:web-run"
+      }
+     ],
+     "shows": {
+      "source": "ca17b389f5fe3a8bd8d4d03c92d08c508deaa305fc36d37eb3456ed9c654a7e0",
+      "given": {
+       "glyph": "fixture",
+       "label": "Fixtures",
+       "value": "{prove.web.fixtures} with the backend’s answer"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Scenario runner",
+       "value": "{prove.web.kernel}"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Run overlay",
+       "value": "{prove.web.held} of {prove.web.fixtures} · {prove.web.outcomes}"
+      },
+      "require": {
+       "prove.web.held": 3
+      }
+     }
+    },
+    {
+     "id": "run-end-to-end",
+     "serves": {
+      "scenario": "run-end-to-end",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:submit"
+      }
+     ],
+     "shows": {
+      "source": "2b96475d035a7783b3766aadd9bc92576d215f9d75359b70d21ff3da3312abdb",
+      "given": {
+       "glyph": "desktop",
+       "label": "Preview",
+       "value": "{prove.e2e.case}"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Scenario runner",
+       "value": "the backend on {prove.e2e.kernel}"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Shown",
+       "value": "{prove.e2e.shown}"
+      },
+      "require": {
+       "prove.e2e.outcome": "CONFIRMED"
+      }
+     }
+    },
+    {
+     "id": "prove-end-to-end",
+     "serves": {
+      "scenario": "prove-end-to-end",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:every"
+      }
+     ],
+     "shows": {
+      "source": "64cb67be06cf04e705fe2b4fb104004a6a896b22ecf05cfae20e1f3b9ffe24af",
+      "given": {
+       "glyph": "desktop",
+       "label": "End to end",
+       "value": "{prove.e2e.shown}"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Scenario runner",
+       "value": "{prove.every.kernels} kernels"
+      },
+      "then": {
+       "glyph": "comparison",
+       "label": "Kernel comparer",
+       "value": "{prove.every.agree} of {prove.every.cases} the same"
+      },
+      "require": {
+       "prove.every.agree": 3
+      }
+     }
+    },
+    {
+     "id": "proof-savings",
+     "serves": {
+      "scenario": "proof-savings",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ],
+     "shows": {
+      "source": "37618c894ef9fdb41462b93425a2ce08bfc8b005eaf9716ce41ba875e1b4c6da",
+      "given": {
+       "glyph": "history",
+       "label": "Proof record",
+       "value": "{gain.records.runs} runs kept"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Comparison",
+       "value": "{gain.here} presses here"
+      },
+      "then": {
+       "glyph": "stopwatch",
+       "label": "Project editor",
+       "value": "{gain.before} by hand · {gain.proved} runs · {gain.compared} values"
+      },
+      "require": {
+       "state.focus": "gain"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "proven": true
+ }
+}

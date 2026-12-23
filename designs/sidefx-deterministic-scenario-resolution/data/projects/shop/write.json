@@ -1,0 +1,343 @@
+[
+ {
+  "source": "place-order",
+  "step": {
+   "name": "item",
+   "provider": "orders-db/find-item",
+   "when": {
+    "op": "greater-than",
+    "left": {
+     "op": "path",
+     "path": "quantity"
+    },
+    "right": {
+     "op": "literal",
+     "value": 0
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "sku": {
+      "op": "path",
+      "path": "sku"
+     }
+    }
+   }
+  },
+  "note": "Ask the database only for a quantity of one or more."
+ },
+ {
+  "source": "place-order",
+  "step": {
+   "name": "refusal",
+   "expression": {
+    "op": "if",
+    "when": {
+     "op": "greater-than",
+     "left": {
+      "op": "path",
+      "path": "quantity"
+     },
+     "right": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    "then": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "item.found"
+      },
+      "right": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "then": {
+      "op": "literal",
+      "value": "UNKNOWN_ITEM"
+     },
+     "else": {
+      "op": "if",
+      "when": {
+       "op": "greater-than",
+       "left": {
+        "op": "path",
+        "path": "quantity"
+       },
+       "right": {
+        "op": "path",
+        "path": "item.stock"
+       }
+      },
+      "then": {
+       "op": "literal",
+       "value": "OUT_OF_STOCK"
+      },
+      "else": {
+       "op": "if",
+       "when": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "path": "item.limit"
+        },
+        "right": {
+         "op": "literal",
+         "value": null
+        }
+       },
+       "then": {
+        "op": "literal",
+        "value": null
+       },
+       "else": {
+        "op": "if",
+        "when": {
+         "op": "greater-than",
+         "left": {
+          "op": "path",
+          "path": "quantity"
+         },
+         "right": {
+          "op": "path",
+          "path": "item.limit"
+         }
+        },
+        "then": {
+         "op": "literal",
+         "value": "OVER_LIMIT"
+        },
+        "else": {
+         "op": "literal",
+         "value": null
+        }
+       }
+      }
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": "INVALID_QUANTITY"
+    }
+   }
+  },
+  "before": "order",
+  "note": "The reason the order can’t be placed, checked in the feature’s order, or none."
+ },
+ {
+  "source": "place-order",
+  "step": {
+   "name": "order",
+   "provider": "orders-db/place-order",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "refusal"
+    },
+    "right": {
+     "op": "literal",
+     "value": null
+    }
+   },
+   "expression": {
+    "op": "object",
+    "fields": {
+     "sku": {
+      "op": "path",
+      "path": "sku"
+     },
+     "quantity": {
+      "op": "path",
+      "path": "quantity"
+     },
+     "totalCents": {
+      "op": "multiply",
+      "left": {
+       "op": "path",
+       "path": "item.priceCents"
+      },
+      "right": {
+       "op": "path",
+       "path": "quantity"
+      }
+     }
+    }
+   }
+  },
+  "note": "Place the order only when nothing refuses it, at the item’s price times the quantity."
+ },
+ {
+  "source": "place-order",
+  "step": {
+   "name": "receipt",
+   "expression": {
+    "op": "object",
+    "fields": {
+     "placed": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "refusal"
+      },
+      "right": {
+       "op": "literal",
+       "value": null
+      }
+     },
+     "refusal": {
+      "op": "path",
+      "path": "refusal"
+     },
+     "order": {
+      "op": "path",
+      "path": "order.id"
+     },
+     "totalCents": {
+      "op": "path",
+      "path": "order.totalCents"
+     }
+    }
+   }
+  },
+  "note": "The receipt: placed or not, the reason, the order and its total."
+ },
+ {
+  "source": "place-order",
+  "outcome": {
+   "id": "PLACED",
+   "classification": "success",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "refusal"
+    },
+    "right": {
+     "op": "literal",
+     "value": null
+    }
+   }
+  },
+  "note": "Selected when nothing refuses the order."
+ },
+ {
+  "source": "place-order",
+  "outcome": {
+   "id": "INVALID_QUANTITY",
+   "classification": "failure",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "refusal"
+    },
+    "right": {
+     "op": "literal",
+     "value": "INVALID_QUANTITY"
+    }
+   }
+  },
+  "note": "Selected by the reason the order can’t be placed."
+ },
+ {
+  "source": "place-order",
+  "outcome": {
+   "id": "UNKNOWN_ITEM",
+   "classification": "failure",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "refusal"
+    },
+    "right": {
+     "op": "literal",
+     "value": "UNKNOWN_ITEM"
+    }
+   }
+  },
+  "note": "Selected by the reason the order can’t be placed."
+ },
+ {
+  "source": "place-order",
+  "outcome": {
+   "id": "OUT_OF_STOCK",
+   "classification": "failure",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "refusal"
+    },
+    "right": {
+     "op": "literal",
+     "value": "OUT_OF_STOCK"
+    }
+   }
+  },
+  "note": "Selected by the reason the order can’t be placed."
+ },
+ {
+  "source": "place-order",
+  "outcome": {
+   "id": "OVER_LIMIT",
+   "classification": "failure",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "refusal"
+    },
+    "right": {
+     "op": "literal",
+     "value": "OVER_LIMIT"
+    }
+   }
+  },
+  "note": "Selected by the reason the order can’t be placed."
+ },
+ {
+  "source": "place-order",
+  "answer": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "placed",
+    "refusal",
+    "order",
+    "totalCents"
+   ],
+   "properties": {
+    "placed": {
+     "type": "boolean"
+    },
+    "refusal": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "order": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "totalCents": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    }
+   },
+   "title": "Receipt"
+  },
+  "note": "The circuit answers the receipt, by its contract."
+ }
+]
