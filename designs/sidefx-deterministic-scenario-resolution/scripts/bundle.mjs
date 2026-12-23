@@ -19,7 +19,8 @@
  *   - The software the Build scene builds (data/build.json): a new SEJ project as data, its canonical features each a .feature file held
  *     to circuit maintenance's feature spec, and each step's SEJ edits after the scaffold held to its SEJ edit contract; a port's contract
  *     named by reference is the flow contract itself, read where it is kept.
- *   - The screens' words, look, glyphs, use cases, scenes and needs, and the one shell as the parity design keeps it.
+ *   - The screens' words, look, glyphs, windows (each mode's arrangement, circuit maintenance's windows contract), use cases, scenes and
+ *     needs, and the one shell as the parity design keeps it.
  *
  *   import { bundle } from './bundle.mjs'   bundle() → bundle.json; throws on the first contract a document breaks
  */
@@ -51,7 +52,7 @@ export function validator() {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
   ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
-  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'consumer-contract', 'experience-contract', 'panels', 'glyphs']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
+  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'consumer-contract', 'experience-contract', 'panels', 'glyphs', 'windows']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
   for (const f of dir('contracts')) ajv.addSchema(mine(`contracts/${f}`));
   // Every contract a consumer of the experience names, one file each, by its id (contracts/flow/<id>.draft.schema.json).
   for (const f of dir('contracts/flow')) ajv.addSchema(mine(`contracts/flow/${f}`));
@@ -235,6 +236,9 @@ function viewData(ajv) {
   doc('fit', 'data/fit.json');
   const glyphs = mine('data/glyphs.json');
   hold(ajv, CM('glyphs'), glyphs, 'data/glyphs.json');
+  // Every window and each mode's arrangement, as circuit maintenance's one layout engine reads them (js/windows.js).
+  const windows = mine('data/windows.json');
+  hold(ajv, CM('windows'), windows, 'data/windows.json');
   // The scenes, in the order of the use cases they play.
   /** @type {Record<string, any>} */ const found = {};
   for (const f of dir('data/scenes')) { const x = mine(`data/scenes/${f}`); hold(ajv, 'scene', x, `data/scenes/${f}`); found[x.id] = x; }
@@ -243,5 +247,5 @@ function viewData(ajv) {
   const nav = read(surface.shell.from);
   const byId = new Map([...nav.places, ...surface.shell.added].map((/** @type {any} */ p) => [p.id, p]));
   const places = surface.shell.rail.map((/** @type {string} */ id) => { const p = byId.get(id); if (!p) throw new Error(`rail names ${id}, which the shell has no place for`); return p; });
-  return { surface, look, glyphs, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: { places, bar: nav.bar, status: nav.status, session: nav.session, trail: nav.trail, dock: nav.dock, rail: nav.rail } };
+  return { surface, look, glyphs, windows, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: { places, bar: nav.bar, status: nav.status, session: nav.session, trail: nav.trail, dock: nav.dock, rail: nav.rail } };
 }

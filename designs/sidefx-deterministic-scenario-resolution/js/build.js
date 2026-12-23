@@ -17,7 +17,7 @@
  * data/build.json's, every glyph a role of data/glyphs.json; nothing the data holds is written here.
  *
  *   buildStart() · buildPress(D, s, id) · buildType(D, s, t, text) · buildFiles(D, s) · buildData(D, s) · buildCounts(key) · buildRequest(D, s)
- *   buildManifest(D, s) · buildResult(D, s) · buildPage(D, s, ui) · buildEvidence(D, s, ui) · worldOf(D, w) · completionsOf(src, step)
+ *   buildManifest(D, s) · buildResult(D, s) · buildWindows(D, s, ui) · buildEvidence(D, s, ui) · worldOf(D, w) · completionsOf(src, step)
  *   compileOf(D, text) · syncOf(D, b) · groupOf(edit) · runOf(D, src, f) · offersOf(D, w, src)
  */
 import { applySejEdits, fixtureRunOf, circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
@@ -46,7 +46,7 @@ const isOpen = (v) => !!v && v.op === 'literal' && v.value === null;
 export const buildStart = () => ({ name: '', iface: /** @type {string | null} */ (null), invalid: false, created: false, feature: /** @type {string | null} */ (null), spec: /** @type {any} */ (null), line: /** @type {number | null} */ (null),
   done: /** @type {string[]} */ ([]), typed: /** @type {Record<string, any>} */ ({}), writing: /** @type {any} */ (null), ran: /** @type {string | null} */ (null),
   fixture: /** @type {string | null} */ (null), debug: /** @type {string | null} */ (null), condition: /** @type {any} */ (null), pauses: /** @type {string | null} */ (null),
-  assembled: false, executed: false, sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null), enlarged: false });
+  assembled: false, executed: false, sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null) });
 
 // ------------------------------------------------------------------ the project, worked out from what the engineer wrote
 
@@ -407,9 +407,10 @@ export function buildPress(D, s, id) {
     case 'tile': return set({ focus: b.focus === `tile:${arg}` ? null : `tile:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
     case 'show': return set({ focus: b.focus === arg ? null : arg, sel: null }, { dock: true, quiet: false, focus: null });
     case 'strip': return set({ focus: b.focus === `strip:${arg}` ? null : `strip:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
-    case 'zoom': return set({ enlarged: !b.enlarged });
     case 'close': return set({ sel: null, focus: null });
     case 'open': return { ...set({ sel: null, focus: null }), ...open(arg) };
+    // A file's tab closed: the file it leaves in front is the last one still open.
+    case 'shut': { const tabs = s.ide.tabs.filter((/** @type {string} */ p) => p !== arg); return tabs.length === s.ide.tabs.length || !tabs.length ? s : { ...s, ide: { ...s.ide, tabs, file: s.ide.file === arg ? /** @type {string} */ (tabs.at(-1)) : s.ide.file } }; }
     default: throw new Error(`no target build:${id}`);
   }
 }
@@ -587,16 +588,19 @@ function belowHtml(D, s, d, f, ui) {
 }
 
 /**
- * Build's page: before the project exists, its name and how its user reaches it; then the tiles, the circuit view with the run overlay
- * over it beside the project editor, and under it what the last step changed in the SEJ. @param {any} D @param {any} s @param {any} ui
+ * Build's windows, which the workspace lays out (circuit maintenance's js/windows.js): the circuit view (before the project exists, its
+ * name and how its user reaches it; then the tiles and the circuit with the run overlay over it), one project editor window for each file
+ * open, and SEJ changes, what the last step changed in the SEJ. @param {any} D @param {any} s @param {any} ui
+ * @returns {{ circuit: string, title: string, file: (path: string) => { html: string, title: string, sub: string } | null, changes: string }}
  */
-export function buildPage(D, s, ui) {
+export function buildWindows(D, s, ui) {
   const b = s.build, W = D.build.words, d = /** @type {any} */ (buildData(D, s));
   if (!b.created) {
     const kinds = D.build.interfaces.map((/** @type {any} */ i) => ui.btn(`build:interface:${i.id}`, `${icon(i.glyph)}<span>${esc(i.word)}</span>`, `seg-b${b.iface === i.id ? ' on' : ''}`, `${W.interface} · ${i.word}`)).join('');
     const body = `<div class="sr-bnew"><label class="sr-bfield"><span>${esc(W.name)}</span><input type="text" data-t="input:build-name" data-form="build-name" value="${esc(b.name)}" spellcheck="false" autocomplete="off"${b.invalid ? ' aria-invalid="true"' : ''}></label>`
       + `<div class="sr-bfield"><span>${esc(W.interface)}</span><div class="seg" role="radiogroup" aria-label="${esc(W.interface)}">${kinds}</div></div>${b.invalid ? `<p class="ed-note" role="alert">${icon(GL.counterexample)}<span>${esc(W.invalid)}</span></p>` : ''}</div>`;
-    return `<div class="sr-page">${ui.lens('info', GL.create, W.newTitle, W.newLine, body, 'sr-run sr-asml', ui.btn('build:create', `${icon(GL.create)}<span>${esc(W.create)}</span>`, 'act primary', W.createAbout))}</div>`;
+    const circuit = `<div class="sr-page sr-win">${ui.lens('info', GL.create, W.newTitle, W.newLine, body, 'sr-run sr-bcircuit', ui.btn('build:create', `${icon(GL.create)}<span>${esc(W.create)}</span>`, 'act primary', W.createAbout))}</div>`;
+    return { circuit, title: W.newTitle, file: () => null, changes: `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };
   }
   const P = D.surface.workspace.paths, files = buildFiles(D, s), w = workOf(b), src = sourcesOf(D, w)[0] ?? null, K = kernelsOf(D), offers = offersOf(D, w, src);
   // The tiles: what each counts, each opening its record.
@@ -627,14 +631,17 @@ export function buildPage(D, s, ui) {
     + (d.ran && d.total && d.held === d.total && !b.assembled ? ui.btn('build:assemble', `${icon(GL.assemble)}<span>${esc(W.assemble)}</span>`, 'act primary', W.assembleAbout) : '')
     + (b.assembled ? ui.btn('build:run', `${icon(GL.execute)}<span>${esc(W.run)}</span>`, 'act primary', W.runAbout) : '');
   // The project editor: the file open, in colour; the feature always typed into it, compiled as it is typed; and what stands under it.
-  const f = files[s.ide.file] ?? files[P.manifest];
-  const pane = f.kind === 'feature'
-    ? `<div class="sr-bfeature" data-path="${esc(f.path)}" data-line="${d.refused?.line ?? b.line ?? ''}">${editOf(D, 'gherkin', b.feature ?? '', `data-t="input:build-feature" data-form="build-feature" aria-label="${esc(f.path)}" placeholder="${esc(W.featureHint)}"`)}</div>`
-    : codeHtml(D, f, b, offers);
-  const editor = `<section class="sr-output sr-project" aria-label="${esc(W.editor)}"><div class="sr-result-title"><strong title="${esc(f.path)}">${esc(f.name)}</strong><span title="${esc(f.digest)}">${esc(short(f.digest))}</span>${ui.btn('build:zoom', icon(b.enlarged ? GL.close : GL.enlarge), 'tb', b.enlarged ? W.shrink : W.expand)}</div>${pane}${belowHtml(D, s, d, f, ui)}</section>`;
-  const body = `<div class="sr-runh">${overlay}${ui.camBar}</div><div class="sr-execution${b.enlarged ? ' enlarged' : ''}">${drawing}${editor}</div>`;
-  // The circuit view first, sized by its splitter; what the step changed in its SEJ under it.
-  return `<div class="sr-page">${tiles}${ui.lens(d.ran && d.held < d.total ? 'red' : 'info', GL.build, fill(W.circuitTitle, d), src ? fill(W.circuitLine, d) : W.emptyLine, body, 'sr-run sr-asml', acts)}${strip}</div>`;
+  const file = (/** @type {string} */ path) => {
+    const f = files[path];
+    if (!f) return null;
+    const pane = f.kind === 'feature'
+      ? `<div class="sr-bfeature" data-path="${esc(f.path)}" data-line="${d.refused?.line ?? b.line ?? ''}">${editOf(D, 'gherkin', b.feature ?? '', `data-t="input:build-feature" data-form="build-feature" aria-label="${esc(f.path)}" placeholder="${esc(W.featureHint)}"`)}</div>`
+      : codeHtml(D, f, b, offers);
+    return { html: `<section class="sr-output sr-project" aria-label="${esc(`${W.editor} · ${f.path}`)}">${pane}${belowHtml(D, s, d, f, ui)}</section>`, title: f.name, sub: short(f.digest) };
+  };
+  const body = `<div class="sr-runh">${overlay}${ui.camBar}</div>${drawing}`;
+  const circuit = `<div class="sr-page sr-win">${tiles}${ui.lens(d.ran && d.held < d.total ? 'red' : 'info', GL.build, fill(W.circuitTitle, d), src ? fill(W.circuitLine, d) : W.emptyLine, body, 'sr-run sr-bcircuit', acts)}</div>`;
+  return { circuit, title: fill(W.circuitTitle, d), file, changes: strip || `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };
 }
 
 /** The record behind what is pressed in Build, at its pointer, with what produced it. @param {any} D @param {any} s @param {any} ui */

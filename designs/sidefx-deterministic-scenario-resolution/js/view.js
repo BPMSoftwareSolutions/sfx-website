@@ -40,7 +40,8 @@ import { inputsOf, runCopy, eventsOf } from './trials.js';
 import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
-import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildPage, buildEvidence } from './build.js';
+import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildWindows, buildEvidence } from './build.js';
+import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress } from '../../circuit-maintenance/js/windows.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -73,9 +74,18 @@ const levelAt = (D, i) => D.surface.levels[i];
 
 // ------------------------------------------------------------------ the state
 
+/** A scene that starts where another ends: that scene played to its end, worked out once. @type {WeakMap<any, Map<string, any>>} */
+const ends = new WeakMap();
 /** @param {any} D @param {string} id */
 export function initial(D, id) {
   const st0 = D.scenes[id].start ?? {};
+  if (st0.from) {
+    if (!ends.has(D)) ends.set(D, new Map());
+    const m = /** @type {Map<string, any>} */ (ends.get(D));
+    if (!m.has(st0.from)) m.set(st0.from, seek(D, st0.from, beatsOf(D.scenes[st0.from]).length));
+    const x = m.get(st0.from);
+    return { ...x, scene: id, at: 0, showing: false, said: [], focus: null, quiet: false, dock: st0.dock ?? x.dock, build: x.build && { ...x.build, sel: null, focus: null } };
+  }
   return {
     scene: id, at: 0, view: st0.view ?? D.surface.views[0].id, rev: st0.rev ?? D.project.revisions[0].id,
     ide: /** @type {any} */ (openWorkspace(D, st0.file ?? D.surface.workspace.entry)),
@@ -86,7 +96,7 @@ export function initial(D, id) {
     run: /** @type {string | null} */ (null), facet: /** @type {string | null} */ (null),
     trigger: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null),
     fixture: /** @type {string | null} */ (null), ranFixtures: !!st0.ranFixtures, edit: /** @type {any} */ (null), dock: !!st0.dock, said: /** @type {any[]} */ ([]),
-    form: /** @type {Record<string, string>} */ ({}), quiet: false, presses: 0, runs: /** @type {string[]} */ ([]),
+    form: /** @type {Record<string, string>} */ ({}), quiet: false, presses: 0, runs: /** @type {string[]} */ ([]), lay: layStart(),
     inferred: /** @type {Record<string, string[]>} */ ({ ...(st0.inferred ?? {}) }),
     // Build starts a new project: nothing named, the editor open on nothing yet (js/build.js).
     ...(st0.build ? { build: buildStart(), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] } } : {}),
@@ -169,7 +179,7 @@ export function apply(D, s, t) {
   if (x.issue && s.chip === x.issue.spec.obligation && t === 'part:operation:' + x.issue.spec.operation && x.sel === t) {
     x.issue = { ...x.issue, located: issueOf(D, x)?.linked };
   }
-  const showing = beat?.do.at(-1)?.click === t;
+  const showing = lastPress(D, s, beat?.do.at(-1)) === t;
   if (t==='explorer' || t.startsWith('ide:folder:')) return {...x,showing:showing || s.showing};
   return { ...x, showing, review, ...(review ? { dock: true, quiet: false } : {}) };
 }
@@ -185,6 +195,7 @@ function press(D, s, t) {
     case 'build': return buildPress(D, s, id);
     case 'ide': {
       if (s.build && id.startsWith('open:')) return buildPress(D, s, id);
+      if (s.build && id.startsWith('close:')) return buildPress(D, s, `shut:${id.slice(6)}`);
       const y = workspaceAction(D,s,workspaceApi(D,s),id);
       if (id==='run' && y.ide.result && s.executed.includes(s.rev) && y.ide.file===D.surface.workspace.entry) {
         return {...y,run:y.ide.result.id,trial:null,batch:null,playback:null,outputView:null};
@@ -192,6 +203,7 @@ function press(D, s, t) {
       return y;
     }
     case 'agent': return { ...s, dock: !s.dock };
+    case 'lay': return layPress(D, s, t);
     case 'ask': return { ...s, said: [...s.said, { you: true, says: s.form.ask ?? '' }], form: { ...s.form, ask: '' } };
     case 'view': return { ...s, ...SHUT, ide: { ...s.ide, enabled:false, tracked:explorerPath(D,s) }, view: id, trigger: null, quiet: false };
     case 'discover': {
@@ -357,15 +369,29 @@ export function seek(D, id, k) {
   let s = initial(D, id);
   for (const [j, b] of beatsOf(D.scenes[id]).slice(0, k).entries()) {
     s = begin(D, s, j);
-    for (const a of b.do) {
-      const t = a.click ?? a.hover ?? a.type;
-      if (!t) continue;
-      if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
-      if (a.click) s = apply(D, s, a.click);
-      else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a), D);
-    }
+    for (const a of b.do) s = act(D, s, a);
   }
   return { ...s, at: k };
+}
+
+/** The presses an action makes at a state: a click its target, a drag its pickup and its drop, a key what the workspace answers it with.
+ * @param {any} D @param {any} s @param {any} a @returns {string[]} */
+export function pressesOf(D, s, a) {
+  if (a.click) return [a.click];
+  if (a.drag) return dragPresses(a);
+  if (a.key) { const t = keyPress(D.windows, s.lay, modeOf(D, s), a.key, { active: activeOf(D, s) }); return t ? [t] : []; }
+  return [];
+}
+/** The last press of an action, as the state before it has it. @param {any} D @param {any} s @param {any} a */
+const lastPress = (D, s, a) => (a ? pressesOf(D, s, a).at(-1) ?? null : null);
+/** One action of a beat played on a state, as the player plays it: what it presses first to bring its target into view, then its presses
+ * or what it types. @param {any} D @param {any} s @param {any} a */
+export function act(D, s, a) {
+  const t = a.click ?? a.hover ?? a.type;
+  if (t && !targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
+  if (a.type) return typeIn(s, a.type, typedOf(D, s, a), D);
+  for (const p of pressesOf(D, s, a)) s = apply(D, s, p);
+  return s;
 }
 
 /** What a person presses first to bring a target into view. @param {any} D @param {any} s @param {string} t */
@@ -913,8 +939,9 @@ function viewbar(D, s) {
   const command = s.ide.enabled ? verbBtn(D,s) : '';
   const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
   // Build is a new project of its own: none of the transformed project's views stand over it.
-  if (s.build) return `<div class="viewbar">${sidebar}<span class="hint">${esc(s.build.created ? `${D.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
-  return `<div class="viewbar">${sidebar}<div class="seg">${views}</div><span class="hint">${esc(s.ide.enabled ? D.project.name + ' / ' + ctx(D).world(s.rev).label : now)}</span>${gain}${command}</div>`;
+  const windows = menuButton(D.windows, s.lay, { icon });
+  if (s.build) return `<div class="viewbar">${sidebar}${windows}<span class="hint">${esc(s.build.created ? `${D.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
+  return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div><span class="hint">${esc(s.ide.enabled ? D.project.name + ' / ' + ctx(D).world(s.rev).label : now)}</span>${gain}${command}</div>`;
 }
 
 /** The tiles every view stands on: what each counts, worked out from the resolution; each opens its record. @param {any} D @param {any} s */
@@ -1163,15 +1190,17 @@ function diagnosticHtml(D, s) {
     ${location}${diff}</section>`;
 }
 
-/** The application is the kernel's captured output. The SVG remains an inert image.
- * @param {any} D @param {any} s @param {string} drawing */
-function besideOutput(D, s, drawing) {
-  if (!s.executed.includes(s.rev) || !s.run) return drawing;
+/** The application is the kernel's captured output. The SVG remains an inert image. Apart, the drawing and the application come back
+ * separately, for the workspace to lay out as windows of their own.
+ * @param {any} D @param {any} s @param {string} drawing @param {boolean} [apart] @returns {any} */
+function besideOutput(D, s, drawing, apart = false) {
+  if (!s.executed.includes(s.rev) || !s.run) return apart ? { main: drawing, side: '' } : drawing;
+  const join = (/** @type {string} */ main, /** @type {string} */ side, cls = '') => (apart ? { main, side } : `<div class="sr-execution${cls}">${main}${side}</div>`);
   const W = D.output.words, output = outputOf(D, s);
   const { controls, editor } = fixtureControls(D, s);
   if (editor) drawing = `<div class="sr-working">${editor}${drawing}</div>`;
-  if (s.trial?.invalid) return `<div class="sr-execution">${drawing}<section class="sr-output">${controls}</section></div>`;
-  if (!output) return `<div class="sr-execution">${drawing}<p class="ed-note">${esc(W.missing)}</p></div>`;
+  if (s.trial?.invalid) return join(drawing, `<section class="sr-output">${controls}</section>`);
+  if (!output) return join(drawing, `<p class="ed-note">${esc(W.missing)}</p>`);
   const { record, frame, view } = output;
   const control = (/** @type {string} */ id, /** @type {string} */ word) =>
     btn(`output:${id}`, esc(word), `seg-b${id === view ? ' on' : ''}`, word);
@@ -1184,30 +1213,31 @@ function besideOutput(D, s, drawing) {
     `<figure class="sr-application">${image}</figure>`;
   const note = s.playback && !s.playback.event.complete ? s.trial.label : record.file ? record.file.path : traceOf(D, s).visits[0].variant.says;
   const caption = s.trial ? D.assembly.runs.suite.words.trial + ' · ' + s.trial.version : W.recording + ' · ' + record.root;
-  return `<div class="sr-execution${s.enlarged ? ' enlarged' : ''}">${drawing}
+  return join(drawing, `
     <section class="sr-output" data-output="${esc(record.kind)}" data-run="${esc(record.run)}" data-visit="${esc(record.root)}" data-view="${esc(view)}">
       ${controls}
-      <div class="sr-result-title"><strong>${esc(D.project.name)}</strong><span>${esc(caption)}</span>${expand}</div>
+      <div class="sr-result-title"><strong>${esc(D.project.name)}</strong><span>${esc(caption)}</span>${apart ? '' : expand}</div>
       ${s.playback ? '' : `<div class="sr-output-tools">${options}<b class="tone-${traceOf(D, s).visits[0].variant.classification === 'success' ? 'green' : 'amber'}">${esc(output.status)}</b></div>`}
       ${body}
       <div class="sr-output-foot">${frame?.annotation ? `<strong>${esc(frame.annotation)}</strong>` : ''}<span>${esc(note)}</span></div>
-    </section></div>`;
+    </section>`, s.enlarged ? ' enlarged' : '');
 }
 
 /** The application beside the paused debugger: the page, or a command-line project's terminal, as the step before the paused one left it.
- * It is the run's own capture at this revision; where the run has none, it says so. @param {any} D @param {any} s @param {string} editor */
-export function besideScreen(D, s, editor) {
+ * It is the run's own capture at this revision; where the run has none, it says so. Apart, the editor and the application come back
+ * separately, for the workspace to lay out. @param {any} D @param {any} s @param {string} editor @param {boolean} [apart] @returns {any} */
+export function besideScreen(D, s, editor, apart = false) {
   const W = D.surface.workspace.words, O = D.output.words, ide = s.ide, top = ide.frames.at(-1), screen = screenAt(ide);
   const done = top.index > 0 ? top.events[top.index - 1].name : null;
   const expand = btn('output:zoom', icon(s.enlarged ? GL.close : GL.enlarge), 'tb', s.enlarged ? O.shrink : O.expand);
   const body = !screen ? `<p class="ed-note">${esc(W.noScreen)}</p>` : screen.image ? `<figure class="sr-application"><img alt="${esc(screen.description)}" src="${esc(screen.image)}"></figure>` : terminalHtml(screen, O);
   const facts = screen?.facts ? `<div class="sr-output-foot"><strong>${esc(screen.facts.caption)}</strong><span>${screen.facts.items.length} · ${esc(screen.facts.selection ?? '')}</span></div>` : '';
-  return `<div class="sr-execution${s.enlarged ? ' enlarged' : ''}">${editor}
-    <section class="sr-output" data-output="${screen?.image ? 'ui' : screen ? 'cli' : 'none'}" data-screen="${esc(screen?.ref ?? '')}" data-step="${esc(done ?? '')}" aria-label="${esc(W.application)}">
-      <div class="sr-result-title"><strong>${esc(D.project.name)}</strong><span>${esc(W.application)} · ${esc(ide.frames[0].fixture)}</span>${expand}</div>
+  const side = `<section class="sr-output" data-output="${screen?.image ? 'ui' : screen ? 'cli' : 'none'}" data-screen="${esc(screen?.ref ?? '')}" data-step="${esc(done ?? '')}" aria-label="${esc(W.application)}">
+      <div class="sr-result-title"><strong>${esc(D.project.name)}</strong><span>${esc(W.application)} · ${esc(ide.frames[0].fixture)}</span>${apart ? '' : expand}</div>
       <div class="sr-output-tools"><span>${icon(GL.visit)}${esc(done ? `${W.after} ${done}` : W.beforeRun)}</span><b class="tone-amber">${esc(W.paused)} · ${esc(top.events[top.index].name)}</b></div>
       ${body}${facts}
-    </section></div>`;
+    </section>`;
+  return apart ? { main: editor, side } : `<div class="sr-execution${s.enlarged ? ' enlarged' : ''}">${editor}${side}</div>`;
 }
 
 /** The cases recorded at this revision, each a run to overlay: the one on lit. @param {any} D @param {any} s */
@@ -1408,8 +1438,8 @@ export function visualData(D, s) {
 
 // ------------------------------------------------------------------ the dock: the agent, and the record behind what is pressed
 
-/** @param {any} D @param {any} s */
-function dock(D, s) {
+/** The agent's dock, or Build's inspector; framed, the workspace's window gives it its title and its commands. @param {any} D @param {any} s @param {boolean} [framed] */
+function dock(D, s, framed = false) {
   const W = D.surface.dock;
   const head = `<header>${icon(GL.agent)}<div><b>${esc(W.title)}</b><small>${esc(W.mode)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', D.shell.dock.label)}</header>`;
   const turns = s.said.map((/** @type {any} */ t) => (t.you ? `<li class="rp-item sr-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item sr-turn"><div class="sr-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => `<div class="sr-ev"><p class="sr-q">${icon(e.glyph)} ${esc(e.label)} <code>${esc(e.from)}</code></p>${json(D, e.value)}</div>`).join('')}</li>`)).join('');
@@ -1423,9 +1453,9 @@ function dock(D, s) {
   // Build uses no agent, so its dock is an inspector: the step's Given, When and Then and the record behind what is pressed, and nothing to ask.
   if (s.build) {
     const BW = D.build.words;
-    return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(BW.dock)}"><header>${icon(GL.process)}<div><b>${esc(BW.dock)}</b><small>${esc(BW.dockLine)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', BW.dockAbout)}</header>${show}${sourceHtml(D, s)}${ev}</aside>`;
+    return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(BW.dock)}">${framed ? '' : `<header>${icon(GL.process)}<div><b>${esc(BW.dock)}</b><small>${esc(BW.dockLine)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', BW.dockAbout)}</header>`}${show}${sourceHtml(D, s)}${ev}</aside>`;
   }
-  return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.shell.dock.label)}">${head}${show}${sourceHtml(D, s)}${latest}${ev}<div class="sr-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}${show && turns ? `<details><summary>${esc(W.title)} · ${s.said.length}</summary><ol class="rp-list">${turns}</ol></details>` : `<ol class="rp-list">${turns}</ol>`}${ask}</div></aside>`;
+  return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(D.shell.dock.label)}">${framed ? '' : head}${show}${sourceHtml(D, s)}${latest}${ev}<div class="sr-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}${show && turns ? `<details><summary>${esc(W.title)} · ${s.said.length}</summary><ol class="rp-list">${turns}</ol></details>` : `<ol class="rp-list">${turns}</ol>`}${ask}</div></aside>`;
 }
 
 /** The assembly as a record: chips, typed calls and what is unresolved. @param {any} A */
@@ -1482,6 +1512,8 @@ export function gainOf(D, s) {
     const [kind, rev, a] = key.split('|');
     // What a step of Build handled: each expression written, port bound, payload held, fixture proved, step visited and file stored.
     if (kind === 'build') { const c = buildCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
+    // What the workspace placed: each window it moved or resized, each drawing it fitted again and each layout it kept by digest.
+    if (kind === 'layout') { const [n, f, k] = key.split('|').slice(3).map(Number); wrote += n; bound += f; stored += k; continue; }
     if (kind === 'fixture') { const f = D.fixtures.fixtures.find((/** @type {any} */ x) => `fixture|${x.id}` === key); compared += (fixtureRun(D, f).result?.candidates ?? []).reduce((n, /** @type {any} */ c) => n + 3 + c.cases.length, 0); continue; }
     if (kind === 'trace') { traced += R.trace({ ...s, rev }, a)?.visits.length ?? 0; continue; }
     if (kind === 'case') { proved += 1; continue; }
@@ -1498,9 +1530,11 @@ export function gainOf(D, s) {
   const before = compared + placed + checked + traced + proved + stored, here = s.presses - base.presses;
   return { compared, placed, checked, traced, proved, stored, before, here, saved: before, records: { runs: fresh.length + (s.batch?.length ?? 0), compared, placed, checked, traced, proved, stored, presses: here } };
 }
+/** What a scene saves, in its own words over the Saves tile's: Build's, and the scene's own. @param {any} D @param {any} s */
+const gainWords = (D, s) => ({ ...D.surface.gain, ...(s.build ? D.build.gain : {}), ...(D.scenes[s.scene].gain ?? {}) });
 /** @param {any} D @param {any} s */
 function gainTile(D, s) {
-  const g = gainOf(D, s), G = s.build ? { ...D.surface.gain, ...D.build.gain } : D.surface.gain;
+  const g = gainOf(D, s), G = gainWords(D, s);
   return g ? tile('green', GL.gain, G.word, fill(G.tile, { n: g.saved }), G.about, 'gain', s.focus === 'gain') : '';
 }
 
@@ -1513,7 +1547,7 @@ function evidenceHtml(D, s) {
   const wrap = (/** @type {string} */ inner) => `<section class="sr-evidence" aria-label="${esc(E.aria)}">${inner}</section>`;
   const onAsm = s.view === D.surface.views[0].id, sc = onAsm ? chipSc(D, s) : null, A = asmOf(D, s), tr = traceOf(D, s);
   if (s.focus === 'gain') {
-    const g = gainOf(D, s), G = s.build ? { ...D.surface.gain, ...D.build.gain } : D.surface.gain;
+    const g = gainOf(D, s), G = gainWords(D, s);
     if (g) {
       const bar = (/** @type {string} */ label, /** @type {number} */ n, /** @type {string} */ words, /** @type {string} */ tone) => `<div class="sr-bar tone-${tone}"><span>${esc(label)}</span><i style="--sr-w: ${Math.max(2, Math.round((100 * n) / g.before))}%"></i><b>${esc(words)}</b></div>`;
       const lines = [['compared', GL.compare], ['placed', GL.scenario], ['checked', GL.moved], ['traced', GL.visit], ['proved', GL.verify], ['stored', GL.publish]].filter(([k]) => /** @type {any} */ (g)[k]).map(([k, gl]) => [gl, fill(G[k], { n: /** @type {any} */ (g)[k] })]);
@@ -1642,22 +1676,80 @@ function explorerState(D,s) {
   const path = explorerPath(D,s), W=D.surface.workspace.words;
   return {path,file:path.split('/').at(-1),visible:!s.ide.hidden,state:s.ide.hidden?W.hidden:W.visible};
 }
-/** The whole page. @param {any} D @param {any} s */
+// ------------------------------------------------------------------ the windows, laid out by the workspace
+
+/** The workspace's mode the state is in: building, editing code, or the assembly and rules. Each keeps an arrangement of its own. @param {any} D @param {any} s */
+export function modeOf(D, s) { return s.build ? 'build' : s.ide.enabled ? 'code' : 'assembly'; }
+/** Is the application's output beside the editor: the run of the entry file, unedited, on its own fixture. @param {any} D @param {any} s */
+const outputShown = (D, s) => s.ide.enabled && !s.build && s.executed.includes(s.rev) && !!s.run && !Object.keys(s.ide.edits).length &&
+  s.ide.file === D.surface.workspace.entry && (!s.ide.fixture || s.ide.fixture === s.run) && !s.ide.frames.length && !s.ide.message;
+/** Every window the state draws, by id: one for each file open. @param {any} D @param {any} s @returns {string[]} */
+export function presentOf(D, s) {
+  const mode = modeOf(D, s), out = s.ide.hidden ? [] : ['explorer'];
+  if (mode === 'assembly') return [...out, 'page', ...(s.dock ? ['agent'] : [])];
+  const files = mode === 'build' ? buildFiles(D, s) : projectFiles(D, workspaceApi(D, s));
+  const open = s.ide.tabs.filter((/** @type {string} */ p) => files[p]).map((/** @type {string} */ p) => `file:${p}`);
+  if (mode === 'build') return [...out, 'circuit', ...open, 'changes', ...(s.dock ? ['inspector'] : [])];
+  return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length ? ['application'] : []), ...(s.dock ? ['agent'] : [])];
+}
+/** The window the engineer works in: the file open, else the mode's page. @param {any} D @param {any} s */
+export function activeOf(D, s) { return modeOf(D, s) === 'assembly' ? 'page' : s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null; }
+/** The arrangement the state's mode stands in, every window drawn placed. @param {any} D @param {any} s */
+export const arrangedOf = (D, s) => settled(D.windows, s.lay, modeOf(D, s), presentOf(D, s), activeOf(D, s));
+
+/**
+ * A press of the workspace's (lay:…): the layout slice after it, and, where it moved a window or kept a layout, the record of what it
+ * placed for the engineer: each window it moved or resized, each drawing it fitted again and each layout it kept, with the press counted.
+ * @param {any} D @param {any} s @param {string} t
+ */
+function layPress(D, s, t) {
+  const L = D.windows, mode = modeOf(D, s), present = presentOf(D, s), active = activeOf(D, s);
+  const lay = pressWindows(L, s.lay, mode, t, { present, active });
+  if (!lay) throw new Error(`no target ${t}`);
+  const a0 = settled(L, s.lay, mode, present, active), a1 = settled(L, lay, mode, present, active);
+  const moved = placedOf(L, a0, a1, present), stored = lay.saved.length - s.lay.saved.length;
+  if (!moved.length && !stored) return { ...s, lay };
+  const fitted = moved.filter((w) => L.windows.some((/** @type {any} */ x) => x.id === w && x.fits)).length;
+  return { ...s, lay, presses: s.presses + 1, runs: [...s.runs, `layout|${mode}|${s.runs.length}|${moved.length}|${fitted}|${stored}`] };
+}
+
+/** The whole page: the top bar, the view bar with the Window menu, and every window the workspace lays out. @param {any} D @param {any} s */
 export function shellHtml(D, s) {
+  const mode = modeOf(D, s), I = { icon }, wins = /** @type {any[]} */ ([]);
+  const W = D.surface.workspace.words, win = (/** @type {string} */ id) => D.windows.windows.find((/** @type {any} */ x) => x.id === id);
+  const add = (/** @type {string} */ id, /** @type {any} */ o) => wins.push({ id, title: win(id.split(':')[0]).word, glyph: win(id.split(':')[0]).glyph, ...o });
   if (s.build) {
-    // Build: a new project in the same shell, its Explorer the project's own files, its page the circuit view beside the project editor.
-    const B = D.build, sidebar = explorerHtml(D, s.ide, buildFiles(D, s), { title: s.build.created ? B.name : B.words.newTitle, pending: B.words.pending });
+    // Build: a new project in the same shell, its Explorer the project's own files, the circuit view, a project editor for each file open,
+    // what the last step changed in the SEJ, and the inspector.
+    const B = D.build, files = buildFiles(D, s);
     const ui = { btn, lens, tile, guide, canvas, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gainTile: gainTile(D, s),
       circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => { const c = laid(D, src, K.kernel, K.kernels); return { svg: circuitSvg(D, src, K, o), w: c.lay.w, h: c.lay.h }; },
       lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run) };
-    return `<div id="sr" class="app sr-app sr-building">${top(D,s)}${viewbar(D,s)}<main class="stage sr-stage${sidebar?' has-explorer':''}${s.dock?' has-dock':''}">${sidebar}${buildPage(D, s, ui)}${s.dock ? dock(D,s) : ''}</main></div>`;
+    const bw = buildWindows(D, s, ui);
+    if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, s.ide, files, { title: s.build.created ? B.name : B.words.newTitle, pending: B.words.pending, framed: true }) });
+    add('circuit', { html: bw.circuit, sub: s.build.created ? B.name : '' });
+    for (const p of s.ide.tabs) { const f = bw.file(p); if (f) add(`file:${p}`, { html: f.html, title: f.title, sub: f.sub, press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined }); }
+    add('changes', { html: bw.changes });
+    if (s.dock) add('inspector', { html: dock(D, s, true) });
+  } else if (s.ide.enabled) {
+    // Editing code: the Explorer, a project editor for each file open, the application beside the step that ran, and the agent.
+    const api = workspaceApi(D, s), files = projectFiles(D, api);
+    if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, { ...s.ide, tracked: explorerPath(D, s) }, files, { framed: true }) });
+    for (const p of s.ide.tabs) {
+      if (!files[p]) continue;
+      const f = bufferOf(D, files, s.ide, p), dirty = s.ide.edits[p] != null && s.ide.saved[p] !== f.digest;
+      add(`file:${p}`, { html: editorHtml(D, s, api, p === s.ide.file ? diagnosticHtml(D, s) : '', { path: p, tabs: false }), title: `${p.split('/').at(-1)}${dirty ? ' ●' : ''}`, sub: f.digest.slice(7, 19), press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined });
+    }
+    if (outputShown(D, s)) add('application', { html: besideOutput(D, s, '', true).side, title: D.project.name });
+    else if (s.ide.frames.length) add('application', { html: besideScreen(D, s, '', true).side, title: W.application });
+    if (s.dock) add('agent', { html: dock(D, s, true) });
+  } else {
+    // The assembly and the rules: the Explorer, the view open, and the agent.
+    if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, { ...s.ide, tracked: explorerPath(D, s) }, projectFiles(D, workspaceApi(D, s)), { framed: true }) });
+    const v = D.surface.views.find((/** @type {any} */ x) => x.id === s.view);
+    add('page', { html: page(D, s), title: v.label, glyph: v.glyph });
+    if (s.dock) add('agent', { html: dock(D, s, true) });
   }
-  const editing = s.ide.enabled;
-  const output = editing && s.executed.includes(s.rev) && s.run && !Object.keys(s.ide.edits).length &&
-    s.ide.file === D.surface.workspace.entry && (!s.ide.fixture || s.ide.fixture===s.run) && !s.ide.frames.length && !s.ide.message;
-  const api=workspaceApi(D,s);
-  const sidebar = explorerHtml(D,{...s.ide,tracked:explorerPath(D,s)},projectFiles(D,api));
-  const editor = editing ? editorHtml(D,s,api,diagnosticHtml(D,s)) : '';
-  const main = editing ? (output ? besideOutput(D,s,editor) : s.ide.frames.length ? besideScreen(D,s,editor) : editor) : page(D,s);
-  return `<div id="sr" class="app sr-app${editing?' sr-editing':''}">${top(D,s)}${viewbar(D,s)}<main class="stage sr-stage${sidebar?' has-explorer':''}${s.dock?' has-dock':''}">${sidebar}${main}${s.dock ? dock(D,s) : ''}</main></div>`;
+  const html = windowsHtml(D.windows, s.lay, mode, wins, { ...I, active: activeOf(D, s) });
+  return `<div id="sr" class="app sr-app${s.build ? ' sr-building' : s.ide.enabled ? ' sr-editing' : ''}">${top(D,s)}${viewbar(D,s)}<main class="stage sr-stage sr-arranged">${html}</main></div>`;
 }
