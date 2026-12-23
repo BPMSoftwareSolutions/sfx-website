@@ -4,7 +4,7 @@ Feature: Transform a repository revision in one turn of the SideFX agent
   I want the SideFX agent to take my transformation request and call the catalogue’s capabilities in order
   So that every behavior of the revision becomes a scenario of a canonical feature, and only a choice no case can decide comes back.
 
-  The agent reads the revision into SEJ and its facts, binds the declared features to the code, plans what to observe and has the bound kernel observe it. It infers a feature for each behavior no declaration explains, resolves every behavior by rule, names each scenario and writes the scenarios document. It answers TRANSFORMED only when no choice is open and every step is placed. Otherwise it answers EXCEPTION, bringing back the one choice no case can decide. Each step keeps the document it makes in cloud storage and passes it on by its digest.
+  The agent reads the revision into SEJ and its facts, binds the declared features to the code, plans what to observe and has the bound kernel observe it. It infers a feature for each behavior no declaration explains, resolves every behavior by rule, names each scenario and writes the scenarios document. It answers TRANSFORMED only when no choice is open and every step is placed, and EXCEPTION when a choice no case can decide is open, bringing it back. When no choice is open yet a step is left unplaced, it answers UNTRANSFORMED and names each step. Each step keeps the document it makes in cloud storage and passes it on by its digest.
 
   Background:
     Given the input repository-transformation-request.v1
@@ -13,9 +13,10 @@ Feature: Transform a repository revision in one turn of the SideFX agent
       | revision   | string | The exact commit to transform, by its full hash, or the stored import’s digest. | {"type":"string","pattern":"^([0-9a-f]{40}\|sha256:[0-9a-f]{64})$"} |
     When Transform the repository revision into scenarios of canonical features, and account for every step.
     Then it ends at one of its outcomes in repository-transformation-result.v1
-      | outcome     | classification | what it means                                             | decided by |
-      | TRANSFORMED | success        | No choice is open and every step is placed.               |            |
-      | EXCEPTION   |                | One choice no case can decide comes back to the engineer. |            |
+      | outcome       | classification | what it means                                             | decided by |
+      | TRANSFORMED   | success        | No choice is open and every step is placed.               |            |
+      | EXCEPTION     |                | One choice no case can decide comes back to the engineer. |            |
+      | UNTRANSFORMED | failure        | No choice is open, yet steps are left unplaced.           |            |
     And it calls its providers
       | step      | provider                    | kind       | takes                                                            | spec                        | what it is asked for                                            |
       | read      | read-code-into-circuit      | capability | repository, revision                                             | read-code-into-circuit      | Read the revision into SEJ and its facts.                       |
@@ -46,3 +47,13 @@ Feature: Transform a repository revision in one turn of the SideFX agent
     Examples: the fixtures that prove it
       | fixture         |
       | One choice open |
+
+  @scenario:leave-unplaced @providers:read-code-into-circuit,bind-feature-obligation,propose-project-scenarios,bound-kernel,inference-model,resolve-scenario-obligation,wording-model
+  Scenario: Name the steps left unplaced
+    Given no choice is open, yet steps of the revision are left unplaced
+    When the SideFX agent takes the request
+    Then it answers UNTRANSFORMED and names each step left unplaced
+
+    Examples: the fixtures that prove it
+      | fixture             |
+      | Steps left unplaced |

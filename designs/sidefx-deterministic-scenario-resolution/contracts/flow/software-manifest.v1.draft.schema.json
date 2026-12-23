@@ -150,7 +150,7 @@
    "interface": "agent",
    "entry": {
     "kind": "turn",
-    "circuit": "sha256:83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468",
+    "circuit": "sha256:9fabc162867d56a7431b6b8fa37c6931dcc105744e1499fc48ffd2ed2b0538b5",
     "takes": "repository-transformation-request.v1",
     "answers": "repository-transformation-result.v1",
     "kernel": "node"
@@ -159,14 +159,14 @@
     {
      "path": "features/transformation-agent.feature",
      "kind": "feature",
-     "digest": "sha256:858c479b04436515baa7c327474c00eaa202cc70e91964d31e9a9a26698663d0",
-     "at": "projects/sidefx-agent/features/858c479b04436515baa7c327474c00eaa202cc70e91964d31e9a9a26698663d0.json"
+     "digest": "sha256:f041f3020e8b6ddfd6def0b294dbf703ed580f82e9ccf0f148ccb32c417dbc29",
+     "at": "projects/sidefx-agent/features/f041f3020e8b6ddfd6def0b294dbf703ed580f82e9ccf0f148ccb32c417dbc29.json"
     },
     {
      "path": "circuits/transformation-agent.sej.json",
      "kind": "circuit",
-     "digest": "sha256:83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468",
-     "at": "projects/sidefx-agent/circuits/83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468.json"
+     "digest": "sha256:9fabc162867d56a7431b6b8fa37c6931dcc105744e1499fc48ffd2ed2b0538b5",
+     "at": "projects/sidefx-agent/circuits/9fabc162867d56a7431b6b8fa37c6931dcc105744e1499fc48ffd2ed2b0538b5.json"
     },
     {
      "path": "bindings/read-code-into-circuit.json",
@@ -213,8 +213,8 @@
     {
      "path": "fixtures/transformation-agent.json",
      "kind": "fixtures",
-     "digest": "sha256:16364be94f1e2164f7ae838d59292a96e64aebd26b9f66d1cbb85397c1ec2349",
-     "at": "projects/sidefx-agent/fixtures/16364be94f1e2164f7ae838d59292a96e64aebd26b9f66d1cbb85397c1ec2349.json"
+     "digest": "sha256:724fddb1f421561ad9da9c70c08d8ecf84df78cfe0571424450bc0ab00210ab2",
+     "at": "projects/sidefx-agent/fixtures/724fddb1f421561ad9da9c70c08d8ecf84df78cfe0571424450bc0ab00210ab2.json"
     }
    ],
    "kernels": [

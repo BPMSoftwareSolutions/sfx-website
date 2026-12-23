@@ -23,7 +23,7 @@
    },
    {
     "side": "backend",
-    "says": "Build compiles each feature into its circuit’s SEJ and keeps the two in step, binds every provider by its port and proves every fixture before assembling, all by rule. The agent transforms the code and accounts for every behavior. On approval the catalogue declares the features and stores their circuits by digest. The kernels run the published circuit; repairs are verified in isolation first.",
+    "says": "Build compiles each feature into SEJ and keeps the two in step, binds every provider by its port, covers every input and proves every fixture before assembling, all by rule. The agent transforms the code and accounts for every behavior. On approval the catalogue declares the features and stores their circuits by digest. The kernels run the published circuit and verify repairs in isolation first.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -40,6 +40,7 @@
      "run-scenario-circuit",
      "compile-gherkin",
      "bind-provider-port",
+     "verify-circuit-coverage",
      "assemble-software",
      "keep-workspace-layout"
     ]
@@ -103,18 +104,18 @@
     },
     "event": {
      "id": "software-build-requested",
-     "responsibility": "Build the software from its canonical features: scaffold each circuit in SEJ, bind every provider under its kernel, complete and write what the scaffold leaves open, keep the SEJ in step with every change to the feature, test and debug every outcome on its fixtures and assemble the entry its interface declares."
+     "responsibility": "Build the software from its canonical features: scaffold each circuit in SEJ, bind every provider under its kernel, complete and write what the scaffold leaves open, cover every input with an outcome, keep the SEJ in step with every change to the feature, test and debug every outcome on its fixtures and assemble the entry its interface declares."
     },
     "outcomes": [
      {
       "id": "BUILT",
       "classification": "success",
-      "says": "Every fixture of every feature reaches its outcome through its kernels, and the manifest names the entry and every file by digest."
+      "says": "Every fixture of every feature reaches its outcome through its kernels, every input reaches an outcome, and the manifest names the entry and every file by digest."
      },
      {
       "id": "UNBUILT",
       "classification": "failure",
-      "says": "A fixture missed its outcome or a contract caught it, or a provider has no kernel. Name which, and keep nothing as built."
+      "says": "A fixture missed its outcome, a contract caught it, an input reaches no outcome, a provider has no kernel, or the project changed since it was built. Name which, and keep the last build as it was."
      }
     ],
     "providers": [
@@ -179,6 +180,16 @@
       "says": "Run every fixture through its kernels, pause where the engineer debugs, and run the built software on the project’s own input."
      },
      {
+      "step": "cover",
+      "id": "verify-circuit-coverage",
+      "kind": "capability",
+      "takes": [
+       "sej-source"
+      ],
+      "spec": "verify-circuit-coverage",
+      "says": "Try every outcome’s condition at the boundary values its inputs’ contracts admit, and name each input no outcome reaches."
+     },
+     {
       "step": "assemble",
       "id": "assemble-software",
       "kind": "capability",
@@ -186,7 +197,8 @@
        "software-build-request.v1",
        "feature-spec",
        "sej-source",
-       "scenario-run.v1"
+       "scenario-run.v1",
+       "circuit-coverage.v1"
       ],
       "spec": "assemble-software",
       "says": "Write the entry the interface declares and the manifest of every file by digest, and answer the build’s outcome."
@@ -375,6 +387,56 @@
       ]
      },
      {
+      "id": "cover-outcomes",
+      "title": "Find the input no outcome reaches",
+      "given": [
+       "each outcome has its condition"
+      ],
+      "when": [
+       "the coverage verifier tries each condition on its inputs’ boundary values"
+      ],
+      "then": [
+       "the circuit view shows the input no outcome reaches"
+      ],
+      "providers": [
+       "verify-circuit-coverage",
+       "ide-js"
+      ]
+     },
+     {
+      "id": "settle-outcome",
+      "title": "Declare the outcome the feature left out",
+      "given": [
+       "an input reaches no outcome"
+      ],
+      "when": [
+       "the engineer declares the missing outcome in the feature"
+      ],
+      "then": [
+       "the Gherkin compiler adds it to the SEJ with its condition open"
+      ],
+      "providers": [
+       "compile-gherkin"
+      ]
+     },
+     {
+      "id": "close-coverage",
+      "title": "Cover every input",
+      "given": [
+       "the new outcome’s condition is open"
+      ],
+      "when": [
+       "the engineer writes it in SEJ in the project editor"
+      ],
+      "then": [
+       "the coverage verifier finds every input reaching one outcome"
+      ],
+      "providers": [
+       "sej-editor",
+       "verify-circuit-coverage"
+      ]
+     },
+     {
       "id": "write-fixtures",
       "title": "Write a fixture for every outcome",
       "given": [
@@ -462,7 +524,7 @@
       "id": "assemble-software",
       "title": "Assemble the software",
       "given": [
-       "all fixtures hold on the same digests"
+       "all fixtures hold and every input is covered on the same digests"
       ],
       "when": [
        "the engineer has the assembler write the entry its interface declares"
@@ -511,7 +573,7 @@
     ],
     "levels": [],
     "outcomeContract": "software-build-result.v1",
-    "purpose": "Software of every kind is built the same way, an agent included, and no model writes any of it: the engineer writes each feature, what its SEJ leaves open and its fixtures, and every tool that helps works by rule. A new project starts empty: a manifest and its folders, with no code. The engineer types each canonical feature first, painted as it is typed. The Gherkin compiler checks it at every keystroke and refuses it at the first line it can’t read: a table row not closed or short of its table’s cells, or a scenario naming a provider no row declares. Each time it compiles, it writes the circuit in SEJ: the input as its given, a step for each provider row in order, and its outcomes, leaving open what the feature doesn’t settle. A change to the feature updates the SEJ in place, every expression already written kept, so the two never drift; while the feature is refused, the SEJ stays as it last compiled. The binder binds each provider by its port, under the kernel its profile names, and each provider added later by the same rule. The project editor completes each open request field from the bound ports’ contracts: the value a port’s request fixes, else the earlier answer of its name, by digest. The engineer writes each outcome’s condition, and the circuit is drawn from the SEJ. The engineer writes a fixture for every outcome, mocking only provider answers, and the runner runs each through its kernels: a refused payload, an unanswered call or a missed outcome is a failure. The engineer debugs as in any IDE, with breakpoints and conditions the kernel evaluates, repairs from the same completions, and every fixture runs again. The assembler writes the entry the interface declares and a manifest naming every file by digest, and answers BUILT only when every fixture reaches its outcome on those digests."
+    "purpose": "Software of every kind is built the same way, an agent included, and no model writes any of it: the engineer writes each feature, what its SEJ leaves open and its fixtures, and every tool that helps works by rule. A new project starts empty: a manifest and its folders, with no code. The engineer types each canonical feature first, painted as it is typed. The Gherkin compiler checks it at every keystroke and refuses it at the first line it can’t read. Each time it compiles, it writes the circuit in SEJ: the input as its given, a step for each provider row in order, and its outcomes, leaving open what the feature doesn’t settle. A change to the feature updates the SEJ in place, every expression already written kept, so the two never drift; while the feature is refused, the SEJ stays as it last compiled. The binder binds each provider by its port, under the kernel its profile names. The project editor completes each open request field from the bound ports’ contracts: the value a port’s request fixes, else the earlier answer of its name, by digest. The engineer writes each outcome’s condition, and the circuit is drawn from the SEJ. The coverage verifier tries every condition at the boundary values its inputs’ contracts admit and names any input no outcome reaches, which the engineer settles in the feature. The engineer writes a fixture for every outcome, mocking only provider answers, and the runner runs each through its kernels: a refused payload, an unanswered call or a missed outcome is a failure. The engineer debugs as in any IDE, with breakpoints and conditions the kernel evaluates, repairs from the same completions, and every fixture runs again. The assembler writes the entry the interface declares and a manifest naming every file by digest, and answers BUILT only when every fixture reaches its outcome and every input an outcome on those digests. What was built stays built: a change after it leaves the project unbuilt until it is assembled again."
    }
   },
   {
@@ -864,6 +926,11 @@
       "id": "EXCEPTION",
       "classification": null,
       "says": "Only what no case can decide comes back: a choice, once, with the evidence on both sides."
+     },
+     {
+      "id": "UNTRANSFORMED",
+      "classification": "failure",
+      "says": "No choice is open, yet steps are left unplaced: the turn names each one, never reporting them as transformed."
      }
     ],
     "providers": [
@@ -3791,7 +3858,8 @@
     "bind-providers",
     "complete-requests",
     "write-conditions",
-    "inspect-step"
+    "inspect-step",
+    "cover-outcomes"
    ],
    "given": [
     "a scenario of the document, its published circuit and its computational fixtures with immutable expected outcomes"
@@ -3944,6 +4012,7 @@
     "write-conditions",
     "refuse-feature",
     "keep-in-sync",
+    "close-coverage",
     "write-fixtures",
     "repair-circuit",
     "assemble-software",
@@ -4004,7 +4073,8 @@
     "scaffold-circuit",
     "refuse-feature",
     "update-feature",
-    "keep-in-sync"
+    "keep-in-sync",
+    "settle-outcome"
    ],
    "given": [
     "a canonical feature as the engineer types it, its working buffer by digest, and the SEJ the feature last compiled into with every expression written in it"
@@ -4076,7 +4146,8 @@
     "software-build-request.v1",
     "feature-spec",
     "sej-source",
-    "scenario-run.v1"
+    "scenario-run.v1",
+    "circuit-coverage.v1"
    ],
    "produces": [
     "software-manifest.v1",
@@ -4094,12 +4165,13 @@
    "then": [
     "the entry is the one the interface declares, from the feature’s input and outcome contracts: a command for a command line, a page for a user interface, an endpoint for an API, or a turn for an agent",
     "the manifest names every feature, circuit, binding and fixture by digest, each kept in cloud storage put-if-absent and read back",
-    "it assembles only a project whose every fixture reached its outcome on those digests",
+    "it assembles only a project whose every fixture reached its outcome and whose every input the coverage verifier found reaching one, on those digests",
     "BUILT is answered only when every fixture reaches its outcome and the manifest holds the entry; otherwise UNBUILT names the feature, step and fixture that failed",
     "every document of the build is kept in cloud storage by its digest and named in software-build-result.v1, and what the build handled is counted in its handled, from the build’s own record"
    ],
    "never": [
     "assemble around a failing or unrun fixture",
+    "assemble a circuit an input of which reaches no outcome",
     "write code for an entry: the entry is data its kernel runs",
     "count a refusal, a caught request, an unanswered call or a missed outcome as a pass",
     "call a model: it assembles by rule"
@@ -4107,6 +4179,43 @@
    "proven": {
     "by": "fixtures",
     "says": "Each manifest it writes is held to software-manifest.v1 and each result to software-build-result.v1, every digest recomputed from what it names."
+   }
+  },
+  {
+   "id": "verify-circuit-coverage",
+   "word": "coverage verifier",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "sej-source"
+   ],
+   "produces": [
+    "circuit-coverage.v1"
+   ],
+   "serves": [
+    "cover-outcomes",
+    "close-coverage"
+   ],
+   "given": [
+    "a circuit’s SEJ, its outcomes’ conditions and the contracts of the answers and input each condition reads"
+   ],
+   "when": [
+    "the engineer has the coverage verifier cover the circuit, and each time its SEJ changes after"
+   ],
+   "then": [
+    "every condition is tried at each boundary value its inputs’ contracts admit: each constant and enumerated value, both values of a boolean, and either side of each compared number within its bounds",
+    "each input no outcome’s condition reaches is named with what each condition answered there, and an input no contract bounds is named as unbounded",
+    "COVERED is answered only when every input tried reaches an outcome and none is unbounded, the circuit named by its digest",
+    "the same circuit always gets the same answer, digest for digest"
+   ],
+   "never": [
+    "call a model: it covers by rule",
+    "sample inputs: every boundary its contracts admit is tried",
+    "guess a value no contract bounds"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each answer is held to circuit-coverage.v1, every input it names tried again against the circuit by its digest."
    }
   },
   {

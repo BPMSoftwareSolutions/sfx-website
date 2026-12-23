@@ -47,6 +47,11 @@
    "pattern": "^sha256:[0-9a-f]{64}$",
    "description": "The software-manifest.v1 the assembler kept, by its digest. Present when BUILT."
   },
+  "kept": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The software-manifest.v1 last kept, by its digest, present when the project has changed since it was assembled. What was built stays what was built: the working project is UNBUILT until it is assembled again."
+  },
   "features": {
    "type": "array",
    "minItems": 1,
@@ -117,7 +122,7 @@
     "step",
     "side"
    ],
-   "description": "Present when UNBUILT: the first fixture that failed, where and why.",
+   "description": "Present when UNBUILT: the first fixture that failed, where and why; or, where the project has changed since it was assembled (a refused feature among the changes), the feature and the side changed; or, where an input reaches no outcome, the feature and the side uncovered.",
    "properties": {
     "feature": {
      "type": "string"
@@ -134,7 +139,9 @@
       "answer",
       "unmocked",
       "refused",
-      "outcome"
+      "outcome",
+      "changed",
+      "uncovered"
      ]
     }
    }
@@ -196,7 +203,7 @@
     "checked": {
      "type": "integer",
      "minimum": 0,
-     "description": "Every provider bound by its port and kernel."
+     "description": "Every provider bound by its port and kernel, and every input the coverage verifier tried."
     },
     "traced": {
      "type": "integer",
@@ -262,43 +269,43 @@
    "status": "BUILT",
    "project": "sidefx-agent",
    "interface": "agent",
-   "manifest": "sha256:73592b515c92b4be80b50f8e6f0f3b86db77a0ff1643bd523deaf27ec3f1399f",
+   "manifest": "sha256:07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd",
    "features": [
     {
      "feature": "transformation-agent",
-     "digest": "sha256:858c479b04436515baa7c327474c00eaa202cc70e91964d31e9a9a26698663d0",
-     "circuit": "sha256:83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468",
-     "fixtures": 2,
-     "held": 2
+     "digest": "sha256:f041f3020e8b6ddfd6def0b294dbf703ed580f82e9ccf0f148ccb32c417dbc29",
+     "circuit": "sha256:9fabc162867d56a7431b6b8fa37c6931dcc105744e1499fc48ffd2ed2b0538b5",
+     "fixtures": 3,
+     "held": 3
     }
    ],
    "fixtures": {
-    "total": 2,
-    "held": 2
+    "total": 3,
+    "held": 3
    },
    "documents": [
     {
      "contract": "feature-spec",
-     "digest": "sha256:c913656bfcb4e6ebc973c28ddae0f0ee372366e99cadb44fb5cfd8a273aa5c38",
-     "at": "projects/sidefx-agent/feature-spec/c913656bfcb4e6ebc973c28ddae0f0ee372366e99cadb44fb5cfd8a273aa5c38.json"
+     "digest": "sha256:12a6d0364305f09fe2a41818ac6aa8a4e792db84c501dac846113bbad722c815",
+     "at": "projects/sidefx-agent/feature-spec/12a6d0364305f09fe2a41818ac6aa8a4e792db84c501dac846113bbad722c815.json"
     },
     {
      "contract": "sej-source",
-     "digest": "sha256:f5c968f54a4fa2e19b4da983b7976db32fd1b4677d2585c6ea78ebfa13ea0d66",
-     "at": "projects/sidefx-agent/sej-source/f5c968f54a4fa2e19b4da983b7976db32fd1b4677d2585c6ea78ebfa13ea0d66.json"
+     "digest": "sha256:8c5c5b68459ca1f9b4b52230a50612f2d2d0d7f086f98f5a792fd77396d79286",
+     "at": "projects/sidefx-agent/sej-source/8c5c5b68459ca1f9b4b52230a50612f2d2d0d7f086f98f5a792fd77396d79286.json"
     },
     {
      "contract": "software-manifest.v1",
-     "digest": "sha256:73592b515c92b4be80b50f8e6f0f3b86db77a0ff1643bd523deaf27ec3f1399f",
-     "at": "projects/sidefx-agent/software-manifest.v1/73592b515c92b4be80b50f8e6f0f3b86db77a0ff1643bd523deaf27ec3f1399f.json"
+     "digest": "sha256:07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd",
+     "at": "projects/sidefx-agent/software-manifest.v1/07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd.json"
     }
    ],
    "handled": {
-    "compared": 75,
-    "placed": 31,
-    "checked": 7,
+    "compared": 104,
+    "placed": 32,
+    "checked": 43,
     "traced": 8,
-    "proved": 2,
+    "proved": 3,
     "stored": 10
    }
   }

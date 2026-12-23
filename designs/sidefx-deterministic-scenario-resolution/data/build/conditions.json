@@ -48,5 +48,39 @@
    }
   },
   "note": "An exception whenever a choice is still open."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/outcomes/UNTRANSFORMED/when",
+  "to": {
+   "op": "if",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "decide.open"
+    },
+    "right": {
+     "op": "literal",
+     "value": 0
+    }
+   },
+   "then": {
+    "op": "greater-than",
+    "left": {
+     "op": "path",
+     "path": "decompose.unassigned"
+    },
+    "right": {
+     "op": "literal",
+     "value": 0
+    }
+   },
+   "else": {
+    "op": "literal",
+    "value": false
+   }
+  },
+  "note": "Untransformed when no choice is open, yet steps are left unplaced: the input the coverage verifier found no outcome reaching."
  }
 ]

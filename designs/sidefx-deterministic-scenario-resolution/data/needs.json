@@ -212,7 +212,8 @@
     "build#build/bind-providers",
     "build#build/complete-requests",
     "build#build/write-conditions",
-    "build#build/inspect-step"
+    "build#build/inspect-step",
+    "build#cover/cover-outcomes"
    ]
   },
   {
@@ -371,6 +372,7 @@
     "build#build/write-conditions",
     "build#sync/refuse-feature",
     "build#sync/keep-in-sync",
+    "build#cover/close-coverage",
     "build#test/write-fixtures",
     "build#test/debug-caught-fixture",
     "build#test/repair-circuit",
@@ -404,7 +406,8 @@
     "build#start/scaffold-circuit",
     "build#sync/refuse-feature",
     "build#sync/update-feature",
-    "build#sync/keep-in-sync"
+    "build#sync/keep-in-sync",
+    "build#cover/settle-outcome"
    ]
   },
   {
@@ -455,8 +458,20 @@
    ]
   },
   {
+   "id": "cover",
+   "title": "Cover a circuit’s outcomes by rule: try every outcome’s condition at each boundary value its inputs’ contracts admit (each constant and enumerated value, both values of a boolean, either side of each compared number within its bounds), name each input no outcome reaches with what each condition answered there, and each input no contract bounds, in circuit-coverage.v1 naming the circuit by its digest. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "verify-circuit-coverage"
+   ],
+   "beats": [
+    "build#cover/cover-outcomes",
+    "build#cover/close-coverage"
+   ]
+  },
+  {
    "id": "assemble",
-   "title": "Assemble built software: the entry its interface declares (a command, a page, an endpoint or an agent’s turn) taking the feature’s input contract and answering its outcome contract, and software-manifest.v1 naming every feature, circuit, binding and fixture by digest with the kernel over each provider, each kept in cloud storage, and software-build-result.v1: BUILT only when every fixture reaches its outcome on those digests.",
+   "title": "Assemble built software: the entry its interface declares (a command, a page, an endpoint or an agent’s turn) taking the feature’s input contract and answering its outcome contract, and software-manifest.v1 naming every feature, circuit, binding and fixture by digest with the kernel over each provider, each kept in cloud storage, and software-build-result.v1: BUILT only when every fixture reaches its outcome and every input an outcome on those digests; a change after it leaves the last build as it was and the project unbuilt.",
    "for": "API capability catalogue",
    "by": [
     "assemble-software"

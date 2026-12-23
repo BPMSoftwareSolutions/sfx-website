@@ -325,6 +325,9 @@ body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .sr-dock .rp-list { grid-template-columns: minmax(0, 1fr); }
 .sr-dock .rp-item, .sr-dock .rp-item > *, .sr-dock .sr-ev { min-width: 0; }
 .sr-dock .sr-q { overflow-wrap: anywhere; }
+/* An evidence head keeps its title whole: the line under it takes what room is left and wraps, and the title shrinks only when it alone is wider. */
+.sr-ev-h > b { flex: 0 1 auto; min-width: 0; }
+.sr-ev-h > small { flex: 1 1 0; min-width: 0; }
 
 /* File workspace. The editor owns the remaining height, even inside the player. */
 .app.sr-editing { grid-template-rows: 44px 40px minmax(0,1fr); }

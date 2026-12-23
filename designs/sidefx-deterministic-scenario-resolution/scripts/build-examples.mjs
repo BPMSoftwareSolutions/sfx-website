@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * What Build ends on, written into its contracts as their examples, never typed: the Build scene is played to its end (js/build.js) and
- * the request it sent, the manifest it assembled and the result it reached become the examples of the contracts data/build.json names.
+ * the request it sent, the manifest it assembled, the result it reached and what the coverage verifier answered (the input it first found
+ * unreached, then every input reached) become the examples of the contracts data/build.json names.
  * The software Build built answers its feature's outcome contract, and the scene that ends on that contract (Transform's) names the
  * software that produced it: every example of that contract carries the manifest's digest as its `agent`. The scene that arranges the
  * workspace's windows (its ends.arranged) is played to its end the same way, and the request its mode opens on, the arrangement it saved,
@@ -15,7 +16,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, DESIGN } from './bundle.mjs';
 import { seek, beatsOf, modeOf, presentOf, gainOf } from '../js/view.js';
-import { buildRequest, buildManifest, buildResult } from '../js/build.js';
+import { buildRequest, buildManifest, buildResult, coverageDoc, worldOf } from '../js/build.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 
 const fileOf = (/** @type {string} */ id) => path.join(DESIGN, `contracts/flow/${id}.draft.schema.json`);
@@ -41,6 +42,11 @@ export function written(D) {
   put(C.request, () => [buildRequest(D, s)]);
   put(C.manifest, () => [manifest]);
   put(C.result, () => [buildResult(D, s)]);
+  // What the coverage verifier answered: the input the conditions first left unreached, and every input reached once the feature settled it.
+  const scene = D.scenes[Object.keys(D.scenes).find((k) => D.scenes[k].start?.build) ?? ''], beats = beatsOf(scene);
+  const asked = beats.findIndex((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click === 'build:cover'));
+  const covered = (/** @type {any} */ x) => coverageDoc(D, Object.values(worldOf(D, { spec: x.build.spec, done: x.build.done, typed: x.build.typed }))[0], x.build.name);
+  put(C.coverage, () => [...(asked >= 0 ? [covered(seek(D, scene.id, asked + 1))] : []), covered(s)]);
   for (const id of new Set(D.build.features.map((/** @type {any} */ f) => f.spec.outcomeContract))) put(id, (x) => (x.examples ?? []).map((/** @type {any} */ e) => ({ ...e, agent })));
   const t = arrangedEnd(D);
   if (t) {

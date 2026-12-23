@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 7,
-      "digest": "sha256:56352b8c2e8b5df4dc01d9b0aa98cc2de21f82fc93400bafeeef16d41798ce8b",
+      "digest": "sha256:d49aec005174b27fe59ca88be5b6b1c0dc67cd23a65ecc422fe2f4fc7363b307",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -33,6 +33,9 @@
               "refuse-feature",
               "update-feature",
               "keep-in-sync",
+              "cover-outcomes",
+              "settle-outcome",
+              "close-coverage",
               "write-fixtures",
               "run-fixtures",
               "debug-caught-fixture",
@@ -177,7 +180,7 @@
             ]
           }
         ],
-        "digest": "sha256:9dc24cab4997e15c347127f092c6a3474d86397f9de123e58f7e1a7bbb2de120"
+        "digest": "sha256:d412e50ab887732bf2a9a0fbdc6e5585546c4af9ad6a9462b5b3c16f49e2f63d"
       }
     }
   ],
@@ -219,7 +222,7 @@
           "size": 560
         }
       ],
-      "screens": 25
+      "screens": 26
     }
   ],
   "scenes": [
@@ -637,7 +640,7 @@
       "title": "Build software from a new SEJ project",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:e133b2aea28b398c62521073de0ad1cbc5f95fd57ba940255c6b6f1e080efc93",
+      "digest": "sha256:d15f41419ba4a8e043bc80dcf7902e48ae47ec5efedda4201625879938563180",
       "chapters": [
         {
           "id": "start",
@@ -967,6 +970,106 @@
           ]
         },
         {
+          "id": "cover",
+          "title": "Cover every input",
+          "screen": "sidefx-deterministic-scenario-resolution/build/cover",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+              "hooks": [
+                "build:cover"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "cover-outcomes",
+                "subjects": [],
+                "caption": "Given each outcome has its condition\nWhen the coverage verifier tries each condition on its inputs’ boundary values\nThen the circuit view shows the input no outcome reaches",
+                "providers": [
+                  "verify-circuit-coverage",
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.outcomes"
+                  ],
+                  "when": [
+                    "build.coverage.tried",
+                    "build.coverage.reads"
+                  ],
+                  "then": [
+                    "build.coverage.input",
+                    "build.coverage.rows"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+              "hooks": [
+                "ide:open:features/transformation-agent.feature",
+                "input:build-feature",
+                "build:format"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "settle-outcome",
+                "subjects": [],
+                "caption": "Given an input reaches no outcome\nWhen the engineer declares the missing outcome in the feature\nThen the Gherkin compiler adds it to the SEJ with its condition open",
+                "providers": [
+                  "compile-gherkin"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.coverage.input"
+                  ],
+                  "when": [
+                    "build.parsed.outcomes",
+                    "build.lines"
+                  ],
+                  "then": [
+                    "build.outcomes",
+                    "build.open"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
+              "hooks": [
+                "ide:open:circuits/transformation-agent.sej.json",
+                "build:edit:conditions:UNTRANSFORMED",
+                "input:build-sej",
+                "build:keep"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "close-coverage",
+                "subjects": [],
+                "caption": "Given the new outcome’s condition is open\nWhen the engineer writes it in SEJ in the project editor\nThen the coverage verifier finds every input reaching one outcome",
+                "providers": [
+                  "sej-editor",
+                  "verify-circuit-coverage"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.group"
+                  ],
+                  "when": [
+                    "build.typedSej"
+                  ],
+                  "then": [
+                    "build.coverage.tried",
+                    "build.coverage.gaps"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "test",
           "title": "Test and debug",
           "screen": "sidefx-deterministic-scenario-resolution/build/test",
@@ -977,7 +1080,8 @@
                 "build:edit:fixtures:TRANSFORMED",
                 "input:build-sej",
                 "build:keep",
-                "build:edit:fixtures:EXCEPTION"
+                "build:edit:fixtures:EXCEPTION",
+                "build:edit:fixtures:UNTRANSFORMED"
               ],
               "keys": [],
               "sej": 0,
@@ -1144,7 +1248,7 @@
               "serves": {
                 "scenario": "assemble-software",
                 "subjects": [],
-                "caption": "Given all fixtures hold on the same digests\nWhen the engineer has the assembler write the entry its interface declares\nThen the project editor shows the manifest, every file named by its digest",
+                "caption": "Given all fixtures hold and every input is covered on the same digests\nWhen the engineer has the assembler write the entry its interface declares\nThen the project editor shows the manifest, every file named by its digest",
                 "providers": [
                   "assemble-software",
                   "sej-editor"
@@ -4085,6 +4189,20 @@
       ]
     },
     {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Build software from a new SEJ project: Cover every input",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/build",
+      "beat": "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/build/cover@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/cover@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/build/cover@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/cover@desktop-light-1600"
+      ]
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/build/test",
       "design": "sidefx-deterministic-scenario-resolution",
       "title": "Build software from a new SEJ project: Test and debug",
@@ -4569,6 +4687,38 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/build/sync@desktop-light-1600",
       "screen": "sidefx-deterministic-scenario-resolution/build/sync",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/cover",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/cover",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/cover",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/cover",
       "client": "desktop",
       "theme": "light",
       "width": 1600,
@@ -5375,7 +5525,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:912615f03922adf40afc5d0d9e0016a985b83a784b2247af60557b8c7c9957fe"
+        "digest": "sha256:c1439c6e02f1422a520bebcc4df1af05324562a9308f1e5588d790f9d35bac03"
       }
     ]
   },
@@ -5450,6 +5600,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -5576,6 +5729,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -5732,6 +5888,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -5858,6 +6017,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -5960,6 +6122,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -6086,6 +6251,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -6449,6 +6617,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -6577,6 +6748,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -6709,6 +6883,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -6839,6 +7016,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -6941,6 +7121,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -7070,6 +7253,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -7238,6 +7424,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -7366,6 +7555,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -7545,6 +7737,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -7558,6 +7753,7 @@
         "compile-gherkin",
         "bind-provider-port",
         "assemble-software",
+        "verify-circuit-coverage",
         "sej-editor",
         "ide-js",
         "run-scenario-circuit",
@@ -7567,6 +7763,7 @@
         "software-build-request.v1",
         "software-manifest.v1",
         "software-build-result.v1",
+        "circuit-coverage.v1",
         "working-project.v1",
         "feature-spec",
         "sej-source",
@@ -7584,6 +7781,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -7652,6 +7852,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -7775,6 +7978,7 @@
         "compile-gherkin",
         "bind-provider-port",
         "assemble-software",
+        "verify-circuit-coverage",
         "workspace-layout-js",
         "keep-workspace-layout"
       ],
@@ -7803,6 +8007,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -7994,6 +8201,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -8120,6 +8330,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -8222,6 +8435,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -8348,6 +8564,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -8450,6 +8669,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -8579,6 +8801,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -8681,6 +8906,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -8809,6 +9037,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -8911,6 +9142,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -9037,6 +9271,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -9139,6 +9376,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -9265,6 +9505,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -9367,6 +9610,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -9496,6 +9742,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -9598,6 +9847,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -9724,6 +9976,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -9826,6 +10081,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -9964,6 +10222,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -10205,18 +10466,18 @@
   },
   "totals": {
     "scenes": 7,
-    "chapters": 25,
-    "beats": 109,
+    "chapters": 26,
+    "beats": 112,
     "sej": 0,
-    "served": 109,
+    "served": 112,
     "owed": 0,
     "agent": 8,
-    "hooks": 111,
-    "screens": 25,
-    "captures": 114,
+    "hooks": 115,
+    "screens": 26,
+    "captures": 118,
     "panels": 3,
     "contracts": 21,
     "styles": 1,
-    "kernels": 114
+    "kernels": 118
   }
 }

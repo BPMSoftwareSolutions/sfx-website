@@ -68,7 +68,7 @@ import { visualFindings } from '../../circuit-maintenance/js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
 import { captionOf, gherkinOf } from '../../circuit-maintenance/js/feature.js';
-import { buildData, buildManifest, syncOf, worldOf, completionsOf, compileOf } from '../js/build.js';
+import { buildData, buildManifest, buildResult, buildType, syncOf, worldOf, completionsOf, compileOf } from '../js/build.js';
 import { checkedDefault } from '../js/resolve.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
 
@@ -512,6 +512,17 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
       ok(canonical(v) === canonical(e.change ? e.to : e.example), `${st.file}: what the engineer typed for ${g} isn't the data's`);
     }
     ok(!!s.build.condition && canonical(s.build.condition.when) === canonical(B.condition.when), 'the breakpoint condition Build types isn’t data/build.json’s');
+    // What was built stays what was built. A table row broken after assembly is refused, the SEJ stays as it last compiled, the kept
+    // manifest is unchanged, and the working project answers UNBUILT on the side the change is on, naming the build it keeps.
+    {
+      const kept = buildResult(D, s), row = s.build.feature.split('\n').findIndex((/** @type {string} */ l) => /^\s*\|.*\|\s*$/.test(l));
+      const draft = s.build.feature.split('\n').map((/** @type {string} */ l, /** @type {number} */ i) => i === row ? l.replace(/\|\s*$/, '') : l).join('\n');
+      const after = buildType(D, s, 'input:build-feature', draft), r = buildResult(D, after);
+      ok(kept.status === B.outcomes.built && !!compileOf(D, draft)?.refused, 'a table row broken after assembly must be refused by the Gherkin compiler');
+      ok(r.status === B.outcomes.unbuilt && r.kept === kept.manifest && r.failed?.side === B.outcomes.changed && canonical(buildManifest(D, after)) === canonical(buildManifest(D, s)),
+        `a refused feature after assembly must leave the build it kept and answer ${B.outcomes.unbuilt}: it answers ${r.status}, keeping ${r.kept ?? 'nothing'}`);
+      holds(`flow/${B.contracts.result}`, r, 'the result of a project changed since its build');
+    }
     // The request it sends is its feature's input and the result it reaches its feature's outcome; the manifest is made by a provider of it.
     ok(B.contracts.request === F.input.contract && B.contracts.result === F.outcomeContract, `Build sends ${B.contracts.request} and ends on ${B.contracts.result}, and ${F.id} takes ${F.input.contract} and answers ${F.outcomeContract}`);
     ok(X.consumers.some((/** @type {any} */ c) => c.produces.includes(B.contracts.manifest) && F.providers.some((/** @type {any} */ p) => p.id === c.id)), `no provider of ${F.id} produces ${B.contracts.manifest}`);

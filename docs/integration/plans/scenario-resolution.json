@@ -496,6 +496,9 @@
      "build/refuse-feature",
      "build/update-feature",
      "build/keep-in-sync",
+     "build/cover-outcomes",
+     "build/settle-outcome",
+     "build/close-coverage",
      "build/write-fixtures",
      "build/run-fixtures",
      "build/debug-caught-fixture",
@@ -509,6 +512,7 @@
      "compile-gherkin",
      "bind-provider-port",
      "assemble-software",
+     "verify-circuit-coverage",
      "sej-editor",
      "ide-js",
      "run-scenario-circuit",
@@ -518,6 +522,7 @@
      "software-build-request.v1",
      "software-manifest.v1",
      "software-build-result.v1",
+     "circuit-coverage.v1",
      "working-project.v1",
      "feature-spec",
      "sej-source",
@@ -579,6 +584,7 @@
      "compile-gherkin",
      "bind-provider-port",
      "assemble-software",
+     "verify-circuit-coverage",
      "workspace-layout-js",
      "keep-workspace-layout"
     ]
