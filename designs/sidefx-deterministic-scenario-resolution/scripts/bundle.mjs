@@ -323,7 +323,7 @@ function proofOf(ajv) {
     return !fs.existsSync(f) || `sha256:${crypto.createHash('sha256').update(fs.readFileSync(f, 'utf8')).digest('hex')}` !== d;
   }).map(([p]) => p);
   if (stale.length) throw new Error(`${file} proves what has since changed (${stale.join(', ')}): run node scripts/prove/prove.mjs --write`);
-  if (proof.verdict !== 'PROVEN') throw new Error(`${file} is ${proof.verdict}: ${(proof.failures ?? []).join('; ')}`);
+  if (proof.failures.length) throw new Error(`${file} is ${proof.verdict}: ${proof.failures.join('; ')}`);
   return proof;
 }
 /** The Prove scene's data: its words and glyph roles (data/prove.json), the plan the proof ran and what it proved. @param {any} ajv */

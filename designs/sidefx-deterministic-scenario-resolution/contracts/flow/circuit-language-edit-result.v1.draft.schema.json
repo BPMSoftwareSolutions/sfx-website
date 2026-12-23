@@ -197,187 +197,187 @@
   {
    "contractId": "circuit-language-edit-result.v1",
    "status": "UNCHANGED",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "was": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/steps/word/expression/fields/resolution",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "change": "sha256:9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "was": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/steps/order/expression/fields/totalCents",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "change": "sha256:18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32",
    "documents": [
     {
      "contract": "expression-projection.v1",
-     "digest": "sha256:7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406",
-     "at": "projects/sidefx-agent/expression-projection.v1/7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406.json"
+     "digest": "sha256:249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5",
+     "at": "projects/shop/expression-projection.v1/249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5.json"
     },
     {
      "contract": "expression-draft.v1",
-     "digest": "sha256:45022751370287669f90b9bbd8f388c7b1f5a9105fe257a87ce33c49e8075b70",
-     "at": "projects/sidefx-agent/expression-draft.v1/45022751370287669f90b9bbd8f388c7b1f5a9105fe257a87ce33c49e8075b70.json"
+     "digest": "sha256:513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c",
+     "at": "projects/shop/expression-draft.v1/513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c.json"
     },
     {
      "contract": "expression-change.v1",
-     "digest": "sha256:9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5",
-     "at": "projects/sidefx-agent/expression-change.v1/9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5.json"
+     "digest": "sha256:18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32",
+     "at": "projects/shop/expression-change.v1/18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32.json"
     },
     {
      "contract": "edit-decision.v1",
-     "digest": "sha256:8efccc190580999dfae84d3f0a59a83807a96a20264e93a089bf02ab13eb0e99",
-     "at": "projects/sidefx-agent/edit-decision.v1/8efccc190580999dfae84d3f0a59a83807a96a20264e93a089bf02ab13eb0e99.json"
+     "digest": "sha256:9580b48ae42a5ba6305458e2059f033e808057ed59f5d25cb674046a3ec62800",
+     "at": "projects/shop/edit-decision.v1/9580b48ae42a5ba6305458e2059f033e808057ed59f5d25cb674046a3ec62800.json"
     }
    ],
    "handled": {
     "compared": 0,
-    "placed": 48,
+    "placed": 63,
     "checked": 3,
-    "traced": 7,
-    "proved": 0,
+    "traced": 3,
+    "proved": 4,
     "stored": 4
    }
   },
   {
    "contractId": "circuit-language-edit-result.v1",
    "status": "REFUSED",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "was": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "change": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
-   "verification": "sha256:9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "was": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
+   "verification": "sha256:d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2",
    "refused": {
     "check": "fixture",
-    "says": "One choice open failed, and the two disagree at /outcomes/EXCEPTION/when/left.",
-    "fixture": "One choice open",
-    "pointer": "/outcomes/EXCEPTION/when/left"
+    "says": "Pens past the limit failed, and the two disagree at /outcomes/OVER_LIMIT/when/then/left.",
+    "fixture": "Pens past the limit",
+    "pointer": "/outcomes/OVER_LIMIT/when/then/left"
    },
    "documents": [
     {
      "contract": "expression-projection.v1",
-     "digest": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0",
-     "at": "projects/sidefx-agent/expression-projection.v1/ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0.json"
+     "digest": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99",
+     "at": "projects/shop/expression-projection.v1/8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99.json"
     },
     {
      "contract": "expression-draft.v1",
-     "digest": "sha256:35ddc8964eed9ebd8d3bc7fb62a30668f4a405f76f867001a0e3c5973954a81a",
-     "at": "projects/sidefx-agent/expression-draft.v1/35ddc8964eed9ebd8d3bc7fb62a30668f4a405f76f867001a0e3c5973954a81a.json"
+     "digest": "sha256:3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24",
+     "at": "projects/shop/expression-draft.v1/3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24.json"
     },
     {
      "contract": "expression-change.v1",
-     "digest": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
-     "at": "projects/sidefx-agent/expression-change.v1/ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7.json"
+     "digest": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
+     "at": "projects/shop/expression-change.v1/6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48.json"
     },
     {
      "contract": "expression-verification.v1",
-     "digest": "sha256:9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80",
-     "at": "projects/sidefx-agent/expression-verification.v1/9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80.json"
+     "digest": "sha256:d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2",
+     "at": "projects/shop/expression-verification.v1/d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2.json"
     },
     {
      "contract": "edit-decision.v1",
-     "digest": "sha256:c1939b76b970f3ecf8f9379bed17c5fde4f71c39238244a1b4ffcfeb73a93403",
-     "at": "projects/sidefx-agent/edit-decision.v1/c1939b76b970f3ecf8f9379bed17c5fde4f71c39238244a1b4ffcfeb73a93403.json"
+     "digest": "sha256:bc3af83a2fd90cf8960becaeee075f98005827d60fd0e518b078d7600eea4a5c",
+     "at": "projects/shop/edit-decision.v1/bc3af83a2fd90cf8960becaeee075f98005827d60fd0e518b078d7600eea4a5c.json"
     }
    ],
    "handled": {
-    "compared": 15,
-    "placed": 48,
+    "compared": 66,
+    "placed": 63,
     "checked": 7,
-    "traced": 7,
-    "proved": 4,
+    "traced": 3,
+    "proved": 14,
     "stored": 9
    }
   },
   {
    "contractId": "circuit-language-edit-result.v1",
    "status": "REFUSED",
-   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-   "was": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-   "verification": "sha256:b48820a2d812e5be2a6cda547406ddaa56255014b5eab10dc7d335e5b12cc495",
+   "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "was": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
+   "verification": "sha256:a0d41a0c0c90d29788f3e18719c180d0771b910502fa503fc296e327ded08efd",
    "refused": {
     "check": "stale",
-    "says": "Verified on ba98ecd952, and the revision is now 00c0790f1d.",
+    "says": "Verified on 20ae6f58c5, and the revision is now 5a9829e341.",
     "revisions": {
-     "verified": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "current": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418"
+     "verified": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "current": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf"
     }
    },
    "documents": [
     {
      "contract": "expression-projection.v1",
-     "digest": "sha256:911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330",
-     "at": "projects/sidefx-agent/expression-projection.v1/911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330.json"
+     "digest": "sha256:d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f",
+     "at": "projects/shop/expression-projection.v1/d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f.json"
     },
     {
      "contract": "expression-draft.v1",
-     "digest": "sha256:0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2",
-     "at": "projects/sidefx-agent/expression-draft.v1/0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2.json"
+     "digest": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
+     "at": "projects/shop/expression-draft.v1/ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c.json"
     },
     {
      "contract": "expression-change.v1",
-     "digest": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-     "at": "projects/sidefx-agent/expression-change.v1/d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae.json"
+     "digest": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
+     "at": "projects/shop/expression-change.v1/68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378.json"
     },
     {
      "contract": "edit-decision.v1",
-     "digest": "sha256:9bdd745f8fd150c69c2d5e2f89d13fc2577d480ce85802edf2125d3c1de1c45b",
-     "at": "projects/sidefx-agent/edit-decision.v1/9bdd745f8fd150c69c2d5e2f89d13fc2577d480ce85802edf2125d3c1de1c45b.json"
+     "digest": "sha256:fb3298cbb63032978355fb5f5a55d343bbfd3d728b4305eeab68f8420f4b2686",
+     "at": "projects/shop/edit-decision.v1/fb3298cbb63032978355fb5f5a55d343bbfd3d728b4305eeab68f8420f4b2686.json"
     }
    ],
    "handled": {
-    "compared": 24,
-    "placed": 48,
+    "compared": 108,
+    "placed": 63,
     "checked": 8,
-    "traced": 7,
-    "proved": 7,
+    "traced": 3,
+    "proved": 20,
     "stored": 13
    }
   },
   {
    "contractId": "circuit-language-edit-result.v1",
    "status": "APPLIED",
-   "revision": "sha256:273ef641efb1182fa9874a6c9d978ab7b8937f91f07ade66d651f88859feb5ba",
-   "was": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-   "verification": "sha256:63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a",
+   "revision": "sha256:2e85e096d456484f491e8192a28bd9d5bb8ddaa636049baf419b7e54b6707bf7",
+   "was": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
+   "verification": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
    "documents": [
     {
      "contract": "expression-projection.v1",
-     "digest": "sha256:911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330",
-     "at": "projects/sidefx-agent/expression-projection.v1/911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330.json"
+     "digest": "sha256:d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f",
+     "at": "projects/shop/expression-projection.v1/d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f.json"
     },
     {
      "contract": "expression-draft.v1",
-     "digest": "sha256:0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2",
-     "at": "projects/sidefx-agent/expression-draft.v1/0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2.json"
+     "digest": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
+     "at": "projects/shop/expression-draft.v1/ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c.json"
     },
     {
      "contract": "expression-change.v1",
-     "digest": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-     "at": "projects/sidefx-agent/expression-change.v1/d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae.json"
+     "digest": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
+     "at": "projects/shop/expression-change.v1/68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378.json"
     },
     {
      "contract": "expression-verification.v1",
-     "digest": "sha256:63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a",
-     "at": "projects/sidefx-agent/expression-verification.v1/63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a.json"
+     "digest": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
+     "at": "projects/shop/expression-verification.v1/15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4.json"
     },
     {
      "contract": "edit-decision.v1",
-     "digest": "sha256:8164468a30181e22d01d3ae2a6f78a91d7c3723dacd0a12d827522b3d0c02377",
-     "at": "projects/sidefx-agent/edit-decision.v1/8164468a30181e22d01d3ae2a6f78a91d7c3723dacd0a12d827522b3d0c02377.json"
+     "digest": "sha256:9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f",
+     "at": "projects/shop/edit-decision.v1/9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f.json"
     }
    ],
    "handled": {
-    "compared": 33,
-    "placed": 192,
+    "compared": 150,
+    "placed": 252,
     "checked": 8,
-    "traced": 7,
-    "proved": 10,
+    "traced": 3,
+    "proved": 26,
     "stored": 18
    }
   }

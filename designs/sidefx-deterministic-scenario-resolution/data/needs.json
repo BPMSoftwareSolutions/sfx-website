@@ -335,7 +335,7 @@
     "build#test/repair-circuit",
     "build#test/pause-on-condition",
     "build#ship/run-software",
-    "language#read/replay-agent",
+    "language#read/replay-recorded",
     "language#request/missing-answer",
     "language#condition/missed-outcome"
    ]
@@ -383,7 +383,7 @@
     "build#ship/assemble-software",
     "language#read/read-projection",
     "language#read/preserve-identity",
-    "language#read/replay-agent",
+    "language#read/replay-recorded",
     "language#request/review-change",
     "language#request/missing-answer",
     "language#request/discard-change",

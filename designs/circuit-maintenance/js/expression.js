@@ -632,22 +632,26 @@ function kept(v, N) {
   const span = 2 ** N.bits, half = span / 2;
   return ((((v + half) % span) + span) % span) - half;
 }
-/** Each node's value by the language's own rules, by its pointer below the expression's: what the language's runtime would answer. @param {any} tree @param {any} profile @param {Record<string, any>} scope @returns {Map<string, any>} */
+/**
+ * Each node's value by the language's own rules, by its pointer below the expression's: what the language's runtime would answer. A branch
+ * the runtime doesn't take is worked out too, so every range shows a value, but only the nodes a run evaluates are kept in `live`.
+ * @param {any} tree @param {any} profile @param {Record<string, any>} scope @returns {{ values: Map<string, any>, live: Set<string> }}
+ */
 function nativeValues(tree, profile, scope) {
-  const out = new Map(), N = profile.numbers;
-  /** @param {any} n @param {string} p @returns {{ value: any, integer: boolean }} */
-  function ev(n, p) {
+  const out = new Map(), live = new Set(), N = profile.numbers;
+  /** @param {any} n @param {string} p @param {boolean} on @returns {{ value: any, integer: boolean }} */
+  function ev(n, p, on) {
     let r;
     if ('literal' in n) r = { value: n.literal, integer: typeof n.literal === 'number' && !n.decimal && Number.isInteger(n.literal) };
     else if (n.path) { const v = n.path.reduce((/** @type {any} */ o, /** @type {string} */ k) => o?.[k], scope); r = { value: v ?? null, integer: Number.isInteger(v) }; }
     else {
-      const op = n.form.match.op, kid = (/** @type {string} */ k) => ev(n.args[k], below(p, k)), names = Object.keys(n.args);
+      const op = n.form.match.op, kid = (/** @type {string} */ k, o = on) => ev(n.args[k], below(p, k), o), names = Object.keys(n.args);
       if (op === 'if') {
         // The form's fixed parts stand where the source writes nothing: && is if(when, then, false), || is if(when, true, else).
-        const x = sejOf(n), when = names.find((k) => k.startsWith('when')) ? (names.includes('when') ? kid('when').value : nativeOp(x.when, n, p, kid)) : null;
-        const pick = (/** @type {string} */ k) => (names.includes(k) ? kid(k) : { value: x[k].value, integer: false });
-        r = when ? pick('then') : pick('else');
-        if (names.includes('when')) for (const k of ['then', 'else']) if (names.includes(k) && !out.has(below(p, k))) kid(k);
+        const x = sejOf(n), when = names.find((k) => k.startsWith('when')) ? (names.includes('when') ? kid('when').value : nativeOp(x.when, n, p, kid, on)) : null;
+        const taken = when ? 'then' : 'else', pick = (/** @type {string} */ k) => (names.includes(k) ? kid(k) : { value: x[k].value, integer: false });
+        r = pick(taken);
+        if (names.includes('when')) for (const k of ['then', 'else']) if (k !== taken && names.includes(k) && !out.has(below(p, k))) kid(k, false);
       } else {
         const a = kid('left'), b = kid('right');
         if (op === 'equals') r = { value: a.value === b.value, integer: false };
@@ -661,32 +665,37 @@ function nativeValues(tree, profile, scope) {
       }
     }
     out.set(p, r.value);
+    if (on) live.add(p);
     return r;
   }
-  /** A comparison the form holds inside its pattern (a != b is if(equals(a, b), false, true)), worked out on the parts it reads. @param {any} x @param {any} n @param {string} p @param {(k: string) => any} kid */
-  function nativeOp(x, n, p, kid) {
-    const [a, b] = Object.keys(n.args).filter((k) => k.startsWith('when.')).map(kid);
+  /**
+   * A comparison the form holds inside its pattern (a != b is if(equals(a, b), false, true)), worked out on the parts it reads.
+   * @param {any} x @param {any} n @param {string} p @param {(k: string, o?: boolean) => any} kid @param {boolean} on
+   */
+  function nativeOp(x, n, p, kid, on) {
+    const [a, b] = Object.keys(n.args).filter((k) => k.startsWith('when.')).map((k) => kid(k));
     const v = x.op === 'equals' ? a.value === b.value : a.value > b.value;
     out.set(below(p, 'when'), v);
+    if (on) live.add(below(p, 'when'));
     return v;
   }
-  ev(tree, '');
-  return out;
+  ev(tree, '', true);
+  return { values: out, live };
 }
 /** The expression's value by the language's own rules. @param {any} tree @param {any} profile @param {Record<string, any>} scope */
-export const valueOf = (tree, profile, scope) => nativeValues(tree, profile, scope).get('');
+export const valueOf = (tree, profile, scope) => nativeValues(tree, profile, scope).values.get('');
 
 /**
- * Where the language and the kernel first part on one input: each node evaluated by the language's rules and by SEJ's evaluator, in the
- * order a run evaluates them (every part before what holds it), and the first that differs while its parts agree, or null where every
- * node agrees. @param {any} tree @param {any} sej @param {any} profile @param {Record<string, any>} scope
- * @returns {{ pointer: string, native: any, sej: any } | null}
+ * Where the language and the kernel first part on one input: each node the run evaluates, by the language's rules and by SEJ's evaluator,
+ * in the order a run evaluates them (every part before what holds it), and the first that differs while its parts agree, or null where
+ * every node agrees. A branch neither runtime takes is never compared. @param {any} tree @param {any} sej @param {any} profile
+ * @param {Record<string, any>} scope @returns {{ pointer: string, native: any, sej: any } | null}
  */
 export function firstDifference(tree, sej, profile, scope) {
-  const native = nativeValues(tree, profile, scope), order = [...native.keys()].sort((a, b) => b.split('/').length - a.split('/').length);
+  const { values, live } = nativeValues(tree, profile, scope), order = [...live].sort((a, b) => b.split('/').length - a.split('/').length);
   for (const p of order) {
     const k = preview(nodeAt(sej, p), { input: scope }), v = 'value' in k ? k.value : null;
-    if (native.get(p) !== v) return { pointer: p, native: native.get(p), sej: 'value' in k ? v : k.refused };
+    if (values.get(p) !== v) return { pointer: p, native: values.get(p), sej: 'value' in k ? v : k.refused };
   }
   return null;
 }

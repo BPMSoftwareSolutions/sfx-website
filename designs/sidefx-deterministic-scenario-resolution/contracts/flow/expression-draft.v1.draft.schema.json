@@ -53,84 +53,84 @@
  "examples": [
   {
    "contractId": "expression-draft.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "text": "decide.open() > 0",
-   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\")",
+   "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
   },
   {
    "contractId": "expression-draft.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/steps/word/expression/fields/resolution",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "text": "decide.resolution().digest()",
-   "projection": "sha256:7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/steps/order/expression/fields/totalCents",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "text": "item.priceCents() * request.quantity()",
+   "projection": "sha256:249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5"
   },
   {
    "contractId": "expression-draft.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/steps/word/expression/fields/resolution",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "text": "infer.inference().digest()",
-   "projection": "sha256:7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/steps/order/expression/fields/totalCents",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "text": "item.priceCents() * request.quantity() + 500",
+   "projection": "sha256:249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5"
   },
   {
    "contractId": "expression-draft.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "text": "Math.abs(decide.open()) > 0",
-   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "text": "Math.abs(request.quantity()) > item.limit()",
+   "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
   },
   {
    "contractId": "expression-draft.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "text": "decide.open() > 0 || review.pending() > 0",
-   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\") || audit.flagged()",
+   "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
   },
   {
    "contractId": "expression-draft.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "text": "decide.open() > 1",
-   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > 20",
+   "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
   },
   {
    "contractId": "expression-draft.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "text": "decide.open() / 2.0 > 0",
-   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() * 1.0 / item.limit() > 1",
+   "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
   },
   {
    "contractId": "expression-draft.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "text": "decide.open() != 0",
-   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > item.limit()",
+   "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
   },
   {
    "contractId": "expression-draft.v1",
-   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "text": "decide.open() != 0",
-   "projection": "sha256:911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330"
+   "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > item.limit()",
+   "projection": "sha256:d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f"
   }
  ]
 }

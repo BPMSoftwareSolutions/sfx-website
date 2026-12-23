@@ -80,6 +80,44 @@
        }
       }
      }
+    },
+    "drafts": {
+     "type": "array",
+     "description": "The Edit scene’s drafts: each read into SEJ by its profile and run on every kernel and every projection.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "profile",
+       "pointer",
+       "text"
+      ],
+      "properties": {
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+       },
+       "profile": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,39}$",
+        "description": "The language profile the draft is written in (data/languages/<profile>.json)."
+       },
+       "pointer": {
+        "type": "string",
+        "pattern": "^/",
+        "maxLength": 200,
+        "description": "The expression it replaces, by its SEJ pointer."
+       },
+       "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "description": "The draft as the engineer types it in the Edit scene."
+       }
+      }
+     }
     }
    }
   },
@@ -261,7 +299,8 @@
     "backend",
     "divergence",
     "frontend",
-    "endToEnd"
+    "endToEnd",
+    "drafts"
    ],
    "properties": {
     "proven": {
@@ -364,6 +403,108 @@
     },
     "endToEnd": {
      "type": "array"
+    },
+    "drafts": {
+     "type": "array",
+     "description": "Each draft as it ran: every fixture's outcome on every kernel and every projection, and the fixtures where each projection parts from its kernel.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "profile",
+       "pointer",
+       "text",
+       "sej",
+       "fixtures",
+       "parted",
+       "typedParted"
+      ],
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "profile": {
+        "type": "string"
+       },
+       "pointer": {
+        "type": "string"
+       },
+       "text": {
+        "type": "string"
+       },
+       "sej": {
+        "type": [
+         "object",
+         "boolean",
+         "number",
+         "string",
+         "null"
+        ],
+        "description": "The SEJ the expression reader read the draft into."
+       },
+       "fixtures": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "label",
+          "kernels",
+          "projections",
+          "typed"
+         ],
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "kernels": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "projections": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "typed": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "The outcome of the text as typed, run natively in the draft's language."
+          }
+         }
+        }
+       },
+       "parted": {
+        "type": "object",
+        "description": "By language: the fixtures whose projected run parts from its kernel's (outcome, answer or rows).",
+        "additionalProperties": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "typedParted": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "The fixtures where the text as typed, compiled and run natively in its language, parts from that language's kernel running the SEJ it was read into."
+       }
+      }
+     }
     }
    }
   },

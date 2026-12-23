@@ -17,7 +17,7 @@
   "framework": "net10.0"
  },
  "inputs": {
-  "data/prove/plan.json": "sha256:13ac45089ca4d7e0a0ca94819b1fc53150fba9d5d35dc6269de6930efdff81ce",
+  "data/prove/plan.json": "sha256:ca25f401eece9c49dfb911055db30323f94906eeeefcc4042cda2e0c820530ec",
   "data/prove/toolchain.json": "sha256:9fc8afd4b3b9f3732dbadc5abcbf9d6e5fb2436389ce4ac9d967d7353022b178",
   "data/projects/shop.json": "sha256:7ec1ef9df83e6e6ef8a0c49a10e004ba99797fd3220cd8f22ebd001aeb973743",
   "data/projects/shop/place-order.feature": "sha256:b91b626ab8fe0ec5bfb5550885c211b67d9fd0c188422b685988a6065a2051da",
@@ -37,18 +37,18 @@
   "data/projects/shop-web/bind.json": "sha256:94ab8772d957dcc31d4cfb68e02aa6cbc48fdcea17e505de409151b7608e4044",
   "data/projects/shop-web/providers/order-page.mjs": "sha256:8f05b838e2a39ec66d375b7d2eb3ace27d9192d328d18287456a36ffbc75fc63",
   "../circuit-maintenance/js/operators.js": "sha256:d699a60223c80eb84767e77e10c107507fd9f928bf30885dcacaa602073f337b",
-  "../circuit-maintenance/js/expression.js": "sha256:6fe9960b2dd669bba85ad690a9b882727951a807a69651132413316de0fced58",
+  "../circuit-maintenance/js/expression.js": "sha256:a99e28f9256d577b4ecb32305517b2963e3a41bb0a4ab57d5216635c0e705620",
   "../circuit-maintenance/js/from-sej.js": "sha256:b277c8f1da54eff50c0d95d7fb40a8c59d64533fbc774cf5d3cad9483ed2830e",
   "../circuit-maintenance/js/sej.js": "sha256:63f530201976bc23c1ad3727e2dea1f0b8a136aa2f1d994d24cd2af892fb3431",
-  "data/languages/node.json": "sha256:1dd14df8a323d0b3fd2a2d072c18da35dcc5fc44b7cec13425f06d9ab4d17894",
-  "data/languages/python.json": "sha256:ff62bcfc99fc8d078b9d2bb08feaeb0c785892f6a9cd4e7f4a189bb2d236f3a1",
+  "data/languages/node.json": "sha256:35a4dbc9ee4f2f5a5a2e7051ee30b1d8900bc3ec11f764966888ac43022d53a2",
+  "data/languages/python.json": "sha256:fcede6413f8d809a71881fae6e5a18ca5a256bd26fa182a753c3d6d9d27b85cc",
   "data/languages/java.json": "sha256:2cee9eb648c61febeeb30f03bccb62eff54f8e4b3ca0aa24faf91f24e57975f0",
   "data/languages/csharp.json": "sha256:d82e184f9b3b4a077f4bc228b144bc913fe17cfdd408509a1300110da2b14fba",
   "scripts/prove/Host.cs": "sha256:29882640b80e10716cfc3bb3c524f3d2280a990148f8597725f8237cf6811c10",
   "scripts/prove/Host.java": "sha256:62a238a4abd5f3b713b2506643bc46c9a5d8ae410bdda381e1c31b9e51533152",
   "scripts/prove/host.mjs": "sha256:39d3b378f91b43d88322e0e0c105f068d1d8c63ef86933d9b859b655b1cfea29",
   "scripts/prove/host.py": "sha256:e480775b58aa666e1226122db125331bcd90670104a089dda71d498dc62caa38",
-  "scripts/prove/prove.mjs": "sha256:f7426f739ee1360808bf83483558a680bd14bd25906d6d4462a2c45d7e10a330"
+  "scripts/prove/prove.mjs": "sha256:2c76bb539a7e7c481134392af470f4f0b8ca370702622ad809569c97d8da8237"
  },
  "program": {
   "digest": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
@@ -902,6 +902,304 @@
    }
   ]
  },
+ "drafts": [
+  {
+   "label": "The limit as a ratio",
+   "profile": "java",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() * 1.0 / item.limit() > 1",
+   "sej": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "path": "refusal"
+     },
+     "right": {
+      "op": "literal",
+      "value": "OVER_LIMIT"
+     }
+    },
+    "then": {
+     "op": "greater-than",
+     "left": {
+      "op": "divide",
+      "left": {
+       "op": "multiply",
+       "left": {
+        "op": "path",
+        "path": "quantity"
+       },
+       "right": {
+        "op": "literal",
+        "value": 1
+       }
+      },
+      "right": {
+       "op": "path",
+       "path": "item.limit"
+      }
+     },
+     "right": {
+      "op": "literal",
+      "value": 1
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "fixtures": [
+    {
+     "label": "Three mugs",
+     "kernels": {
+      "node": "PLACED",
+      "python": "PLACED",
+      "java": "PLACED",
+      "csharp": "PLACED"
+     },
+     "projections": {
+      "node": "PLACED",
+      "python": "PLACED",
+      "java": "PLACED",
+      "csharp": "PLACED"
+     },
+     "typed": "PLACED"
+    },
+    {
+     "label": "Ten pens, at the limit",
+     "kernels": {
+      "node": "PLACED",
+      "python": "PLACED",
+      "java": "PLACED",
+      "csharp": "PLACED"
+     },
+     "projections": {
+      "node": "PLACED",
+      "python": "PLACED",
+      "java": "PLACED",
+      "csharp": "PLACED"
+     },
+     "typed": "PLACED"
+    },
+    {
+     "label": "Pens past the limit",
+     "kernels": {
+      "node": null,
+      "python": null,
+      "java": null,
+      "csharp": null
+     },
+     "projections": {
+      "node": null,
+      "python": null,
+      "java": null,
+      "csharp": null
+     },
+     "typed": "OVER_LIMIT"
+    },
+    {
+     "label": "More shirts than stocked",
+     "kernels": {
+      "node": "OUT_OF_STOCK",
+      "python": "OUT_OF_STOCK",
+      "java": "OUT_OF_STOCK",
+      "csharp": "OUT_OF_STOCK"
+     },
+     "projections": {
+      "node": "OUT_OF_STOCK",
+      "python": "OUT_OF_STOCK",
+      "java": "OUT_OF_STOCK",
+      "csharp": "OUT_OF_STOCK"
+     },
+     "typed": "OUT_OF_STOCK"
+    },
+    {
+     "label": "No such item",
+     "kernels": {
+      "node": "UNKNOWN_ITEM",
+      "python": "UNKNOWN_ITEM",
+      "java": "UNKNOWN_ITEM",
+      "csharp": "UNKNOWN_ITEM"
+     },
+     "projections": {
+      "node": "UNKNOWN_ITEM",
+      "python": "UNKNOWN_ITEM",
+      "java": "UNKNOWN_ITEM",
+      "csharp": "UNKNOWN_ITEM"
+     },
+     "typed": "UNKNOWN_ITEM"
+    },
+    {
+     "label": "Nothing ordered",
+     "kernels": {
+      "node": "INVALID_QUANTITY",
+      "python": "INVALID_QUANTITY",
+      "java": "INVALID_QUANTITY",
+      "csharp": "INVALID_QUANTITY"
+     },
+     "projections": {
+      "node": "INVALID_QUANTITY",
+      "python": "INVALID_QUANTITY",
+      "java": "INVALID_QUANTITY",
+      "csharp": "INVALID_QUANTITY"
+     },
+     "typed": "INVALID_QUANTITY"
+    }
+   ],
+   "parted": {
+    "node": [],
+    "python": [],
+    "java": [],
+    "csharp": []
+   },
+   "typedParted": [
+    "Pens past the limit"
+   ]
+  },
+  {
+   "label": "The limit restated",
+   "profile": "java",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > item.limit()",
+   "sej": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "path": "refusal"
+     },
+     "right": {
+      "op": "literal",
+      "value": "OVER_LIMIT"
+     }
+    },
+    "then": {
+     "op": "greater-than",
+     "left": {
+      "op": "path",
+      "path": "quantity"
+     },
+     "right": {
+      "op": "path",
+      "path": "item.limit"
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "fixtures": [
+    {
+     "label": "Three mugs",
+     "kernels": {
+      "node": "PLACED",
+      "python": "PLACED",
+      "java": "PLACED",
+      "csharp": "PLACED"
+     },
+     "projections": {
+      "node": "PLACED",
+      "python": "PLACED",
+      "java": "PLACED",
+      "csharp": "PLACED"
+     },
+     "typed": "PLACED"
+    },
+    {
+     "label": "Ten pens, at the limit",
+     "kernels": {
+      "node": "PLACED",
+      "python": "PLACED",
+      "java": "PLACED",
+      "csharp": "PLACED"
+     },
+     "projections": {
+      "node": "PLACED",
+      "python": "PLACED",
+      "java": "PLACED",
+      "csharp": "PLACED"
+     },
+     "typed": "PLACED"
+    },
+    {
+     "label": "Pens past the limit",
+     "kernels": {
+      "node": "OVER_LIMIT",
+      "python": "OVER_LIMIT",
+      "java": "OVER_LIMIT",
+      "csharp": "OVER_LIMIT"
+     },
+     "projections": {
+      "node": "OVER_LIMIT",
+      "python": "OVER_LIMIT",
+      "java": "OVER_LIMIT",
+      "csharp": "OVER_LIMIT"
+     },
+     "typed": "OVER_LIMIT"
+    },
+    {
+     "label": "More shirts than stocked",
+     "kernels": {
+      "node": "OUT_OF_STOCK",
+      "python": "OUT_OF_STOCK",
+      "java": "OUT_OF_STOCK",
+      "csharp": "OUT_OF_STOCK"
+     },
+     "projections": {
+      "node": "OUT_OF_STOCK",
+      "python": "OUT_OF_STOCK",
+      "java": "OUT_OF_STOCK",
+      "csharp": "OUT_OF_STOCK"
+     },
+     "typed": "OUT_OF_STOCK"
+    },
+    {
+     "label": "No such item",
+     "kernels": {
+      "node": "UNKNOWN_ITEM",
+      "python": "UNKNOWN_ITEM",
+      "java": "UNKNOWN_ITEM",
+      "csharp": "UNKNOWN_ITEM"
+     },
+     "projections": {
+      "node": "UNKNOWN_ITEM",
+      "python": "UNKNOWN_ITEM",
+      "java": "UNKNOWN_ITEM",
+      "csharp": "UNKNOWN_ITEM"
+     },
+     "typed": "UNKNOWN_ITEM"
+    },
+    {
+     "label": "Nothing ordered",
+     "kernels": {
+      "node": "INVALID_QUANTITY",
+      "python": "INVALID_QUANTITY",
+      "java": "INVALID_QUANTITY",
+      "csharp": "INVALID_QUANTITY"
+     },
+     "projections": {
+      "node": "INVALID_QUANTITY",
+      "python": "INVALID_QUANTITY",
+      "java": "INVALID_QUANTITY",
+      "csharp": "INVALID_QUANTITY"
+     },
+     "typed": "INVALID_QUANTITY"
+    }
+   ],
+   "parted": {
+    "node": [],
+    "python": [],
+    "java": [],
+    "csharp": []
+   },
+   "typedParted": []
+  }
+ ],
  "frontend": [
   {
    "label": "Three mugs typed",
@@ -1316,5 +1614,5 @@
  ],
  "verdict": "PROVEN",
  "failures": [],
- "seconds": 17
+ "seconds": 44
 }

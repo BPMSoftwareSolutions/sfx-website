@@ -171,7 +171,8 @@ export function proveOpened(D, s, y, id) {
   if (!s.prove || !m || !y.build?.sel) return y;
   const x = B.implementations.find((/** @type {any} */ i) => i.kernel === m[1]), file = x ? `${D.surface.workspace.paths.providers}/${base(x.path)}` : null;
   if (!file) return y;
-  return { ...y, prove: { ...y.prove, front: false }, ide: { ...y.ide, tabs: y.ide.tabs.includes(file) ? y.ide.tabs : [...y.ide.tabs, file], file } };
+  // Opened as any file is opened: its tab in front and its folder expanded, so Explorer shows where it stands.
+  return { ...y, prove: { ...y.prove, front: false }, ide: { ...y.ide, tabs: y.ide.tabs.includes(file) ? y.ide.tabs : [...y.ide.tabs, file], file, expanded: [...new Set([...y.ide.expanded, file.split('/')[0]])] } };
 }
 /** The frontend's feature, typed into its editor and compiled as it is typed. @param {any} D @param {any} s @param {string} t @param {string} text */
 export function proveType(D, s, t, text) {

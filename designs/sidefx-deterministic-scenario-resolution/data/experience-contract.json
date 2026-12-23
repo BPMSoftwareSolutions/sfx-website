@@ -1070,16 +1070,16 @@
       ]
      },
      {
-      "id": "replay-agent",
-      "title": "Debug a model’s answer without asking a model",
+      "id": "replay-recorded",
+      "title": "Debug a recorded answer without calling its provider",
       "given": [
-       "a fixture holds an answer recorded from a model"
+       "a fixture holds the answer each provider gave when it was recorded"
       ],
       "when": [
        "the scenario runner replays it to a breakpoint in the projected source"
       ],
       "then": [
-       "the project editor shows that answer beside the expression reading it"
+       "the project editor shows each recorded answer beside the expression reading it"
       ],
       "providers": [
        "run-scenario-circuit",
@@ -4516,7 +4516,7 @@
     "run-software",
     "debug-caught-fixture",
     "pause-on-condition",
-    "replay-agent",
+    "replay-recorded",
     "missing-answer",
     "missed-outcome",
     "run-every-kernel",
@@ -4912,7 +4912,7 @@
     "pause-on-condition",
     "read-projection",
     "preserve-identity",
-    "replay-agent",
+    "replay-recorded",
     "review-change",
     "missing-answer",
     "discard-change",

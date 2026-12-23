@@ -1,6 +1,6 @@
 {
  "$schema": "../../contracts/prove.draft.schema.json",
- "about": "What the proof proves: the backend project run on every kernel and projected into every language, and the frontend project that calls it, end to end. The backend program's admission on every kernel: as written it's admitted, and with an operator the program contract's profile doesn't hold it's refused before anything runs.",
+ "about": "What the proof proves: the backend project run on every kernel and projected into every language, and the frontend project that calls it, end to end. The backend program's admission on every kernel: as written it's admitted, and with an operator the program contract's profile doesn't hold it's refused before anything runs. The Edit scene’s drafts, each read into SEJ as the expression reader reads it, are run on every kernel and compiled and run in every language, so the projection verifier’s verdict is held to what each language really answers.",
  "backend": "shop",
  "frontend": "shop-web",
  "admission": [
@@ -27,6 +27,20 @@
    "expect": {
     "refused": "SEJ_EXPRESSION_REJECTED"
    }
+  }
+ ],
+ "drafts": [
+  {
+   "label": "The limit as a ratio",
+   "profile": "java",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() * 1.0 / item.limit() > 1"
+  },
+  {
+   "label": "The limit restated",
+   "profile": "java",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > item.limit()"
   }
  ]
 }

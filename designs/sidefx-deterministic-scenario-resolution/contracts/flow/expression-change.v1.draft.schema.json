@@ -155,239 +155,449 @@
  "examples": [
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "draft": "sha256:76b90330f014416034c70bf37c77450121463e427997af9f6d8c85bfadb0880d",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "draft": "sha256:312faf38af2baf49ed241980138cba0a685946a0104e7ded4307bb14fe1d9105",
    "status": "unchanged",
    "before": {
-    "op": "greater-than",
+    "op": "equals",
     "left": {
      "op": "path",
-     "path": "decide.open"
+     "path": "refusal"
     },
     "right": {
      "op": "literal",
-     "value": 0
+     "value": "OVER_LIMIT"
     }
    }
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/steps/word/expression/fields/resolution",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "draft": "sha256:01fbb5a988e98973849339ddf6ad51f73fa0907387910dea2b2f6b042559de71",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/steps/order/expression/fields/totalCents",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "draft": "sha256:6e56218c690d823e7f5c7cd033e29440cdf774d093d9d5855fed73fcb83b96f5",
    "status": "unchanged",
    "before": {
-    "op": "path",
-    "path": "decide.resolution.digest"
+    "op": "multiply",
+    "left": {
+     "op": "path",
+     "path": "item.priceCents"
+    },
+    "right": {
+     "op": "path",
+     "path": "quantity"
+    }
    }
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/steps/word/expression/fields/resolution",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "draft": "sha256:45022751370287669f90b9bbd8f388c7b1f5a9105fe257a87ce33c49e8075b70",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/steps/order/expression/fields/totalCents",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "draft": "sha256:513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c",
    "status": "changed",
    "before": {
-    "op": "path",
-    "path": "decide.resolution.digest"
+    "op": "multiply",
+    "left": {
+     "op": "path",
+     "path": "item.priceCents"
+    },
+    "right": {
+     "op": "path",
+     "path": "quantity"
+    }
    },
    "after": {
-    "op": "path",
-    "path": "infer.inference.digest"
+    "op": "add",
+    "left": {
+     "op": "multiply",
+     "left": {
+      "op": "path",
+      "path": "item.priceCents"
+     },
+     "right": {
+      "op": "path",
+      "path": "quantity"
+     }
+    },
+    "right": {
+     "op": "literal",
+     "value": 500
+    }
    },
    "edit": {
-    "source": "transformation-agent",
-    "change": "/steps/word/expression/fields/resolution",
+    "source": "place-order",
+    "change": "/steps/order/expression/fields/totalCents",
     "to": {
-     "op": "path",
-     "path": "infer.inference.digest"
+     "op": "add",
+     "left": {
+      "op": "multiply",
+      "left": {
+       "op": "path",
+       "path": "item.priceCents"
+      },
+      "right": {
+       "op": "path",
+       "path": "quantity"
+      }
+     },
+     "right": {
+      "op": "literal",
+      "value": 500
+     }
     }
    }
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "draft": "sha256:bc444695cc7ce9422219d543339f238d583bb841573a59153d619a982f5aa4b9",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "draft": "sha256:d0bd85cf6069ff5ea582376aa6b10ead997c0f0558350bf64c2dea933273516f",
    "status": "refused",
    "before": {
-    "op": "greater-than",
+    "op": "equals",
     "left": {
      "op": "path",
-     "path": "decide.open"
+     "path": "refusal"
     },
     "right": {
      "op": "literal",
-     "value": 0
+     "value": "OVER_LIMIT"
     }
    },
    "refused": {
     "code": "unsupported",
     "from": 0,
-    "to": 23,
+    "to": 28,
     "name": "abs",
     "says": "abs isn’t in the Java profile: no form reads it."
    }
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "draft": "sha256:8ba53e393664acd2ee0d87ce19076b4d24af6e824971e38cafaf036c630163ac",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "draft": "sha256:6030e63b11fbc783029d0ef05dfcd988c431d8a32ddb405b35c1f7557d2aab43",
    "status": "refused",
    "before": {
-    "op": "greater-than",
+    "op": "equals",
     "left": {
      "op": "path",
-     "path": "decide.open"
+     "path": "refusal"
     },
     "right": {
      "op": "literal",
-     "value": 0
+     "value": "OVER_LIMIT"
     }
    },
    "refused": {
     "code": "undeclared",
-    "from": 21,
-    "to": 27,
-    "name": "review",
-    "says": "No step review: the feature declares no provider for it."
+    "from": 41,
+    "to": 46,
+    "name": "audit",
+    "says": "No step audit: the feature declares no provider for it."
    }
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "draft": "sha256:9e44fe3dc73fd046fced3fb62c4fee46a5477a3f74b9bff3333f68b9a13847f2",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "draft": "sha256:cd74b58262ef3e6f3df2c06ffada337e1cfdaf4ce75050eadf31c28ce98279f4",
    "status": "changed",
    "before": {
-    "op": "greater-than",
+    "op": "equals",
     "left": {
      "op": "path",
-     "path": "decide.open"
+     "path": "refusal"
     },
     "right": {
      "op": "literal",
-     "value": 0
+     "value": "OVER_LIMIT"
     }
    },
    "after": {
-    "op": "greater-than",
-    "left": {
-     "op": "path",
-     "path": "decide.open"
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "path": "refusal"
+     },
+     "right": {
+      "op": "literal",
+      "value": "OVER_LIMIT"
+     }
     },
-    "right": {
-     "op": "literal",
-     "value": 1
-    }
-   },
-   "edit": {
-    "source": "transformation-agent",
-    "change": "/outcomes/EXCEPTION/when",
-    "to": {
+    "then": {
      "op": "greater-than",
      "left": {
       "op": "path",
-      "path": "decide.open"
+      "path": "quantity"
+     },
+     "right": {
+      "op": "literal",
+      "value": 20
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "edit": {
+    "source": "place-order",
+    "change": "/outcomes/OVER_LIMIT/when",
+    "to": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "refusal"
+      },
+      "right": {
+       "op": "literal",
+       "value": "OVER_LIMIT"
+      }
+     },
+     "then": {
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "path": "quantity"
+      },
+      "right": {
+       "op": "literal",
+       "value": 20
+      }
+     },
+     "else": {
+      "op": "literal",
+      "value": false
+     }
+    }
+   }
+  },
+  {
+   "contractId": "expression-change.v1",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "draft": "sha256:3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24",
+   "status": "changed",
+   "before": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "refusal"
+    },
+    "right": {
+     "op": "literal",
+     "value": "OVER_LIMIT"
+    }
+   },
+   "after": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "left": {
+      "op": "path",
+      "path": "refusal"
+     },
+     "right": {
+      "op": "literal",
+      "value": "OVER_LIMIT"
+     }
+    },
+    "then": {
+     "op": "greater-than",
+     "left": {
+      "op": "divide",
+      "left": {
+       "op": "multiply",
+       "left": {
+        "op": "path",
+        "path": "quantity"
+       },
+       "right": {
+        "op": "literal",
+        "value": 1
+       }
+      },
+      "right": {
+       "op": "path",
+       "path": "item.limit"
+      }
      },
      "right": {
       "op": "literal",
       "value": 1
      }
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "edit": {
+    "source": "place-order",
+    "change": "/outcomes/OVER_LIMIT/when",
+    "to": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "refusal"
+      },
+      "right": {
+       "op": "literal",
+       "value": "OVER_LIMIT"
+      }
+     },
+     "then": {
+      "op": "greater-than",
+      "left": {
+       "op": "divide",
+       "left": {
+        "op": "multiply",
+        "left": {
+         "op": "path",
+         "path": "quantity"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       },
+       "right": {
+        "op": "path",
+        "path": "item.limit"
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": 1
+      }
+     },
+     "else": {
+      "op": "literal",
+      "value": false
+     }
     }
    }
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "draft": "sha256:35ddc8964eed9ebd8d3bc7fb62a30668f4a405f76f867001a0e3c5973954a81a",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "draft": "sha256:ffd82388b865639636d6c34e163db90c2fb4877f972be16219459a270f8f99cd",
    "status": "changed",
    "before": {
-    "op": "greater-than",
+    "op": "equals",
     "left": {
      "op": "path",
-     "path": "decide.open"
+     "path": "refusal"
     },
     "right": {
      "op": "literal",
-     "value": 0
+     "value": "OVER_LIMIT"
     }
    },
    "after": {
-    "op": "greater-than",
-    "left": {
-     "op": "divide",
+    "op": "if",
+    "when": {
+     "op": "equals",
      "left": {
       "op": "path",
-      "path": "decide.open"
+      "path": "refusal"
      },
      "right": {
       "op": "literal",
-      "value": 2
+      "value": "OVER_LIMIT"
      }
     },
-    "right": {
-     "op": "literal",
-     "value": 0
-    }
-   },
-   "edit": {
-    "source": "transformation-agent",
-    "change": "/outcomes/EXCEPTION/when",
-    "to": {
+    "then": {
      "op": "greater-than",
      "left": {
-      "op": "divide",
+      "op": "path",
+      "path": "quantity"
+     },
+     "right": {
+      "op": "path",
+      "path": "item.limit"
+     }
+    },
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "edit": {
+    "source": "place-order",
+    "change": "/outcomes/OVER_LIMIT/when",
+    "to": {
+     "op": "if",
+     "when": {
+      "op": "equals",
       "left": {
        "op": "path",
-       "path": "decide.open"
+       "path": "refusal"
       },
       "right": {
        "op": "literal",
-       "value": 2
+       "value": "OVER_LIMIT"
       }
      },
-     "right": {
+     "then": {
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "path": "quantity"
+      },
+      "right": {
+       "op": "path",
+       "path": "item.limit"
+      }
+     },
+     "else": {
       "op": "literal",
-      "value": 0
+      "value": false
      }
     }
    }
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "draft": "sha256:d161dc9bd0c068f05213b111d60ee86531ff50e1fd39ca66fb620537a131fa99",
+   "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "draft": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
    "status": "changed",
    "before": {
-    "op": "greater-than",
+    "op": "equals",
     "left": {
      "op": "path",
-     "path": "decide.open"
+     "path": "refusal"
     },
     "right": {
      "op": "literal",
-     "value": 0
+     "value": "OVER_LIMIT"
     }
    },
    "after": {
@@ -396,113 +606,59 @@
      "op": "equals",
      "left": {
       "op": "path",
-      "path": "decide.open"
+      "path": "refusal"
      },
      "right": {
       "op": "literal",
-      "value": 0
+      "value": "OVER_LIMIT"
      }
     },
     "then": {
-     "op": "literal",
-     "value": false
-    },
-    "else": {
-     "op": "literal",
-     "value": true
-    }
-   },
-   "edit": {
-    "source": "transformation-agent",
-    "change": "/outcomes/EXCEPTION/when",
-    "to": {
-     "op": "if",
-     "when": {
-      "op": "equals",
-      "left": {
-       "op": "path",
-       "path": "decide.open"
-      },
-      "right": {
-       "op": "literal",
-       "value": 0
-      }
-     },
-     "then": {
-      "op": "literal",
-      "value": false
-     },
-     "else": {
-      "op": "literal",
-      "value": true
-     }
-    }
-   }
-  },
-  {
-   "contractId": "expression-change.v1",
-   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "draft": "sha256:0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2",
-   "status": "changed",
-   "before": {
-    "op": "greater-than",
-    "left": {
-     "op": "path",
-     "path": "decide.open"
-    },
-    "right": {
-     "op": "literal",
-     "value": 0
-    }
-   },
-   "after": {
-    "op": "if",
-    "when": {
-     "op": "equals",
+     "op": "greater-than",
      "left": {
       "op": "path",
-      "path": "decide.open"
+      "path": "quantity"
      },
      "right": {
-      "op": "literal",
-      "value": 0
+      "op": "path",
+      "path": "item.limit"
      }
-    },
-    "then": {
-     "op": "literal",
-     "value": false
     },
     "else": {
      "op": "literal",
-     "value": true
+     "value": false
     }
    },
    "edit": {
-    "source": "transformation-agent",
-    "change": "/outcomes/EXCEPTION/when",
+    "source": "place-order",
+    "change": "/outcomes/OVER_LIMIT/when",
     "to": {
      "op": "if",
      "when": {
       "op": "equals",
       "left": {
        "op": "path",
-       "path": "decide.open"
+       "path": "refusal"
       },
       "right": {
        "op": "literal",
-       "value": 0
+       "value": "OVER_LIMIT"
       }
      },
      "then": {
-      "op": "literal",
-      "value": false
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "path": "quantity"
+      },
+      "right": {
+       "op": "path",
+       "path": "item.limit"
+      }
      },
      "else": {
       "op": "literal",
-      "value": true
+      "value": false
      }
     }
    }

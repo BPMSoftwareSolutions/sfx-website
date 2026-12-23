@@ -149,51 +149,87 @@
  "examples": [
   {
    "contractId": "expression-verification.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "change": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
    "fixtures": [
     {
-     "label": "Choice kept",
-     "expect": "TRANSFORMED",
-     "reached": "TRANSFORMED",
+     "label": "Three mugs",
+     "expect": "PLACED",
+     "reached": "PLACED",
      "holds": true
     },
     {
-     "label": "One choice open",
-     "expect": "EXCEPTION",
+     "label": "Ten pens, at the limit",
+     "expect": "PLACED",
+     "reached": "PLACED",
+     "holds": true
+    },
+    {
+     "label": "Pens past the limit",
+     "expect": "OVER_LIMIT",
      "reached": null,
      "holds": false
     },
     {
-     "label": "Steps left unplaced",
-     "expect": "UNTRANSFORMED",
-     "reached": "UNTRANSFORMED",
+     "label": "More shirts than stocked",
+     "expect": "OUT_OF_STOCK",
+     "reached": "OUT_OF_STOCK",
+     "holds": true
+    },
+    {
+     "label": "No such item",
+     "expect": "UNKNOWN_ITEM",
+     "reached": "UNKNOWN_ITEM",
+     "holds": true
+    },
+    {
+     "label": "Nothing ordered",
+     "expect": "INVALID_QUANTITY",
+     "reached": "INVALID_QUANTITY",
      "holds": true
     }
    ],
    "compared": [
     {
-     "fixture": "Choice kept",
+     "fixture": "Three mugs",
      "native": false,
      "sej": false,
      "agree": true
     },
     {
-     "fixture": "One choice open",
+     "fixture": "Ten pens, at the limit",
+     "native": false,
+     "sej": false,
+     "agree": true
+    },
+    {
+     "fixture": "Pens past the limit",
      "native": true,
      "sej": false,
      "agree": false,
      "first": {
-      "pointer": "/outcomes/EXCEPTION/when/left",
-      "native": 0.5,
-      "sej": 0
+      "pointer": "/outcomes/OVER_LIMIT/when/then/left",
+      "native": 1.2,
+      "sej": 1
      }
     },
     {
-     "fixture": "Steps left unplaced",
+     "fixture": "More shirts than stocked",
+     "native": false,
+     "sej": false,
+     "agree": true
+    },
+    {
+     "fixture": "No such item",
+     "native": false,
+     "sej": false,
+     "agree": true
+    },
+    {
+     "fixture": "Nothing ordered",
      "native": false,
      "sej": false,
      "agree": true
@@ -203,46 +239,82 @@
   },
   {
    "contractId": "expression-verification.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "change": "sha256:540d1a89e84fddde65a1a7f63d5cbcfa50983cee2d0e86e4461c6337ab16b1fc",
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "change": "sha256:3b8eb7aa21e0e6f312248f89df73c50e507ac0486bdde506f56da44cc8d3bc2b",
    "fixtures": [
     {
-     "label": "Choice kept",
-     "expect": "TRANSFORMED",
-     "reached": "TRANSFORMED",
+     "label": "Three mugs",
+     "expect": "PLACED",
+     "reached": "PLACED",
      "holds": true
     },
     {
-     "label": "One choice open",
-     "expect": "EXCEPTION",
-     "reached": "EXCEPTION",
+     "label": "Ten pens, at the limit",
+     "expect": "PLACED",
+     "reached": "PLACED",
      "holds": true
     },
     {
-     "label": "Steps left unplaced",
-     "expect": "UNTRANSFORMED",
-     "reached": "UNTRANSFORMED",
+     "label": "Pens past the limit",
+     "expect": "OVER_LIMIT",
+     "reached": "OVER_LIMIT",
+     "holds": true
+    },
+    {
+     "label": "More shirts than stocked",
+     "expect": "OUT_OF_STOCK",
+     "reached": "OUT_OF_STOCK",
+     "holds": true
+    },
+    {
+     "label": "No such item",
+     "expect": "UNKNOWN_ITEM",
+     "reached": "UNKNOWN_ITEM",
+     "holds": true
+    },
+    {
+     "label": "Nothing ordered",
+     "expect": "INVALID_QUANTITY",
+     "reached": "INVALID_QUANTITY",
      "holds": true
     }
    ],
    "compared": [
     {
-     "fixture": "Choice kept",
+     "fixture": "Three mugs",
      "native": false,
      "sej": false,
      "agree": true
     },
     {
-     "fixture": "One choice open",
+     "fixture": "Ten pens, at the limit",
+     "native": false,
+     "sej": false,
+     "agree": true
+    },
+    {
+     "fixture": "Pens past the limit",
      "native": true,
      "sej": true,
      "agree": true
     },
     {
-     "fixture": "Steps left unplaced",
+     "fixture": "More shirts than stocked",
+     "native": false,
+     "sej": false,
+     "agree": true
+    },
+    {
+     "fixture": "No such item",
+     "native": false,
+     "sej": false,
+     "agree": true
+    },
+    {
+     "fixture": "Nothing ordered",
      "native": false,
      "sej": false,
      "agree": true
@@ -252,46 +324,82 @@
   },
   {
    "contractId": "expression-verification.v1",
-   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-   "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
+   "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+   "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
    "fixtures": [
     {
-     "label": "Choice kept",
-     "expect": "TRANSFORMED",
-     "reached": "TRANSFORMED",
+     "label": "Three mugs",
+     "expect": "PLACED",
+     "reached": "PLACED",
      "holds": true
     },
     {
-     "label": "One choice open",
-     "expect": "EXCEPTION",
-     "reached": "EXCEPTION",
+     "label": "Ten pens, at the limit",
+     "expect": "PLACED",
+     "reached": "PLACED",
      "holds": true
     },
     {
-     "label": "Steps left unplaced",
-     "expect": "UNTRANSFORMED",
-     "reached": "UNTRANSFORMED",
+     "label": "Pens past the limit",
+     "expect": "OVER_LIMIT",
+     "reached": "OVER_LIMIT",
+     "holds": true
+    },
+    {
+     "label": "More shirts than stocked",
+     "expect": "OUT_OF_STOCK",
+     "reached": "OUT_OF_STOCK",
+     "holds": true
+    },
+    {
+     "label": "No such item",
+     "expect": "UNKNOWN_ITEM",
+     "reached": "UNKNOWN_ITEM",
+     "holds": true
+    },
+    {
+     "label": "Nothing ordered",
+     "expect": "INVALID_QUANTITY",
+     "reached": "INVALID_QUANTITY",
      "holds": true
     }
    ],
    "compared": [
     {
-     "fixture": "Choice kept",
+     "fixture": "Three mugs",
      "native": false,
      "sej": false,
      "agree": true
     },
     {
-     "fixture": "One choice open",
+     "fixture": "Ten pens, at the limit",
+     "native": false,
+     "sej": false,
+     "agree": true
+    },
+    {
+     "fixture": "Pens past the limit",
      "native": true,
      "sej": true,
      "agree": true
     },
     {
-     "fixture": "Steps left unplaced",
+     "fixture": "More shirts than stocked",
+     "native": false,
+     "sej": false,
+     "agree": true
+    },
+    {
+     "fixture": "No such item",
+     "native": false,
+     "sej": false,
+     "agree": true
+    },
+    {
+     "fixture": "Nothing ordered",
      "native": false,
      "sej": false,
      "agree": true

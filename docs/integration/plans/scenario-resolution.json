@@ -562,7 +562,7 @@
     "scenarios": [
      "language/read-projection",
      "language/preserve-identity",
-     "language/replay-agent",
+     "language/replay-recorded",
      "language/review-change",
      "language/missing-answer",
      "language/discard-change",

@@ -13,7 +13,8 @@
 // The same circuit is projected into each language by the design's projection engine (circuit-maintenance/js/expression.js) and the
 // projected file is compiled and run natively on the same fixtures and implementations. Every run's outcome, answer and database rows are
 // compared: each kernel with every other, each projection with its kernel. The provider before its repair (the project's repair, applied
-// backwards) runs too, and the first pointer where it parts from the others is recorded. The frontend capability runs on its fixtures through the design's SEJ evaluator, its providers mocked, then end to end: its
+// backwards) runs too, and the first pointer where it parts from the others is recorded. The Edit scene's drafts (the plan's) run on
+// every kernel and are compiled and run in every language, and the fixtures where each projection parts from its kernel are recorded. The frontend capability runs on its fixtures through the design's SEJ evaluator, its providers mocked, then end to end: its
 // call to the backend made on each kernel for real, its page provider real, and each mocked answer must be what the real run answered.
 //
 // Nothing is mocked in a kernel run or a projection run. Toolchains: Node 22.5+ (node:sqlite), Python 3.10+, a JDK 21, the .NET 10 SDK;
@@ -139,13 +140,19 @@ function implementationOf(k, profile, port, Type) {
 const sourceHash = (files) => digest(files.map((f) => `${f}\n${read(f)}`).join('\n')).slice(7, 23);
 const listFiles = (dir, ext) => fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(ext)).map((f) => path.join(dir, f)).sort();
 
-/** One build of a language: the projected circuit, its plan and how to start its host. @param {string} k @param {{ variant?: string, providers?: Record<string, string> }} [o] */
+/**
+ * One build of a language: the projected circuit, its plan and how to start its host; the backend as written, or a draft of it, its
+ * source the projection's or the text the engineer typed. @param {string} k @param {{ variant?: string, providers?: Record<string, string>, circuit?: any, text?: string }} [o]
+ */
 function build(k, o = {}) {
-  const profile = profiles[k], projected = projectCircuit(backend, profile), calls = projected.calls;
+  const src = o.circuit ?? backend, prog = o.circuit ? programOf(o.circuit) : program;
+  const profile = profiles[k], projected = projectCircuit(src, profile), calls = projected.calls;
   const dir = path.join(cache, k, o.variant ?? 'as-written');
   fs.mkdirSync(dir, { recursive: true });
+  const progFile = o.circuit ? path.join(dir, 'program.json') : programFile;
+  if (o.circuit) fs.writeFileSync(progFile, JSON.stringify(prog.authority, null, 1));
   const circuitFile = path.join(dir, projected.file);
-  fs.writeFileSync(circuitFile, `${projected.text}\n`);
+  fs.writeFileSync(circuitFile, `${o.text ?? projected.text}\n`);
   const impl = calls.ports.map((q) => ({ ...q, file: implementationOf(k, profile, q.id, q.Type) }));
   for (const q of impl) {
     const text = o.providers?.[q.file] ?? read(q.file);
@@ -154,11 +161,11 @@ function build(k, o = {}) {
   }
   const module = (file) => (k === 'node' ? pathToFileURL(file).href : path.basename(file).replace(/\.[^.]+$/, ''));
   const plan = {
-    steps: program.steps.map((s) => {
+    steps: prog.steps.map((s) => {
       const c = calls.operations[s.provider];
       return { name: s.name, when: s.when, expression: s.expression, port: c?.port ?? null, method: c?.method ?? null, args: c?.args ?? [] };
     }),
-    outcomes: program.outcomes,
+    outcomes: prog.outcomes,
     ports: impl.map((q) => ({ port: q.id, class: q.Type, module: module(q.built) })),
     circuit: { class: calls.Type, request: calls.request, run: calls.entry, module: module(circuitFile) },
   };
@@ -168,11 +175,11 @@ function build(k, o = {}) {
   const out = { k, dir, plan, planFile, projected, circuitFile, implementations: impl.map((q) => ({ file: path.relative(design, q.file), digest: digest(read(q.built)) })) };
   if (k === 'node') {
     const host = path.join(here, 'host.mjs'), kernelModule = pathToFileURL(path.join(sda, toolchain.sda.node)).href;
-    return { ...out, compiler: `node ${process.version}`, start: (mode) => [process.execPath, [host, mode, planFile, ...(mode === 'projection' ? [] : [programFile, sdaProfile, kernelModule])], {}] };
+    return { ...out, compiler: `node ${process.version}`, start: (mode) => [process.execPath, [host, mode, planFile, ...(mode === 'projection' ? [] : [progFile, sdaProfile, kernelModule])], {}] };
   }
   if (k === 'python') {
     const env = { ...process.env, PYTHONPATH: [path.join(sda, toolchain.sda.python), dir].join(path.delimiter), PYTHONDONTWRITEBYTECODE: '1' };
-    return { ...out, compiler: 'python3', start: (mode) => [python, [path.join(here, 'host.py'), mode, planFile, ...(mode === 'projection' ? [] : [programFile, sdaProfile])], { env }] };
+    return { ...out, compiler: 'python3', start: (mode) => [python, [path.join(here, 'host.py'), mode, planFile, ...(mode === 'projection' ? [] : [progFile, sdaProfile])], { env }] };
   }
   if (k === 'java') {
     // SDA's Java kernel finds its contracts by walking up from its classes to a folder holding kernel/ and languages/: the build stands there.
@@ -204,7 +211,7 @@ function build(k, o = {}) {
       run(javaBin('javac'), ['--release', String(toolchain.java.release), '-Xlint:all', '-Werror', '-cp', cp, '-d', classes, path.join(here, 'Host.java'), ...files]);
       fs.writeFileSync(path.join(classes, '.built'), '');
     }
-    return { ...out, compiler: `javac --release ${toolchain.java.release} -Xlint:all -Werror`, start: (mode) => [javaBin('java'), ['-cp', [classes, cp].join(path.delimiter), 'Host', mode, planFile, ...(mode === 'projection' ? [] : [programFile, sdaProfile])], {}] };
+    return { ...out, compiler: `javac --release ${toolchain.java.release} -Xlint:all -Werror`, start: (mode) => [javaBin('java'), ['-cp', [classes, cp].join(path.delimiter), 'Host', mode, planFile, ...(mode === 'projection' ? [] : [progFile, sdaProfile])], {}] };
   }
   if (k === 'csharp') {
     const sources = [path.join(here, 'Host.cs'), ...files];
@@ -221,7 +228,7 @@ function build(k, o = {}) {
       ].join('\n'));
       run(dotnet, ['build', path.join(project, 'Host.csproj'), '-c', 'Release', '-o', output, '-nologo', '-v', 'q'], { env: { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1' } });
     }
-    return { ...out, compiler: `dotnet build ${toolchain.csharp.framework} Nullable TreatWarningsAsErrors`, start: (mode) => [dotnet, [path.join(output, 'Host.dll'), mode, planFile, ...(mode === 'projection' ? [] : [programFile, sdaProfile])], { env: { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1' } }] };
+    return { ...out, compiler: `dotnet build ${toolchain.csharp.framework} Nullable TreatWarningsAsErrors`, start: (mode) => [dotnet, [path.join(output, 'Host.dll'), mode, planFile, ...(mode === 'projection' ? [] : [progFile, sdaProfile])], { env: { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1' } }] };
   }
   throw new Error(`no build for ${k}`);
 }
@@ -268,7 +275,7 @@ const stepsByName = (steps) => Object.fromEntries((steps ?? []).map((s) => [s.na
 
 // ------------------------------------------------------------------ the proof
 const started = Date.now();
-const proof = { proven: null, sda: {}, toolchains: {}, inputs: {}, program: {}, projections: {}, admission: [], backend: [], divergence: null, frontend: [], endToEnd: [] };
+const proof = { proven: null, sda: {}, toolchains: {}, inputs: {}, program: {}, projections: {}, admission: [], backend: [], divergence: null, drafts: [], frontend: [], endToEnd: [] };
 const failures = [];
 const fail = (what) => { failures.push(what); say(`  ✗ ${what}`); };
 
@@ -366,6 +373,39 @@ if (kernels.includes(repair.kernel)) {
     };
     say(`before repair, ${repair.kernel} parts at "${fixtures.backend[i].label}" ${d.pointer}: ${canonical(d.right)} where the others answer ${canonical(d.left)} (${runs[i].outcome} vs ${kernelRuns[other][i].outcome})`);
   }
+}
+
+// The Edit scene's drafts: each read into SEJ by its profile, as the expression reader reads it, then run on every kernel and compiled and
+// run in every language on every fixture. Where a projection parts from its kernel is what each language really answers differently.
+for (const d of plan.drafts ?? []) {
+  const got = readExpression(d.text, profiles[d.profile], backend, d.pointer);
+  if (!('sej' in got)) { fail(`draft "${d.label}" doesn't read in ${d.profile}: ${canonical(got.refused)}`); continue; }
+  const circuit = applySejEdits({ [backend.id]: backend }, [{ source: backend.id, change: d.pointer, to: got.sej }])[backend.id];
+  const row = { label: d.label, profile: d.profile, pointer: d.pointer, text: d.text, sej: got.sej, fixtures: fixtures.backend.map((f) => ({ label: f.label, kernels: {}, projections: {}, typed: null })), parted: {}, typedParted: [] };
+  const same = (a, b) => canonical({ o: a.outcome, r: a.result, rows: a.rows }) === canonical({ o: b.outcome, r: b.result, rows: b.rows });
+  const variant = `draft-${digest(canonical([d.pointer, got.sej])).slice(7, 19)}`;
+  for (const k of kernels) {
+    const b = build(k, { variant, circuit });
+    const kr = await backendRuns(b, 'kernel', 'draft'), pr = await backendRuns(b, 'projection', 'draft');
+    row.fixtures.forEach((x, i) => {
+      x.kernels[k] = kr[i].outcome ?? null; x.projections[k] = pr[i].outcome ?? null;
+      if (kr[i].error) fail(`draft "${d.label}": ${x.label} on the ${k} kernel failed at ${kr[i].error.step}: ${kr[i].error.code}`);
+      if (pr[i].error) fail(`draft "${d.label}": ${x.label} projected into ${k} failed: ${pr[i].error.code}`);
+    });
+    // The draft's SEJ written again in every language means what the kernel runs: a projection that parts from it is a failure.
+    row.parted[k] = row.fixtures.filter((_, i) => !same(kr[i], pr[i])).map((x) => x.label);
+    for (const l of row.parted[k]) fail(`draft "${d.label}": its SEJ projected into ${k} parts from the ${k} kernel on ${l}`);
+    if (k !== d.profile) continue;
+    // The text as the engineer typed it, in its own file as written, compiled and run natively: where it parts from the kernel running
+    // the SEJ it was read into is what the projection verifier must have named.
+    const base = projectCircuit(backend, profiles[k]), at = base.ranges.find((r) => r.pointer === d.pointer);
+    if (!at) { fail(`draft "${d.label}": ${d.pointer} has no range in the ${k} projection`); continue; }
+    const typed = await backendRuns(build(k, { variant: `${variant}-typed`, circuit, text: `${base.text.slice(0, at.from)}${d.text}${base.text.slice(at.to)}` }), 'projection', 'typed');
+    row.fixtures.forEach((x, i) => { x.typed = typed[i].outcome ?? null; if (typed[i].error) fail(`draft "${d.label}": ${x.label} as typed in ${k} failed: ${typed[i].error.code}`); });
+    row.typedParted = row.fixtures.filter((_, i) => !same(kr[i], typed[i])).map((x) => x.label);
+  }
+  proof.drafts.push(row);
+  say(`draft "${d.label}": projections ${kernels.map((k) => `${k} ${row.parted[k].length ? `part on ${row.parted[k].join(', ')}` : 'agree'}`).join(', ')}; as typed in ${d.profile} ${row.typedParted.length ? `parts on ${row.typedParted.join(', ')}` : 'agrees'}`);
 }
 
 // Frontend: its fixtures through the design's SEJ evaluator, every provider mocked and held to its contract.

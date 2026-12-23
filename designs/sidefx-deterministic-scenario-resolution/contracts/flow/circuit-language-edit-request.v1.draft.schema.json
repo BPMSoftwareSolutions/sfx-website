@@ -41,31 +41,31 @@
  "examples": [
   {
    "contractId": "circuit-language-edit-request.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
   },
   {
    "contractId": "circuit-language-edit-request.v1",
-   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-   "circuit": "transformation-agent",
-   "pointer": "/steps/word/expression/fields/resolution",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf"
+   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "circuit": "place-order",
+   "pointer": "/steps/order/expression/fields/totalCents",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
   },
   {
    "contractId": "circuit-language-edit-request.v1",
-   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf"
+   "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
   },
   {
    "contractId": "circuit-language-edit-request.v1",
-   "revision": "sha256:273ef641efb1182fa9874a6c9d978ab7b8937f91f07ade66d651f88859feb5ba",
-   "circuit": "transformation-agent",
-   "pointer": "/outcomes/EXCEPTION/when",
-   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf"
+   "revision": "sha256:2e85e096d456484f491e8192a28bd9d5bb8ddaa636049baf419b7e54b6707bf7",
+   "circuit": "place-order",
+   "pointer": "/outcomes/OVER_LIMIT/when",
+   "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
   }
  ]
 }

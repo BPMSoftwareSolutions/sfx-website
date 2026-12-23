@@ -108,7 +108,7 @@ const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/wor
 const sprite = new Set([...String(iconSprite().value ?? iconSprite()).matchAll(/id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));
 const glyphs = new Set();
 (function walk(/** @type {any} */ x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk); for (const [k, v] of Object.entries(x)) { if (k === 'glyph' && typeof v === 'string') glyphs.add(v); else walk(v); } })({ s: D.surface, o: D.obligations, d: D.dispositions, a: D.acts, p: D.project, sc: D.scenes,  sh: D.shell.places, sb: D.shell.bar, b: D.build, w: D.windows.windows });
-for (const g of [...glyphs, ...Object.values(D.windows.glyphs), ...Object.entries(D.glyphs).filter(([k]) => !k.startsWith('$')).map(([, v]) => v), ...D.look.camera.controls]) ok(sprite.has(g), `no glyph ${g} in the app's sprite`);
+for (const g of [...glyphs, ...Object.values(D.prove.glyphs), ...Object.values(D.windows.glyphs), ...Object.entries(D.glyphs).filter(([k]) => !k.startsWith('$')).map(([, v]) => v), ...D.look.camera.controls]) ok(sprite.has(g), `no glyph ${g} in the app's sprite`);
 
 // ---------------------------------------------------------------- every scene, replayed as the player plays it
 const speech = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/video-production.json'), 'utf8')).speech.rules;
@@ -235,6 +235,8 @@ for (const [id, scene] of Object.entries(D.scenes)) {
     }
     ok(problems.length === 0, `${id} ${b.id}: ${problems.join(', ')}`);
     // A project's feature and its SEJ never drift: every provider row a step, every outcome in the SEJ and nothing else, at every beat.
+    // A draft the proof ran for real holds the projection verifier to it: every fixture its native run parted on is one the verifier named.
+    { const nv = /** @type {any} */ (visualData(D, s)).lang?.native; if (nv) ok(nv.holds, `${id} beat ${k + 1} (${b.id}): the draft run natively parts on ${nv.parted}${nv.others ? ` and its projection parts in ${nv.others}` : ''}, which the projection verifier doesn't name`); }
     if (s.build?.spec) { const y = syncOf(D, s.build); ok(y.drift.length === 0, `${id} beat ${k + 1} (${b.id}): the SEJ drifted from its feature: ${y.drift.join(', ')}`); }
     const visual = html.split(`<section class="step-show" data-scenario="${b.id}">`)[1]?.split('</section>')[0] ?? '';
     const phases = [...visual.matchAll(/data-visual="(\w+)"/g)].map(m => m[1]);
@@ -268,6 +270,8 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   if (E.executed) ok(s.executed.includes(s.rev) && !!s.run, `${id} ends unexecuted at ${s.rev}`);
   if (E.built) { const d = buildData(D, s); ok(d?.built && s.build.executed, `${id} ends unbuilt: ${d ? `${d.held} of ${d.total} fixtures hold${s.build.assembled ? '' : ', never assembled'}` : 'no project'}`); }
   if (E.arranged) { const y = visualData(D, s).layout; ok(y.under === 0 && y.kept > 0 && !!y.same, `${id} ends unarranged: ${y.under} windows under their least size, ${y.kept} layouts kept${y.same ? '' : ', none applied'}`); }
+  // The proof ends proven: every kernel agreeing on every backend fixture, every projection agreeing with its kernel, every end-to-end case the same on every kernel.
+  if (E.proven) { const d = /** @type {any} */ (visualData(D, s)).prove; ok(!!d?.proven && d.agree === d.fixtures && d.projections?.agree === d.fixtures && d.every?.agree === d.every?.cases, `${id} ends unproven: ${d ? `${d.agree} of ${d.fixtures} agree, ${d.projections?.agree ?? 0} projections, ${d.every?.agree ?? 0} of ${d.every?.cases ?? 0} end to end` : 'no proof'}`); }
   if (E.edited) { const r = s.lang?.result; ok(r?.status === D.language.outcomes.applied && r.revision !== r.was, `${id} ends unedited: ${r ? `${r.status} on ${r.revision.slice(0, 10)}` : 'nothing decided'}`); }
   finals[id] = s;
   const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
@@ -750,9 +754,13 @@ for (const rec of D.inference.inferences) {
     ...D.build.stages.flatMap((/** @type {any} */ st) => st.kept).filter((/** @type {any} */ e) => e.example).map((/** @type {any} */ e) => e.example.label), ...Object.values(D.build.outcomes),
     // The language edit's example: its profiles, its outcomes and the documents it writes, read from data/language.json.
     ...Object.keys(D.language.profiles), ...Object.values(D.language.profiles).flatMap((/** @type {any} */ p) => [p.language, p.file]), ...Object.values(D.language.outcomes), ...Object.values(D.language.contracts),
+    // The proof's example: its projects, their capabilities, outcomes, scenarios and fixtures, and the cases it admits, read from the data.
+    ...Object.values(D.projects).flatMap((/** @type {any} */ P) => [P.project, P.name, ...P.features.flatMap((/** @type {any} */ f) => [f.spec.id, f.spec.input.contract, f.spec.outcomeContract, ...f.spec.outcomes.map((/** @type {any} */ o) => o.id), ...f.spec.scenarios.map((/** @type {any} */ x) => x.id), ...f.spec.providers.map((/** @type {any} */ x) => x.id)]),
+      ...P.stages.flatMap((/** @type {any} */ st) => st.kept).filter((/** @type {any} */ e) => e.example).map((/** @type {any} */ e) => e.example.label), ...P.implementations.map((/** @type {any} */ x) => x.port)]),
+    ...D.prove.plan.admission.map((/** @type {any} */ a) => a.label), D.prove.proof.verdict,
   ]);
   /** @type {string[]} */ const found = [];
-  for (const f of ['js/view.js', 'js/project-files.js', 'js/editor.js', 'js/trials.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'js/build.js', 'js/language.js', 'scripts/bundle.mjs']) {
+  for (const f of ['js/view.js', 'js/project-files.js', 'js/editor.js', 'js/trials.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'js/build.js', 'js/language.js', 'js/prove.js', 'scripts/bundle.mjs']) {
     fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n').forEach((l, i) => {
       if (/^\s*(\/\/|\*)/.test(l)) return;
       for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"/g)) { const v = m[1] ?? m[2]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }
