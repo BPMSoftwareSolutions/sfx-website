@@ -155,7 +155,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       // A drag picks up a part the screen draws (a window's tab, a sash) and lets go on parts it draws when it lets go (a dock guide); a key
       // presses what the workspace answers it with, where its part is.
       if (a.drag || a.key) {
-        if (a.drag) { const [kind, ...rest] = a.drag.split(':'), w = rest.join(':'); ok(shellHtml(D, s).includes(kind === 'window' ? `data-window="${w}"` : `data-sash="${w}"`), `${id} beat ${k + 1} (${b.id}): ${a.drag} is not on the screen to pick up`); }
+        if (a.drag) { const [kind, ...rest] = a.drag.split(':'), w = rest.join(':'); ok(shellHtml(D, s).includes(kind === 'window' ? `data-window="${w}"` : kind === 'float' ? `data-place="${w}"` : `data-sash="${w}"`), `${id} beat ${k + 1} (${b.id}): ${a.drag} is not on the screen to pick up`); }
         if (a.on) ok(targets(D, s).has(a.on), `${id} beat ${k + 1} (${b.id}): the key's part ${a.on} is not on the screen`);
         const ps = pressesOf(D, s, a);
         ok(ps.length > 0, `${id} beat ${k + 1} (${b.id}): ${a.key ?? a.drag} presses nothing here`);
@@ -260,6 +260,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   if (E.published) ok(s.published.includes(s.rev), `${id} ends unpublished at ${s.rev}`);
   if (E.executed) ok(s.executed.includes(s.rev) && !!s.run, `${id} ends unexecuted at ${s.rev}`);
   if (E.built) { const d = buildData(D, s); ok(d?.built && s.build.executed, `${id} ends unbuilt: ${d ? `${d.held} of ${d.total} fixtures hold${s.build.assembled ? '' : ', never assembled'}` : 'no project'}`); }
+  if (E.arranged) { const y = visualData(D, s).layout; ok(y.under === 0 && y.kept > 0 && !!y.same, `${id} ends unarranged: ${y.under} windows under their least size, ${y.kept} layouts kept${y.same ? '' : ', none applied'}`); }
   finals[id] = s;
   const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
   if (doc) {

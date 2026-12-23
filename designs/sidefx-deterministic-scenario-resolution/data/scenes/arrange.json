@@ -1,0 +1,530 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "arrange",
+ "use": "arrange",
+ "title": "Arrange the windows of the workspace",
+ "about": "No view of the project is fixed. Picking up where Build ends, the engineer docks the Inspector along the bottom, tabs SEJ changes with it, hides them and brings them back from the Window menu. The circuit view goes above the project editor and the splitter between them gives each its share. The Explorer folds to the left edge, the feature and its SEJ stand side by side, the Inspector floats over the windows and the SEJ maximizes and comes back. The engineer keeps the arrangement under a name, resets the layout and puts the kept one back with its key.",
+ "start": {
+  "from": "build",
+  "dock": true
+ },
+ "gain": {
+  "about": "What arranging saved you: every window the workspace placed, every circuit it refit to its window and every layout it kept by digest, beside the presses it took. Pressed, the records behind it.",
+  "tile": "{n} by hand",
+  "placed": "{n} windows you don’t place and size by hand",
+  "checked": "{n} circuits you don’t refit by hand",
+  "stored": "{n} layouts you don’t keep and restore by hand"
+ },
+ "chapters": [
+  {
+   "id": "dock",
+   "title": "Dock and tab",
+   "beats": [
+    {
+     "id": "dock-window",
+     "serves": {
+      "scenario": "dock-window",
+      "subjects": []
+     },
+     "do": [
+      {
+       "drag": "window:inspector",
+       "to": "lay:guide:root:bottom"
+      }
+     ],
+     "shows": {
+      "source": "0aeb98fd645e89736423d34c07d1873fc6d85b7e0cbacde3bb8aeb58ef15a6aa",
+      "given": {
+       "glyph": "history",
+       "label": "Inspector, by default",
+       "value": "{layout.home.inspector}"
+      },
+      "when": {
+       "glyph": "move",
+       "label": "Dropped on the guide",
+       "value": "{layout.edge.inspector}"
+      },
+      "then": {
+       "glyph": "arrange",
+       "label": "Docked",
+       "value": "{layout.size.inspector} · {layout.windows} windows placed"
+      },
+      "require": {
+       "layout.edge.inspector": "bottom",
+       "layout.under": 0
+      }
+     }
+    },
+    {
+     "id": "tab-windows",
+     "serves": {
+      "scenario": "tab-windows",
+      "subjects": []
+     },
+     "do": [
+      {
+       "drag": "window:inspector",
+       "to": "lay:guide:bottom:centre"
+      }
+     ],
+     "shows": {
+      "source": "fdaab89fead8f71704d9cb800aca95b0d9ae902007a5c353ecb115fb48dab0c5",
+      "given": {
+       "glyph": "history",
+       "label": "Inspector, docked",
+       "value": "{layout.home.changes} · {layout.title.changes}"
+      },
+      "when": {
+       "glyph": "blocks",
+       "label": "Centre guide",
+       "value": "{layout.title.changes}"
+      },
+      "then": {
+       "glyph": "arrange",
+       "label": "One group",
+       "value": "{layout.tabs.inspector} tabs · {layout.with.inspector}"
+      },
+      "require": {
+       "layout.with.inspector": "SEJ changes",
+       "layout.tabs.inspector": 2
+      }
+     }
+    },
+    {
+     "id": "hide-window",
+     "serves": {
+      "scenario": "hide-window",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lay:hide:inspector"
+      },
+      {
+       "click": "lay:menu"
+      },
+      {
+       "click": "lay:show:inspector"
+      }
+     ],
+     "shows": {
+      "source": "8d91a6dde1eea8476d089f2786a14f12959f32c0b02a51368e1c256743b3932d",
+      "given": {
+       "glyph": "blocks",
+       "label": "Tabbed with",
+       "value": "{layout.with.inspector}"
+      },
+      "when": {
+       "glyph": "layout",
+       "label": "Window menu",
+       "value": "{layout.did}"
+      },
+      "then": {
+       "glyph": "arrange",
+       "label": "Back in its own group",
+       "value": "{layout.title.inspector} · {layout.with.inspector}"
+      },
+      "require": {
+       "layout.last": "hide,show",
+       "layout.with.inspector": "SEJ changes",
+       "layout.edge.inspector": "middle"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "split",
+   "title": "Split and focus",
+   "beats": [
+    {
+     "id": "flip-split",
+     "serves": {
+      "scenario": "flip-split",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lay:flip:docs"
+      }
+     ],
+     "shows": {
+      "source": "1398167274696a6e626558a862171fc314e9f4bd26534147ea4bb3abc3d30fd6",
+      "given": {
+       "glyph": "parallel",
+       "label": "Circuit view beside the editor",
+       "value": "{layout.homeSplit.docs}"
+      },
+      "when": {
+       "glyph": "rows",
+       "label": "Flipped",
+       "value": "{layout.split.docs}"
+      },
+      "then": {
+       "glyph": "arrange",
+       "label": "Circuit view above",
+       "value": "{layout.size.circuit} over {layout.size.active}"
+      },
+      "require": {
+       "layout.split.docs": "down"
+      }
+     }
+    },
+    {
+     "id": "resize-split",
+     "serves": {
+      "scenario": "resize-split",
+      "subjects": []
+     },
+     "do": [
+      {
+       "drag": "sash:docs:0:1",
+       "to": 0.45
+      }
+     ],
+     "shows": {
+      "source": "ce5d67b509c31a6ba1bb621d5cc3f733f6a1b1275b05dbf20b9d3672b55885ec",
+      "given": {
+       "glyph": "rows",
+       "label": "Shared split",
+       "value": "{layout.homeShare.docs}"
+      },
+      "when": {
+       "glyph": "move",
+       "label": "Splitter dragged",
+       "value": "{layout.share.docs}"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Circuit refit",
+       "value": "{layout.size.circuit} · {gain.checked} refits"
+      },
+      "require": {
+       "layout.share.docs": "45% · 55%",
+       "layout.under": 0
+      }
+     }
+    },
+    {
+     "id": "auto-hide",
+     "serves": {
+      "scenario": "auto-hide",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lay:pin:explorer"
+      },
+      {
+       "click": "lay:peek:explorer"
+      }
+     ],
+     "shows": {
+      "source": "05978b4bbe569e3d237b5a3a8a2b0251c4897db82e7e0c7bb58a704733d881bf",
+      "given": {
+       "glyph": "sidebar",
+       "label": "Explorer, pinned",
+       "value": "{layout.home.explorer}"
+      },
+      "when": {
+       "glyph": "pin",
+       "label": "Auto hide",
+       "value": "{layout.edge.explorer} · {layout.fold.explorer}"
+      },
+      "then": {
+       "glyph": "arrange",
+       "label": "Slides out",
+       "value": "{layout.peek}"
+      },
+      "require": {
+       "layout.edge.explorer": "folded",
+       "layout.fold.explorer": "left",
+       "layout.peek": "Explorer"
+      }
+     }
+    },
+    {
+     "id": "split-editor",
+     "serves": {
+      "scenario": "split-editor",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "ide:open:features/transformation-agent.feature"
+      },
+      {
+       "click": "lay:pos:file:features/transformation-agent.feature"
+      },
+      {
+       "click": "lay:group:file:features/transformation-agent.feature:across"
+      },
+      {
+       "click": "ide:open:circuits/transformation-agent.sej.json"
+      }
+     ],
+     "shows": {
+      "source": "49662bf0350cdc0aeb35fbcfff2a4fed693c7b9d8b04fe0624716b03c7033b9c",
+      "given": {
+       "glyph": "braces",
+       "label": "Tabs in the project editor",
+       "value": "{layout.files} files"
+      },
+      "when": {
+       "glyph": "parallel",
+       "label": "New vertical group",
+       "value": "{layout.editors} groups"
+      },
+      "then": {
+       "glyph": "arrange",
+       "label": "Side by side",
+       "value": "{layout.beside}"
+      },
+      "require": {
+       "layout.editors": 2,
+       "layout.beside": "transformation-agent.sej.json · transformation-agent.feature"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "focus",
+   "title": "Float and maximize",
+   "beats": [
+    {
+     "id": "float-window",
+     "serves": {
+      "scenario": "float-window",
+      "subjects": []
+     },
+     "do": [
+      {
+       "drag": "window:inspector",
+       "to": "lay:float:inspector"
+      },
+      {
+       "drag": "float:inspector",
+       "to": "0.6:0.06:0.38:0.56"
+      }
+     ],
+     "shows": {
+      "source": "b9bf7bd284f7d03a28d504e43a6cf19a04dfa78af975130210fe9b9968256915",
+      "given": {
+       "glyph": "move",
+       "label": "Picked up by its tab",
+       "value": "{layout.title.inspector}"
+      },
+      "when": {
+       "glyph": "card",
+       "label": "Dropped away from the guides",
+       "value": "{layout.edge.inspector}"
+      },
+      "then": {
+       "glyph": "arrange",
+       "label": "Floating",
+       "value": "{layout.size.inspector} at {layout.box.inspector}"
+      },
+      "require": {
+       "layout.edge.inspector": "floating",
+       "layout.box.inspector": "60% · 6%"
+      }
+     }
+    },
+    {
+     "id": "maximize-window",
+     "serves": {
+      "scenario": "maximize-window",
+      "subjects": []
+     },
+     "do": [
+      {
+       "key": "Shift+Alt+Enter"
+      },
+      {
+       "key": "Shift+Alt+Enter"
+      }
+     ],
+     "shows": {
+      "source": "5db0691f8ce83605bda439efc3956e41d7d9202370ebb5f80f75902b6c8432c3",
+      "given": {
+       "glyph": "braces",
+       "label": "Sharing the workspace",
+       "value": "{layout.windows} windows"
+      },
+      "when": {
+       "glyph": "expand",
+       "label": "Shift Alt Enter",
+       "value": "{layout.active}"
+      },
+      "then": {
+       "glyph": "collapse",
+       "label": "Whole view, then back",
+       "value": "{layout.did}"
+      },
+      "require": {
+       "layout.last": "max,restore",
+       "layout.maxed": ""
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "layouts",
+   "title": "Keep layouts",
+   "beats": [
+    {
+     "id": "save-layout",
+     "serves": {
+      "scenario": "save-layout",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lay:menu"
+      },
+      {
+       "click": "lay:naming"
+      },
+      {
+       "type": "input:lay-name",
+       "text": "Focus"
+      },
+      {
+       "click": "lay:save"
+      }
+     ],
+     "shows": {
+      "source": "95225b316852edf801f14627c7a9aceb3fd9ca60528db80a7bb0ac5e4d14801f",
+      "given": {
+       "glyph": "arrange",
+       "label": "Arranged",
+       "value": "{layout.windows} windows"
+      },
+      "when": {
+       "glyph": "archive",
+       "label": "Save window layout",
+       "value": "{layout.name}"
+      },
+      "then": {
+       "glyph": "archive",
+       "label": "Kept by digest",
+       "value": "{layout.digest} · {layout.key}"
+      },
+      "require": {
+       "layout.kept": 1,
+       "layout.name": "Focus"
+      }
+     }
+    },
+    {
+     "id": "reset-layout",
+     "serves": {
+      "scenario": "reset-layout",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lay:menu"
+      },
+      {
+       "click": "lay:reset"
+      }
+     ],
+     "shows": {
+      "source": "4438b97379337757e7732f21419f8da402a8384d27b9ced5cfa2c504ada99485",
+      "given": {
+       "glyph": "archive",
+       "label": "Kept",
+       "value": "{layout.name} · {layout.digest}"
+      },
+      "when": {
+       "glyph": "restart",
+       "label": "Reset window layout",
+       "value": "{layout.mode}"
+      },
+      "then": {
+       "glyph": "arrange",
+       "label": "Default",
+       "value": "{layout.edge.inspector} · {layout.edge.explorer}"
+      },
+      "require": {
+       "layout.isHome": true
+      }
+     }
+    },
+    {
+     "id": "apply-layout",
+     "serves": {
+      "scenario": "apply-layout",
+      "subjects": []
+     },
+     "do": [
+      {
+       "key": "Ctrl+Alt+1"
+      }
+     ],
+     "shows": {
+      "source": "5bb85b9d72573ae88a487d6341fcc2b8b594e2139e95bf4bef6f70964a192116",
+      "given": {
+       "glyph": "arrange",
+       "label": "Default",
+       "value": "{layout.home.inspector}"
+      },
+      "when": {
+       "glyph": "layout",
+       "label": "Key of the layout",
+       "value": "{layout.key}"
+      },
+      "then": {
+       "glyph": "archive",
+       "label": "Placed as saved",
+       "value": "{layout.same} · {layout.edge.inspector}"
+      },
+      "require": {
+       "layout.same": "Focus",
+       "layout.edge.inspector": "floating"
+      }
+     }
+    },
+    {
+     "id": "arrange-savings",
+     "serves": {
+      "scenario": "arrange-savings",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ],
+     "shows": {
+      "source": "6bb6804a352622e9110c371e1f4e5c1d4680c3910d8b53e52581251a74188c6a",
+      "given": {
+       "glyph": "history",
+       "label": "Arranging record",
+       "value": "{gain.records.runs} runs kept"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Comparison",
+       "value": "{gain.here} presses here"
+      },
+      "then": {
+       "glyph": "stopwatch",
+       "label": "Workspace",
+       "value": "{gain.before} by hand · {gain.placed} windows · {gain.checked} refits · {gain.stored} layout"
+      },
+      "require": {
+       "state.focus": "gain"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "arranged": true
+ }
+}

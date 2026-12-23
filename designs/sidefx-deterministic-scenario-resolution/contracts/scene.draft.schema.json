@@ -308,8 +308,8 @@
            },
            "drag": {
             "type": "string",
-            "pattern": "^(window|sash):\\S+$",
-            "description": "Dragged as a person drags it: a window by its tab (window:<id>), or a sash (sash:<split>:<i>:<j>)."
+            "pattern": "^(window|sash|float):\\S+$",
+            "description": "Dragged as a person drags it: a window by its tab (window:<id>), a sash (sash:<split>:<i>:<j>), or a floating window by its title (float:<id>)."
            },
            "to": {
             "oneOf": [
@@ -323,7 +323,7 @@
               "exclusiveMaximum": 1
              }
             ],
-            "description": "Where a drag lets go: the part it is dropped on (a dock guide, or the workspace to float it), or the share a sash gives the part before it."
+            "description": "Where a drag lets go: the part it is dropped on (a dock guide, or the workspace to float it), the share a sash gives the part before it, or the box a floating window is moved to (x:y:w:h, fractions of the workspace)."
            },
            "key": {
             "type": "string",

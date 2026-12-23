@@ -2,7 +2,8 @@
 /**
  * The windows of a design's IDE, arranged as the person likes, as Visual Studio Professional arranges its windows: the one layout engine
  * the designs share. It reads a design's windows document (its data/windows.json, contract contracts/windows.draft.schema.json): every
- * window with its kind (a tool window or a document), its least size and the design's own press that shows and hides it where it has one,
+ * window with its kind (a tool window or a document), its least size and the design's own press that shows and hides it where it has one
+ * (its toggle: the design answers lay:hide and lay:show of that window with it, and the window then is or isn't among those drawn),
  * each mode's default arrangement, and the Window menu's words and keys. A view hands it the windows it draws; it lays them out from the
  * arrangement the state holds, and the view decides nothing about where a window stands.
  *
@@ -21,7 +22,8 @@
  *   menuButton(L, lay, o)                   the Window menu's button, for the design's bar
  *   rectsOf(L, a, present, w, h)            each window's box at a size; underOf, the windows under their least size there
  *   placedOf(L, a0, a1, present)            the windows an arrangement moved, resized or brought back: what a person would have dragged
- *   dragPresses(a) / keyPress(L, lay, mode, key, o)   the presses a drag (a tab onto a guide, a sash to a share) and a key make
+ *   dragPresses(a) / keyPress(L, lay, mode, key, o)   the presses a drag (a tab onto a guide, a sash to a share, a floating window
+ *                                           to a box) and a key make
  *
  * Presses (lay:…): share:<split>:<i>:<j>:<f> (part i takes f of the two), flip:<split>, tab:<window>, grip:<window> (picked up: the dock
  * guides show), guide:<group|root>:<edge> (dropped there: left, right, top, bottom or centre), float:<window>, place:<window>:<x>:<y>:<w>:<h>,
@@ -251,7 +253,8 @@ export function pressWindows(L, lay, mode, t, o) {
     case 'grip': return { ...lay, moving: arg, menu: null, peek: null };
     case 'cancel': return { ...lay, moving: null, menu: null, peek: null, naming: null };
     case 'peek': return { ...lay, peek: lay.peek === arg ? null : arg, menu: null };
-    case 'naming': return { ...lay, naming: lay.naming == null ? fill(L.words.defaultName, { n: lay.saved.filter((/** @type {any} */ x) => x.mode === mode).length + 1 }) : null, menu: null };
+    // Naming a layout opens its field in the Window menu, which stays open for it; pressed again, the field closes.
+    case 'naming': return { ...lay, naming: lay.naming == null ? fill(L.words.defaultName, { n: lay.saved.filter((/** @type {any} */ x) => x.mode === mode).length + 1 }) : null, menu: 'window' };
     case 'guide': {
       if (!lay.moving) return lay;
       const [target, edge] = [rest.slice(0, -1).join(':'), rest.at(-1)], b = copy(a);
@@ -282,10 +285,12 @@ export function pressWindows(L, lay, mode, t, o) {
 
 /**
  * The windows an arrangement moved, resized or brought back from the one before it: each a drag or a menu pick a person makes by hand.
- * @param {any} L @param {any} a0 @param {any} a1 @param {string[]} present
+ * A window shown or hidden by the design's own toggle changes the windows drawn: present1 is those drawn after it.
+ * @param {any} L @param {any} a0 @param {any} a1 @param {string[]} present @param {string[]} [present1]
  */
-export function placedOf(L, a0, a1, present) {
-  const p = new Set(present), { w, h } = L.frame, r0 = rectsOf(L, a0, p, w, h), r1 = rectsOf(L, a1, p, w, h);
+export function placedOf(L, a0, a1, present, present1 = present) {
+  const p = new Set(present), p1 = new Set(present1), { w, h } = L.frame, r0 = rectsOf(L, a0, p, w, h), r1 = rectsOf(L, a1, p1, w, h);
+  present = [...new Set([...present, ...present1])];
   const where = (/** @type {any} */ a, /** @type {string} */ win) => a.auto.find((/** @type {any} */ f) => f.window === win)?.edge ?? (a.hidden.includes(win) ? 'hidden' : '');
   return present.filter((win) => {
     const b0 = r0[win], b1 = r1[win];
@@ -294,11 +299,16 @@ export function placedOf(L, a0, a1, present) {
   });
 }
 
-/** The presses a drag makes: a tab picked up and dropped on a guide, or a sash dragged to the share it gives the part before it. @param {{ drag: string, to: string|number }} a */
+/**
+ * The presses a drag makes: a tab picked up and dropped on a guide (to: the guide's press), a sash dragged to the share it gives the part
+ * before it (to: the share), or a floating window moved by its title to a box of the workspace (to: x:y:w:h, in fractions).
+ * @param {{ drag: string, to: string|number }} a
+ */
 export function dragPresses(a) {
   if (a.drag.startsWith('window:')) return [`lay:grip:${a.drag.slice(7)}`, String(a.to)];
   if (a.drag.startsWith('sash:')) return [`lay:share:${a.drag.slice(5)}:${a.to}`];
-  throw new Error(`${a.drag}: a drag starts at a window's tab (window:<id>) or a sash (sash:<split>:<i>:<j>)`);
+  if (a.drag.startsWith('float:')) return [`lay:place:${a.drag.slice(6)}:${a.to}`];
+  throw new Error(`${a.drag}: a drag starts at a window's tab (window:<id>), a sash (sash:<split>:<i>:<j>) or a floating window's title (float:<id>)`);
 }
 /**
  * The press a key makes in the workspace, as Visual Studio answers it: maximize or restore the active window, apply the n-th saved layout
@@ -324,7 +334,7 @@ export function windowsHtml(L, lay, mode, wins, o) {
   const a = settled(L, lay, mode, [...present], o.active ?? null), M = L.modes[mode];
   const b = (/** @type {string} */ t, /** @type {string} */ inner, /** @type {string} */ label, cls = '') => `<button type="button" class="wl-b ${cls}" data-t="${esc(t)}" aria-label="${esc(label)}" title="${esc(label)}">${inner}</button>`;
   const name = (/** @type {string} */ id) => by.get(id)?.title ?? windowOf(L, id)?.word ?? id;
-  const hide = (/** @type {string} */ id) => windowOf(L, id)?.toggle ?? `lay:hide:${id}`;
+  const hide = (/** @type {string} */ id) => `lay:hide:${id}`;
   const least = (/** @type {any} */ n, /** @type {'w'|'h'} */ k) => {
     if (n.group) return Math.max(0, ...n.group.filter((/** @type {string} */ w) => present.has(w)).map((/** @type {string} */ w) => windowOf(L, w)?.least[k] ?? 0));
     const parts = n.parts.filter((/** @type {any} */ p) => shown(p.node, present)).map((/** @type {any} */ p) => least(p.node, k));
@@ -410,7 +420,7 @@ function menuHtml(L, lay, mode, a, present, o) {
   const mine = lay.saved.filter((/** @type {any} */ x) => x.mode === mode);
   const mode0 = L.modes[mode].arrangement, wins = [...new Set([...docked(mode0), ...present, ...a.hidden])].filter((w) => present.has(w) || a.hidden.includes(w) || windowOf(L, w)?.toggle);
   const rows = wins.map((w) => { const d = windowOf(L, w), on = present.has(w) && !a.hidden.includes(w);
-    return item(on ? (d?.toggle ?? `lay:hide:${w}`) : a.hidden.includes(w) ? `lay:show:${w}` : (d?.toggle ?? `lay:show:${w}`), d?.glyph ?? G.window, present.has(w) ? (o.title?.(w) ?? d?.word ?? w) : d?.word ?? w, '', on); }).join('');
+    return item(on ? `lay:hide:${w}` : `lay:show:${w}`, d?.glyph ?? G.window, present.has(w) ? (o.title?.(w) ?? d?.word ?? w) : d?.word ?? w, '', on); }).join('');
   const act = o.active && holding(a, o.active)?.n.group.filter((/** @type {string} */ w) => present.has(w)).length > 1 ? item(`lay:group:${o.active}:across`, G.across, W.newVertical) + item(`lay:group:${o.active}:down`, G.down, W.newHorizontal) : '';
   const naming = lay.naming != null ? `<div class="wl-name"><input type="text" data-t="input:lay-name" data-form="lay-name" value="${esc(lay.naming)}" aria-label="${esc(W.name)}" spellcheck="false" autocomplete="off"><button type="button" class="act primary" data-t="lay:save">${I(G.save)}<span>${esc(W.keep)}</span></button><button type="button" class="act" data-t="lay:naming">${esc(W.cancel)}</button></div>` : item('lay:naming', G.save, W.save);
   return `<div class="wl-menu wl-window" role="menu" aria-label="${esc(W.menu)}"><h4>${esc(W.windows)}</h4>${rows}${act ? `<hr>${act}` : ''}<hr>${naming}<h4>${esc(W.apply)}</h4>${mine.length ? mine.map((/** @type {any} */ x) => item(`lay:apply:${x.id}`, G.apply, `${x.name} · ${x.digest.slice(7, 15)}`, x.key)).join('') : `<p class="wl-none">${esc(W.none)}</p>`}<hr>${item('lay:reset', G.reset, W.reset)}</div>`;

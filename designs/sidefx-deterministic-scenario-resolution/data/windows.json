@@ -79,6 +79,12 @@
   "w": 0.4,
   "h": 0.6
  },
+ "contracts": {
+  "request": "workspace-layout-request.v1",
+  "arrangement": "workspace-arrangement.v1",
+  "layout": "workspace-layout.v1",
+  "result": "workspace-layout-result.v1"
+ },
  "windows": [
   {
    "id": "explorer",
@@ -193,7 +199,7 @@
         "split": "down",
         "parts": [
          {
-          "share": 0.76,
+          "share": 0.7,
           "node": {
            "id": "docs",
            "split": "across",
@@ -220,7 +226,7 @@
           }
          },
          {
-          "share": 0.24,
+          "share": 0.3,
           "node": {
            "id": "bottom",
            "group": [

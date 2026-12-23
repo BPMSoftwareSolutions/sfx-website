@@ -6,18 +6,19 @@
   "title": "Build software, then transform, verify, publish, execute and debug a repository’s canonical features",
   "consumer": "An engineer",
   "goal": "I build software myself from a new SEJ project, my agent included, every circuit proved on its fixtures. My agent transforms my repository into canonical features and scenario circuits. I browse the original files and the SEJ project, verify with fixtures, publish the verified files and watch the circuit run. I edit SEJ, step across calls and verify a fix against the same case.",
-  "surface": "Project code in the SideFX IDE. Keep the collapsible Explorer beside the editor, Assembly and Rules. Track the selected circuit without leaving the active view.",
+  "surface": "Project code in the SideFX IDE. Keep the collapsible Explorer beside the editor, Assembly and Rules. Track the selected circuit without leaving the active view. Arrange every window.",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "A new project starts empty: its features typed first, painted as typed, compiled into SEJ and completed from the bound contracts. The explorer separates the read-only import from editable SEJ, one file per circuit with its feature, fixtures and calls. Edit with IntelliSense, inspect a provider, run a fixture, compare the UI or terminal and step between files. Preview what will be published.",
+    "says": "A new project starts empty: its features typed first, painted as typed, compiled into SEJ and completed from the bound contracts. The explorer separates the read-only import from editable SEJ, one file per circuit with its feature, fixtures and calls. Edit with IntelliSense, run a fixture, compare the UI or terminal and step between files. Every window is the engineer’s to arrange.",
     "by": [
      "console-layout-js",
      "ide-js",
      "scenarios-js",
      "scenarios-sej-js",
      "invocation-join",
-     "sej-editor"
+     "sej-editor",
+     "workspace-layout-js"
     ]
    },
    {
@@ -39,7 +40,8 @@
      "run-scenario-circuit",
      "compile-gherkin",
      "bind-provider-port",
-     "assemble-software"
+     "assemble-software",
+     "keep-workspace-layout"
     ]
    }
   ],
@@ -510,6 +512,309 @@
     "levels": [],
     "outcomeContract": "software-build-result.v1",
     "purpose": "Software of every kind is built the same way, an agent included, and no model writes any of it: the engineer writes each feature, what its SEJ leaves open and its fixtures, and every tool that helps works by rule. A new project starts empty: a manifest and its folders, with no code. The engineer types each canonical feature first, painted as it is typed. The Gherkin compiler checks it at every keystroke and refuses it at the first line it can’t read: a table row not closed or short of its table’s cells, or a scenario naming a provider no row declares. Each time it compiles, it writes the circuit in SEJ: the input as its given, a step for each provider row in order, and its outcomes, leaving open what the feature doesn’t settle. A change to the feature updates the SEJ in place, every expression already written kept, so the two never drift; while the feature is refused, the SEJ stays as it last compiled. The binder binds each provider by its port, under the kernel its profile names, and each provider added later by the same rule. The project editor completes each open request field from the bound ports’ contracts: the value a port’s request fixes, else the earlier answer of its name, by digest. The engineer writes each outcome’s condition, and the circuit is drawn from the SEJ. The engineer writes a fixture for every outcome, mocking only provider answers, and the runner runs each through its kernels: a refused payload, an unanswered call or a missed outcome is a failure. The engineer debugs as in any IDE, with breakpoints and conditions the kernel evaluates, repairs from the same completions, and every fixture runs again. The assembler writes the entry the interface declares and a manifest naming every file by digest, and answers BUILT only when every fixture reaches its outcome on those digests."
+   }
+  },
+  {
+   "scene": "arrange",
+   "feature": {
+    "id": "arrange-workspace.v1",
+    "title": "Arrange the windows of the workspace",
+    "story": {
+     "as": "an engineer",
+     "want": "to control my views in the project editor and IDE: resize every split, change the orientation of windows and panels, and dock, tab, float, hide and maximize any window, as I do in Visual Studio Professional",
+     "soThat": "my tools and panels are never crowded and I can focus on any source I want at any given time."
+    },
+    "input": {
+     "contract": "workspace-layout-request.v1",
+     "fields": [
+      {
+       "name": "project",
+       "type": "string",
+       "says": "The project whose workspace it arranges, as identity issues it.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "maxLength": 80
+       }
+      },
+      {
+       "name": "mode",
+       "type": "string",
+       "says": "Which mode of the workspace it arranges: building, editing code or the assembly.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "build",
+         "code",
+         "assembly"
+        ]
+       }
+      },
+      {
+       "name": "layout",
+       "type": "string",
+       "says": "The arrangement it opens on: the layout the engineer kept, by its digest in storage.",
+       "schema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "workspace-arranged",
+     "responsibility": "Arrange the windows of the workspace: resize and flip every split, dock, tab, float, hide and maximize every window, and keep each layout the engineer names by digest to apply again."
+    },
+    "outcomes": [
+     {
+      "id": "ARRANGED",
+      "classification": "success",
+      "says": "Every window stands where the arrangement puts it, none under its least size, and every layout kept is named by digest."
+     },
+     {
+      "id": "UNARRANGED",
+      "classification": "failure",
+      "says": "The arrangement gave a window less than its least size or named a window the workspace doesn’t have. Name which, and keep the arrangement as it last held."
+     }
+    ],
+    "providers": [
+     {
+      "step": "arrange",
+      "id": "workspace-layout-js",
+      "kind": "module",
+      "takes": [
+       "workspace-layout-request.v1",
+       "workspace-layout.v1"
+      ],
+      "spec": "workspace-layout-js",
+      "says": "Lay out every window from the arrangement: splits across or down, tool windows docked, groups of tabs, floating and auto-hidden windows and the one maximized, each circuit refit to its window."
+     },
+     {
+      "step": "keep",
+      "id": "keep-workspace-layout",
+      "kind": "capability",
+      "takes": [
+       "workspace-arrangement.v1"
+      ],
+      "spec": "keep-workspace-layout",
+      "says": "Keep each layout the engineer names, by digest with the engineer’s settings, and hand back the one asked for."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "dock-window",
+      "title": "Dock a window on another edge",
+      "given": [
+       "the Inspector is docked at the right"
+      ],
+      "when": [
+       "the engineer drags its tab onto the bottom dock guide"
+      ],
+      "then": [
+       "the workspace docks the Inspector along the bottom"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "tab-windows",
+      "title": "Tab two windows together",
+      "given": [
+       "SEJ changes and the Inspector stand in groups of their own"
+      ],
+      "when": [
+       "the engineer drops the Inspector on the centre guide of SEJ changes"
+      ],
+      "then": [
+       "the workspace tabs the two windows in one group"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "hide-window",
+      "title": "Hide a window and bring it back",
+      "given": [
+       "the Inspector is tabbed with SEJ changes"
+      ],
+      "when": [
+       "the engineer hides it and picks it again in the Window menu"
+      ],
+      "then": [
+       "the workspace puts the Inspector back in its own group"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "flip-split",
+      "title": "Change the orientation of a split",
+      "given": [
+       "their split lays the circuit view beside the project editor"
+      ],
+      "when": [
+       "the engineer flips the split"
+      ],
+      "then": [
+       "the workspace puts the circuit view above the project editor, each keeping its share"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "resize-split",
+      "title": "Resize a split",
+      "given": [
+       "the circuit view and the project editor share a split"
+      ],
+      "when": [
+       "the engineer drags the splitter between them"
+      ],
+      "then": [
+       "the workspace gives each window its new share and refits the circuit to its window"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "auto-hide",
+      "title": "Auto hide a tool window",
+      "given": [
+       "the Explorer is pinned open beside the editors"
+      ],
+      "when": [
+       "the engineer unpins it"
+      ],
+      "then": [
+       "the workspace folds it to a tab on its edge that slides out when pressed"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "split-editor",
+      "title": "Open two sources side by side",
+      "given": [
+       "both the feature and its SEJ are open as tabs in the project editor"
+      ],
+      "when": [
+       "the engineer moves the feature to a new vertical group"
+      ],
+      "then": [
+       "the workspace puts the two sources side by side, each in colour"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "float-window",
+      "title": "Float a window over the workspace",
+      "given": [
+       "every dock guide shows while the tab of the Inspector is dragged"
+      ],
+      "when": [
+       "the engineer drops it away from the guides"
+      ],
+      "then": [
+       "the workspace floats it over the windows, moved and sized freely"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "maximize-window",
+      "title": "Maximize a window to focus on it",
+      "given": [
+       "the project editor shares the workspace with the other windows"
+      ],
+      "when": [
+       "the engineer maximizes it with Shift Alt Enter"
+      ],
+      "then": [
+       "the workspace gives it the whole view, and restoring puts every window back"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "save-layout",
+      "title": "Save the window layout",
+      "given": [
+       "every window stands where the engineer put it"
+      ],
+      "when": [
+       "the engineer saves the arrangement of the workspace under a name"
+      ],
+      "then": [
+       "the layout keeper keeps it by digest under the Window menu"
+      ],
+      "providers": [
+       "workspace-layout-js",
+       "keep-workspace-layout"
+      ]
+     },
+     {
+      "id": "reset-layout",
+      "title": "Reset the window layout",
+      "given": [
+       "the arrangement is kept under its name"
+      ],
+      "when": [
+       "the engineer resets the window layout"
+      ],
+      "then": [
+       "the workspace puts every window back where the default has it"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "apply-layout",
+      "title": "Apply a saved layout by its key",
+      "given": [
+       "every window stands where the default has it"
+      ],
+      "when": [
+       "the engineer presses the key of the saved layout"
+      ],
+      "then": [
+       "the layout keeper hands it back and the workspace places every window as saved"
+      ],
+      "providers": [
+       "keep-workspace-layout",
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "arrange-savings",
+      "title": "See what arranging saved",
+      "given": [
+       "each arrangement was kept as it was made"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the workspace counts the windows it placed and the circuits it refit by rule"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "workspace-layout-result.v1",
+    "purpose": "No view of the project is fixed: the workspace is the engineer’s. Every window stands in an arrangement of splits, each laid across or down and each part a share of its split, with tool windows docked to an edge and documents in groups of tabs. Dragging a splitter resizes the two windows beside it, and every circuit refits to its window. A split flips between across and down, each window keeping its share. Dragging a window’s tab shows the dock guides: a guide on an edge docks it there, the centre guide tabs it with the window under it, and a drop anywhere else floats it over the workspace, where it is moved and sized freely. A document moves to a new vertical or horizontal group, so two sources stand side by side, each in colour. A tool window unpinned folds to a tab on its edge and slides out when pressed. A window hidden comes back from the Window menu to the group it left. Any window maximizes to the whole workspace, still live, and restoring puts every window back. The engineer saves the arrangement under a name, and the layout keeper keeps it by digest with the engineer’s settings. Applying it, from the Window menu or by its key, places every window where it was saved, and resetting puts back the default. Each mode keeps an arrangement of its own, as Visual Studio keeps one for editing and one for debugging. Nothing is refused but an arrangement that would give a window less than its least size or name a window the workspace doesn’t have."
    }
   },
   {
@@ -3802,6 +4107,93 @@
    "proven": {
     "by": "fixtures",
     "says": "Each manifest it writes is held to software-manifest.v1 and each result to software-build-result.v1, every digest recomputed from what it names."
+   }
+  },
+  {
+   "id": "workspace-layout-js",
+   "word": "workspace",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "workspace-layout-request.v1",
+    "workspace-layout.v1"
+   ],
+   "produces": [
+    "workspace-arrangement.v1",
+    "workspace-layout-result.v1"
+   ],
+   "serves": [
+    "dock-window",
+    "tab-windows",
+    "hide-window",
+    "flip-split",
+    "resize-split",
+    "auto-hide",
+    "split-editor",
+    "float-window",
+    "maximize-window",
+    "save-layout",
+    "reset-layout",
+    "apply-layout",
+    "arrange-savings"
+   ],
+   "given": [
+    "the windows document of the workspace, the arrangement each mode stands in and the windows the mode draws"
+   ],
+   "when": [
+    "the engineer drags a splitter, a tab or a floating window, presses a window’s command or the Window menu, or presses a key of the workspace"
+   ],
+   "then": [
+    "every window stands where the arrangement puts it: splits across or down, each part its share, groups of tabs, tool windows docked or folded to an edge, windows floating by their box and the one maximized",
+    "a splitter dragged gives the two windows beside it their new shares, a split flipped keeps them, and every circuit refits to its window",
+    "a tab dragged shows only the dock guides that would change the arrangement: an edge docks it there, the centre tabs it, and a drop away from them floats it",
+    "a window hidden returns to the group it left, a document moves to a new vertical or horizontal group, and each mode keeps an arrangement of its own",
+    "no window is drawn under its least size, every press is a pure function of the arrangement, and the arrangement saved is handed on as workspace-arrangement.v1",
+    "the outcome counts the windows it placed, the circuits it refit and the layouts kept, read from its own record"
+   ],
+   "never": [
+    "fix a window’s size, place or orientation in code: every one is the arrangement’s",
+    "draw a dock guide that would change nothing",
+    "lose a window: one hidden, folded or floating is always in the Window menu"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test lays out each mode’s arrangement from the windows document after every press of the scene, held to the arrangement contract, with no window under its least size."
+   }
+  },
+  {
+   "id": "keep-workspace-layout",
+   "word": "layout keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "workspace-arrangement.v1"
+   ],
+   "produces": [
+    "workspace-layout.v1"
+   ],
+   "serves": [
+    "save-layout",
+    "apply-layout"
+   ],
+   "given": [
+    "an arrangement of the workspace, the mode it is for and the name the engineer gives it"
+   ],
+   "when": [
+    "the engineer saves a window layout, or applies one from the Window menu or by its key"
+   ],
+   "then": [
+    "the arrangement is kept in cloud storage by its digest with the engineer’s settings, under its name, its mode and its key",
+    "applying a layout hands back the arrangement its digest names, exactly as it was saved",
+    "the same arrangement always keeps the same digest, and no window maximized when it was saved is kept maximized"
+   ],
+   "never": [
+    "keep a layout under another engineer’s settings",
+    "call a model: it keeps and hands back by rule"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each arrangement it is given is kept and handed back byte for byte by its digest, held to workspace-arrangement.v1 and workspace-layout.v1."
    }
   }
  ]

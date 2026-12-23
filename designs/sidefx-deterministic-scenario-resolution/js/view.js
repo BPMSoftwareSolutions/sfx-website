@@ -41,7 +41,7 @@ import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, proje
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildWindows, buildEvidence } from './build.js';
-import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress } from '../../circuit-maintenance/js/windows.js';
+import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, windowOf } from '../../circuit-maintenance/js/windows.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1380,7 +1380,7 @@ export function visualData(D, s) {
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
   const review = reviewOf(D, s), spans = review?.spans ?? [];
   return {
-    ...factsOf(D, s), gain: gainOf(D, s), state: s, build: buildData(D, s), output: outputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
+    ...factsOf(D, s), gain: gainOf(D, s), state: s, build: buildData(D, s), layout: layoutData(D, s), output: outputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
     suiteVisits: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.trace.visits.length, 0),
     motionFrames: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + eventsOf(D, b).filter((/** @type {any} */ e) => !e.count).length, 0),
     part: s.sel?.startsWith('part:') ? s.sel.slice(5).split(':').slice(1).join(':') : undefined,
@@ -1676,7 +1676,8 @@ function explorerPath(D,s) {
 /** @param {any} D @param {any} s */
 function explorerState(D,s) {
   const path = explorerPath(D,s), W=D.surface.workspace.words;
-  return {path,file:path.split('/').at(-1),visible:!s.ide.hidden,state:s.ide.hidden?W.hidden:W.visible};
+  const shown = drawnOf(D, s, 'explorer');
+  return {path,file:path.split('/').at(-1),visible:shown,state:shown?W.visible:W.hidden};
 }
 // ------------------------------------------------------------------ the windows, laid out by the workspace
 
@@ -1694,6 +1695,11 @@ export function presentOf(D, s) {
   if (mode === 'build') return [...out, 'circuit', ...open, 'changes', ...(s.dock ? ['inspector'] : [])];
   return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length ? ['application'] : []), ...(s.dock ? ['agent'] : [])];
 }
+/** Is a window on the screen: drawn by the mode, not hidden, folded away (but the one slid out), behind another tab or the one maximized. @param {any} D @param {any} s @param {string} id */
+export function drawnOf(D, s, id) {
+  const a = arrangedOf(D, s), group = [...(function* walk(/** @type {any} */ n) { yield n; for (const p of n.parts ?? []) yield* walk(p.node); })(a.root)].find((n) => n.group?.includes(id));
+  return presentOf(D, s).includes(id) && !a.hidden.includes(id) && (a.maxed ? a.maxed === id : true) && (a.auto.some((/** @type {any} */ f) => f.window === id) ? s.lay.peek === id : true) && (!group || group.on === id);
+}
 /** The window the engineer works in: the file open, else the mode's page. @param {any} D @param {any} s */
 export function activeOf(D, s) { return modeOf(D, s) === 'assembly' ? 'page' : s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null; }
 /** The arrangement the state's mode stands in, every window drawn placed. @param {any} D @param {any} s */
@@ -1706,13 +1712,76 @@ export const arrangedOf = (D, s) => settled(D.windows, s.lay, modeOf(D, s), pres
  */
 function layPress(D, s, t) {
   const L = D.windows, mode = modeOf(D, s), present = presentOf(D, s), active = activeOf(D, s);
+  // A window the design shows and hides by a press of its own (its toggle) is hidden and shown by that press, its place in the arrangement kept.
+  const [, verb, ...rest] = t.split(':'), id = rest.join(':'), toggle = verb === 'hide' || verb === 'show' ? windowOf(L, id)?.toggle : null;
+  if (toggle) {
+    const closed = { ...s, lay: { ...s.lay, menu: null, peek: null } };
+    if ((verb === 'hide') !== present.includes(id)) return closed;
+    const s1 = press(D, closed, toggle), present1 = presentOf(D, s1);
+    const moved = placedOf(L, settled(L, s.lay, mode, present, active), settled(L, s1.lay, mode, present1, activeOf(D, s1)), present, present1);
+    const fitted = moved.filter((w) => L.windows.some((/** @type {any} */ x) => x.id === w && x.fits)).length;
+    return { ...s1, runs: [...s1.runs, `layout|${mode}|${s1.runs.length}|${moved.length}|${fitted}|0|${verb}`] };
+  }
   const lay = pressWindows(L, s.lay, mode, t, { present, active });
   if (!lay) throw new Error(`no target ${t}`);
   const a0 = settled(L, s.lay, mode, present, active), a1 = settled(L, lay, mode, present, active);
   const moved = placedOf(L, a0, a1, present), stored = lay.saved.length - s.lay.saved.length;
   if (!moved.length && !stored) return { ...s, lay };
   const fitted = moved.filter((w) => L.windows.some((/** @type {any} */ x) => x.id === w && x.fits)).length;
-  return { ...s, lay, presses: s.presses + 1, runs: [...s.runs, `layout|${mode}|${s.runs.length}|${moved.length}|${fitted}|${stored}`] };
+  // The record names the command, a maximize told from the restore it toggles to.
+  const cmd = t.split(':')[1] === 'max' && !lay.modes[mode]?.maxed ? 'restore' : t.split(':')[1];
+  return { ...s, lay, presses: s.presses + 1, runs: [...s.runs, `layout|${mode}|${s.runs.length}|${moved.length}|${fitted}|${stored}|${cmd}`] };
+}
+
+/**
+ * What the workspace shows a beat by, read from the arrangement the state stands in at the windows document's frame: where each window
+ * stands (an edge of the workspace, the middle, floating, folded, hidden, maximized) and where the mode's default puts it, its size, the
+ * windows tabbed with it, each split's orientation and shares beside the default's, the sources side by side, the layouts kept and the two
+ * arranging presses last made. @param {any} D @param {any} s
+ */
+function layoutData(D, s) {
+  const L = D.windows, W = L.words, mode = modeOf(D, s), present = presentOf(D, s), p = new Set(present), active = activeOf(D, s);
+  const a = arrangedOf(D, s), home = settled(L, { ...s.lay, modes: {} }, mode, present, active), { w: fw, h: fh } = L.frame;
+  const title = (/** @type {string} */ id) => (windowOf(L, id)?.many ? id.split('/').at(-1) ?? id : windowOf(L, id)?.word ?? id);
+  const pct = (/** @type {number} */ x) => `${Math.round(x * 100)}%`;
+  const nodes = (/** @type {any} */ n) => /** @type {any[]} */ ([n, ...(n.parts ?? []).flatMap((/** @type {any} */ q) => nodes(q.node))]);
+  const edge = (/** @type {any} */ arr, /** @type {string} */ id) => {
+    if (arr.maxed === id) return 'maximized';
+    if (arr.floating.some((/** @type {any} */ f) => f.window === id)) return 'floating';
+    if (arr.auto.some((/** @type {any} */ f) => f.window === id)) return 'folded';
+    if (arr.hidden.includes(id)) return 'hidden';
+    const b = rectsOf(L, arr, p, fw, fh)[id];
+    if (!b) return 'hidden';
+    const l = b.x < 1, r = b.x + b.w > fw - 1, t = b.y < 1, d = b.y + b.h > fh - 1;
+    return l && r && t && d ? 'whole' : l && r && d ? 'bottom' : l && r && t ? 'top' : t && d && l ? 'left' : t && d && r ? 'right' : 'middle';
+  };
+  const by = (/** @type {(id: string) => any} */ f) => Object.fromEntries(present.filter((id) => !windowOf(L, id)?.many).map((id) => [id, f(id)]));
+  const group = (/** @type {string} */ id) => nodes(a.root).find((n) => n.group?.includes(id));
+  const rects = rectsOf(L, a, p, fw, fh), size = (/** @type {string} */ id) => (rects[id] ? `${Math.round(rects[id].w)} × ${Math.round(rects[id].h)}` : '');
+  const splits = (/** @type {any} */ arr) => nodes(arr.root).filter((n) => n.split);
+  const files = nodes(a.root).filter((n) => n.group?.some((/** @type {string} */ w) => windowOf(L, w)?.many && p.has(w)));
+  const fronts = files.map((g) => ({ id: g.on, x: rects[g.on]?.x ?? 0, y: rects[g.on]?.y ?? 0 })).sort((u, v) => u.y - v.y || u.x - v.x);
+  const kept = s.lay.saved.filter((/** @type {any} */ x) => x.mode === mode), last = kept.at(-1), digest = (/** @type {any} */ arr) => sha256(canonical({ ...arr, maxed: null }));
+  const cmds = s.runs.filter((/** @type {string} */ r) => r.startsWith('layout|')).slice(-2).map((/** @type {string} */ r) => r.split('|')[6]);
+  const said = /** @type {Record<string, string>} */ ({ max: W.maximize, restore: W.restore, hide: W.hide, show: W.show, float: W.float, dock: W.dock, guide: W.dock, pin: W.autoHide, apply: W.apply, reset: W.reset, flip: W.flip });
+  return {
+    mode, windows: present.length, active: active ? title(active) : '', files: present.filter((id) => windowOf(L, id)?.many).length,
+    edge: by((id) => edge(a, id)), home: by((id) => edge(home, id)), fold: Object.fromEntries(a.auto.map((/** @type {any} */ f) => [f.window, f.edge])),
+    size: { ...by(size), active: active ? size(active) : '' }, title: by(title),
+    box: Object.fromEntries(a.floating.map((/** @type {any} */ f) => [f.window, `${pct(f.box.x)} · ${pct(f.box.y)}`])),
+    with: by((id) => (group(id)?.group ?? []).filter((/** @type {string} */ w) => w !== id && p.has(w)).map(title).join(' · ')),
+    tabs: by((id) => (group(id)?.group ?? []).filter((/** @type {string} */ w) => p.has(w)).length),
+    split: Object.fromEntries(splits(a).map((n) => [n.id, n.split === 'across' ? W.across : W.down])),
+    homeSplit: Object.fromEntries(splits(home).map((n) => [n.id, n.split === 'across' ? W.across : W.down])),
+    share: Object.fromEntries(splits(a).map((n) => [n.id, n.parts.map((/** @type {any} */ q) => pct(q.share)).join(' · ')])),
+    homeShare: Object.fromEntries(splits(home).map((n) => [n.id, n.parts.map((/** @type {any} */ q) => pct(q.share)).join(' · ')])),
+    editors: files.length, beside: fronts.map((x) => title(x.id)).join(' · '),
+    peek: s.lay.peek ? title(s.lay.peek) : '', hidden: a.hidden.filter((/** @type {string} */ w) => p.has(w) || windowOf(L, w)).length, maxed: a.maxed ? title(a.maxed) : '',
+    under: underOf(L, a, p, fw, fh).length,
+    kept: kept.length, name: last?.name ?? '', digest: last ? short(last.digest) : '', key: last ? last.key.replaceAll('+', ' ') : '',
+    same: kept.find((/** @type {any} */ x) => x.digest === digest(a))?.name ?? '', isHome: digest(a) === digest(home),
+    last: cmds.join(','), did: cmds.map((/** @type {string} */ c) => said[c] ?? c).join(' · '),
+  };
 }
 
 /** The whole page: the top bar, the view bar with the Window menu, and every window the workspace lays out. @param {any} D @param {any} s */

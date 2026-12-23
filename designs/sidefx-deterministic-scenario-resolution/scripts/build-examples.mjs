@@ -3,7 +3,9 @@
  * What Build ends on, written into its contracts as their examples, never typed: the Build scene is played to its end (js/build.js) and
  * the request it sent, the manifest it assembled and the result it reached become the examples of the contracts data/build.json names.
  * The software Build built answers its feature's outcome contract, and the scene that ends on that contract (Transform's) names the
- * software that produced it: every example of that contract carries the manifest's digest as its `agent`.
+ * software that produced it: every example of that contract carries the manifest's digest as its `agent`. The scene that arranges the
+ * workspace's windows (its ends.arranged) is played to its end the same way, and the request its mode opens on, the arrangement it saved,
+ * the layout kept and where arranging ends become the examples of the contracts its windows document names (data/windows.json contracts).
  *
  *   node designs/sidefx-deterministic-scenario-resolution/scripts/build-examples.mjs          writes the examples into contracts/flow
  *   node designs/sidefx-deterministic-scenario-resolution/scripts/build-examples.mjs --check  fails unless they are what it writes
@@ -12,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, DESIGN } from './bundle.mjs';
-import { seek, beatsOf } from '../js/view.js';
+import { seek, beatsOf, modeOf, presentOf, gainOf } from '../js/view.js';
 import { buildRequest, buildManifest, buildResult } from '../js/build.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 
@@ -25,6 +27,12 @@ export function builtOf(D) {
   return seek(D, id, beatsOf(D.scenes[id]).length);
 }
 
+/** The scene that arranges the workspace's windows played to its end, or null where no scene does. @param {any} D */
+export function arrangedEnd(D) {
+  const id = Object.keys(D.scenes).find((k) => D.scenes[k].ends?.arranged);
+  return id ? seek(D, id, beatsOf(D.scenes[id]).length) : null;
+}
+
 /** Each contract file as this writes it, by path. @param {any} D @returns {Map<string, string>} */
 export function written(D) {
   const s = builtOf(D), C = D.build.contracts, manifest = buildManifest(D, s), agent = sha256(canonical(manifest));
@@ -34,6 +42,17 @@ export function written(D) {
   put(C.manifest, () => [manifest]);
   put(C.result, () => [buildResult(D, s)]);
   for (const id of new Set(D.build.features.map((/** @type {any} */ f) => f.spec.outcomeContract))) put(id, (x) => (x.examples ?? []).map((/** @type {any} */ e) => ({ ...e, agent })));
+  const t = arrangedEnd(D);
+  if (t) {
+    const W = D.windows.contracts, mode = modeOf(D, t), project = buildRequest(D, t).project, kept = t.lay.saved.filter((/** @type {any} */ x) => x.mode === mode), last = kept.at(-1);
+    const F = D.experience.features.find((/** @type {any} */ f) => f.feature.outcomeContract === W.result).feature, g = gainOf(D, t);
+    const named = { project, mode, name: last.name, key: last.key };
+    put(W.request, () => [{ contractId: W.request, project, mode, layout: last.digest }]);
+    put(W.arrangement, () => [{ contractId: W.arrangement, ...named, arrangement: last.arrangement }]);
+    put(W.layout, () => [{ contractId: W.layout, ...named, digest: last.digest, at: `projects/${project}/${W.layout}/${last.digest.slice(7)}.json`, arrangement: last.arrangement }]);
+    put(W.result, () => [{ contractId: W.result, status: F.outcomes.find((/** @type {any} */ o) => o.classification === 'success').id, project, mode, windows: presentOf(D, t), under: [], layouts: kept.map((/** @type {any} */ x) => x.digest),
+      handled: { compared: g.compared, placed: g.placed, checked: g.checked, traced: g.traced, proved: g.proved, stored: g.stored } }]);
+  }
   return out;
 }
 

@@ -420,6 +420,41 @@
    ]
   },
   {
+   "id": "arrange-windows",
+   "title": "Lay out every window of the IDE from an arrangement under the windows contract, in each client, with the one shared layout engine: splits across or down resized by their sashes and flipped, groups of tabs, tool windows docked on the dock guides, folded to an edge and slid out, windows floating and sized freely, hidden and brought back from the Window menu, the one maximized with Shift Alt Enter, every circuit refit to its window, no window under its least size, and each mode’s arrangement kept with the engineer’s settings.",
+   "for": "sfx-platform",
+   "by": [
+    "workspace-layout-js"
+   ],
+   "beats": [
+    "arrange#dock/dock-window",
+    "arrange#dock/tab-windows",
+    "arrange#dock/hide-window",
+    "arrange#split/flip-split",
+    "arrange#split/resize-split",
+    "arrange#split/auto-hide",
+    "arrange#split/split-editor",
+    "arrange#focus/float-window",
+    "arrange#focus/maximize-window",
+    "arrange#layouts/save-layout",
+    "arrange#layouts/reset-layout",
+    "arrange#layouts/apply-layout",
+    "arrange#layouts/arrange-savings"
+   ]
+  },
+  {
+   "id": "keep-layout",
+   "title": "Keep a window layout the engineer names: the arrangement in cloud storage by its digest with the engineer’s settings, under its name, mode and key, and hand it back exactly as saved when it is applied from the Window menu or by its key. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "keep-workspace-layout"
+   ],
+   "beats": [
+    "arrange#layouts/save-layout",
+    "arrange#layouts/apply-layout"
+   ]
+  },
+  {
    "id": "assemble",
    "title": "Assemble built software: the entry its interface declares (a command, a page, an endpoint or an agent’s turn) taking the feature’s input contract and answering its outcome contract, and software-manifest.v1 naming every feature, circuit, binding and fixture by digest with the kernel over each provider, each kept in cloud storage, and software-build-result.v1: BUILT only when every fixture reaches its outcome on those digests.",
    "for": "API capability catalogue",
