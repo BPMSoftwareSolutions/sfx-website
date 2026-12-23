@@ -193,5 +193,193 @@
    }
   }
  },
- "examples": []
+ "examples": [
+  {
+   "contractId": "circuit-language-edit-result.v1",
+   "status": "UNCHANGED",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "was": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/steps/word/expression/fields/resolution",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "change": "sha256:9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5",
+   "documents": [
+    {
+     "contract": "expression-projection.v1",
+     "digest": "sha256:7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406",
+     "at": "projects/sidefx-agent/expression-projection.v1/7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406.json"
+    },
+    {
+     "contract": "expression-draft.v1",
+     "digest": "sha256:45022751370287669f90b9bbd8f388c7b1f5a9105fe257a87ce33c49e8075b70",
+     "at": "projects/sidefx-agent/expression-draft.v1/45022751370287669f90b9bbd8f388c7b1f5a9105fe257a87ce33c49e8075b70.json"
+    },
+    {
+     "contract": "expression-change.v1",
+     "digest": "sha256:9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5",
+     "at": "projects/sidefx-agent/expression-change.v1/9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5.json"
+    },
+    {
+     "contract": "edit-decision.v1",
+     "digest": "sha256:8efccc190580999dfae84d3f0a59a83807a96a20264e93a089bf02ab13eb0e99",
+     "at": "projects/sidefx-agent/edit-decision.v1/8efccc190580999dfae84d3f0a59a83807a96a20264e93a089bf02ab13eb0e99.json"
+    }
+   ],
+   "handled": {
+    "compared": 0,
+    "placed": 48,
+    "checked": 3,
+    "traced": 7,
+    "proved": 0,
+    "stored": 4
+   }
+  },
+  {
+   "contractId": "circuit-language-edit-result.v1",
+   "status": "REFUSED",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "was": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "change": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
+   "verification": "sha256:9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80",
+   "refused": {
+    "check": "fixture",
+    "says": "One choice open failed, and the two disagree at /outcomes/EXCEPTION/when/left.",
+    "fixture": "One choice open",
+    "pointer": "/outcomes/EXCEPTION/when/left"
+   },
+   "documents": [
+    {
+     "contract": "expression-projection.v1",
+     "digest": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0",
+     "at": "projects/sidefx-agent/expression-projection.v1/ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0.json"
+    },
+    {
+     "contract": "expression-draft.v1",
+     "digest": "sha256:35ddc8964eed9ebd8d3bc7fb62a30668f4a405f76f867001a0e3c5973954a81a",
+     "at": "projects/sidefx-agent/expression-draft.v1/35ddc8964eed9ebd8d3bc7fb62a30668f4a405f76f867001a0e3c5973954a81a.json"
+    },
+    {
+     "contract": "expression-change.v1",
+     "digest": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
+     "at": "projects/sidefx-agent/expression-change.v1/ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7.json"
+    },
+    {
+     "contract": "expression-verification.v1",
+     "digest": "sha256:9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80",
+     "at": "projects/sidefx-agent/expression-verification.v1/9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80.json"
+    },
+    {
+     "contract": "edit-decision.v1",
+     "digest": "sha256:c1939b76b970f3ecf8f9379bed17c5fde4f71c39238244a1b4ffcfeb73a93403",
+     "at": "projects/sidefx-agent/edit-decision.v1/c1939b76b970f3ecf8f9379bed17c5fde4f71c39238244a1b4ffcfeb73a93403.json"
+    }
+   ],
+   "handled": {
+    "compared": 15,
+    "placed": 48,
+    "checked": 7,
+    "traced": 7,
+    "proved": 4,
+    "stored": 9
+   }
+  },
+  {
+   "contractId": "circuit-language-edit-result.v1",
+   "status": "REFUSED",
+   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
+   "was": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
+   "verification": "sha256:b48820a2d812e5be2a6cda547406ddaa56255014b5eab10dc7d335e5b12cc495",
+   "refused": {
+    "check": "stale",
+    "says": "Verified on ba98ecd952, and the revision is now 00c0790f1d.",
+    "revisions": {
+     "verified": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+     "current": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418"
+    }
+   },
+   "documents": [
+    {
+     "contract": "expression-projection.v1",
+     "digest": "sha256:911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330",
+     "at": "projects/sidefx-agent/expression-projection.v1/911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330.json"
+    },
+    {
+     "contract": "expression-draft.v1",
+     "digest": "sha256:0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2",
+     "at": "projects/sidefx-agent/expression-draft.v1/0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2.json"
+    },
+    {
+     "contract": "expression-change.v1",
+     "digest": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
+     "at": "projects/sidefx-agent/expression-change.v1/d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae.json"
+    },
+    {
+     "contract": "edit-decision.v1",
+     "digest": "sha256:9bdd745f8fd150c69c2d5e2f89d13fc2577d480ce85802edf2125d3c1de1c45b",
+     "at": "projects/sidefx-agent/edit-decision.v1/9bdd745f8fd150c69c2d5e2f89d13fc2577d480ce85802edf2125d3c1de1c45b.json"
+    }
+   ],
+   "handled": {
+    "compared": 24,
+    "placed": 48,
+    "checked": 8,
+    "traced": 7,
+    "proved": 7,
+    "stored": 13
+   }
+  },
+  {
+   "contractId": "circuit-language-edit-result.v1",
+   "status": "APPLIED",
+   "revision": "sha256:273ef641efb1182fa9874a6c9d978ab7b8937f91f07ade66d651f88859feb5ba",
+   "was": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
+   "verification": "sha256:63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a",
+   "documents": [
+    {
+     "contract": "expression-projection.v1",
+     "digest": "sha256:911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330",
+     "at": "projects/sidefx-agent/expression-projection.v1/911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330.json"
+    },
+    {
+     "contract": "expression-draft.v1",
+     "digest": "sha256:0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2",
+     "at": "projects/sidefx-agent/expression-draft.v1/0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2.json"
+    },
+    {
+     "contract": "expression-change.v1",
+     "digest": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
+     "at": "projects/sidefx-agent/expression-change.v1/d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae.json"
+    },
+    {
+     "contract": "expression-verification.v1",
+     "digest": "sha256:63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a",
+     "at": "projects/sidefx-agent/expression-verification.v1/63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a.json"
+    },
+    {
+     "contract": "edit-decision.v1",
+     "digest": "sha256:8164468a30181e22d01d3ae2a6f78a91d7c3723dacd0a12d827522b3d0c02377",
+     "at": "projects/sidefx-agent/edit-decision.v1/8164468a30181e22d01d3ae2a6f78a91d7c3723dacd0a12d827522b3d0c02377.json"
+    }
+   ],
+   "handled": {
+    "compared": 33,
+    "placed": 192,
+    "checked": 8,
+    "traced": 7,
+    "proved": 10,
+    "stored": 18
+   }
+  }
+ ]
 }

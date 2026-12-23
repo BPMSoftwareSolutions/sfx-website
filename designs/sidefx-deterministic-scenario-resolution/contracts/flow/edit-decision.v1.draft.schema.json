@@ -50,5 +50,41 @@
    ]
   }
  },
- "examples": []
+ "examples": [
+  {
+   "contractId": "edit-decision.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/steps/word/expression/fields/resolution",
+   "change": "sha256:9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5",
+   "decision": "discard"
+  },
+  {
+   "contractId": "edit-decision.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "change": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
+   "verification": "sha256:9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80",
+   "decision": "accept"
+  },
+  {
+   "contractId": "edit-decision.v1",
+   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
+   "verification": "sha256:b48820a2d812e5be2a6cda547406ddaa56255014b5eab10dc7d335e5b12cc495",
+   "decision": "accept"
+  },
+  {
+   "contractId": "edit-decision.v1",
+   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
+   "verification": "sha256:63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a",
+   "decision": "accept"
+  }
+ ]
 }

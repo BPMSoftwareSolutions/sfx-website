@@ -41,7 +41,7 @@ const shown = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ?
 /** The language views' state: none open, nothing selected, no draft. */
 export const langStart = () => ({ open: /** @type {string[]} */ ([]), front: /** @type {string | null} */ (null), active: false, at: /** @type {string | null} */ (null),
   draft: /** @type {any} */ (null), breaks: /** @type {string[]} */ ([]), replay: /** @type {string | null} */ (null), ran: /** @type {string | null} */ (null),
-  compared: /** @type {string | null} */ (null), fixture: /** @type {string | null} */ (null), verified: /** @type {any} */ (null), result: /** @type {any} */ (null),
+  compared: /** @type {string | null} */ (null), fixture: /** @type {string | null} */ (null), verified: /** @type {any} */ (null), checked: /** @type {any} */ (null), decision: /** @type {any} */ (null), result: /** @type {any} */ (null),
   focus: /** @type {string | null} */ (null) });
 
 // ------------------------------------------------------------------ the circuit, its views and the draft
@@ -84,7 +84,7 @@ function readOf(D, s) {
   const k = canonical([sha256(canonical(sejOf(src))), d.profile, d.pointer, d.text]);
   if (reads.has(k)) return reads.get(k);
   const C = D.language.changes, x = readExpression(d.text, profileOf(D, d.profile), src, d.pointer), before = nodeAt(src, d.pointer);
-  const out = 'refused' in x ? { status: C.refused, before, refused: x.refused }
+  const out = x.refused ? { status: C.refused, before, refused: x.refused }
     : canonical(x.sej) === canonical(before) ? { status: C.unchanged, before, sej: x.sej, tree: x.tree }
     : { status: C.changed, before, sej: x.sej, tree: x.tree, edit: { source: key, change: d.pointer, to: x.sej } };
   reads.set(k, out);
@@ -131,8 +131,10 @@ const keyOf = (D, s, r) => `${revisionOf(D, s.build)}|${sha256(canonical([s.lang
 
 /** Every document the edit answers at the state, each held to its flow contract. @param {any} D @param {any} s */
 export function langDocs(D, s) {
-  const l = s.lang, C = D.language.contracts, W = D.language.words, b = s.build, { src } = circuitOf(D, b);
-  if (!l || !src) return null;
+  const l = s.lang, C = D.language.contracts, W = D.language.words, b = s.build;
+  if (!l || !b) return null;
+  const { src } = circuitOf(D, b);
+  if (!src) return null;
   const revision = revisionOf(D, b), id = l.draft?.profile ?? l.front, P = id ? profileOf(D, id) : null, pointer = l.draft?.pointer ?? l.at;
   const request = P && pointer ? { contractId: C.request, revision, circuit: src.id, pointer, profile: P.digest } : null;
   const pr = P ? projectionOf(D, src, id) : null, sel = pr?.ranges.find((/** @type {any} */ x) => x.pointer === pointer) ?? null;
@@ -151,7 +153,7 @@ export function langDocs(D, s) {
   const verification = change && runs && compared ? { contractId: C.verification, revision, circuit: src.id, pointer: d.pointer, profile: P.digest, change: sha256(canonical(change)),
     fixtures: runs.map(({ f, r: x }) => ({ label: f.label, expect: f.expect?.outcome ?? null, reached: x.outcome, holds: x.holds, ...(x.caught ? { caught: { step: x.caught.step, side: x.caught.side } } : {}) })),
     compared, holds: runs.every(({ r: x }) => x.holds) && compared.every((c) => c.agree) } : null;
-  return { request, projection, draft, change, runs, verification, result: l.result };
+  return { request, projection, draft, change, runs, verification, decision: l.result ? l.decision ?? null : null, result: l.result };
 }
 
 /** What the edit handled, from the runs it kept, each counted once. @param {any} s */
@@ -160,12 +162,12 @@ const handledOf = (s) => [...new Set(s.runs.filter((/** @type {string} */ k) => 
 /**
  * What a run key counts toward what the scene saved: each range the projector wrote and mapped, each verdict the reader gave, each step a
  * replay traced, each fixture the candidate reached its outcome on, each value the verifier compared and each document kept by digest.
- * @param {string} key lang|project|rev|profile|ranges · lang|read|rev|verdict · lang|replay|rev|fixture|steps · lang|run|key|fixture|held · lang|compare|key|values · lang|apply|rev|documents
+ * @param {string} key lang|project|rev|profile|ranges · lang|verdict|rev|verdict · lang|replay|rev|fixture|steps · lang|run|key|fixture|held · lang|compare|key|values · lang|apply|rev|documents
  */
 export function langCounts(key) {
   const [, kind, ...x] = key.split('|'), n = (/** @type {string} */ v) => Number(v) || 0, c = { compared: 0, placed: 0, checked: 0, traced: 0, proved: 0, stored: 0 };
   if (kind === 'project') c.placed = n(x[2]);
-  if (kind === 'read') c.checked = 1;
+  if (kind === 'verdict') c.checked = 1;
   if (kind === 'replay') c.traced = n(x[2]);
   if (kind === 'run') c.proved = n(x.at(-1) ?? '');
   if (kind === 'compare') c.compared = n(x.at(-1) ?? '');
@@ -217,8 +219,8 @@ export function langPress(D, s, id) {
     case 'run': {
       const r = readOf(D, s);
       if (!r?.edit) return s;
-      const runs = runsOf(D, s, r), k = keyOf(D, s, r), failed = runs.find((x) => !x.r.holds);
-      return set({ ran: k, compared: null, fixture: failed?.f.label ?? null, focus: 'runs' }, { dock: true, quiet: false, focus: null, ...kept(runs.map(({ f, r: x }) => `lang|run|${short(k.split('|')[0])}${short(k.split('|')[1])}|${f.label}|${x.holds ? 1 : 0}`)) });
+      const runs = runsOf(D, s, r), k = keyOf(D, s, r);
+      return set({ ran: k, compared: null, fixture: null, focus: 'runs' }, { dock: true, quiet: false, focus: null, ...kept(runs.map(({ f, r: x }) => `lang|run|${short(k.split('|')[0])}${short(k.split('|')[1])}|${f.label}|${x.holds ? 1 : 0}`)) });
     }
     case 'fixture': return set({ fixture: l.fixture === arg ? null : arg, focus: l.fixture === arg ? null : 'fixture' }, { dock: true, quiet: false, focus: null });
     case 'compare': {
@@ -242,7 +244,7 @@ function readKept(D, s) {
   const r = readOf(D, s);
   if (!r || r.refused?.code === 'syntax') return s;
   const verdict = `${s.lang.draft.pointer}|${r.status}|${r.refused?.code ?? short(sha256(canonical(r.sej ?? null)))}`;
-  return { ...s, runs: [...s.runs, `lang|read|${short(revisionOf(D, s.build))}|${verdict}`] };
+  return { ...s, runs: [...s.runs, `lang|verdict|${short(revisionOf(D, s.build))}|${verdict}`] };
 }
 /**
  * The engineer's decision, as the edit applier answers it: a discarded draft UNCHANGED; an accepted one REFUSED where the reader refused
@@ -259,7 +261,8 @@ function decide(D, s, decision) {
   const result = (/** @type {string} */ status, /** @type {string} */ now, /** @type {any} */ more = {}) => ({ contractId: L.contracts.result, status, revision: now, was: revision, circuit: docs.request.circuit, pointer: d.pointer, profile: docs.request.profile,
     change: decisionDoc.change, ...(v ? { verification: v.verification } : {}), ...more, documents });
   const done = (/** @type {any} */ res, /** @type {any} */ lang = {}, /** @type {any} */ more = {}, /** @type {string[]} */ keys = []) => {
-    const x = { ...s, ...more, lang: { ...l, ...lang, result: null, focus: 'result' }, dock: true, quiet: false, focus: null };
+    const ver = docs.verification, checked = ver ? { held: ver.fixtures.filter((/** @type {any} */ y) => y.holds).length, agree: ver.compared.filter((/** @type {any} */ y) => y.agree).length, total: ver.fixtures.length } : null;
+    const x = { ...s, ...more, lang: { ...l, ...lang, checked, decision: decisionDoc, result: null, focus: 'result' }, dock: true, quiet: false, focus: null };
     const y = { ...x, runs: [...x.runs, `lang|apply|${short(res.revision)}|${documents.length}`, ...keys] };
     return { ...y, lang: { ...y.lang, result: { ...res, handled: handledOf(y) } } };
   };
@@ -330,7 +333,8 @@ export function langData(D, s) {
     verification: ver ? { holds: ver.holds, agree: ver.compared.filter((/** @type {any} */ x) => x.agree).length, total: ver.compared.length } : null,
     first: first ? { pointer: first.first.pointer, native: shown(first.first.native), sej: shown(first.first.sej), fixture: first.fixture } : null,
     result: res ? { status: res.status, revision: short(res.revision), was: short(res.was), check: res.refused?.check ?? null, says: res.refused?.says ?? null, fixture: res.refused?.fixture ?? null, at: res.refused?.pointer ?? null,
-      verified: short(res.refused?.revisions?.verified ?? ''), current: short(res.refused?.revisions?.current ?? ''), moved: res.revision !== res.was, documents: res.documents.length } : null,
+      verified: short(res.refused?.revisions?.verified ?? ''), current: short(res.refused?.revisions?.current ?? ''), moved: res.revision !== res.was, documents: res.documents.length,
+      held: l.checked?.held ?? null, agree: l.checked?.agree ?? null, total: l.checked?.total ?? null } : null,
     rewritten: views.join(' · '), extra: (b.extra ?? []).length,
     words: { held: runs ? fill(W.held, { held: runs.filter((/** @type {any} */ x) => x.r.holds).length, total: runs.length }) : null },
   };
@@ -414,7 +418,8 @@ function draftHtml(D, s, d, docs, ui, P) {
   const field = editOf(D, P.colour, dr.text, `data-t="input:lang-draft" data-form="lang-draft" aria-label="${esc(fill(W.draft, dr))}" placeholder="${esc(fill(W.draftHint, P))}"`);
   let answer = '';
   if (r?.status === C.unchanged) answer = ui.guide(GL.unchanged, W.unchanged, fill(W.unchangedAbout, d), 'tone-green', 'lang:show:change');
-  else if (r?.status === C.changed) answer = `<div class="sr-bpair"><div><p class="sr-q">${icon(GL.code)}${esc(W.before)}</p>${ui.json(r.before)}</div><div><p class="sr-q">${icon(GL.edit)}${esc(W.after)}</p>${ui.json(r.sej)}</div></div>`;
+  // A change is shown before and after in the SEJ changes window and, pressed, in the inspector: here it is named where it stands.
+  else if (r?.status === C.changed) answer = ui.guide(GL.edit, W.changed, fill(W.changedAbout, d), 'tone-blue', 'lang:show:change');
   else if (r?.refused) {
     answer = `<p class="sr-brefused" role="alert">${icon(GL.refused)}<b>${esc(fill(W.refusedAt, { range: dr.text.slice(r.refused.from, r.refused.to) }))}</b> ${esc(d.refused.says)}</p><pre class="sej-out sr-lmark">${marked(D, P.colour, dr.text, r.refused.from, r.refused.to)}</pre>`
       + (r.refused.code === 'undeclared' ? `<div class="sr-bacts">${ui.btn('lang:declare', `${icon(GL.serves)}<span>${esc(W.declare)}</span>`, 'act', W.declareAbout)}</div>` : '');

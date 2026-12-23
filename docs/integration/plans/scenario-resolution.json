@@ -61,7 +61,8 @@
     "uses",
     "needs",
     "fit",
-    "run-output"
+    "run-output",
+    "language"
    ],
    "styles": [
     "styles/sidefx-deterministic-scenario-resolution.css"
@@ -557,6 +558,42 @@
      "workspace-layout-result.v1"
     ]
    },
+   "Edit a circuit in its language": {
+    "scenarios": [
+     "language/read-projection",
+     "language/preserve-identity",
+     "language/replay-agent",
+     "language/review-change",
+     "language/missing-answer",
+     "language/discard-change",
+     "language/reject-unsupported",
+     "language/protect-feature",
+     "language/missed-outcome",
+     "language/compare-values",
+     "language/hold-failed-draft",
+     "language/refuse-stale",
+     "language/accept-change",
+     "language/edit-savings"
+    ],
+    "consumers": [
+     "sej-editor",
+     "project-sej-expression",
+     "read-expression-into-sej",
+     "run-scenario-circuit",
+     "verify-expression-projection",
+     "apply-circuit-edit"
+    ],
+    "contracts": [
+     "circuit-language-edit-request.v1",
+     "expression-projection.v1",
+     "expression-draft.v1",
+     "expression-change.v1",
+     "expression-verification.v1",
+     "edit-decision.v1",
+     "circuit-language-edit-result.v1",
+     "language"
+    ]
+   },
    "21. Every consumer holds a consumer contract": {
     "scenarios": [
      "*/*"
@@ -586,7 +623,11 @@
      "assemble-software",
      "verify-circuit-coverage",
      "workspace-layout-js",
-     "keep-workspace-layout"
+     "keep-workspace-layout",
+     "project-sej-expression",
+     "read-expression-into-sej",
+     "verify-expression-projection",
+     "apply-circuit-edit"
     ]
    },
    "22. Any part of a circuit traces to its original lines": {

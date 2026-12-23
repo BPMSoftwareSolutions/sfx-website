@@ -50,5 +50,87 @@
    "description": "The projection the draft was opened on, by digest."
   }
  },
- "examples": []
+ "examples": [
+  {
+   "contractId": "expression-draft.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "text": "decide.open() > 0",
+   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+  },
+  {
+   "contractId": "expression-draft.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/steps/word/expression/fields/resolution",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "text": "decide.resolution().digest()",
+   "projection": "sha256:7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406"
+  },
+  {
+   "contractId": "expression-draft.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/steps/word/expression/fields/resolution",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "text": "infer.inference().digest()",
+   "projection": "sha256:7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406"
+  },
+  {
+   "contractId": "expression-draft.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "text": "Math.abs(decide.open()) > 0",
+   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+  },
+  {
+   "contractId": "expression-draft.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "text": "decide.open() > 0 || review.pending() > 0",
+   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+  },
+  {
+   "contractId": "expression-draft.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "text": "decide.open() > 1",
+   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+  },
+  {
+   "contractId": "expression-draft.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "text": "decide.open() / 2.0 > 0",
+   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+  },
+  {
+   "contractId": "expression-draft.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "text": "decide.open() != 0",
+   "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+  },
+  {
+   "contractId": "expression-draft.v1",
+   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
+   "circuit": "transformation-agent",
+   "pointer": "/outcomes/EXCEPTION/when",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "text": "decide.open() != 0",
+   "projection": "sha256:911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330"
+  }
+ ]
 }

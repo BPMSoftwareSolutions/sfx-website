@@ -1,6 +1,6 @@
 @capability:edit-circuit-in-language.v1
 Feature: Edit a circuit expression in its language
-  As an engineer in Build
+  As an engineer
   I want to edit an SEJ expression in a language I use and debug the change on the same circuit
   So that I see exactly which scenario changes before I accept an edit.
 
@@ -23,7 +23,7 @@ Feature: Edit a circuit expression in its language
       | step    | provider                     | kind       | takes                                                                                                                                        | spec                         | what it is asked for                                                                            |
       | project | project-sej-expression       | capability | circuit-language-edit-request.v1, circuit-language-edit-result.v1                                                                            | project-sej-expression       | Write the circuit in the profile’s language, with a map from each range to its SEJ pointer.     |
       | edit    | sej-editor                   | module     | scenario-run.v1, debug-pause.v1, expression-projection.v1, expression-change.v1, expression-verification.v1, circuit-language-edit-result.v1 | sej-editor                   | Show the mapped expression and keep the draft apart from the working revision.                  |
-      | read    | read-expression-into-sej     | capability | expression-draft.v1                                                                                                                          | read-expression-into-sej     | Parse and type check the draft by the profile and answer one SEJ edit, or the range it refuses. |
+      | read    | read-expression-into-sej     | capability | expression-draft.v1, expression-projection.v1                                                                                                | read-expression-into-sej     | Parse and type check the draft by the profile and answer one SEJ edit, or the range it refuses. |
       | run     | run-scenario-circuit         | platform   | working-project.v1, debug-session.v1, expression-change.v1                                                                                   | run-scenario-circuit         | Replay the candidate on every fixture with the answers its providers recorded.                  |
       | compare | verify-expression-projection | capability | expression-projection.v1, expression-change.v1, scenario-run.v1                                                                              | verify-expression-projection | Work the expression out by the language’s rules beside the kernel’s on every fixture’s input.   |
       | apply   | apply-circuit-edit           | capability | circuit-language-edit-request.v1, expression-change.v1, expression-verification.v1, edit-decision.v1                                         | apply-circuit-edit           | Apply only the accepted change whose evidence and starting revision still hold.                 |

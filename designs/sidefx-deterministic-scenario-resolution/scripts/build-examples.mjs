@@ -7,6 +7,9 @@
  * software that produced it: every example of that contract carries the manifest's digest as its `agent`. The scene that arranges the
  * workspace's windows (its ends.arranged) is played to its end the same way, and the request its mode opens on, the arrangement it saved,
  * the layout kept and where arranging ends become the examples of the contracts its windows document names (data/windows.json contracts).
+ * The scene that edits a circuit in its language (its ends.edited) is played press by press, and every distinct document the edit wrote
+ * (request, projection, draft, change, verification, decision and each result it answered) becomes an example of its contract, in the
+ * order the scene wrote it (data/language.json contracts).
  *
  *   node designs/sidefx-deterministic-scenario-resolution/scripts/build-examples.mjs          writes the examples into contracts/flow
  *   node designs/sidefx-deterministic-scenario-resolution/scripts/build-examples.mjs --check  fails unless they are what it writes
@@ -15,7 +18,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, DESIGN } from './bundle.mjs';
-import { seek, beatsOf, modeOf, presentOf, gainOf } from '../js/view.js';
+import { seek, beatsOf, modeOf, presentOf, gainOf, initial, begin, act } from '../js/view.js';
+import { langDocs } from '../js/language.js';
 import { buildRequest, buildManifest, buildResult, coverageDoc, worldOf } from '../js/build.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 
@@ -32,6 +36,17 @@ export function builtOf(D) {
 export function arrangedEnd(D) {
   const id = Object.keys(D.scenes).find((k) => D.scenes[k].ends?.arranged);
   return id ? seek(D, id, beatsOf(D.scenes[id]).length) : null;
+}
+
+/** Every distinct document the language edit wrote, by contract, in the order the scene wrote them, or null where no scene edits one. @param {any} D */
+export function editedDocs(D) {
+  const id = Object.keys(D.scenes).find((k) => D.scenes[k].ends?.edited);
+  if (!id) return null;
+  /** @type {Map<string, Map<string, any>>} */ const by = new Map(Object.values(D.language.contracts).map((c) => [/** @type {string} */ (c), new Map()]));
+  const take = (/** @type {any} */ s) => { for (const x of Object.values(langDocs(D, s) ?? {})) if (x?.contractId && by.has(x.contractId)) by.get(x.contractId)?.set(sha256(canonical(x)), x); };
+  let s = initial(D, id);
+  for (const [j, b] of beatsOf(D.scenes[id]).entries()) { s = begin(D, s, j); take(s); for (const a of b.do) { s = act(D, s, a); take(s); } }
+  return new Map([...by].map(([c, m]) => [c, [...m.values()]]));
 }
 
 /** Each contract file as this writes it, by path. @param {any} D @returns {Map<string, string>} */
@@ -59,6 +74,8 @@ export function written(D) {
     put(W.result, () => [{ contractId: W.result, status: F.outcomes.find((/** @type {any} */ o) => o.classification === 'success').id, project, mode, windows: presentOf(D, t), under: [], layouts: kept.map((/** @type {any} */ x) => x.digest),
       handled: { compared: g.compared, placed: g.placed, checked: g.checked, traced: g.traced, proved: g.proved, stored: g.stored } }]);
   }
+  const e = editedDocs(D);
+  if (e) for (const [id, docs] of e) put(id, () => docs);
   return out;
 }
 

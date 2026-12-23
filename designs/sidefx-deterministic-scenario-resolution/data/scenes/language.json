@@ -39,6 +39,10 @@
       },
       {
        "click": "lang:open:java"
+      },
+      {
+       "drag": "sash:docs:0:1",
+       "to": 0.4
       }
      ],
      "shows": {
@@ -529,7 +533,7 @@
        "click": "lay:pos:language:python"
       },
       {
-       "click": "lay:group:language:python:across"
+       "click": "lay:group:language:python:down"
       },
       {
        "click": "lang:front:java"
@@ -543,7 +547,7 @@
       "given": {
        "glyph": "shield",
        "label": "Verified",
-       "value": "{lang.verification.agree} of {lang.verification.total} agree"
+       "value": "{lang.result.held} of {lang.result.total} hold · {lang.result.agree} agree"
       },
       "when": {
        "glyph": "check",
@@ -557,7 +561,9 @@
       },
       "require": {
        "lang.result.status": "APPLIED",
-       "lang.views": 2
+       "lang.views": 2,
+       "lang.result.held": 3,
+       "lang.result.agree": 3
       }
      }
     },

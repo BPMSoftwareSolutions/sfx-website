@@ -153,5 +153,1278 @@
    "minItems": 1
   }
  },
- "examples": []
+ "examples": [
+  {
+   "contractId": "expression-projection.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "language": "Java",
+   "file": "TransformationAgent.java",
+   "source": {
+    "contract": "TransformationAgent.java",
+    "digest": "sha256:5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1",
+    "at": "projects/sidefx-agent/TransformationAgent.java/5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1.json"
+   },
+   "pointer": "/outcomes/EXCEPTION/when",
+   "range": {
+    "pointer": "/outcomes/EXCEPTION/when",
+    "from": 1651,
+    "to": 1668,
+    "line": 43
+   },
+   "ranges": [
+    {
+     "pointer": "/steps/read/expression/fields/repository",
+     "from": 135,
+     "to": 155,
+     "line": 4
+    },
+    {
+     "pointer": "/steps/read/expression/fields/revision",
+     "from": 175,
+     "to": 193,
+     "line": 5
+    },
+    {
+     "pointer": "/steps/read/expression/fields/contractId",
+     "from": 215,
+     "to": 253,
+     "line": 6
+    },
+    {
+     "pointer": "/steps/read",
+     "from": 67,
+     "to": 261,
+     "line": 3,
+     "step": true
+    },
+    {
+     "pointer": "/steps/bind/expression/fields/sej",
+     "from": 325,
+     "to": 344,
+     "line": 9
+    },
+    {
+     "pointer": "/steps/bind",
+     "from": 262,
+     "to": 352,
+     "line": 8,
+     "step": true
+    },
+    {
+     "pointer": "/steps/plan/expression/fields/facts",
+     "from": 420,
+     "to": 441,
+     "line": 12
+    },
+    {
+     "pointer": "/steps/plan/expression/fields/obligations",
+     "from": 464,
+     "to": 491,
+     "line": 13
+    },
+    {
+     "pointer": "/steps/plan",
+     "from": 353,
+     "to": 499,
+     "line": 11,
+     "step": true
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/requests",
+     "from": 561,
+     "to": 585,
+     "line": 16
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/sej",
+     "from": 600,
+     "to": 619,
+     "line": 17
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/obligations",
+     "from": 642,
+     "to": 669,
+     "line": 18
+    },
+    {
+     "pointer": "/steps/observe",
+     "from": 500,
+     "to": 677,
+     "line": 15,
+     "step": true
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/facts",
+     "from": 737,
+     "to": 758,
+     "line": 21
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/observations",
+     "from": 782,
+     "to": 813,
+     "line": 22
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/sej",
+     "from": 828,
+     "to": 847,
+     "line": 23
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/obligations",
+     "from": 870,
+     "to": 897,
+     "line": 24
+    },
+    {
+     "pointer": "/steps/infer",
+     "from": 678,
+     "to": 905,
+     "line": 20,
+     "step": true
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/facts",
+     "from": 977,
+     "to": 998,
+     "line": 27
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/observations",
+     "from": 1022,
+     "to": 1053,
+     "line": 28
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/obligations",
+     "from": 1076,
+     "to": 1103,
+     "line": 29
+    },
+    {
+     "pointer": "/steps/decide",
+     "from": 906,
+     "to": 1111,
+     "line": 26,
+     "step": true
+    },
+    {
+     "pointer": "/steps/word/expression/fields/resolution",
+     "from": 1173,
+     "to": 1201,
+     "line": 32
+    },
+    {
+     "pointer": "/steps/word",
+     "from": 1112,
+     "to": 1209,
+     "line": 31,
+     "step": true
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/facts",
+     "from": 1282,
+     "to": 1303,
+     "line": 35
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/observations",
+     "from": 1327,
+     "to": 1358,
+     "line": 36
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/obligations",
+     "from": 1381,
+     "to": 1408,
+     "line": 37
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/resolution",
+     "from": 1430,
+     "to": 1458,
+     "line": 38
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/inference",
+     "from": 1479,
+     "to": 1505,
+     "line": 39
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/wording",
+     "from": 1524,
+     "to": 1547,
+     "line": 40
+    },
+    {
+     "pointer": "/steps/decompose",
+     "from": 1210,
+     "to": 1555,
+     "line": 34,
+     "step": true
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when",
+     "from": 1564,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when",
+     "from": 1564,
+     "to": 1582,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when/left",
+     "from": 1564,
+     "to": 1577,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when/right",
+     "from": 1581,
+     "to": 1582,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then",
+     "from": 1586,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then/left",
+     "from": 1586,
+     "to": 1608,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then/right",
+     "from": 1612,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when",
+     "from": 1651,
+     "to": 1668,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when/left",
+     "from": 1651,
+     "to": 1664,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when/right",
+     "from": 1667,
+     "to": 1668,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when",
+     "from": 1704,
+     "to": 1752,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when",
+     "from": 1704,
+     "to": 1722,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
+     "from": 1704,
+     "to": 1717,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
+     "from": 1721,
+     "to": 1722,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then",
+     "from": 1726,
+     "to": 1752,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
+     "from": 1726,
+     "to": 1748,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
+     "from": 1751,
+     "to": 1752,
+     "line": 44
+    }
+   ]
+  },
+  {
+   "contractId": "expression-projection.v1",
+   "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+   "circuit": "transformation-agent",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "language": "Java",
+   "file": "TransformationAgent.java",
+   "source": {
+    "contract": "TransformationAgent.java",
+    "digest": "sha256:5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1",
+    "at": "projects/sidefx-agent/TransformationAgent.java/5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1.json"
+   },
+   "pointer": "/steps/word/expression/fields/resolution",
+   "range": {
+    "pointer": "/steps/word/expression/fields/resolution",
+    "from": 1173,
+    "to": 1201,
+    "line": 32
+   },
+   "ranges": [
+    {
+     "pointer": "/steps/read/expression/fields/repository",
+     "from": 135,
+     "to": 155,
+     "line": 4
+    },
+    {
+     "pointer": "/steps/read/expression/fields/revision",
+     "from": 175,
+     "to": 193,
+     "line": 5
+    },
+    {
+     "pointer": "/steps/read/expression/fields/contractId",
+     "from": 215,
+     "to": 253,
+     "line": 6
+    },
+    {
+     "pointer": "/steps/read",
+     "from": 67,
+     "to": 261,
+     "line": 3,
+     "step": true
+    },
+    {
+     "pointer": "/steps/bind/expression/fields/sej",
+     "from": 325,
+     "to": 344,
+     "line": 9
+    },
+    {
+     "pointer": "/steps/bind",
+     "from": 262,
+     "to": 352,
+     "line": 8,
+     "step": true
+    },
+    {
+     "pointer": "/steps/plan/expression/fields/facts",
+     "from": 420,
+     "to": 441,
+     "line": 12
+    },
+    {
+     "pointer": "/steps/plan/expression/fields/obligations",
+     "from": 464,
+     "to": 491,
+     "line": 13
+    },
+    {
+     "pointer": "/steps/plan",
+     "from": 353,
+     "to": 499,
+     "line": 11,
+     "step": true
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/requests",
+     "from": 561,
+     "to": 585,
+     "line": 16
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/sej",
+     "from": 600,
+     "to": 619,
+     "line": 17
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/obligations",
+     "from": 642,
+     "to": 669,
+     "line": 18
+    },
+    {
+     "pointer": "/steps/observe",
+     "from": 500,
+     "to": 677,
+     "line": 15,
+     "step": true
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/facts",
+     "from": 737,
+     "to": 758,
+     "line": 21
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/observations",
+     "from": 782,
+     "to": 813,
+     "line": 22
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/sej",
+     "from": 828,
+     "to": 847,
+     "line": 23
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/obligations",
+     "from": 870,
+     "to": 897,
+     "line": 24
+    },
+    {
+     "pointer": "/steps/infer",
+     "from": 678,
+     "to": 905,
+     "line": 20,
+     "step": true
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/facts",
+     "from": 977,
+     "to": 998,
+     "line": 27
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/observations",
+     "from": 1022,
+     "to": 1053,
+     "line": 28
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/obligations",
+     "from": 1076,
+     "to": 1103,
+     "line": 29
+    },
+    {
+     "pointer": "/steps/decide",
+     "from": 906,
+     "to": 1111,
+     "line": 26,
+     "step": true
+    },
+    {
+     "pointer": "/steps/word/expression/fields/resolution",
+     "from": 1173,
+     "to": 1201,
+     "line": 32
+    },
+    {
+     "pointer": "/steps/word",
+     "from": 1112,
+     "to": 1209,
+     "line": 31,
+     "step": true
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/facts",
+     "from": 1282,
+     "to": 1303,
+     "line": 35
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/observations",
+     "from": 1327,
+     "to": 1358,
+     "line": 36
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/obligations",
+     "from": 1381,
+     "to": 1408,
+     "line": 37
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/resolution",
+     "from": 1430,
+     "to": 1458,
+     "line": 38
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/inference",
+     "from": 1479,
+     "to": 1505,
+     "line": 39
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/wording",
+     "from": 1524,
+     "to": 1547,
+     "line": 40
+    },
+    {
+     "pointer": "/steps/decompose",
+     "from": 1210,
+     "to": 1555,
+     "line": 34,
+     "step": true
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when",
+     "from": 1564,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when",
+     "from": 1564,
+     "to": 1582,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when/left",
+     "from": 1564,
+     "to": 1577,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when/right",
+     "from": 1581,
+     "to": 1582,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then",
+     "from": 1586,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then/left",
+     "from": 1586,
+     "to": 1608,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then/right",
+     "from": 1612,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when",
+     "from": 1651,
+     "to": 1668,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when/left",
+     "from": 1651,
+     "to": 1664,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when/right",
+     "from": 1667,
+     "to": 1668,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when",
+     "from": 1704,
+     "to": 1752,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when",
+     "from": 1704,
+     "to": 1722,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
+     "from": 1704,
+     "to": 1717,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
+     "from": 1721,
+     "to": 1722,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then",
+     "from": 1726,
+     "to": 1752,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
+     "from": 1726,
+     "to": 1748,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
+     "from": 1751,
+     "to": 1752,
+     "line": 44
+    }
+   ]
+  },
+  {
+   "contractId": "expression-projection.v1",
+   "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
+   "circuit": "transformation-agent",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "language": "Java",
+   "file": "TransformationAgent.java",
+   "source": {
+    "contract": "TransformationAgent.java",
+    "digest": "sha256:5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1",
+    "at": "projects/sidefx-agent/TransformationAgent.java/5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1.json"
+   },
+   "pointer": "/outcomes/EXCEPTION/when",
+   "range": {
+    "pointer": "/outcomes/EXCEPTION/when",
+    "from": 1651,
+    "to": 1668,
+    "line": 43
+   },
+   "ranges": [
+    {
+     "pointer": "/steps/read/expression/fields/repository",
+     "from": 135,
+     "to": 155,
+     "line": 4
+    },
+    {
+     "pointer": "/steps/read/expression/fields/revision",
+     "from": 175,
+     "to": 193,
+     "line": 5
+    },
+    {
+     "pointer": "/steps/read/expression/fields/contractId",
+     "from": 215,
+     "to": 253,
+     "line": 6
+    },
+    {
+     "pointer": "/steps/read",
+     "from": 67,
+     "to": 261,
+     "line": 3,
+     "step": true
+    },
+    {
+     "pointer": "/steps/bind/expression/fields/sej",
+     "from": 325,
+     "to": 344,
+     "line": 9
+    },
+    {
+     "pointer": "/steps/bind",
+     "from": 262,
+     "to": 352,
+     "line": 8,
+     "step": true
+    },
+    {
+     "pointer": "/steps/plan/expression/fields/facts",
+     "from": 420,
+     "to": 441,
+     "line": 12
+    },
+    {
+     "pointer": "/steps/plan/expression/fields/obligations",
+     "from": 464,
+     "to": 491,
+     "line": 13
+    },
+    {
+     "pointer": "/steps/plan",
+     "from": 353,
+     "to": 499,
+     "line": 11,
+     "step": true
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/requests",
+     "from": 561,
+     "to": 585,
+     "line": 16
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/sej",
+     "from": 600,
+     "to": 619,
+     "line": 17
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/obligations",
+     "from": 642,
+     "to": 669,
+     "line": 18
+    },
+    {
+     "pointer": "/steps/observe",
+     "from": 500,
+     "to": 677,
+     "line": 15,
+     "step": true
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/facts",
+     "from": 737,
+     "to": 758,
+     "line": 21
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/observations",
+     "from": 782,
+     "to": 813,
+     "line": 22
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/sej",
+     "from": 828,
+     "to": 847,
+     "line": 23
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/obligations",
+     "from": 870,
+     "to": 897,
+     "line": 24
+    },
+    {
+     "pointer": "/steps/infer",
+     "from": 678,
+     "to": 905,
+     "line": 20,
+     "step": true
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/facts",
+     "from": 977,
+     "to": 998,
+     "line": 27
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/observations",
+     "from": 1022,
+     "to": 1053,
+     "line": 28
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/obligations",
+     "from": 1076,
+     "to": 1103,
+     "line": 29
+    },
+    {
+     "pointer": "/steps/decide",
+     "from": 906,
+     "to": 1111,
+     "line": 26,
+     "step": true
+    },
+    {
+     "pointer": "/steps/word/expression/fields/resolution",
+     "from": 1173,
+     "to": 1201,
+     "line": 32
+    },
+    {
+     "pointer": "/steps/word",
+     "from": 1112,
+     "to": 1209,
+     "line": 31,
+     "step": true
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/facts",
+     "from": 1282,
+     "to": 1303,
+     "line": 35
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/observations",
+     "from": 1327,
+     "to": 1358,
+     "line": 36
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/obligations",
+     "from": 1381,
+     "to": 1408,
+     "line": 37
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/resolution",
+     "from": 1430,
+     "to": 1458,
+     "line": 38
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/inference",
+     "from": 1479,
+     "to": 1505,
+     "line": 39
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/wording",
+     "from": 1524,
+     "to": 1547,
+     "line": 40
+    },
+    {
+     "pointer": "/steps/decompose",
+     "from": 1210,
+     "to": 1555,
+     "line": 34,
+     "step": true
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when",
+     "from": 1564,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when",
+     "from": 1564,
+     "to": 1582,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when/left",
+     "from": 1564,
+     "to": 1577,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when/right",
+     "from": 1581,
+     "to": 1582,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then",
+     "from": 1586,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then/left",
+     "from": 1586,
+     "to": 1608,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then/right",
+     "from": 1612,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when",
+     "from": 1651,
+     "to": 1668,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when/left",
+     "from": 1651,
+     "to": 1664,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when/right",
+     "from": 1667,
+     "to": 1668,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when",
+     "from": 1704,
+     "to": 1752,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when",
+     "from": 1704,
+     "to": 1722,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
+     "from": 1704,
+     "to": 1717,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
+     "from": 1721,
+     "to": 1722,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then",
+     "from": 1726,
+     "to": 1752,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
+     "from": 1726,
+     "to": 1748,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
+     "from": 1751,
+     "to": 1752,
+     "line": 44
+    }
+   ]
+  },
+  {
+   "contractId": "expression-projection.v1",
+   "revision": "sha256:273ef641efb1182fa9874a6c9d978ab7b8937f91f07ade66d651f88859feb5ba",
+   "circuit": "transformation-agent",
+   "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+   "language": "Java",
+   "file": "TransformationAgent.java",
+   "source": {
+    "contract": "TransformationAgent.java",
+    "digest": "sha256:38f8985aee816894d58740cae441c27081def0ad52d600a2528d8a654d29e7fc",
+    "at": "projects/sidefx-agent/TransformationAgent.java/38f8985aee816894d58740cae441c27081def0ad52d600a2528d8a654d29e7fc.json"
+   },
+   "pointer": "/outcomes/EXCEPTION/when",
+   "range": {
+    "pointer": "/outcomes/EXCEPTION/when",
+    "from": 1651,
+    "to": 1669,
+    "line": 43
+   },
+   "ranges": [
+    {
+     "pointer": "/steps/read/expression/fields/repository",
+     "from": 135,
+     "to": 155,
+     "line": 4
+    },
+    {
+     "pointer": "/steps/read/expression/fields/revision",
+     "from": 175,
+     "to": 193,
+     "line": 5
+    },
+    {
+     "pointer": "/steps/read/expression/fields/contractId",
+     "from": 215,
+     "to": 253,
+     "line": 6
+    },
+    {
+     "pointer": "/steps/read",
+     "from": 67,
+     "to": 261,
+     "line": 3,
+     "step": true
+    },
+    {
+     "pointer": "/steps/bind/expression/fields/sej",
+     "from": 325,
+     "to": 344,
+     "line": 9
+    },
+    {
+     "pointer": "/steps/bind",
+     "from": 262,
+     "to": 352,
+     "line": 8,
+     "step": true
+    },
+    {
+     "pointer": "/steps/plan/expression/fields/facts",
+     "from": 420,
+     "to": 441,
+     "line": 12
+    },
+    {
+     "pointer": "/steps/plan/expression/fields/obligations",
+     "from": 464,
+     "to": 491,
+     "line": 13
+    },
+    {
+     "pointer": "/steps/plan",
+     "from": 353,
+     "to": 499,
+     "line": 11,
+     "step": true
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/requests",
+     "from": 561,
+     "to": 585,
+     "line": 16
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/sej",
+     "from": 600,
+     "to": 619,
+     "line": 17
+    },
+    {
+     "pointer": "/steps/observe/expression/fields/obligations",
+     "from": 642,
+     "to": 669,
+     "line": 18
+    },
+    {
+     "pointer": "/steps/observe",
+     "from": 500,
+     "to": 677,
+     "line": 15,
+     "step": true
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/facts",
+     "from": 737,
+     "to": 758,
+     "line": 21
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/observations",
+     "from": 782,
+     "to": 813,
+     "line": 22
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/sej",
+     "from": 828,
+     "to": 847,
+     "line": 23
+    },
+    {
+     "pointer": "/steps/infer/expression/fields/obligations",
+     "from": 870,
+     "to": 897,
+     "line": 24
+    },
+    {
+     "pointer": "/steps/infer",
+     "from": 678,
+     "to": 905,
+     "line": 20,
+     "step": true
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/facts",
+     "from": 977,
+     "to": 998,
+     "line": 27
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/observations",
+     "from": 1022,
+     "to": 1053,
+     "line": 28
+    },
+    {
+     "pointer": "/steps/decide/expression/fields/obligations",
+     "from": 1076,
+     "to": 1103,
+     "line": 29
+    },
+    {
+     "pointer": "/steps/decide",
+     "from": 906,
+     "to": 1111,
+     "line": 26,
+     "step": true
+    },
+    {
+     "pointer": "/steps/word/expression/fields/resolution",
+     "from": 1173,
+     "to": 1201,
+     "line": 32
+    },
+    {
+     "pointer": "/steps/word",
+     "from": 1112,
+     "to": 1209,
+     "line": 31,
+     "step": true
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/facts",
+     "from": 1282,
+     "to": 1303,
+     "line": 35
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/observations",
+     "from": 1327,
+     "to": 1358,
+     "line": 36
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/obligations",
+     "from": 1381,
+     "to": 1408,
+     "line": 37
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/resolution",
+     "from": 1430,
+     "to": 1458,
+     "line": 38
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/inference",
+     "from": 1479,
+     "to": 1505,
+     "line": 39
+    },
+    {
+     "pointer": "/steps/decompose/expression/fields/wording",
+     "from": 1524,
+     "to": 1547,
+     "line": 40
+    },
+    {
+     "pointer": "/steps/decompose",
+     "from": 1210,
+     "to": 1555,
+     "line": 34,
+     "step": true
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when",
+     "from": 1564,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when",
+     "from": 1564,
+     "to": 1582,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when/left",
+     "from": 1564,
+     "to": 1577,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/when/right",
+     "from": 1581,
+     "to": 1582,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then",
+     "from": 1586,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then/left",
+     "from": 1586,
+     "to": 1608,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/TRANSFORMED/when/then/right",
+     "from": 1612,
+     "to": 1613,
+     "line": 42
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when",
+     "from": 1651,
+     "to": 1669,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when/when/left",
+     "from": 1651,
+     "to": 1664,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/EXCEPTION/when/when/right",
+     "from": 1668,
+     "to": 1669,
+     "line": 43
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when",
+     "from": 1705,
+     "to": 1753,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when",
+     "from": 1705,
+     "to": 1723,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
+     "from": 1705,
+     "to": 1718,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
+     "from": 1722,
+     "to": 1723,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then",
+     "from": 1727,
+     "to": 1753,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
+     "from": 1727,
+     "to": 1749,
+     "line": 44
+    },
+    {
+     "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
+     "from": 1752,
+     "to": 1753,
+     "line": 44
+    }
+   ]
+  }
+ ]
 }

@@ -61,6 +61,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, validator, hold, DESIGN, DESIGNS } from './bundle.mjs';
 import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, besideScreen, visualData, spansOf, factsOf, gainOf, ctx, fixtureRun, proofOf, pressesOf, presentOf, arrangedOf } from '../js/view.js';
+import { langDocs } from '../js/language.js';
 import { underOf } from '../../circuit-maintenance/js/windows.js';
 import { bufferOf, projectFiles } from '../js/project-files.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
@@ -182,6 +183,8 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       ok(under.length === 0, `${id} beat ${k + 1} (${b.id}): ${under.join(', ')} stand under their least size at ${L.frame.w} by ${L.frame.h}`);
       holds('https://www.sidefx.io/designs/circuit-maintenance/windows.draft.json#/$defs/arrangement', a, `${id} beat ${k + 1} (${b.id}) arrangement`);
     }
+    // Every document the language edit writes holds its flow contract at every beat: request, projection, draft, change, verification, decision and result.
+    for (const [name, x] of Object.entries(langDocs(D, s) ?? {})) if (x?.contractId) holds(`flow/${x.contractId}`, x, `${id} beat ${k + 1} (${b.id}) ${name}`);
     // Every element the screen draws for pressing does something when pressed: what is displayed is selectable, and pressed shows its data.
     // (The tab already open is the one press allowed to change nothing; the camera and the theme act on the page, not the state.)
     const html = shellHtml(D, s);
@@ -265,6 +268,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   if (E.executed) ok(s.executed.includes(s.rev) && !!s.run, `${id} ends unexecuted at ${s.rev}`);
   if (E.built) { const d = buildData(D, s); ok(d?.built && s.build.executed, `${id} ends unbuilt: ${d ? `${d.held} of ${d.total} fixtures hold${s.build.assembled ? '' : ', never assembled'}` : 'no project'}`); }
   if (E.arranged) { const y = visualData(D, s).layout; ok(y.under === 0 && y.kept > 0 && !!y.same, `${id} ends unarranged: ${y.under} windows under their least size, ${y.kept} layouts kept${y.same ? '' : ', none applied'}`); }
+  if (E.edited) { const r = s.lang?.result; ok(r?.status === D.language.outcomes.applied && r.revision !== r.was, `${id} ends unedited: ${r ? `${r.status} on ${r.revision.slice(0, 10)}` : 'nothing decided'}`); }
   finals[id] = s;
   const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
   if (doc) {
@@ -744,9 +748,11 @@ for (const rec of D.inference.inferences) {
     // Build's example: the project, the features it builds, their fixtures and outcomes, never written in the code that builds any software.
     D.build.project, D.build.name, ...D.build.features.flatMap((/** @type {any} */ f) => [f.spec.id, f.spec.input.contract, f.spec.outcomeContract, ...f.spec.outcomes.map((/** @type {any} */ o) => o.id), ...f.spec.scenarios.map((/** @type {any} */ x) => x.id)]),
     ...D.build.stages.flatMap((/** @type {any} */ st) => st.kept).filter((/** @type {any} */ e) => e.example).map((/** @type {any} */ e) => e.example.label), ...Object.values(D.build.outcomes),
+    // The language edit's example: its profiles, its outcomes and the documents it writes, read from data/language.json.
+    ...Object.keys(D.language.profiles), ...Object.values(D.language.profiles).flatMap((/** @type {any} */ p) => [p.language, p.file]), ...Object.values(D.language.outcomes), ...Object.values(D.language.contracts),
   ]);
   /** @type {string[]} */ const found = [];
-  for (const f of ['js/view.js', 'js/project-files.js', 'js/editor.js', 'js/trials.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'js/build.js', 'scripts/bundle.mjs']) {
+  for (const f of ['js/view.js', 'js/project-files.js', 'js/editor.js', 'js/trials.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'js/build.js', 'js/language.js', 'scripts/bundle.mjs']) {
     fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n').forEach((l, i) => {
       if (/^\s*(\/\/|\*)/.test(l)) return;
       for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"/g)) { const v = m[1] ?? m[2]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }

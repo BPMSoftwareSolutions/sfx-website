@@ -889,7 +889,7 @@
     "id": "edit-circuit-in-language.v1",
     "title": "Edit a circuit expression in its language",
     "story": {
-     "as": "an engineer in Build",
+     "as": "an engineer",
      "want": "to edit an SEJ expression in a language I use and debug the change on the same circuit",
      "soThat": "I see exactly which scenario changes before I accept an edit."
     },
@@ -988,7 +988,8 @@
       "id": "read-expression-into-sej",
       "kind": "capability",
       "takes": [
-       "expression-draft.v1"
+       "expression-draft.v1",
+       "expression-projection.v1"
       ],
       "spec": "read-expression-into-sej",
       "says": "Parse and type check the draft by the profile and answer one SEJ edit, or the range it refuses."
@@ -4468,7 +4469,7 @@
     "mark every open expression of a scaffolded circuit with what writes it, and paint each feature, condition and fixture in colour as it is typed",
     "complete an open or required request field by rule from the bound ports’ contracts: a field its port’s request fixes takes that value, and any other the earlier answer of its name, by its digest",
     "show the circuit in the language picked beside the SEJ, the selected expression highlighted, and keep the draft apart from the working revision: it runs nothing until the scenario runner replays it and changes nothing until the edit applier applies it",
-    "show every check the draft meets where it stands: the SEJ before and after, the range a refusal marks, each fixture’s outcome or the call left unanswered, the values each condition tested and the first pointer where the language and SEJ differ, and the outcome the edit applier answers with its revision digests"
+    "show every check the draft meets where it stands: the SEJ before and after, a refusal’s range, each fixture’s outcome or unanswered call, the values each condition tested, the first pointer where the two evaluations differ, and the edit applier’s outcome with its revision digests"
    ],
    "never": [
     "substitute an imported file or the last successful parse for invalid working SEJ",
@@ -4741,7 +4742,6 @@
    "consumes": [
     "circuit-language-edit-request.v1",
     "sej-source",
-    "language-profile",
     "circuit-language-edit-result.v1"
    ],
    "produces": [
@@ -4780,8 +4780,8 @@
    "side": "backend",
    "consumes": [
     "expression-draft.v1",
-    "sej-source",
-    "language-profile"
+    "expression-projection.v1",
+    "sej-source"
    ],
    "produces": [
     "expression-change.v1"
@@ -4821,8 +4821,7 @@
    "consumes": [
     "expression-projection.v1",
     "expression-change.v1",
-    "scenario-run.v1",
-    "language-profile"
+    "scenario-run.v1"
    ],
    "produces": [
     "expression-verification.v1"

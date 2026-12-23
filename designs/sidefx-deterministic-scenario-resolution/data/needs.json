@@ -334,7 +334,10 @@
     "build#test/debug-caught-fixture",
     "build#test/repair-circuit",
     "build#test/pause-on-condition",
-    "build#ship/run-software"
+    "build#ship/run-software",
+    "language#read/replay-agent",
+    "language#request/missing-answer",
+    "language#condition/missed-outcome"
    ]
   },
   {
@@ -377,7 +380,21 @@
     "build#test/debug-caught-fixture",
     "build#test/repair-circuit",
     "build#test/pause-on-condition",
-    "build#ship/assemble-software"
+    "build#ship/assemble-software",
+    "language#read/read-projection",
+    "language#read/preserve-identity",
+    "language#read/replay-agent",
+    "language#request/review-change",
+    "language#request/missing-answer",
+    "language#request/discard-change",
+    "language#condition/reject-unsupported",
+    "language#condition/protect-feature",
+    "language#condition/missed-outcome",
+    "language#condition/compare-values",
+    "language#condition/hold-failed-draft",
+    "language#accept/refuse-stale",
+    "language#accept/accept-change",
+    "language#accept/edit-savings"
    ]
   },
   {
@@ -455,6 +472,57 @@
    "beats": [
     "arrange#layouts/save-layout",
     "arrange#layouts/apply-layout"
+   ]
+  },
+  {
+   "id": "project-expression",
+   "title": "Project an SEJ circuit into a language by its profile: every step and outcome written by the profile’s forms, with a map from each written range to the SEJ pointer it stands for, so a selected expression highlights its range and a range pressed names its pointer. A language is a profile under the language-profile contract, read by its digest, never code of its own. Its answer is expression-projection.v1, the source kept by digest. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "project-sej-expression"
+   ],
+   "beats": [
+    "language#read/read-projection",
+    "language#accept/accept-change"
+   ]
+  },
+  {
+   "id": "read-expression",
+   "title": "Read one expression written in a profile’s language back into SEJ by the same forms that wrote it: the draft parsed and typed against the circuit’s steps and their answer contracts, answered as one SEJ edit, as unchanged when it reads back to the SEJ it came from, or refused at the range it can’t read with why (a call outside the profile, a step the feature doesn’t declare, an answer no earlier step gives, a member its contract lacks, a type, a chained comparison). Its answer is expression-change.v1. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "read-expression-into-sej"
+   ],
+   "beats": [
+    "language#read/preserve-identity",
+    "language#request/review-change",
+    "language#condition/reject-unsupported",
+    "language#condition/protect-feature"
+   ]
+  },
+  {
+   "id": "verify-projection",
+   "title": "Work a changed expression out by the language’s own rules (its integer width and its division) beside the kernel’s SEJ on every fixture’s input, and name the first pointer, deepest first, where the two answer differently with both values. Its answer is expression-verification.v1, with each fixture’s outcome from the scenario runner’s replay. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "verify-expression-projection"
+   ],
+   "beats": [
+    "language#condition/compare-values"
+   ]
+  },
+  {
+   "id": "apply-edit",
+   "title": "Apply an accepted expression change to the working revision only when its verification holds on the revision it started from: every fixture reaching its outcome and both evaluations agreeing. Otherwise refuse it, naming the failing fixture and pointer, or both revision digests when the revision moved on. A discarded draft leaves the circuit as it was. Its answer is circuit-language-edit-result.v1 naming every document by digest. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "apply-circuit-edit"
+   ],
+   "beats": [
+    "language#request/discard-change",
+    "language#condition/hold-failed-draft",
+    "language#accept/refuse-stale",
+    "language#accept/accept-change"
    ]
   },
   {
