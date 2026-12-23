@@ -40,7 +40,7 @@ import { inputsOf, runCopy, eventsOf } from './trials.js';
 import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
-import { buildStart, buildPress, buildType, buildFiles, buildData, buildFacts, buildCounts, buildRecord, buildPage, buildEvidence } from './build.js';
+import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildPage, buildEvidence } from './build.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -128,7 +128,7 @@ export function factsOf(D, s) {
     recommendations: D.inference.inferences.map((/** @type {any} */ i) => `${declOf(D, i.default).title}. ${i.rationale}`).join(' '),
     drafted: s.drafted.length, held: p?.held ?? 0, cases: p?.cases ?? 0, failing: p ? p.cases - p.held : 0,
     rules: D.fixtures.fixtures.filter((/** @type {any} */ f) => fixtureRun(D, f).holds).length, followed: followedOf(D, s).length,
-    fixtures: D.fixtures.fixtures.length, ...counts, ...buildFacts(D, s),
+    fixtures: D.fixtures.fixtures.length, ...counts,
   };
 }
 
@@ -147,7 +147,7 @@ export function begin(D, s, k) {
 /** The presses that do the work. */
 const WORK = new Set(['transform', 'verify', 'publish', 'execute', 'choose', 'fixtures', 'run', 'trial', 'condition', 'restore', 'debug', 'proposal', 'repair', 'retry']);
 /** Build's presses that do the work; the rest inspect. */
-const BUILD_WORK = new Set(['interface', 'create', 'write', 'go', 'run-fixtures', 'debug', 'condition', 'debug-all', 'run']);
+const BUILD_WORK = new Set(['interface', 'create', 'feature', 'stage', 'edit', 'keep', 'condition', 'run-fixtures', 'debug', 'debug-all', 'assemble', 'run']);
 /** Nothing open beneath the assembly. */
 const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: null };
 
@@ -329,7 +329,12 @@ const rerun = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).resolution(s).map((
 /** @param {any} s @param {string} t @param {string} text */
 export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
   if (t === 'input:sej') return editBuffer(s,text);
-  if (t === 'input:build-name' && s.build) return buildType(s, text);
+  if (t.startsWith('input:build-') && s.build) {
+    // The beat's visual shows once what its last action types has landed: all of it, where it goes.
+    const x = buildType(D, s, t, text), a = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
+    const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.append ? text.endsWith(a.text) : text === a.text);
+    return { ...x, showing: !!landed };
+  }
   if (t === 'input:condition' && s.ide.editing) return { ...s, ide: { ...s.ide, editing: { ...s.ide.editing, text } } };
   if (t.startsWith('input:trial-') && s.trial) {
     const x = reviseTrial(D, s, t.slice('input:trial-'.length), text);
@@ -339,7 +344,13 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
   return { ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } };
 };
 /** What a beat types leaves in its field. @param {any} D @param {any} s @param {any} a */
-export const typedOf = (D, s, a) => (a.append ? (s.form[String(a.type).replace(/^input:/, '')] ?? '') + a.text : a.text);
+export function typedOf(D, s, a) {
+  const was = String(s.form[String(a.type).replace(/^input:/, '')] ?? '');
+  if (a.after == null) return a.append ? was + a.text : a.text;
+  const at = was.indexOf(a.after);
+  if (at < 0 || was.indexOf(a.after, at + 1) >= 0) throw new Error(`${a.type}: what it types after is not in the field exactly once`);
+  return was.slice(0, at + a.after.length) + a.text + was.slice(at + a.after.length);
+}
 
 /** The state after the first k beats of a scene. @param {any} D @param {string} id @param {number} k */
 export function seek(D, id, k) {
@@ -887,7 +898,8 @@ function top(D, s) {
   if (!B0 || s.ide.file) crumbs.push(`<span class="crumb here">${icon(s.ide.enabled ? GL.files : v.glyph)}<span>${esc(s.ide.enabled ? s.ide.file.split('/').at(-1) : v.label)}</span></span>`);
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
     + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label)}">${crumbs.join(`<i class="sep">${icon(GL.trail)}</i>`)}</nav>`
-    + `<div class="top-acts">${btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)}`
+    // Build uses no agent: its dock is the inspector, and the button that shows it says so.
+    + `<div class="top-acts">${B0 ? btn('agent', `${icon(GL.process)}<span>${esc(B0.words.dock)}</span>`, `tb${s.dock ? ' on' : ''}`, B0.words.dockAbout) : btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)}`
     + btn('theme', `${icon(B.theme.glyph)}<span class="sr">${esc(B.theme.label)}</span>`, 'tb icon-only', B.theme.label) + '</div></header>';
 }
 /** @param {any} D @param {any} s */
@@ -1408,6 +1420,11 @@ function dock(D, s) {
   const beat = s.showing && beatsOf(D.scenes[s.scene])[s.at - 1];
   const show = beat?.shows && (!s.trial || !visualFindings(beat, visualData(D, s)).length) ? visualHtml(beat, visualData(D, s), esc) : '';
   const latest = show && beat.agent ? `<div class="sr-latest">${icon(beat.agent.glyph)}<span>${esc(s.said.at(-1)?.says)}</span></div>` : '';
+  // Build uses no agent, so its dock is an inspector: the step's Given, When and Then and the record behind what is pressed, and nothing to ask.
+  if (s.build) {
+    const BW = D.build.words;
+    return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(BW.dock)}"><header>${icon(GL.process)}<div><b>${esc(BW.dock)}</b><small>${esc(BW.dockLine)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', BW.dockAbout)}</header>${show}${sourceHtml(D, s)}${ev}</aside>`;
+  }
   return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.shell.dock.label)}">${head}${show}${sourceHtml(D, s)}${latest}${ev}<div class="sr-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}${show && turns ? `<details><summary>${esc(W.title)} · ${s.said.length}</summary><ol class="rp-list">${turns}</ol></details>` : `<ol class="rp-list">${turns}</ol>`}${ask}</div></aside>`;
 }
 
@@ -1439,7 +1456,6 @@ function turnEvidence(D, s, e) {
   else if (e.kind === 'fixtures') v = Object.fromEntries(D.fixtures.fixtures.map((/** @type {any} */ f) => [f.id, { expects: f.expect, reached: fixtureRun(D, f).outcome }]));
   else if (e.kind === 'assembly') v = A ? assemblyRecord(A) : null;
   else if (e.kind === 'trace') v = tr ? traceRecord(tr) : null;
-  else if (e.kind === 'build') v = buildRecord(D, s, e.of);
   return { glyph: K.glyph, label: fill(K.label, { ...factsOf(D, s), ...e, case: caseOf(D, s.run)?.label ?? s.run ?? '' }), from: fill(K.from, e), value: v };
 }
 

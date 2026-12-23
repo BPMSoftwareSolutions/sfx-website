@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/build.draft.json",
  "title": "The software the Build scene builds, and the words its screens draw",
- "description": "A new SEJ project as data: its name, how its user reaches it, its canonical features (each a .feature file the engineer writes), the run's kernel and the providers whose profile names another, and each step's SEJ edits after the scaffold (circuit maintenance's sej-edit contract): the expressions the build agent writes, the ports the binder binds, the fixtures, the repair. The scaffold is circuit maintenance's own, from the feature; nothing here is a circuit drawn by hand.",
+ "description": "A new SEJ project as data: its name, how its user reaches it, its canonical features (each a .feature file the engineer types), the run's kernel and the providers whose profile names another, and each step's SEJ edits after the scaffold (circuit maintenance's sej-edit contract), with how the engineer writes them: in one press (the ports the binder binds), from the completions the bound ports' contracts give (each open request field, the repair) or typed (each outcome's condition, each fixture). The scaffold is circuit maintenance's own, from the feature; no model writes any of it, and nothing here is a circuit drawn by hand.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -14,7 +14,7 @@
   "features",
   "kernel",
   "profiles",
-  "scaffold",
+  "compile",
   "stages",
   "condition",
   "run",
@@ -120,7 +120,7 @@
    },
    "description": "The kernel each provider's profile names, where it isn't the run's."
   },
-  "scaffold": {
+  "compile": {
    "type": "object",
    "additionalProperties": false,
    "required": [
@@ -138,7 +138,7 @@
      "pattern": "^[a-z][a-z0-9-]*$"
     }
    },
-   "description": "The step the engine takes first: the circuit scaffolded from its feature."
+   "description": "The step the Gherkin compiler takes first, and again at every change to the feature that compiles: the circuit's SEJ written from the feature, every expression already written kept."
   },
   "stages": {
    "type": "array",
@@ -148,6 +148,7 @@
     "additionalProperties": false,
     "required": [
      "id",
+     "how",
      "word",
      "glyph",
      "edits"
@@ -155,11 +156,20 @@
     "properties": {
      "id": {
       "enum": [
-       "complete",
        "bind",
+       "complete",
+       "conditions",
        "fixtures",
        "repair"
       ]
+     },
+     "how": {
+      "enum": [
+       "press",
+       "complete",
+       "type"
+      ],
+      "description": "How the engineer writes the step: press, the whole step in one press of a tool that works by rule (act names the press); complete, each step or caught field from the completions the bound ports' contracts give; type, each outcome or fixture typed in SEJ. A group is the step or outcome an edit's pointer names, the outcome a fixture reaches, the provider a port binds."
      },
      "word": {
       "type": "string",
@@ -170,10 +180,35 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
      },
+     "act": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "The press, for a step written in one."
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "What the press does."
+     },
      "edits": {
       "type": "string",
       "pattern": "^data/build/[a-z0-9-]+\\.json$"
      }
+    },
+    "if": {
+     "properties": {
+      "how": {
+       "const": "press"
+      }
+     }
+    },
+    "then": {
+     "required": [
+      "act",
+      "about"
+     ]
     }
    }
   },
@@ -192,7 +227,7 @@
      "type": "object"
     }
    },
-   "description": "The breakpoint the engineer sets, on a step, with the SEJ condition the kernel evaluates on each fixture's scope."
+   "description": "The breakpoint the engineer sets, on a step, with the SEJ condition the engineer types and the kernel evaluates on each fixture's scope."
   },
   "run": {
    "type": "object",

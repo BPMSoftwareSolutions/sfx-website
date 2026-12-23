@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/flow/software-build-result.v1.draft.json",
  "title": "Build software from a new SEJ project: where the build ends",
- "description": "What the build agent answers, as it wrote it: BUILT with the software’s manifest, or UNBUILT naming what failed. Every document it names is kept in cloud storage by digest.",
+ "description": "What the assembler answers, as it wrote it: BUILT with the software’s manifest, or UNBUILT naming what failed. Every document it names is kept in cloud storage by digest.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -191,7 +191,7 @@
     "placed": {
      "type": "integer",
      "minimum": 0,
-     "description": "Every SEJ expression the scaffolder and the build agent wrote."
+     "description": "Every SEJ expression the Gherkin compiler wrote and the project editor completed from a contract."
     },
     "checked": {
      "type": "integer",
@@ -295,7 +295,7 @@
    ],
    "handled": {
     "compared": 75,
-    "placed": 33,
+    "placed": 31,
     "checked": 7,
     "traced": 8,
     "proved": 2,

@@ -419,8 +419,12 @@ body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .ed-main > footer > span { flex: none; }
 .ed-main > footer > span:first-child { margin-right: auto; color: var(--blue); }
 
-.ed-layout { --accent-light: #92d6fa; --gold: #e6ad91; --muted: #98a8c1; --danger: #b8d89f; --orchid: #daa4e8; --accent-3: #eadb9f; }
-[data-theme="light"] .ed-layout { --accent-light: #085dae; --gold: #983f25; --muted: #59728a; --danger: #24742d; --orchid: #812397; --accent-3: #745000; }
+/* The editor's palette, wherever an editor paints code: Transform's editor and Build's project editor alike. */
+.ed-layout, .sr-bcode { --accent-light: #92d6fa; --gold: #e6ad91; --muted: #98a8c1; --danger: #b8d89f; --orchid: #daa4e8; --accent-3: #eadb9f; }
+[data-theme="light"] :is(.ed-layout, .sr-bcode) { --accent-light: #085dae; --gold: #983f25; --muted: #59728a; --danger: #24742d; --orchid: #812397; --accent-3: #745000; }
+/* The roles only code draws (a type, an annotation such as a Gherkin tag) take their colours on the painted lines alone, so a pass mark beside them keeps the shell's green. */
+.ed-paint { --accent-2: #c3abf8; --green: #7fd8c4; }
+[data-theme="light"] .ed-paint { --accent-2: #5b3fb0; --green: #0b7363; }
 .ed-sub { font-size: 11px; color: var(--ink3); margin: 4px 33px; }
 .ed-explorer .ed-tree, .ed-tabs, .ed-actions, .ed-flow, .ed-manifest, .ed-text textarea { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 .ed-complete {
@@ -556,6 +560,22 @@ body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .sr-bcode .ed-text { overflow: visible; min-width: 0; }
 .sr-bcode .ed-gutter { overflow: visible; padding-bottom: 8px; }
 .sr-bcode .ed-paint { position: static; width: auto; padding-bottom: 8px; overflow: auto hidden; scrollbar-width: thin; }
+/* An expression the compiler left open: its line underlined, and on its step's first open line a mark in the gutter that opens what writes it. */
+.sr-bcode .ed-line.ed-open { text-decoration: underline wavy color-mix(in srgb, var(--amber) 80%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ed-fix { position: absolute; left: 4px; top: calc(50% - 4px); width: 8px; height: 8px; padding: 0; border: 0; border-radius: 2px; background: var(--amber); transform: rotate(45deg); cursor: pointer; }
+.ed-fix:hover, .ed-fix:focus-visible { outline: 2px solid color-mix(in srgb, var(--amber) 55%, transparent); outline-offset: 1px; }
+/* The feature, typed into the project editor and painted as it is typed: the field fills the pane and scrolls in it. */
+.sr-output > .sr-bfeature { flex: 1 1 40%; min-height: 0; overflow: auto; border-top: 1px solid var(--line); background: var(--bg); scrollbar-width: thin; }
+.sr-bfeature > .ca-edit { min-height: 100%; max-height: none; border: 0; border-radius: 0; }
+.sr-bfeature > .ca-edit > .ca-edit-paint, .sr-bfeature > .ca-edit > textarea.ca-edit-ta[data-form] { white-space: pre; overflow-wrap: normal; }
+/* What is being written: the completions the bound ports' contracts give, or SEJ typed into a field, with Accept or Keep. */
+.sr-bwrite { display: grid; gap: 8px; min-width: 0; }
+.sr-bwrite > .ca-edit { max-height: 16em; }
+.sr-bopts { display: grid; gap: 6px; min-width: 0; }
+.sr-bopt { display: grid; grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); }
+.sr-bopt > pre { margin: 0; min-width: 0; font: 12px/1.5 var(--mono, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sr-bopt > small { color: var(--ink2); overflow-wrap: anywhere; }
+.sr-bacts { display: flex; flex-wrap: wrap; gap: 8px; }
 /* What a step changed, in the strip: a long value (a stored document's place, a digest) wraps inside its column. */
 .sr-strip .ca-paint { white-space: pre-wrap; overflow-wrap: anywhere; }
 .sr-strip :is(.spec-add, .spec-del) :is(code, .ca-paint) { white-space: break-spaces; overflow-wrap: anywhere; }

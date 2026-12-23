@@ -488,11 +488,14 @@
     "scenarios": [
      "build/new-project",
      "build/write-feature",
-     "build/request-build",
      "build/scaffold-circuit",
-     "build/complete-circuit",
      "build/bind-providers",
+     "build/complete-requests",
+     "build/write-conditions",
      "build/inspect-step",
+     "build/refuse-feature",
+     "build/update-feature",
+     "build/keep-in-sync",
      "build/write-fixtures",
      "build/run-fixtures",
      "build/debug-caught-fixture",
@@ -503,8 +506,7 @@
      "build/build-savings"
     ],
     "consumers": [
-     "build-agent",
-     "scaffold-feature-circuit",
+     "compile-gherkin",
      "bind-provider-port",
      "assemble-software",
      "sej-editor",
@@ -516,6 +518,7 @@
      "software-build-request.v1",
      "software-manifest.v1",
      "software-build-result.v1",
+     "working-project.v1",
      "feature-spec",
      "sej-source",
      "debug-session.v1",
@@ -546,8 +549,7 @@
      "ide-js",
      "invocation-join",
      "sej-editor",
-     "build-agent",
-     "scaffold-feature-circuit",
+     "compile-gherkin",
      "bind-provider-port",
      "assemble-software"
     ]

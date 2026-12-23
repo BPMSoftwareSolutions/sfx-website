@@ -281,6 +281,15 @@
            },
            "append": {
             "type": "boolean"
+           },
+           "paste": {
+            "type": "boolean",
+            "description": "The text lands at once, as a paste does."
+           },
+           "after": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Typed in after this text, which the field holds exactly once, the rest of the field kept after what is typed."
            }
           }
          }
@@ -340,8 +349,7 @@
                "trace",
                "inferred",
                "proof",
-               "published",
-               "build"
+               "published"
               ]
              },
              "of": {

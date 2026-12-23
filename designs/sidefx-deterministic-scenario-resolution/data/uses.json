@@ -5,7 +5,7 @@
   {
    "id": "build",
    "title": "Build software from a new SEJ project",
-   "intent": "The engineer names a new project and writes its canonical feature first. The build agent scaffolds the circuit in SEJ, writes every open expression, binds each provider under its kernel and writes a fixture for every outcome. The engineer debugs what a contract catches, the agent repairs it, and the assembler writes the entry its interface declares. Software of every kind is built this way, an agent included.",
+   "intent": "The engineer names a new project and types its canonical feature first, and the Gherkin compiler writes its circuit in SEJ as it compiles. The binder binds each provider by its port; the engineer accepts completions from the ports’ contracts, writes each condition and fixture, and repairs what a contract catches. No model writes any of it, and software of every kind is built this way, an agent included.",
    "scene": "build"
   },
   {

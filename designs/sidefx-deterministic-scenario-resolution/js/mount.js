@@ -79,13 +79,23 @@ function syncEditors() {
     }
     alignCode(input);
   }
-  // A read-only code block (Build's project editor) brings its paused line into view whenever the file or the line changes.
+  // A read-only code block (Build's project editor) brings its paused line into view whenever the file or the line changes, else the lines being written, else the first open one.
   for (const pane of app.querySelectorAll('.ed-code:not(:has(textarea))')) {
-    const pc = /** @type {HTMLElement | null} */ (pane.querySelector('.ed-line.ed-pc')), at = pc ? [...(pc.parentElement?.children ?? [])].indexOf(pc) : -1;
+    const pc = /** @type {HTMLElement | null} */ (pane.querySelector('.ed-line.ed-pc') ?? pane.querySelector('.ed-line.ed-here') ?? pane.querySelector('.ed-line.ed-open')), at = pc ? [...(pc.parentElement?.children ?? [])].indexOf(pc) : -1;
     const key = [/** @type {HTMLElement} */ (pane).dataset.path, at, pane.clientHeight].join('|');
     if (positions.get(pane) === key) continue;
     positions.set(pane, key);
     pane.scrollTop = pc ? Math.max(0, pc.offsetTop - pane.clientHeight / 3) : 0;
+  }
+  // Build's feature, typed into its pane: the line being typed, or the line the Gherkin compiler refuses, is brought into view as it changes.
+  for (const pane of app.querySelectorAll('.sr-bfeature[data-line]')) {
+    const line = Number(/** @type {HTMLElement} */ (pane).dataset.line) || 0, ta = /** @type {HTMLElement | null} */ (pane.querySelector('textarea'));
+    const key = [/** @type {HTMLElement} */ (pane).dataset.path, line, pane.clientHeight].join('|');
+    if (!line || !ta || positions.get(pane) === key) continue;
+    positions.set(pane, key);
+    const css = getComputedStyle(ta), lh = parseFloat(css.lineHeight) || 20;
+    const top = ta.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop + (parseFloat(css.paddingTop) || 0) + (line - 1) * lh;
+    if (top < pane.scrollTop || top > pane.scrollTop + pane.clientHeight - 2 * lh) pane.scrollTop = Math.max(0, top - pane.clientHeight / 3);
   }
   const path = [app.querySelector('.ed-tree')?.clientHeight,app.querySelector('.ed-tree .ed-file.on')?.getAttribute('title'),app.querySelector('.ed-tab.active button')?.getAttribute('title')].join('|');
   if (path!==activeFile) {
@@ -220,7 +230,7 @@ app.addEventListener('input', (ev) => {
   if (el.dataset.form) {
     S = typeIn(S, `input:${el.dataset.form}`, el.value, D);
     // A condition is painted in colour, and checked, as it is typed.
-    if (el.dataset.form.startsWith('trial-') || el.dataset.form === 'condition') render();
+    if (el.dataset.form.startsWith('trial-') || el.dataset.form.startsWith('build-') || el.dataset.form === 'condition') render();
   }
 });
 // A condition's colours scroll with the field it is typed into.

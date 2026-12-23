@@ -1,0 +1,52 @@
+[
+ {
+  "source": "transformation-agent",
+  "change": "/outcomes/TRANSFORMED/when",
+  "to": {
+   "op": "if",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "decide.open"
+    },
+    "right": {
+     "op": "literal",
+     "value": 0
+    }
+   },
+   "then": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "decompose.unassigned"
+    },
+    "right": {
+     "op": "literal",
+     "value": 0
+    }
+   },
+   "else": {
+    "op": "literal",
+    "value": false
+   }
+  },
+  "note": "Transformed only when no choice is open and no step is left unplaced."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/outcomes/EXCEPTION/when",
+  "to": {
+   "op": "greater-than",
+   "left": {
+    "op": "path",
+    "path": "decide.open"
+   },
+   "right": {
+    "op": "literal",
+    "value": 0
+   }
+  },
+  "note": "An exception whenever a choice is still open."
+ }
+]

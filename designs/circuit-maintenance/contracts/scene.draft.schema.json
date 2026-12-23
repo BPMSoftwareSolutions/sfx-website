@@ -244,6 +244,11 @@
             "paste": {
               "type": "boolean",
               "description": "The text lands at once, as a paste does, rather than typed key by key (a whole feature file pasted in parts)."
+            },
+            "after": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Typed in after this text, which the field holds exactly once, the rest of the field kept after what is typed (a row inserted into a feature)."
             }
           }
         },

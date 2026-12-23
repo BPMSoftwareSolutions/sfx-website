@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/build.draft.schema.json",
- "about": "The software the Build scene builds: the SideFX agent Transform runs, built from its own canonical feature like any other software. Its fixtures mock the answers Transform’s first and last turns recorded, each document by its digest.",
+ "about": "The software the Build scene has the engineer build: the SideFX agent Transform runs, built from its own canonical feature like any other software, by hand and by rule, no model writing any of it. Its fixtures mock the answers Transform’s first and last turns recorded, each document by its digest.",
  "project": "sidefx-agent",
  "name": "SideFX agent",
  "glyph": "sparkle",
@@ -38,31 +38,44 @@
  "profiles": {
   "bound-kernel": "node-page"
  },
- "scaffold": {
-  "word": "The scaffold",
+ "compile": {
+  "word": "Compiled from its feature",
   "glyph": "stages"
  },
  "stages": [
   {
-   "id": "complete",
-   "word": "Every open expression written",
-   "glyph": "pencil",
-   "edits": "data/build/complete.json"
-  },
-  {
    "id": "bind",
+   "how": "press",
    "word": "Every provider bound by its port",
    "glyph": "connect",
+   "act": "Bind providers",
+   "about": "Have the binder bind each provider by its port, under the kernel its profile names.",
    "edits": "data/build/bind.json"
   },
   {
+   "id": "complete",
+   "how": "complete",
+   "word": "Completed from the contracts",
+   "glyph": "braces",
+   "edits": "data/build/complete.json"
+  },
+  {
+   "id": "conditions",
+   "how": "type",
+   "word": "The outcome’s condition",
+   "glyph": "pencil",
+   "edits": "data/build/conditions.json"
+  },
+  {
    "id": "fixtures",
-   "word": "A fixture for every outcome",
+   "how": "type",
+   "word": "A fixture for the outcome",
    "glyph": "fixture",
    "edits": "data/build/fixtures.json"
   },
   {
    "id": "repair",
+   "how": "complete",
    "word": "The repair",
    "glyph": "wand",
    "edits": "data/build/repair.json"
@@ -121,7 +134,7 @@
    "label": "Features",
    "value": "{features} written · {parsed.scenarios} scenarios",
    "none": "None yet",
-   "about": "Its canonical features, written first in Gherkin, each parsed as it is written.",
+   "about": "Its canonical features, written first in Gherkin, each compiled as it is typed.",
    "from": "features"
   },
   {
@@ -131,7 +144,7 @@
    "label": "Circuit",
    "value": "{steps} steps · {open} open",
    "none": "Not built",
-   "about": "The circuit scaffolded from the feature, in SEJ: a step for each provider, and how many expressions are still open.",
+   "about": "The circuit the Gherkin compiler wrote from the feature, in SEJ, kept in step with it: a step for each provider, and how many expressions are still open.",
    "from": "circuits"
   },
   {
@@ -177,16 +190,16 @@
    "fixture": "fixtureRunOf, through its kernels, every provider answer mocked",
    "run": "fixtureRunOf, through its kernels, on the project's own input and the answers recorded there",
    "project": "js/build.js: the project's manifest",
-   "features": "js/build.js: each .feature file, by its digest",
-   "circuit": "applySejEdits: the scaffold from the feature, then each step's SEJ edits",
+   "features": "js/build.js compileOf: each .feature file, by its digest, compiled as it is typed",
+   "circuit": "compileOf, then applySejEdits: the Gherkin compiler's scaffold from the feature as it last compiled, then each step's SEJ edits, every expression already written kept",
    "bindings": "data/build: each port the binder bound, its contracts named by reference",
    "fixtures": "fixtureRunOf, through its kernels",
    "manifest": "js/build.js buildResult: where the build ends, every document by digest and what it handled",
-   "strip": "stripOfSources: the step's SEJ before and after, what it drew on the circuit, the feature's lines it wrote and the telemetry it added"
+   "strip": "stripOfSources: the step's SEJ before and after (the compiler's update when the feature changed), what it drew on the circuit, the feature's lines it wrote and the telemetry it added"
   }
  },
  "gain": {
-  "about": "What this build saved you: every expression the scaffold and the build agent wrote, every provider bound, every payload held to its contract, every fixture run to its outcome and every file stored by digest, beside the presses it took. Pressed, the records behind it.",
+  "about": "What this build saved you: every expression the Gherkin compiler wrote and the editor completed from a contract, every provider bound, every payload held to its contract, every fixture run to its outcome and every file stored by digest, beside the presses it took. What you typed is yours. Pressed, the records behind it.",
   "tile": "{n} by hand",
   "compared": "{n} payloads you don’t hold to a contract by hand",
   "placed": "{n} SEJ expressions you don’t write by hand",
@@ -204,11 +217,6 @@
   "interface": "Reached as",
   "invalid": "Name the project with letters, digits and hyphens, and choose how its user reaches it.",
   "pending": "Create the project to start",
-  "write": "Write feature",
-  "writeAbout": "Write the canonical feature first, in Gherkin.",
-  "build": "Build",
-  "buildAbout": "Ask the build agent to build the software from its canonical features.",
-  "asks": "Build this software from its canonical features.",
   "run": "Run software",
   "runAbout": "Run the built software on the project’s own input.",
   "runFixtures": "Run fixtures",
@@ -221,8 +229,8 @@
   "removeCondition": "Remove the conditional breakpoint",
   "condition": "Condition",
   "when": "The condition the kernel evaluates, in SEJ",
-  "empty": "No circuit yet. Write the canonical feature, then ask for a build.",
-  "ready": "The canonical feature is written. Ask for a build.",
+  "empty": "No circuit yet. Write the canonical feature: the Gherkin compiler writes its SEJ once it compiles.",
+  "ready": "The Gherkin compiler writes the circuit's SEJ once the feature compiles.",
   "emptyLine": "No circuit yet",
   "circuitTitle": "Circuit view · {name}",
   "circuitLine": "{steps} steps · {open} open · {ports} bound",
@@ -251,6 +259,44 @@
   "editor": "Project editor",
   "expand": "Give it the whole view",
   "shrink": "Back beside the circuit",
-  "none": "none"
+  "none": "none",
+  "feature": "New feature",
+  "featureAbout": "Write the canonical feature first, in Gherkin, in the project editor. The Gherkin compiler checks it as you type.",
+  "featureHint": "Type the canonical feature in Gherkin",
+  "complete": "Complete {group} from its contracts",
+  "completions": "Completions · {group}",
+  "completionsLine": "From the bound ports’ contracts, by rule",
+  "accept": "Accept",
+  "acceptAbout": "Write each completion into the SEJ.",
+  "write": "Write {group} in SEJ",
+  "writing": "{stage} · {group}",
+  "sejHint": "SEJ, as JSON",
+  "notSej": "Not SEJ yet: {says}",
+  "sejReady": "SEJ, ready to keep",
+  "reads": "Reads {reads}",
+  "keep": "Keep",
+  "keepAbout": "Write it into the SEJ.",
+  "cancel": "Cancel",
+  "newFixture": "New fixture · {group}",
+  "newFixtureAbout": "Write a computational fixture that reaches {group}, mocking only provider answers.",
+  "fix": "Complete what its contract requires",
+  "fixAbout": "Open the completions for the field the port’s contract requires.",
+  "refusedAt": "Not a feature yet, line {line}",
+  "assemble": "Assemble",
+  "assembleAbout": "Have the assembler write the entry its interface declares and the manifest of every file.",
+  "rowOpen": "This table row isn’t closed with |",
+  "rowCells": "This table row has {cells} cells; its table has {width}",
+  "noInput": "It names no input yet",
+  "noOutcomes": "It names no outcome yet",
+  "noProviders": "It names no provider yet",
+  "compiled": "Compiled",
+  "lastCompiled": "SEJ as it last compiled",
+  "lastCompiledAbout": "The SEJ stays as the feature last compiled until line {refused.line} compiles.",
+  "inSync": "In sync with its SEJ · {open} open",
+  "inSyncAbout": "Every provider row is a step and every outcome is in the SEJ, nothing more. {drift} out of step.",
+  "undeclared": "This scenario names {provider}, which no provider row declares yet",
+  "dock": "Inspector",
+  "dockLine": "Each step and the record behind it",
+  "dockAbout": "Show or hide the inspector: each step’s Given, When and Then, and the record behind what you press."
  }
 }

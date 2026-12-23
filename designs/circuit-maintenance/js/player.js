@@ -163,15 +163,18 @@ export function mount(cm, q) {
         await moveTo(el, t);
         ripple();
         const name = /** @type {string} */ (el.dataset.form);
-        let value = a.append ? String(cm.S.form[name] ?? '') : '';
-        cm.type(name, value);
+        // Typed at the end of the field, after what it holds (append), or in after a piece of it (after), the rest kept after the caret.
+        const was = a.append || a.after != null ? String(cm.S.form[name] ?? '') : '';
+        const cut = a.after != null ? was.indexOf(a.after) + a.after.length : was.length, head = was.slice(0, cut), tail = was.slice(cut);
+        let typed = '';
+        cm.type(name, was);
         // A paste lands at once.
         for (const chr of a.paste ? [a.text] : a.text) {
           live(t);
-          value += chr;
-          cm.type(name, value);
+          typed += chr;
+          cm.type(name, head + typed + tail);
           const f = cm.el(target);
-          if (f) { f.focus({ preventScroll: true }); /** @type {HTMLInputElement} */ (f).setSelectionRange(value.length, value.length); }
+          if (f) { f.focus({ preventScroll: true }); /** @type {HTMLInputElement} */ (f).setSelectionRange(head.length + typed.length, head.length + typed.length); }
           await sleep(1000 / (P.cps * speed()), t);
         }
       }

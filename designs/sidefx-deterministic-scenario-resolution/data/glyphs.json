@@ -52,5 +52,9 @@
  "cursor": "step-fwd",
  "stop": "stop",
  "build": "cube",
- "create": "folder-plus"
+ "create": "folder-plus",
+ "fix": "remedy",
+ "compile": "stages",
+ "sync": "reconcile",
+ "assemble": "receipt"
 }

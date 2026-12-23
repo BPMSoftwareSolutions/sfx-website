@@ -3,7 +3,7 @@
  "id": "build",
  "use": "build",
  "title": "Build software from a new SEJ project",
- "about": "Software of every kind is built the same way, an agent included. The engineer names a new project, writes its canonical feature first and asks for a build. The build agent scaffolds the circuit from the feature, writes every open expression, binds each provider under its kernel and writes a fixture for every outcome. A contract catches both fixtures; the engineer debugs one, the agent repairs the SEJ and every fixture holds. A conditional breakpoint pauses only where its condition holds, the assembler writes the entry and its manifest, and the built agent runs on the project’s own input.",
+ "about": "Software of every kind is built the same way, an agent included, and no model writes any of it. The engineer names a new project and types its canonical feature; the Gherkin compiler checks it at every keystroke and writes its circuit in SEJ once it compiles. The binder binds every provider by its port, and the engineer accepts the completions the ports’ contracts give and writes each outcome’s condition. A scenario that names a provider before its row is refused; writing the row updates the SEJ in place, and the feature and its SEJ stay in step. The engineer writes a fixture for each outcome, debugs the one a contract catches, repairs it from a completion and pauses on a condition. The assembler writes the entry and its manifest, and the built agent runs on the project’s own input.",
  "start": {
   "build": true,
   "dock": true
@@ -63,30 +63,73 @@
      },
      "do": [
       {
-       "click": "build:write"
+       "click": "build:feature"
+      },
+      {
+       "type": "input:build-feature",
+       "text": "@capability:transformation-agent\nFeature: Transform a repository revision in one turn of the SideFX agent"
+      },
+      {
+       "type": "input:build-feature",
+       "text": "\n  As an engineer\n  I want the SideFX agent to take my transformation request and call the catalogue’s capabilities in order\n  So that every behavior of the revision becomes a scenario of a canonical feature, and only a choice no case can decide comes back.\n\n  The agent reads the revision into SEJ and its facts, binds the declared features to the code, plans what to observe and has the bound kernel observe it. It infers a feature for each behavior no declaration explains, resolves every behavior by rule, names each scenario and writes the scenarios document. It answers TRANSFORMED only when no choice is open and every step is placed. Otherwise it answers EXCEPTION, bringing back the one choice no case can decide. Each step keeps the document it makes in cloud storage and passes it on by its digest.\n\n  Background:\n    Given the input repository-transformation-request.v1\n      | field      | type   | what it is                                                                      | schema                                                              |\n      | repository | string | The repository to transform, as its owner and name on its host.                 | {\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$\"}     |\n      | revision   | string | The exact commit to transform, by its full hash, or the stored import’s digest. | {\"type\":\"string\",\"pattern\":\"^([0-9a-f]{40}\\|sha256:[0-9a-f]{64})$\"} |\n    When Transform the repository revision into scenarios of canonical features, and account for every step.\n    Then it ends at one of its outcomes in repository-transformation-result.v1\n      | outcome     | classification | what it means                                             | decided by |\n      | TRANSFORMED | success        | No choice is open and every step is placed.               |            |\n      | EXCEPTION   |                | One choice no case can decide comes back to the engineer. |            |\n    And it calls its providers\n      | step      | provider                    | kind       | takes                                                            | spec                        | what it is asked for                                            |\n      | read      | read-code-into-circuit      | capability | repository, revision                                             | read-code-into-circuit      | Read the revision into SEJ and its facts.                       |\n      | bind      | bind-feature-obligation     | capability | sej                                                              | bind-feature-obligation     | Bind the declared features to the code.                         |\n      | plan      | propose-project-scenarios   | capability | facts, obligations                                               | propose-project-scenarios   | Plan which behaviors to observe.                                |\n      | observe   | bound-kernel                | platform   | requests, sej, obligations                                       | bound-kernel                | Observe each behavior on the kernel its binding names.          |\n      | infer     | inference-model             | model      | facts, observations, sej, obligations                            | inference-model             | Infer a feature for each behavior no declaration explains.      |\n      | decide    | resolve-scenario-obligation | capability | facts, observations, obligations                                 | resolve-scenario-obligation | Resolve every behavior by rule and count the choices left open. |\n      | decompose | propose-project-scenarios   | capability | facts, observations, obligations, resolution, inference, wording | propose-project-scenarios   | Write the scenarios document and count the steps left unplaced. |\n\n  @scenario:transform-revision @providers:read-code-into-circuit,bind-feature-obligation,propose-project-scenarios,bound-kernel,inference-model,resolve-scenario-obligation\n  Scenario: Transform a revision with nothing left open\n    Given every choice the revision needs is kept\n    When the SideFX agent takes the request\n    Then it answers TRANSFORMED with every step placed\n\n    Examples: the fixtures that prove it\n      | fixture     |\n      | Choice kept |\n\n  @scenario:ask-once @providers:read-code-into-circuit,bind-feature-obligation,propose-project-scenarios,bound-kernel,inference-model,resolve-scenario-obligation\n  Scenario: Bring back the one choice\n    Given one behavior of the revision is a choice no case can decide\n    When the SideFX agent takes the request\n    Then it answers EXCEPTION and brings back that choice\n\n    Examples: the fixtures that prove it\n      | fixture         |\n      | One choice open |\n",
+       "append": true,
+       "paste": true
       }
      ],
      "shows": {
-      "source": "6e17c14117bd097be274379df9e6ac0749beb131c58d379db0bdfc26070b035f",
+      "source": "a438844ae841db901c02de2afef304bdf70b53e2eb59d59f4e02abb0bcca461e",
       "given": {
        "glyph": "folder",
        "label": "Project",
        "value": "{build.project} · {build.interface}"
       },
       "when": {
-       "glyph": "contract",
-       "label": "Canonical feature",
-       "value": "{build.feature}"
+       "glyph": "stages",
+       "label": "Gherkin compiler",
+       "value": "{build.feature} · {build.lines} lines"
       },
       "then": {
-       "glyph": "layers",
-       "label": "Parsed",
-       "value": "{build.parsed.inputs} inputs · {build.parsed.outcomes} outcomes · {build.parsed.providers} providers · {build.parsed.scenarios} scenarios"
+       "glyph": "route",
+       "label": "SEJ scaffold",
+       "value": "{build.steps} steps · {build.open} open"
       },
       "require": {
        "build.features": 1,
-       "build.parsed.scenarios": 2,
+       "build.sync.inSync": true,
        "build.path": "features/transformation-agent.feature"
+      }
+     }
+    },
+    {
+     "id": "scaffold-circuit",
+     "serves": {
+      "scenario": "scaffold-circuit",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "ide:open:circuits/transformation-agent.sej.json"
+      }
+     ],
+     "shows": {
+      "source": "482f82206c2104eb064653b74ed99d9ec856d6da45699bd0a8cc648c46715b9c",
+      "given": {
+       "glyph": "stages",
+       "label": "Compiled",
+       "value": "{build.parsed.steps} provider rows · {build.parsed.outcomes} outcomes"
+      },
+      "when": {
+       "glyph": "file",
+       "label": "Project editor",
+       "value": "{build.file}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Open expressions",
+       "value": "{build.open} open · {build.steps} steps"
+      },
+      "require": {
+       "build.path": "circuits/transformation-agent.sej.json"
       }
      }
     }
@@ -94,165 +137,21 @@
   },
   {
    "id": "build",
-   "title": "Build",
+   "title": "Bind and complete",
    "beats": [
     {
-     "id": "request-build",
-     "serves": {
-      "scenario": "request-build",
-      "subjects": []
-     },
-     "do": [
-      {
-       "click": "build:go"
-      }
-     ],
-     "shows": {
-      "source": "d8da2be38cda5dc691a9adcb6202fc8645a7ed4d7878d78121ee2e608ff08e7b",
-      "given": {
-       "glyph": "contract",
-       "label": "Canonical features",
-       "value": "{build.features} · {build.request.digest}"
-      },
-      "when": {
-       "glyph": "cube",
-       "label": "Build request",
-       "value": "{build.request.contract}"
-      },
-      "then": {
-       "glyph": "sparkle",
-       "label": "Build agent",
-       "value": "{build.request.features} feature, by its digest"
-      },
-      "require": {
-       "build.request.features": 1,
-       "state.build.focus": "request"
-      }
-     }
-    },
-    {
-     "id": "scaffold-circuit",
-     "by": "agent",
-     "serves": {
-      "scenario": "scaffold-circuit",
-      "subjects": []
-     },
-     "do": [
-      {
-       "turn": "agent"
-      }
-     ],
-     "agent": {
-      "glyph": "stages",
-      "says": "I scaffolded the {buildName} circuit from its feature. It has {buildSteps} steps, one for each provider, and {buildOpen} expressions are still open.",
-      "press": [
-       "build:scaffold"
-      ],
-      "evidence": [
-       {
-        "kind": "build",
-        "of": "scaffold"
-       }
-      ]
-     },
-     "shows": {
-      "source": "bf56f1abb71a71e8fd4b31fa7f0b50d26827b3eaece8477dd6b9209f94ac1e74",
-      "given": {
-       "glyph": "contract",
-       "label": "Canonical feature",
-       "value": "{build.parsed.steps} provider steps · {build.parsed.outcomes} outcomes"
-      },
-      "when": {
-       "glyph": "stages",
-       "label": "Scaffolder",
-       "value": "{build.circuit} in SEJ"
-      },
-      "then": {
-       "glyph": "braces",
-       "label": "Project editor",
-       "value": "{build.steps} steps · {build.open} open"
-      },
-      "require": {
-       "build.steps": 8,
-       "build.path": "circuits/transformation-agent.sej.json"
-      }
-     }
-    },
-    {
-     "id": "complete-circuit",
-     "by": "agent",
-     "serves": {
-      "scenario": "complete-circuit",
-      "subjects": []
-     },
-     "do": [
-      {
-       "turn": "agent"
-      }
-     ],
-     "agent": {
-      "glyph": "pencil",
-      "says": "I wrote all {buildWrote} open expressions in SEJ. Each step now reads what the step before it kept, by its digest.",
-      "press": [
-       "build:stage:complete"
-      ],
-      "evidence": [
-       {
-        "kind": "build",
-        "of": "complete"
-       }
-      ]
-     },
-     "shows": {
-      "source": "8d164e9ee1cb490ae828fea67bb086d20c62830b29027f379ab68b8957aad5d5",
-      "given": {
-       "glyph": "braces",
-       "label": "Open expressions",
-       "value": "{build.wrote} the scaffold left"
-      },
-      "when": {
-       "glyph": "pencil",
-       "label": "Build agent",
-       "value": "{build.wrote} SEJ edits"
-      },
-      "then": {
-       "glyph": "route",
-       "label": "Circuit view",
-       "value": "{build.steps} steps · {build.open} open"
-      },
-      "require": {
-       "build.open": 0,
-       "build.wrote": 22
-      }
-     }
-    },
-    {
      "id": "bind-providers",
-     "by": "agent",
      "serves": {
       "scenario": "bind-providers",
       "subjects": []
      },
      "do": [
       {
-       "turn": "agent"
+       "click": "build:stage:bind"
       }
      ],
-     "agent": {
-      "glyph": "connect",
-      "says": "I bound {buildPorts} providers by their ports. Each runs under the kernel its profile names, {buildKernels} kernels in all.",
-      "press": [
-       "build:stage:bind"
-      ],
-      "evidence": [
-       {
-        "kind": "build",
-        "of": "bind"
-       }
-      ]
-     },
      "shows": {
-      "source": "40b3e90ce9fea931f75a6fca0ba95b2c124bc5282b22fc06c3eaa2f050cda939",
+      "source": "3235df3250b2907195d5ecd24ec553f7754ff5fe2b8328e0bb5dcda235e28b9f",
       "given": {
        "glyph": "route",
        "label": "Circuit",
@@ -276,8 +175,123 @@
        ]
       },
       "require": {
-       "build.ports": 7,
-       "build.kernelCount": 2
+       "build.created": true
+      }
+     }
+    },
+    {
+     "id": "complete-requests",
+     "serves": {
+      "scenario": "complete-requests",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:edit:complete:bind"
+      },
+      {
+       "click": "build:keep"
+      },
+      {
+       "click": "build:edit:complete:plan"
+      },
+      {
+       "click": "build:keep"
+      },
+      {
+       "click": "build:edit:complete:observe"
+      },
+      {
+       "click": "build:keep"
+      },
+      {
+       "click": "build:edit:complete:infer"
+      },
+      {
+       "click": "build:keep"
+      },
+      {
+       "click": "build:edit:complete:decide"
+      },
+      {
+       "click": "build:keep"
+      },
+      {
+       "click": "build:edit:complete:decompose"
+      },
+      {
+       "click": "build:keep"
+      }
+     ],
+     "shows": {
+      "source": "b7e755b5bf60cc3d6df3e42070cd984d54b8506ff92645a836ca4478b09c7523",
+      "given": {
+       "glyph": "connect",
+       "label": "Bound ports",
+       "value": "{build.ports} ports"
+      },
+      "when": {
+       "glyph": "braces",
+       "label": "Completions",
+       "value": "{build.completed} accepted"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Circuit view",
+       "value": "{build.open} open"
+      },
+      "require": {
+       "build.created": true
+      }
+     }
+    },
+    {
+     "id": "write-conditions",
+     "serves": {
+      "scenario": "write-conditions",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:edit:conditions:TRANSFORMED"
+      },
+      {
+       "type": "input:build-sej",
+       "text": "{\"op\":\"if\",\"when\":{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"decide.open\"},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"decompose.unassigned\"},\"right\":{\"op\":\"literal\",\"value\":0}},\"else\":{\"op\":\"literal\",\"value\":false}}"
+      },
+      {
+       "click": "build:keep"
+      },
+      {
+       "click": "build:edit:conditions:EXCEPTION"
+      },
+      {
+       "type": "input:build-sej",
+       "text": "{\"op\":\"greater-than\",\"left\":{\"op\":\"path\",\"path\":\"decide.open\"},\"right\":{\"op\":\"literal\",\"value\":0}}"
+      },
+      {
+       "click": "build:keep"
+      }
+     ],
+     "shows": {
+      "source": "e161ddd16a6b3aa001330f36d527bd69049c9e9e9a8ebc4df23dc9d58c20ef00",
+      "given": {
+       "glyph": "check-circle",
+       "label": "Outcomes",
+       "value": "{build.outcomes} declared"
+      },
+      "when": {
+       "glyph": "pencil",
+       "label": "Project editor",
+       "value": "{build.typedSej} conditions written"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Circuit view",
+       "value": "{build.open} open"
+      },
+      "require": {
+       "build.created": true
       }
      }
     },
@@ -318,60 +332,194 @@
    ]
   },
   {
+   "id": "sync",
+   "title": "Change the feature",
+   "beats": [
+    {
+     "id": "refuse-feature",
+     "serves": {
+      "scenario": "refuse-feature",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "ide:open:features/transformation-agent.feature"
+      },
+      {
+       "type": "input:build-feature",
+       "text": ",wording-model",
+       "after": "  @scenario:transform-revision @providers:read-code-into-circuit,bind-feature-obligation,propose-project-scenarios,bound-kernel,inference-model,resolve-scenario-obligation"
+      },
+      {
+       "type": "input:build-feature",
+       "text": ",wording-model",
+       "after": "  @scenario:ask-once @providers:read-code-into-circuit,bind-feature-obligation,propose-project-scenarios,bound-kernel,inference-model,resolve-scenario-obligation"
+      }
+     ],
+     "shows": {
+      "source": "ecacc2b3cc0188c7cb6a3b440ea33f47c2f94ec521d0645e05a7c4c12428a777",
+      "given": {
+       "glyph": "route",
+       "label": "Compiled",
+       "value": "{build.steps} steps · {build.open} open"
+      },
+      "when": {
+       "glyph": "contract",
+       "label": "Feature",
+       "value": "line {build.refused.line}"
+      },
+      "then": {
+       "glyph": "history",
+       "label": "SEJ as it last compiled",
+       "value": "{build.refused.says}"
+      },
+      "require": {
+       "build.sync.refused": true
+      }
+     }
+    },
+    {
+     "id": "update-feature",
+     "serves": {
+      "scenario": "update-feature",
+      "subjects": []
+     },
+     "do": [
+      {
+       "type": "input:build-feature",
+       "text": "\n      | word      | wording-model               | model      | resolution                                                       | wording-model               | Name each scenario for the work it does.                        |",
+       "after": "      | decide    | resolve-scenario-obligation | capability | facts, observations, obligations                                 | resolve-scenario-obligation | Resolve every behavior by rule and count the choices left open. |"
+      }
+     ],
+     "shows": {
+      "source": "62778a522652d3a04bdb0064a3892766ea287657a072a00d81b2bb95007a8bf0",
+      "given": {
+       "glyph": "contract",
+       "label": "Feature",
+       "value": "{build.lines} lines"
+      },
+      "when": {
+       "glyph": "stages",
+       "label": "Gherkin compiler",
+       "value": "{build.parsed.steps} provider rows"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "SEJ updated in place",
+       "value": "{build.steps} steps · {build.open} open · {build.ports} bound"
+      },
+      "require": {
+       "build.sync.inSync": true
+      }
+     }
+    },
+    {
+     "id": "keep-in-sync",
+     "serves": {
+      "scenario": "keep-in-sync",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "ide:open:circuits/transformation-agent.sej.json"
+      },
+      {
+       "click": "build:edit:complete:word"
+      },
+      {
+       "click": "build:keep"
+      },
+      {
+       "click": "build:edit:complete:decompose"
+      },
+      {
+       "click": "build:keep"
+      }
+     ],
+     "shows": {
+      "source": "30663e0f99cfc012b6d49086c1ba1773b9d7c5c97142337a8fbbb92cfba0a459",
+      "given": {
+       "glyph": "braces",
+       "label": "Completions",
+       "value": "{build.completed} accepted"
+      },
+      "when": {
+       "glyph": "reconcile",
+       "label": "Gherkin compiler",
+       "value": "{build.sync.drift} out of step"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "In sync",
+       "value": "{build.open} open"
+      },
+      "require": {
+       "build.sync.inSync": true,
+       "build.open": 0
+      }
+     }
+    }
+   ]
+  },
+  {
    "id": "test",
    "title": "Test and debug",
    "beats": [
     {
      "id": "write-fixtures",
-     "by": "agent",
      "serves": {
       "scenario": "write-fixtures",
       "subjects": []
      },
      "do": [
       {
-       "turn": "agent"
+       "click": "build:edit:fixtures:TRANSFORMED"
+      },
+      {
+       "type": "input:build-sej",
+       "text": "{\n  \"label\": \"Choice kept\",\n  \"given\": {\n    \"repository\": \"BPMSoftwareSolutions/tiny-svg-editor\",\n    \"revision\": \"fe49bb40c12d551e304fd48560f25be55365f81c\"\n  },\n  \"answers\": {\n    \"read\": {\n      \"facts\": {\n        \"contract\": \"project-facts.v1\",\n        \"digest\": \"sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff\",\n        \"at\": \"projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json\"\n      },\n      \"sej\": {\n        \"contract\": \"sej-source\",\n        \"digest\": \"sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590\",\n        \"at\": \"projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json\"\n      }\n    },\n    \"bind\": {\n      \"obligations\": {\n        \"contract\": \"feature-obligation.v1\",\n        \"digest\": \"sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834\",\n        \"at\": \"projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json\"\n      }\n    },\n    \"plan\": {\n      \"requests\": {\n        \"contract\": \"observation-request.v1\",\n        \"digest\": \"sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb\",\n        \"at\": \"projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json\"\n      }\n    },\n    \"observe\": {\n      \"observations\": {\n        \"contract\": \"project-observations.v1\",\n        \"digest\": \"sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5\",\n        \"at\": \"projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json\"\n      }\n    },\n    \"infer\": {\n      \"inference\": {\n        \"contract\": \"scenario-inference.v1\",\n        \"digest\": \"sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a\",\n        \"at\": \"projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json\"\n      }\n    },\n    \"decide\": {\n      \"resolution\": {\n        \"contract\": \"project-resolution.v1\",\n        \"digest\": \"sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf\",\n        \"at\": \"projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json\"\n      },\n      \"open\": 0\n    },\n    \"word\": {\n      \"wording\": {\n        \"contract\": \"scenario-wording.v1\",\n        \"digest\": \"sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338\",\n        \"at\": \"projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json\"\n      }\n    },\n    \"decompose\": {\n      \"scenarios\": {\n        \"contract\": \"project-scenarios.v1\",\n        \"digest\": \"sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828\",\n        \"at\": \"projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json\"\n      },\n      \"unassigned\": 0\n    }\n  },\n  \"expect\": {\n    \"outcome\": \"TRANSFORMED\"\n  }\n}",
+       "paste": true
+      },
+      {
+       "click": "build:keep"
+      },
+      {
+       "click": "build:edit:fixtures:EXCEPTION"
+      },
+      {
+       "type": "input:build-sej",
+       "text": "{\n  \"label\": \"One choice open\",\n  \"given\": {\n    \"repository\": \"BPMSoftwareSolutions/tiny-svg-editor\",\n    \"revision\": \"fe49bb40c12d551e304fd48560f25be55365f81c\"\n  },\n  \"answers\": {\n    \"read\": {\n      \"facts\": {\n        \"contract\": \"project-facts.v1\",\n        \"digest\": \"sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff\",\n        \"at\": \"projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json\"\n      },\n      \"sej\": {\n        \"contract\": \"sej-source\",\n        \"digest\": \"sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590\",\n        \"at\": \"projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json\"\n      }\n    },\n    \"bind\": {\n      \"obligations\": {\n        \"contract\": \"feature-obligation.v1\",\n        \"digest\": \"sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834\",\n        \"at\": \"projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json\"\n      }\n    },\n    \"plan\": {\n      \"requests\": {\n        \"contract\": \"observation-request.v1\",\n        \"digest\": \"sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb\",\n        \"at\": \"projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json\"\n      }\n    },\n    \"observe\": {\n      \"observations\": {\n        \"contract\": \"project-observations.v1\",\n        \"digest\": \"sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5\",\n        \"at\": \"projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json\"\n      }\n    },\n    \"infer\": {\n      \"inference\": {\n        \"contract\": \"scenario-inference.v1\",\n        \"digest\": \"sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a\",\n        \"at\": \"projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json\"\n      }\n    },\n    \"decide\": {\n      \"resolution\": {\n        \"contract\": \"project-resolution.v1\",\n        \"digest\": \"sha256:1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025\",\n        \"at\": \"projects/tiny-svg-editor/resolution/1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025.json\"\n      },\n      \"open\": 1\n    },\n    \"word\": {\n      \"wording\": {\n        \"contract\": \"scenario-wording.v1\",\n        \"digest\": \"sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338\",\n        \"at\": \"projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json\"\n      }\n    },\n    \"decompose\": {\n      \"scenarios\": {\n        \"contract\": \"project-scenarios.v1\",\n        \"digest\": \"sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45\",\n        \"at\": \"projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json\"\n      },\n      \"unassigned\": 3\n    }\n  },\n  \"expect\": {\n    \"outcome\": \"EXCEPTION\"\n  }\n}",
+       "paste": true
+      },
+      {
+       "click": "build:keep"
       }
      ],
-     "agent": {
-      "glyph": "fixture",
-      "says": "I wrote {buildFixtures} fixtures, one for each of its {buildOutcomes} outcomes. Only the providers’ answers are mocked, each held to its port.",
-      "press": [
-       "build:stage:fixtures"
-      ],
-      "evidence": [
-       {
-        "kind": "build",
-        "of": "fixtures"
-       }
-      ]
-     },
      "shows": {
-      "source": "7ea36d3ff2de564a3e9a59d3e03be7ada1c30f69d060fb918ee5fbc3f69bb517",
+      "source": "29b5a338ca35d1de4d1ff9e9d9e853956e2a94d20ba520b7fed3ee8be1071eb9",
       "given": {
        "glyph": "check-circle",
-       "label": "Declared outcomes",
-       "value": "{build.outcomes}"
+       "label": "Outcomes",
+       "value": "{build.outcomes} declared"
       },
       "when": {
-       "glyph": "fixture",
-       "label": "Build agent",
-       "value": "{build.total} computational fixtures"
+       "glyph": "pencil",
+       "label": "Project editor",
+       "value": "{build.file}"
       },
       "then": {
-       "glyph": "file",
-       "label": "Project editor",
-       "value": "{build.file}",
+       "glyph": "fixture",
+       "label": "Fixtures",
+       "value": "{build.total} written",
        "list": "build.fixtures",
        "style": "table",
        "columns": [
         "Fixture",
-        "Expects"
+        "Outcome"
        ]
       },
       "require": {
-       "build.total": 2,
-       "build.path": "fixtures/transformation-agent.json"
+       "build.total": 2
       }
      }
     },
@@ -451,53 +599,43 @@
     },
     {
      "id": "repair-circuit",
-     "by": "agent",
      "serves": {
       "scenario": "repair-circuit",
       "subjects": []
      },
      "do": [
       {
-       "turn": "agent"
+       "click": "build:edit:repair:read"
+      },
+      {
+       "click": "build:keep"
       }
      ],
-     "agent": {
-      "glyph": "wand",
-      "says": "The reader’s port requires the request’s contract id, so I wrote it into the SEJ. Every fixture ran again, and {buildHeld} of {buildFixtures} reach their outcomes.",
-      "press": [
-       "build:stage:repair"
-      ],
-      "evidence": [
-       {
-        "kind": "build",
-        "of": "repair"
-       }
-      ]
-     },
      "shows": {
-      "source": "b34fb8f48e5fb82fdaf6e5fbe9367d231777c6fb442aad87769a87da42476f09",
+      "source": "e6863d50b1b9dd3712c27441439647ea2bf1d9a43e7bdd8f248aaca9fa5fce38",
       "given": {
-       "glyph": "finding",
-       "label": "Repair",
-       "value": "{build.wrote} SEJ edit"
+       "glyph": "connect",
+       "label": "Bound port",
+       "value": "{build.ports} ports"
       },
       "when": {
-       "glyph": "wand",
-       "label": "Build agent",
+       "glyph": "remedy",
+       "label": "Completion",
        "value": "{build.stage}"
       },
       "then": {
        "glyph": "check-circle",
        "label": "Scenario runner",
        "value": "{build.held} of {build.total} hold",
-       "meter": [
-        "build.held",
-        "build.total"
+       "list": "build.results",
+       "style": "table",
+       "columns": [
+        "Fixture",
+        "Result"
        ]
       },
       "require": {
-       "build.held": 2,
-       "build.caught": 0
+       "build.held": 2
       }
      }
     },
@@ -512,11 +650,18 @@
        "click": "build:condition"
       },
       {
+       "type": "input:build-sej",
+       "text": "{\"op\":\"greater-than\",\"left\":{\"op\":\"path\",\"path\":\"decide.open\"},\"right\":{\"op\":\"literal\",\"value\":0}}"
+      },
+      {
+       "click": "build:keep"
+      },
+      {
        "click": "build:debug-all"
       }
      ],
      "shows": {
-      "source": "5ba5fa5e05e11dca3a78888472c432f1c5c25a6c503fe82cf2a390a8974cd271",
+      "source": "5da74b26a3dc6d8441a11a743f4cdf235142c52995f12008a8a235e0c48a2d07",
       "given": {
        "glyph": "check-circle",
        "label": "Fixtures",
@@ -552,31 +697,17 @@
    "beats": [
     {
      "id": "assemble-software",
-     "by": "agent",
      "serves": {
       "scenario": "assemble-software",
       "subjects": []
      },
      "do": [
       {
-       "turn": "agent"
+       "click": "build:assemble"
       }
      ],
-     "agent": {
-      "glyph": "receipt",
-      "says": "I assembled its entry as its interface declares. The manifest names {buildFiles} files, each by its digest.",
-      "press": [
-       "build:assemble"
-      ],
-      "evidence": [
-       {
-        "kind": "build",
-        "of": "manifest"
-       }
-      ]
-     },
      "shows": {
-      "source": "4c2a88f53114d0f5e7f32e5c94d3a6f9b3af63c2645c202b5613f8fed39dda66",
+      "source": "84206c7ba1da5880924c25fc90adfbb3d0a05bed66d1b615cdc2818d377ef182",
       "given": {
        "glyph": "check-circle",
        "label": "Fixtures",
@@ -650,7 +781,7 @@
       }
      ],
      "shows": {
-      "source": "6973d45d1de349fd6cbfda450ae4a769b3093d5ff34bb2bff3abcb0964463bef",
+      "source": "396fb6e4643d267333286a1c5383f354a4463cf34228f8372848f1a77e6e47e8",
       "given": {
        "glyph": "history",
        "label": "Build record",

@@ -19,6 +19,8 @@
  *     builds is canonical; it sends its feature's input and ends on its feature's outcome, a provider of it making the manifest; its
  *     contracts' examples are what the scene ends on, and the result of the software it built names that software's manifest
  *     (scripts/build-examples.mjs); every document a fixture mocks is one Transform produces or a contract's example holds, by digest;
+ *     the feature typed ends as the example's file, which the Gherkin compiler compiles; its SEJ never drifts from it at any beat; every
+ *     completion is what the bound ports' contracts give (completionsOf), and every condition, fixture and breakpoint typed is the data's;
  *   - the debugger: the screens are what the project's own code draws at each step (scripts/screens.mjs), every declared run captured and
  *     the recorded application's screen among them; a breakpoint and its condition change no file's digest; a condition reading a later
  *     step or no kernel operator can't be kept; debugging every fixture pauses exactly in the fixtures where the kernel finds the condition
@@ -61,7 +63,7 @@ import { visualFindings } from '../../circuit-maintenance/js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
 import { captionOf, gherkinOf } from '../../circuit-maintenance/js/feature.js';
-import { buildData, buildManifest } from '../js/build.js';
+import { buildData, buildManifest, syncOf, worldOf, completionsOf, compileOf } from '../js/build.js';
 import { checkedDefault } from '../js/resolve.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
 
@@ -205,6 +207,8 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       }
     }
     ok(problems.length === 0, `${id} ${b.id}: ${problems.join(', ')}`);
+    // A project's feature and its SEJ never drift: every provider row a step, every outcome in the SEJ and nothing else, at every beat.
+    if (s.build?.spec) { const y = syncOf(D, s.build); ok(y.drift.length === 0, `${id} beat ${k + 1} (${b.id}): the SEJ drifted from its feature: ${y.drift.join(', ')}`); }
     const visual = html.split(`<section class="step-show" data-scenario="${b.id}">`)[1]?.split('</section>')[0] ?? '';
     const phases = [...visual.matchAll(/data-visual="(\w+)"/g)].map(m => m[1]);
     ok(phases.join(',') === 'given,when,then', `${id} ${b.id}: missing visual evidence for a clause`);
@@ -468,6 +472,21 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
   if (F && s?.build) {
     // Every feature it builds is canonical: its file is what its spec writes.
     for (const f of B.features) ok(gherkinOf(f.spec) === f.text, `${f.path} isn't canonical: its Gherkin isn't what its spec writes`);
+    // What the engineer typed is the data's, never other words: the feature ends as the example's file, compiled to its spec.
+    ok(s.build.feature === B.features[0].text && canonical(s.build.spec) === canonical(B.features[0].spec), `the feature Build types isn't ${B.features[0].path}`);
+    ok(!!compileOf(D, B.features[0].text)?.spec, `the Gherkin compiler refuses ${B.features[0].path}`);
+    // Every completion the editor offers is the rule's, from the bound ports' contracts: each edit a completion writes is what completionsOf gives.
+    const bound = worldOf(D, { spec: B.features[0].spec, done: B.stages.filter((/** @type {any} */ st) => st.how === 'press').map((/** @type {any} */ st) => st.id), typed: {} })[B.features[0].spec.id];
+    for (const st of B.stages.filter((/** @type {any} */ x) => x.how === 'complete')) for (const e of st.edits) {
+      const [, , step, , , field] = e.change.split('/'), c = completionsOf(bound, step).find((x) => x.field === field);
+      ok(!!c && canonical(c.to) === canonical(e.to), `${st.file} ${e.change}: the completion the bound ports' contracts give is ${c ? JSON.stringify(c.to) : 'none'}`);
+    }
+    // Each condition and fixture typed is the data's, and so is the breakpoint's condition.
+    for (const st of B.stages.filter((/** @type {any} */ x) => x.how === 'type')) for (const e of st.edits) {
+      const g = e.change ? e.change.split('/')[2] : e.example.expect?.outcome, v = s.build.typed[`${st.id}:${g}`];
+      ok(canonical(v) === canonical(e.change ? e.to : e.example), `${st.file}: what the engineer typed for ${g} isn't the data's`);
+    }
+    ok(!!s.build.condition && canonical(s.build.condition.when) === canonical(B.condition.when), 'the breakpoint condition Build types isn’t data/build.json’s');
     // The request it sends is its feature's input and the result it reaches its feature's outcome; the manifest is made by a provider of it.
     ok(B.contracts.request === F.input.contract && B.contracts.result === F.outcomeContract, `Build sends ${B.contracts.request} and ends on ${B.contracts.result}, and ${F.id} takes ${F.input.contract} and answers ${F.outcomeContract}`);
     ok(X.consumers.some((/** @type {any} */ c) => c.produces.includes(B.contracts.manifest) && F.providers.some((/** @type {any} */ p) => p.id === c.id)), `no provider of ${F.id} produces ${B.contracts.manifest}`);
@@ -700,6 +719,21 @@ for (const rec of D.inference.inferences) {
   const { glyphCheck } = await import(pathToFileURL(path.join(DESIGNS, 'circuit-maintenance/scripts/glyph-check.mjs')).href);
   found.push(...await glyphCheck(DESIGN));
   ok(found.length === 0, `nothing the data holds is written in the design's code:\n  ${found.join('\n  ')}`);
+}
+
+// ---------------------------------------------------------------- all source in colour, wherever an editor paints it
+// Every role the app's code palette colours (public/css/workbench-learning.css, .wb-ls-syn-<role>) reads a variable each editor of the
+// design declares in both themes, on the editor or on its painted lines, so no keyword, tag or property is drawn in the text's own colour.
+{
+  const css = fs.readFileSync(path.join(DESIGN, 'styles/sidefx-deterministic-scenario-resolution.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const roles = new Set([...fs.readFileSync(path.join(ROOT, 'public/css/workbench-learning.css'), 'utf8').matchAll(/\.wb-ls-syn-[a-z-]+[^{]*\{[^}]*?color:\s*var\((--[a-z0-9-]+)\)/g)].map((m) => m[1]));
+  const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1].trim(), vars: new Set([...m[2].matchAll(/(--[a-z0-9-]+)\s*:/g)].map((x) => x[1])) }));
+  for (const editor of ['.ed-layout', '.sr-bcode']) for (const light of [false, true]) {
+    const own = (/** @type {string} */ sel) => sel.split(/,(?![^(]*\))/).some((x) => x.includes(light ? '[data-theme="light"]' : '') && (light || !x.includes('[data-theme')) && (x.includes(editor) || /\.ed-paint\b/.test(x)));
+    const declared = new Set(rules.filter((r) => own(r.sel)).flatMap((r) => [...r.vars]));
+    const missing = [...roles].filter((v) => !declared.has(v));
+    ok(roles.size > 0 && missing.length === 0, `${editor}${light ? ' (light)' : ''} paints code without ${missing.join(', ')}: a syntax role would take the text's own colour`);
+  }
 }
 
 // ---------------------------------------------------------------- words stay inside what holds them, by contract

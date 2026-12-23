@@ -209,9 +209,9 @@
     "debug#diagnose/locate-divergence",
     "debug#fix/apply-fix",
     "debug#stepping/review-debugging",
-    "build#build/request-build",
-    "build#build/complete-circuit",
     "build#build/bind-providers",
+    "build#build/complete-requests",
+    "build#build/write-conditions",
     "build#build/inspect-step"
    ]
   },
@@ -366,7 +366,11 @@
     "debug#watch/run-to-cursor",
     "build#start/new-project",
     "build#start/write-feature",
-    "build#build/scaffold-circuit",
+    "build#start/scaffold-circuit",
+    "build#build/complete-requests",
+    "build#build/write-conditions",
+    "build#sync/refuse-feature",
+    "build#sync/keep-in-sync",
     "build#test/write-fixtures",
     "build#test/debug-caught-fixture",
     "build#test/repair-circuit",
@@ -389,44 +393,35 @@
    ]
   },
   {
-   "id": "build-agent",
-   "title": "Run the build agent as Build’s consumer: it takes software-build-request.v1 with each feature by its digest, calls the scaffolder and the binder, writes every open expression and a fixture for every outcome as SEJ edits the engineer sees before and after, repairs what a contract catches in its loop until every fixture holds, and ends on software-build-result.v1 counting what it handled. Its model never sees a secret, only its reference.",
-   "for": "sfx-platform",
-   "by": [
-    "build-agent"
-   ],
-   "beats": [
-    "build#build/request-build",
-    "build#build/complete-circuit",
-    "build#test/write-fixtures",
-    "build#test/repair-circuit"
-   ]
-  },
-  {
-   "id": "scaffold",
-   "title": "Scaffold a circuit from its canonical feature by rule: its input as the given, a step for each provider row in order with the fields its takes name, and an outcome for each the feature declares, every expression the feature leaves open marked so (circuit maintenance’s scaffoldOfFeature). Published by digest, proven by fixtures.",
+   "id": "compile",
+   "title": "Compile a canonical feature by rule as it is typed: validate its Gherkin (refused at the first line it can’t read, a table row unclosed or short of its table’s cells, or a scenario naming a provider no row declares), write its circuit in SEJ (its input as the given, a step for each provider row in order with the fields it takes, an outcome for each it declares, every expression it leaves open marked so), and on every change update that SEJ in place, every expression already written kept, so the feature and its SEJ never drift. Published by digest, proven by fixtures.",
    "for": "API capability catalogue",
    "by": [
-    "scaffold-feature-circuit"
+    "compile-gherkin"
    ],
    "beats": [
-    "build#build/scaffold-circuit"
+    "build#start/write-feature",
+    "build#start/scaffold-circuit",
+    "build#sync/refuse-feature",
+    "build#sync/update-feature",
+    "build#sync/keep-in-sync"
    ]
   },
   {
    "id": "bind-port",
-   "title": "Bind a provider by its port: the request and answer contracts of the capability that carries it out, named by reference, under the kernel its profile names, else the run’s kernel through the generic capability invocation. A provider nothing carries out yet is built first, the same way.",
+   "title": "Bind a provider by its port: the request and answer contracts of the capability that carries it out, named by reference, under the kernel its profile names, else the run’s kernel through the generic capability invocation. A provider the feature adds later is bound by the same rule as its step is compiled; a provider nothing carries out yet is built first, the same way.",
    "for": "API capability catalogue",
    "by": [
     "bind-provider-port"
    ],
    "beats": [
-    "build#build/bind-providers"
+    "build#build/bind-providers",
+    "build#sync/update-feature"
    ]
   },
   {
    "id": "assemble",
-   "title": "Assemble built software: the entry its interface declares (a command, a page, an endpoint or an agent’s turn) taking the feature’s input contract and answering its outcome contract, and software-manifest.v1 naming every feature, circuit, binding and fixture by digest with the kernel over each provider, each kept in cloud storage.",
+   "title": "Assemble built software: the entry its interface declares (a command, a page, an endpoint or an agent’s turn) taking the feature’s input contract and answering its outcome contract, and software-manifest.v1 naming every feature, circuit, binding and fixture by digest with the kernel over each provider, each kept in cloud storage, and software-build-result.v1: BUILT only when every fixture reaches its outcome on those digests.",
    "for": "API capability catalogue",
    "by": [
     "assemble-software"
