@@ -57,14 +57,14 @@ Feature: Prove a frontend and a backend capability end to end on every kernel
   @scenario:read-implementation @providers:ide-js,sej-editor
   Scenario: Read the database call in each language
     Given the database provider is bound under every kernel
-    When the engineer opens the provider under one kernel in the circuit view
-    Then the project editor shows that kernel’s implementation of the call in its language
+    When the engineer opens one kernel’s provider in the circuit view
+    Then the project editor shows that kernel’s implementation of the call
 
   @scenario:run-every-kernel @providers:run-scenario-circuit,invocation-join
   Scenario: Run every fixture on every kernel
     Given each backend outcome has a fixture and the database it starts from
-    When the scenario runner runs every fixture on each kernel against a fresh copy of that database
-    Then the run overlay shows each kernel’s outcome and the rows it left
+    When the scenario runner runs every fixture on each kernel against a fresh database
+    Then the run overlay shows each kernel’s outcome and rows
 
   @scenario:find-divergence @providers:compare-kernel-runs,sej-editor
   Scenario: Find where two kernels differ
@@ -75,8 +75,8 @@ Feature: Prove a frontend and a backend capability end to end on every kernel
   @scenario:repair-implementation @providers:run-scenario-circuit,sej-editor
   Scenario: Repair the implementation that differs
     Given the difference comes from one kernel’s implementation of a provider call
-    When the engineer repairs it and the scenario runner runs that fixture again on every kernel
-    Then the project editor shows every kernel reaching the same outcome
+    When the engineer repairs it and the scenario runner reruns that fixture on every kernel
+    Then the project editor shows every kernel reaching one outcome
 
   @scenario:prove-backend @providers:compare-kernel-runs,sej-editor
   Scenario: Prove the backend on every kernel
@@ -87,19 +87,19 @@ Feature: Prove a frontend and a backend capability end to end on every kernel
   @scenario:prove-projection @providers:project-sej-expression,run-scenario-circuit
   Scenario: Prove the circuit written in each language
     Given every kernel agrees on every backend fixture
-    When the language projector writes the circuit in each kernel’s language and the scenario runner runs each file natively
-    Then each file reaches its kernel’s outcome and rows on every fixture, and every expression reads back
+    When the language projector writes the circuit per language and the scenario runner runs it natively
+    Then each file reads back and matches its kernel
 
   @scenario:write-frontend @providers:sej-editor,compile-gherkin
   Scenario: Write the frontend capability on the backend
     Given the backend capability is proven on every kernel
-    When the engineer types the frontend’s feature in the project editor, naming the backend capability as a provider
-    Then the Gherkin compiler writes its SEJ with a step that calls the backend
+    When the engineer types the frontend’s feature in the project editor
+    Then the Gherkin compiler writes its SEJ, one step calling the backend
 
   @scenario:bind-backend @providers:bind-provider-port,ide-js
   Scenario: Bind the backend capability into the frontend
     Given the frontend’s step for the backend is unbound
-    When the binder binds the backend capability’s port to that step’s slot
+    When the binder binds the backend’s port to that step’s slot
     Then the circuit view draws the backend’s circuit inside that step with its kernels
 
   @scenario:run-frontend @providers:run-scenario-circuit,invocation-join
@@ -111,12 +111,12 @@ Feature: Prove a frontend and a backend capability end to end on every kernel
   @scenario:run-end-to-end @providers:run-scenario-circuit,invocation-join
   Scenario: Run the two capabilities end to end
     Given the frontend runs in the preview and the backend on one kernel
-    When the engineer submits the frontend’s form in the preview
-    Then the scenario runner runs both circuits to the database and back, and the run overlay shows what the user receives
+    When the engineer submits the form in the preview
+    Then the scenario runner runs both circuits and the run overlay shows what the user receives
 
   @scenario:prove-end-to-end @providers:run-scenario-circuit,compare-kernel-runs
   Scenario: Prove the end-to-end run on every kernel
-    Given an end-to-end run reached the frontend’s outcome
+    Given a run from the form to the database reached the frontend’s outcome
     When the scenario runner repeats it on the backend’s other kernels
     Then the kernel comparer finds the same answer and rows on each
 

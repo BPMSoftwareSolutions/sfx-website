@@ -1542,10 +1542,10 @@
        "the database provider is bound under every kernel"
       ],
       "when": [
-       "the engineer opens the provider under one kernel in the circuit view"
+       "the engineer opens one kernel’s provider in the circuit view"
       ],
       "then": [
-       "the project editor shows that kernel’s implementation of the call in its language"
+       "the project editor shows that kernel’s implementation of the call"
       ],
       "providers": [
        "ide-js",
@@ -1559,10 +1559,10 @@
        "each backend outcome has a fixture and the database it starts from"
       ],
       "when": [
-       "the scenario runner runs every fixture on each kernel against a fresh copy of that database"
+       "the scenario runner runs every fixture on each kernel against a fresh database"
       ],
       "then": [
-       "the run overlay shows each kernel’s outcome and the rows it left"
+       "the run overlay shows each kernel’s outcome and rows"
       ],
       "providers": [
        "run-scenario-circuit",
@@ -1593,10 +1593,10 @@
        "the difference comes from one kernel’s implementation of a provider call"
       ],
       "when": [
-       "the engineer repairs it and the scenario runner runs that fixture again on every kernel"
+       "the engineer repairs it and the scenario runner reruns that fixture on every kernel"
       ],
       "then": [
-       "the project editor shows every kernel reaching the same outcome"
+       "the project editor shows every kernel reaching one outcome"
       ],
       "providers": [
        "run-scenario-circuit",
@@ -1627,10 +1627,10 @@
        "every kernel agrees on every backend fixture"
       ],
       "when": [
-       "the language projector writes the circuit in each kernel’s language and the scenario runner runs each file natively"
+       "the language projector writes the circuit per language and the scenario runner runs it natively"
       ],
       "then": [
-       "each file reaches its kernel’s outcome and rows on every fixture, and every expression reads back"
+       "each file reads back and matches its kernel"
       ],
       "providers": [
        "project-sej-expression",
@@ -1644,10 +1644,10 @@
        "the backend capability is proven on every kernel"
       ],
       "when": [
-       "the engineer types the frontend’s feature in the project editor, naming the backend capability as a provider"
+       "the engineer types the frontend’s feature in the project editor"
       ],
       "then": [
-       "the Gherkin compiler writes its SEJ with a step that calls the backend"
+       "the Gherkin compiler writes its SEJ, one step calling the backend"
       ],
       "providers": [
        "sej-editor",
@@ -1661,7 +1661,7 @@
        "the frontend’s step for the backend is unbound"
       ],
       "when": [
-       "the binder binds the backend capability’s port to that step’s slot"
+       "the binder binds the backend’s port to that step’s slot"
       ],
       "then": [
        "the circuit view draws the backend’s circuit inside that step with its kernels"
@@ -1695,10 +1695,10 @@
        "the frontend runs in the preview and the backend on one kernel"
       ],
       "when": [
-       "the engineer submits the frontend’s form in the preview"
+       "the engineer submits the form in the preview"
       ],
       "then": [
-       "the scenario runner runs both circuits to the database and back, and the run overlay shows what the user receives"
+       "the scenario runner runs both circuits and the run overlay shows what the user receives"
       ],
       "providers": [
        "run-scenario-circuit",
@@ -1709,7 +1709,7 @@
       "id": "prove-end-to-end",
       "title": "Prove the end-to-end run on every kernel",
       "given": [
-       "an end-to-end run reached the frontend’s outcome"
+       "a run from the form to the database reached the frontend’s outcome"
       ],
       "when": [
        "the scenario runner repeats it on the backend’s other kernels"

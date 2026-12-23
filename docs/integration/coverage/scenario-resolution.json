@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 9,
-      "digest": "sha256:068fc46b2b882b200ccec4aa4ac7bb0bc713d8abb86e0aa909ea7c9759762ebd",
+      "digest": "sha256:6a1c38ab6a8af1db682797cf21418b7b7091b024865df6e15bfb96b7bc78471e",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -224,7 +224,7 @@
             ]
           }
         ],
-        "digest": "sha256:4a1ba2e36c7410fcfa18cccf33e648c5bba5af16a2a2e2d9cd23abd36fc1d6d2"
+        "digest": "sha256:a0b16d42c307dfcda80a04b2e17dd149a9b736783ba80af9b6e095bcae5e5905"
       }
     }
   ],
@@ -3198,7 +3198,7 @@
       "title": "Prove a capability end to end on every kernel",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:132b0b5d33dc586c04b5537121d5d6387e3b31721c481d2b629d6a0b2650ed83",
+      "digest": "sha256:adfe0e982e182bfdebc471bcbe176231f14f2b1cc6b9474f8d429907d35cf08c",
       "chapters": [
         {
           "id": "backend",
@@ -3339,7 +3339,7 @@
               "serves": {
                 "scenario": "read-implementation",
                 "subjects": [],
-                "caption": "Given the database provider is bound under every kernel\nWhen the engineer opens the provider under one kernel in the circuit view\nThen the project editor shows that kernel’s implementation of the call in its language",
+                "caption": "Given the database provider is bound under every kernel\nWhen the engineer opens one kernel’s provider in the circuit view\nThen the project editor shows that kernel’s implementation of the call",
                 "providers": [
                   "ide-js",
                   "sej-editor"
@@ -3376,7 +3376,7 @@
               "serves": {
                 "scenario": "run-every-kernel",
                 "subjects": [],
-                "caption": "Given each backend outcome has a fixture and the database it starts from\nWhen the scenario runner runs every fixture on each kernel against a fresh copy of that database\nThen the run overlay shows each kernel’s outcome and the rows it left",
+                "caption": "Given each backend outcome has a fixture and the database it starts from\nWhen the scenario runner runs every fixture on each kernel against a fresh database\nThen the run overlay shows each kernel’s outcome and rows",
                 "providers": [
                   "run-scenario-circuit",
                   "invocation-join"
@@ -3435,7 +3435,7 @@
               "serves": {
                 "scenario": "repair-implementation",
                 "subjects": [],
-                "caption": "Given the difference comes from one kernel’s implementation of a provider call\nWhen the engineer repairs it and the scenario runner runs that fixture again on every kernel\nThen the project editor shows every kernel reaching the same outcome",
+                "caption": "Given the difference comes from one kernel’s implementation of a provider call\nWhen the engineer repairs it and the scenario runner reruns that fixture on every kernel\nThen the project editor shows every kernel reaching one outcome",
                 "providers": [
                   "run-scenario-circuit",
                   "sej-editor"
@@ -3495,7 +3495,7 @@
               "serves": {
                 "scenario": "prove-projection",
                 "subjects": [],
-                "caption": "Given every kernel agrees on every backend fixture\nWhen the language projector writes the circuit in each kernel’s language and the scenario runner runs each file natively\nThen each file reaches its kernel’s outcome and rows on every fixture, and every expression reads back",
+                "caption": "Given every kernel agrees on every backend fixture\nWhen the language projector writes the circuit per language and the scenario runner runs it natively\nThen each file reads back and matches its kernel",
                 "providers": [
                   "project-sej-expression",
                   "run-scenario-circuit"
@@ -3534,7 +3534,7 @@
               "serves": {
                 "scenario": "write-frontend",
                 "subjects": [],
-                "caption": "Given the backend capability is proven on every kernel\nWhen the engineer types the frontend’s feature in the project editor, naming the backend capability as a provider\nThen the Gherkin compiler writes its SEJ with a step that calls the backend",
+                "caption": "Given the backend capability is proven on every kernel\nWhen the engineer types the frontend’s feature in the project editor\nThen the Gherkin compiler writes its SEJ, one step calling the backend",
                 "providers": [
                   "sej-editor",
                   "compile-gherkin"
@@ -3562,7 +3562,7 @@
               "serves": {
                 "scenario": "bind-backend",
                 "subjects": [],
-                "caption": "Given the frontend’s step for the backend is unbound\nWhen the binder binds the backend capability’s port to that step’s slot\nThen the circuit view draws the backend’s circuit inside that step with its kernels",
+                "caption": "Given the frontend’s step for the backend is unbound\nWhen the binder binds the backend’s port to that step’s slot\nThen the circuit view draws the backend’s circuit inside that step with its kernels",
                 "providers": [
                   "bind-provider-port",
                   "ide-js"
@@ -3621,7 +3621,7 @@
               "serves": {
                 "scenario": "run-end-to-end",
                 "subjects": [],
-                "caption": "Given the frontend runs in the preview and the backend on one kernel\nWhen the engineer submits the frontend’s form in the preview\nThen the scenario runner runs both circuits to the database and back, and the run overlay shows what the user receives",
+                "caption": "Given the frontend runs in the preview and the backend on one kernel\nWhen the engineer submits the form in the preview\nThen the scenario runner runs both circuits and the run overlay shows what the user receives",
                 "providers": [
                   "run-scenario-circuit",
                   "invocation-join"
@@ -3649,7 +3649,7 @@
               "serves": {
                 "scenario": "prove-end-to-end",
                 "subjects": [],
-                "caption": "Given an end-to-end run reached the frontend’s outcome\nWhen the scenario runner repeats it on the backend’s other kernels\nThen the kernel comparer finds the same answer and rows on each",
+                "caption": "Given a run from the form to the database reached the frontend’s outcome\nWhen the scenario runner repeats it on the backend’s other kernels\nThen the kernel comparer finds the same answer and rows on each",
                 "providers": [
                   "run-scenario-circuit",
                   "compare-kernel-runs"

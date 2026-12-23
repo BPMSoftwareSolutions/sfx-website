@@ -193,7 +193,7 @@
       }
      ],
      "shows": {
-      "source": "0bbc9bf8f54600271318b071c07962ef4532d41d36cdbea18cb9a27e964cdbe8",
+      "source": "b96e7cf28861e972b1c27e558379dbacf7679c6883ab0e5c3fd3c54f5fa28be3",
       "given": {
        "glyph": "layers",
        "label": "Bound",
@@ -232,7 +232,7 @@
       }
      ],
      "shows": {
-      "source": "118af74f226df01abc9dc73b7cb34cc8434ad4ca5e00e328406813238e23679e",
+      "source": "601de67b9f3e9e6863cdc40ed88758890d7ef58d9d5322b958f32f9c5e42665c",
       "given": {
        "glyph": "fixture",
        "label": "Fixtures",
@@ -298,7 +298,7 @@
       }
      ],
      "shows": {
-      "source": "bd928dba9d90fa5271112f00b24ca03230775c5276ce5f69b26133cde582b518",
+      "source": "c42236acd38aa215f66454b784d03ecd4697210f07b5268484953d78fa68da89",
       "given": {
        "glyph": "braces",
        "label": "Implementation",
@@ -364,7 +364,7 @@
       }
      ],
      "shows": {
-      "source": "86e70d54d368662de87ce89f6f69ab599693730b2688dc422f8a729ef36ac4c9",
+      "source": "df1d0e8c60f6b73b2e5661db76e0582b4d573664a1ea5dfe336e5ce1725c85bb",
       "given": {
        "glyph": "layers",
        "label": "Agreeing kernels",
@@ -408,7 +408,7 @@
       }
      ],
      "shows": {
-      "source": "b9373d2049132e3018200e699c28a52feb19a44cb3956ca802e8f7c9cb364aa9",
+      "source": "ec099ccfbb5ccf052074f5d3a0d1f217d1aa74289dcc468f0eafeecfc979edd2",
       "given": {
        "glyph": "check-circle",
        "label": "Backend",
@@ -441,7 +441,7 @@
       }
      ],
      "shows": {
-      "source": "2fe2b867040353b0ce6ed22bc83d7cd207cfed1b18f352e63663793dbb09751c",
+      "source": "6575dd92b7361ab394bf62516d6e39610cac48c4bb3926fd3af4a3a7c5910162",
       "given": {
        "glyph": "route",
        "label": "Unbound step",
@@ -510,7 +510,7 @@
       }
      ],
      "shows": {
-      "source": "2b96475d035a7783b3766aadd9bc92576d215f9d75359b70d21ff3da3312abdb",
+      "source": "8f7bb091f408db3318fcf696a52a12e9894b68480cc3acf9da78511954237382",
       "given": {
        "glyph": "desktop",
        "label": "Preview",
@@ -543,7 +543,7 @@
       }
      ],
      "shows": {
-      "source": "2f60b05ea63b89377bf559a9297c70a9b2bd27290e8fafc0d23b3b134cc16870",
+      "source": "78159df2f71066c7825d3113844149bedc7f0f389956a35f5df64a2bdbb46e18",
       "given": {
        "glyph": "desktop",
        "label": "End to end",
