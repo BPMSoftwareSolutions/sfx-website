@@ -41,6 +41,7 @@ import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, proje
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildWindows, buildEvidence } from './build.js';
+import { langStart, langPress, langType, langData, langCounts, langActs, langWindows, langEvidence, langPresent, langActive } from './language.js';
 import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, windowOf } from '../../circuit-maintenance/js/windows.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
@@ -84,7 +85,9 @@ export function initial(D, id) {
     const m = /** @type {Map<string, any>} */ (ends.get(D));
     if (!m.has(st0.from)) m.set(st0.from, seek(D, st0.from, beatsOf(D.scenes[st0.from]).length));
     const x = m.get(st0.from);
-    return { ...x, scene: id, at: 0, showing: false, said: [], focus: null, quiet: false, dock: st0.dock ?? x.dock, build: x.build && { ...x.build, sel: null, focus: null } };
+    return { ...x, scene: id, at: 0, showing: false, said: [], focus: null, quiet: false, dock: st0.dock ?? x.dock, build: x.build && { ...x.build, sel: null, focus: null },
+      // A scene that edits the circuit in its languages opens with none open yet (js/language.js).
+      ...(st0.lang ? { lang: langStart() } : {}) };
   }
   return {
     scene: id, at: 0, view: st0.view ?? D.surface.views[0].id, rev: st0.rev ?? D.project.revisions[0].id,
@@ -158,6 +161,8 @@ export function begin(D, s, k) {
 const WORK = new Set(['transform', 'verify', 'publish', 'execute', 'choose', 'fixtures', 'run', 'trial', 'condition', 'restore', 'debug', 'proposal', 'repair', 'retry']);
 /** Build's presses that do the work; the rest inspect. */
 const BUILD_WORK = new Set(['interface', 'create', 'feature', 'stage', 'edit', 'keep', 'condition', 'run-fixtures', 'debug', 'debug-all', 'assemble', 'run']);
+/** The language views' presses that do the work; the rest select and inspect. */
+const LANG_WORK = new Set(['open', 'edit', 'break', 'replay', 'run', 'compare', 'accept', 'discard']);
 /** Nothing open beneath the assembly. */
 const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: null };
 
@@ -187,14 +192,19 @@ export function apply(D, s, t) {
 /** @param {any} D @param {any} s @param {string} t */
 function press(D, s, t) {
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
-  if (WORK.has(kind) || (kind === 'build' && BUILD_WORK.has(rest[0]))) s = { ...s, presses: s.presses + 1 };
+  if (WORK.has(kind) || (kind === 'build' && BUILD_WORK.has(rest[0])) || (kind === 'lang' && LANG_WORK.has(rest[0]))) s = { ...s, presses: s.presses + 1 };
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
   const R = ctx(D);
   switch (kind) {
     case 'explorer': return workspaceAction(D,{...s,ide:{...s.ide,tracked:explorerPath(D,s)}},workspaceApi(D,s),'explorer');
-    case 'build': return buildPress(D, s, id);
+    case 'build': {
+      // A part, a tile or a record of Build's pressed: the inspector shows it, in place of a language view's record.
+      const y = buildPress(D, s, id);
+      return y.lang && /^(part|tile|show|strip):/.test(id) ? { ...y, lang: { ...y.lang, focus: null } } : y;
+    }
+    case 'lang': return langPress(D, s, id);
     case 'ide': {
-      if (s.build && id.startsWith('open:')) return buildPress(D, s, id);
+      if (s.build && id.startsWith('open:')) { const y = buildPress(D, s, id); return y.lang ? { ...y, lang: { ...y.lang, active: false } } : y; }
       if (s.build && id.startsWith('close:')) return buildPress(D, s, `shut:${id.slice(6)}`);
       const y = workspaceAction(D,s,workspaceApi(D,s),id);
       if (id==='run' && y.ide.result && s.executed.includes(s.rev) && y.ide.file===D.surface.workspace.entry) {
@@ -330,7 +340,7 @@ function press(D, s, t) {
     case 'worded': return { ...s, worded: !s.worded };
     case 'fixtures': return { ...s, ranFixtures: true, runs: [...s.runs, ...D.fixtures.fixtures.map((/** @type {any} */ f) => `fixture|${f.id}`)] };
     case 'fixture': return s.fixture === id ? { ...s, fixture: null } : open({ ...s, fixture: id, sel: null, focus: null });
-    case 'close': return s.build && !s.focus && (s.build.sel || s.build.focus) ? buildPress(D, s, 'close') : s.focus ? { ...s, focus: null, facet: null } : s.sel ? { ...s, sel: null } : s.fixture ? { ...s, fixture: null } : { ...s, quiet: true };
+    case 'close': return s.lang?.focus && !s.focus ? { ...s, lang: { ...s.lang, focus: null } } : s.build && !s.focus && (s.build.sel || s.build.focus) ? buildPress(D, s, 'close') : s.focus ? { ...s, focus: null, facet: null } : s.sel ? { ...s, sel: null } : s.fixture ? { ...s, fixture: null } : { ...s, quiet: true };
     case 'cam': case 'theme': return s;
     default: throw new Error(`no target ${t}`);
   }
@@ -344,6 +354,12 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
   if (t.startsWith('input:build-') && s.build) {
     // The beat's visual shows once what its last action types has landed: all of it, where it goes.
     const x = buildType(D, s, t, text), a = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
+    const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.append ? text.endsWith(a.text) : text === a.text);
+    return { ...x, showing: !!landed };
+  }
+  if (t === 'input:lang-draft' && s.lang?.draft) {
+    // As Build's fields: the beat's visual shows once what its last action types has landed.
+    const x = langType(D, s, text), a = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
     const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.append ? text.endsWith(a.text) : text === a.text);
     return { ...x, showing: !!landed };
   }
@@ -1380,7 +1396,7 @@ export function visualData(D, s) {
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
   const review = reviewOf(D, s), spans = review?.spans ?? [];
   return {
-    ...factsOf(D, s), gain: gainOf(D, s), state: s, build: buildData(D, s), layout: layoutData(D, s), output: outputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
+    ...factsOf(D, s), gain: gainOf(D, s), state: s, build: buildData(D, s), lang: langData(D, s), layout: layoutData(D, s), output: outputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
     suiteVisits: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.trace.visits.length, 0),
     motionFrames: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + eventsOf(D, b).filter((/** @type {any} */ e) => !e.count).length, 0),
     part: s.sel?.startsWith('part:') ? s.sel.slice(5).split(':').slice(1).join(':') : undefined,
@@ -1514,6 +1530,8 @@ export function gainOf(D, s) {
     const [kind, rev, a] = key.split('|');
     // What a step of Build handled: each expression written, port bound, payload held, fixture proved, step visited and file stored.
     if (kind === 'build') { const c = buildCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
+    // What editing in a language handled: each range written and mapped, verdict read, step replayed, fixture proved, value compared and document kept.
+    if (kind === 'lang') { const c = langCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
     // What the workspace placed: each window it moved or resized, each drawing it fitted again and each layout it kept by digest.
     if (kind === 'layout') { const [n, f, k] = key.split('|').slice(3).map(Number); wrote += n; bound += f; stored += k; continue; }
     if (kind === 'fixture') { const f = D.fixtures.fixtures.find((/** @type {any} */ x) => `fixture|${x.id}` === key); compared += (fixtureRun(D, f).result?.candidates ?? []).reduce((n, /** @type {any} */ c) => n + 3 + c.cases.length, 0); continue; }
@@ -1556,7 +1574,7 @@ function evidenceHtml(D, s) {
       return wrap(`${head(GL.gain, G.word, G.about)}<div class="sr-gain">${bar(G.before, g.before, fill(G.by, { n: g.before }), 'amber')}${bar(G.here, g.here, fill(g.here === 1 ? G.press : G.presses, { n: g.here }), 'green')}</div><ul class="sr-gainl">${lines.map(([gl, w]) => `<li>${icon(gl)}<span>${esc(w)}</span></li>`).join('')}</ul>${block(G.from, g.records)}${proc(E.processes.gain)}`);
     }
   }
-  if (s.build) return buildEvidence(D, s, { head, block, proc, wrap, paint: paint(D) });
+  if (s.build) return langEvidence(D, s, { head, block, proc, wrap, paint: paint(D) }) || buildEvidence(D, s, { head, block, proc, wrap, paint: paint(D) });
   if (s.focus?.startsWith('tile:')) {
     const t = D.surface.tiles.find((/** @type {any} */ x) => `tile:${x.id}` === s.focus), doc = docOf(D, s), w = R.world(s.rev);
     const v = t.shows === 'revision' ? { id: w.id, digest: w.digest, reported: w.reported ?? null, edits: w.edits ?? null, circuits: Object.keys(w.sources).length }
@@ -1692,7 +1710,7 @@ export function presentOf(D, s) {
   if (mode === 'assembly') return [...out, 'page', ...(s.dock ? ['agent'] : [])];
   const files = mode === 'build' ? buildFiles(D, s) : projectFiles(D, workspaceApi(D, s));
   const open = s.ide.tabs.filter((/** @type {string} */ p) => files[p]).map((/** @type {string} */ p) => `file:${p}`);
-  if (mode === 'build') return [...out, 'circuit', ...open, 'changes', ...(s.dock ? ['inspector'] : [])];
+  if (mode === 'build') return [...out, 'circuit', ...open, ...langPresent(D, s), 'changes', ...(s.dock ? ['inspector'] : [])];
   return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length ? ['application'] : []), ...(s.dock ? ['agent'] : [])];
 }
 /** Is a window on the screen: drawn by the mode, not hidden, folded away (but the one slid out), behind another tab or the one maximized. @param {any} D @param {any} s @param {string} id */
@@ -1701,7 +1719,7 @@ export function drawnOf(D, s, id) {
   return presentOf(D, s).includes(id) && !a.hidden.includes(id) && (a.maxed ? a.maxed === id : true) && (a.auto.some((/** @type {any} */ f) => f.window === id) ? s.lay.peek === id : true) && (!group || group.on === id);
 }
 /** The window the engineer works in: the file open, else the mode's page. @param {any} D @param {any} s */
-export function activeOf(D, s) { return modeOf(D, s) === 'assembly' ? 'page' : s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null; }
+export function activeOf(D, s) { return modeOf(D, s) === 'assembly' ? 'page' : langActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null); }
 /** The arrangement the state's mode stands in, every window drawn placed. @param {any} D @param {any} s */
 export const arrangedOf = (D, s) => settled(D.windows, s.lay, modeOf(D, s), presentOf(D, s), activeOf(D, s));
 
@@ -1795,11 +1813,14 @@ export function shellHtml(D, s) {
     const B = D.build, files = buildFiles(D, s);
     const ui = { btn, lens, tile, guide, canvas, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gainTile: gainTile(D, s),
       circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => { const c = laid(D, src, K.kernel, K.kernels); return { svg: circuitSvg(D, src, K, o), w: c.lay.w, h: c.lay.h }; },
-      lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run) };
-    const bw = buildWindows(D, s, ui);
+      lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run), acts: '' };
+    ui.acts = langActs(D, s, ui);
+    const bw = buildWindows(D, s, ui), lw = langWindows(D, s, ui);
     if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, s.ide, files, { title: s.build.created ? B.name : B.words.newTitle, pending: B.words.pending, framed: true }) });
     add('circuit', { html: bw.circuit, sub: s.build.created ? B.name : '' });
     for (const p of s.ide.tabs) { const f = bw.file(p); if (f) add(`file:${p}`, { html: f.html, title: f.title, sub: f.sub, press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined }); }
+    // A language view for each profile open: the circuit written in its language (js/language.js).
+    for (const id of s.lang?.open ?? []) add(`${D.language.window}:${id}`, { ...lw[id], press: `lang:front:${id}`, close: `lang:close:${id}` });
     add('changes', { html: bw.changes });
     if (s.dock) add('inspector', { html: dock(D, s, true) });
   } else if (s.ide.enabled) {

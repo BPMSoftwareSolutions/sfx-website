@@ -19,6 +19,7 @@
  *   - The software the Build scene builds (data/build.json): a new SEJ project as data, its canonical features each a .feature file held
  *     to circuit maintenance's feature spec, and each step's SEJ edits after the scaffold held to its SEJ edit contract; a port's contract
  *     named by reference is the flow contract itself, read where it is kept.
+ *   - The languages a circuit is written in (data/language.json): each profile under circuit maintenance's language profile, by digest.
  *   - The screens' words, look, glyphs, windows (each mode's arrangement, circuit maintenance's windows contract), use cases, scenes and
  *     needs, and the one shell as the parity design keeps it.
  *
@@ -52,7 +53,7 @@ export function validator() {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
   ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
-  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'consumer-contract', 'experience-contract', 'panels', 'glyphs', 'windows']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
+  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'consumer-contract', 'experience-contract', 'panels', 'glyphs', 'windows', 'language-profile']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
   for (const f of dir('contracts')) ajv.addSchema(mine(`contracts/${f}`));
   // Every contract a consumer of the experience names, one file each, by its id (contracts/flow/<id>.draft.schema.json).
   for (const f of dir('contracts/flow')) ajv.addSchema(mine(`contracts/flow/${f}`));
@@ -184,10 +185,10 @@ export function bundle() {
   const K = read('frontend-kernel/data/kernels.json'), cm = { ...cmDrawing(), kernels: { kernels: K.kernels, profiles: K.profiles } };
   // Code in colour: the app's language profiles, where the coding agent design and the app keep them (rule 6).
   const L = read('coding-agent/data/languages.json').languages, policy = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/learning-source.json'), 'utf8')).languages;
-  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: policy.gherkin };
+  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: policy.gherkin, java: policy.java, python: L.python };
   for (const x of project.from.files) if (!languages[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
 
-  const build = buildOf(ajv);
+  const build = buildOf(ajv), language = languageOf(ajv, languages);
   const views = viewData(ajv);
   const scenes = Object.values(views.scenes ?? {});
   const captions = stepCaptions(experience, scenes, obligations.obligations);
@@ -198,8 +199,25 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, ...views,
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, language, ...views,
   };
+}
+
+/**
+ * The languages a circuit is written in: each profile held to circuit maintenance's language profile and named by its digest, its editor
+ * profile one the bundle paints in colour. @param {any} ajv @param {Record<string, any>} languages
+ */
+function languageOf(ajv, languages) {
+  const X = mine('data/language.json');
+  hold(ajv, 'language', X, 'data/language.json');
+  const profiles = Object.fromEntries(X.profiles.map((/** @type {string} */ id) => {
+    const p = mine(`data/languages/${id}.json`), { $schema, ...profile } = p;
+    hold(ajv, CM('language-profile'), p, `data/languages/${id}.json`);
+    if (profile.id !== id) throw new Error(`data/languages/${id}.json names itself ${profile.id}`);
+    if (!languages[profile.colour]) throw new Error(`data/languages/${id}.json is painted as ${profile.colour}, which no language profile is`);
+    return [id, { ...profile, digest: sha256(canonical(profile)) }];
+  }));
+  return { ...X, profiles };
 }
 
 /**

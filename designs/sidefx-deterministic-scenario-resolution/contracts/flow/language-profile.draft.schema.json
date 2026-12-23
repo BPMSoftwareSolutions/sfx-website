@@ -1,0 +1,7 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/flow/language-profile.draft.json",
+ "title": "A language a circuit is written in",
+ "description": "A language profile, kept by digest: how a circuit’s SEJ is written in one language and read back. Circuit maintenance’s language profile.",
+ "$ref": "https://www.sidefx.io/designs/circuit-maintenance/language-profile.draft.json"
+}

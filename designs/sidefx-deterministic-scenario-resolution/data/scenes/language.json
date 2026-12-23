@@ -1,0 +1,600 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "language",
+ "use": "language",
+ "title": "Edit a circuit in its language",
+ "about": "Picking up where Build ends, the engineer reads the agent’s circuit in Java, its EXCEPTION condition highlighted, reads it back unchanged and replays a fixture to a breakpoint, a model’s recorded answers beside the expression reading them. A field changed to another answer finds no recording, and is discarded. A call the profile doesn’t name and a provider the feature doesn’t declare are refused where they stand, a condition no fixture reaches is opened on what each condition tested, and a division Java and SEJ answer differently is held out. A change verified before the feature moved is refused on both revisions, then verified again and applied, every open view written again from it.",
+ "start": {
+  "from": "build",
+  "dock": true,
+  "lang": true
+ },
+ "gain": {
+  "about": "What editing in a language saved you: every range the projector wrote and mapped, every draft the reader checked, every step replayed, every fixture the candidate reached its outcome on, every value compared and every document kept, beside the presses it took. Pressed, the records behind it.",
+  "tile": "{n} by hand",
+  "placed": "{n} ranges you don’t map from source to SEJ by hand",
+  "checked": "{n} drafts you don’t read and type check by hand",
+  "traced": "{n} steps you don’t replay by hand",
+  "proved": "{n} fixtures you don’t rerun by hand",
+  "compared": "{n} values you don’t work out twice by hand",
+  "stored": "{n} documents you don’t keep by digest by hand"
+ },
+ "ends": {
+  "edited": true
+ },
+ "chapters": [
+  {
+   "id": "read",
+   "title": "Read it in a language",
+   "beats": [
+    {
+     "id": "read-projection",
+     "serves": {
+      "scenario": "read-projection",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:part:variant:EXCEPTION"
+      },
+      {
+       "click": "lang:open:java"
+      }
+     ],
+     "shows": {
+      "source": "b3dda324e042f0d143087e5cfc19ba12f56badd1ca4b44aec75ca0343c7d0243",
+      "given": {
+       "glyph": "route",
+       "label": "Selected",
+       "value": "{lang.pointer}"
+      },
+      "when": {
+       "glyph": "globe",
+       "label": "Language projector",
+       "value": "{lang.file} · {lang.ranges} ranges"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Highlighted",
+       "value": "line {lang.line} · {lang.source}"
+      },
+      "require": {
+       "lang.views": 1,
+       "lang.pointer": "/outcomes/EXCEPTION/when"
+      }
+     }
+    },
+    {
+     "id": "preserve-identity",
+     "serves": {
+      "scenario": "preserve-identity",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lang:edit"
+      }
+     ],
+     "shows": {
+      "source": "eeedbe9713d794057f0c3000525f7ad539d0d5ad88317aceddf642ebc4e236b5",
+      "given": {
+       "glyph": "braces",
+       "label": "Draft",
+       "value": "{lang.draft.text}"
+      },
+      "when": {
+       "glyph": "layers",
+       "label": "Expression reader",
+       "value": "{lang.status}"
+      },
+      "then": {
+       "glyph": "equal",
+       "label": "Unchanged",
+       "value": "circuit {lang.circuit}"
+      },
+      "require": {
+       "lang.status": "unchanged"
+      }
+     }
+    },
+    {
+     "id": "replay-agent",
+     "serves": {
+      "scenario": "replay-agent",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lang:break:decompose"
+      },
+      {
+       "click": "lang:replay:Choice kept"
+      }
+     ],
+     "shows": {
+      "source": "112472420191737551734a44908cc80e40db0b51f83b241e538ac7b05e4b4a42",
+      "given": {
+       "glyph": "fixture",
+       "label": "Recorded",
+       "value": "{lang.replay.providers}"
+      },
+      "when": {
+       "glyph": "replay",
+       "label": "Scenario runner",
+       "value": "{lang.replay.fixture} to {lang.replay.step}"
+      },
+      "then": {
+       "glyph": "pause",
+       "label": "Beside the expression",
+       "value": "{lang.replay.models} model answers · {lang.replay.values} values"
+      },
+      "require": {
+       "lang.replay.step": "decompose",
+       "lang.replay.models": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "request",
+   "title": "Change what a step sends",
+   "beats": [
+    {
+     "id": "review-change",
+     "serves": {
+      "scenario": "review-change",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lang:at:/steps/word/expression/fields/resolution"
+      },
+      {
+       "click": "lang:edit"
+      },
+      {
+       "type": "input:lang-draft",
+       "text": "infer.inference().digest()"
+      }
+     ],
+     "shows": {
+      "source": "8d1fcb3b879881e10e1c79d2ca1681620ed60929771a8c83f0b02b9696c8c3d4",
+      "given": {
+       "glyph": "pencil",
+       "label": "Draft",
+       "value": "{lang.draft.text}"
+      },
+      "when": {
+       "glyph": "layers",
+       "label": "Expression reader",
+       "value": "{lang.status}"
+      },
+      "then": {
+       "glyph": "difference",
+       "label": "SEJ before and after",
+       "value": "{lang.before} → {lang.after}"
+      },
+      "require": {
+       "lang.status": "changed",
+       "lang.pointer": "/steps/word/expression/fields/resolution"
+      }
+     }
+    },
+    {
+     "id": "missing-answer",
+     "serves": {
+      "scenario": "missing-answer",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lang:run"
+      },
+      {
+       "click": "lang:fixture:Choice kept"
+      }
+     ],
+     "shows": {
+      "source": "1b127a522b64f204236e57b6fde0356a7dac40bf702b875d29cfaa09e7788ecb",
+      "given": {
+       "glyph": "contract",
+       "label": "Request",
+       "value": "{lang.runs.step} sends another request"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Scenario runner",
+       "value": "{lang.runs.held} of {lang.runs.total} hold"
+      },
+      "then": {
+       "glyph": "finding",
+       "label": "Unanswered",
+       "value": "{lang.runs.failed} · {lang.runs.step} · {lang.runs.side}"
+      },
+      "require": {
+       "lang.runs.held": 0,
+       "lang.runs.side": "unmocked"
+      }
+     }
+    },
+    {
+     "id": "discard-change",
+     "serves": {
+      "scenario": "discard-change",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lang:discard"
+      }
+     ],
+     "shows": {
+      "source": "9d9abca9bf069ffbb1f9598bd95902d4b72883b9af07a814332c66c107722537",
+      "given": {
+       "glyph": "difference",
+       "label": "Reviewed",
+       "value": "{lang.pointer}"
+      },
+      "when": {
+       "glyph": "x",
+       "label": "Discarded",
+       "value": "{lang.result.status}"
+      },
+      "then": {
+       "glyph": "equal",
+       "label": "Edit applier",
+       "value": "{lang.result.status} · {lang.result.revision}"
+      },
+      "require": {
+       "lang.result.status": "UNCHANGED",
+       "lang.result.moved": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "condition",
+   "title": "Change a condition",
+   "beats": [
+    {
+     "id": "reject-unsupported",
+     "serves": {
+      "scenario": "reject-unsupported",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lang:at:/outcomes/EXCEPTION/when"
+      },
+      {
+       "click": "lang:edit"
+      },
+      {
+       "type": "input:lang-draft",
+       "text": "Math.abs(decide.open()) > 0"
+      }
+     ],
+     "shows": {
+      "source": "cf353b8630f37581224ef408ecf051fceb58c3a36cd06cfa8f26e7bef16a7563",
+      "given": {
+       "glyph": "pencil",
+       "label": "Draft",
+       "value": "{lang.draft.text}"
+      },
+      "when": {
+       "glyph": "layers",
+       "label": "Expression reader",
+       "value": "{lang.refused.code}"
+      },
+      "then": {
+       "glyph": "refused",
+       "label": "Refused",
+       "value": "{lang.refused.range}"
+      },
+      "require": {
+       "lang.refused.code": "unsupported"
+      }
+     }
+    },
+    {
+     "id": "protect-feature",
+     "serves": {
+      "scenario": "protect-feature",
+      "subjects": []
+     },
+     "do": [
+      {
+       "type": "input:lang-draft",
+       "text": "decide.open() > 0 || review.pending() > 0"
+      }
+     ],
+     "shows": {
+      "source": "584b6c88bdb56342a0a0cd88e93bf5d097b806752670d5cd91973aba4057528a",
+      "given": {
+       "glyph": "pencil",
+       "label": "Draft",
+       "value": "{lang.draft.text}"
+      },
+      "when": {
+       "glyph": "layers",
+       "label": "Expression reader",
+       "value": "{lang.refused.name}"
+      },
+      "then": {
+       "glyph": "contract",
+       "label": "Declare it first",
+       "value": "{lang.refused.says}"
+      },
+      "require": {
+       "lang.refused.code": "undeclared",
+       "lang.refused.name": "review"
+      }
+     }
+    },
+    {
+     "id": "missed-outcome",
+     "serves": {
+      "scenario": "missed-outcome",
+      "subjects": []
+     },
+     "do": [
+      {
+       "type": "input:lang-draft",
+       "text": "decide.open() > 1"
+      },
+      {
+       "click": "lang:run"
+      },
+      {
+       "click": "lang:fixture:One choice open"
+      }
+     ],
+     "shows": {
+      "source": "dbe0c2e1db048b04b8522e377308044ef6e652beea18afb5355c614b9b18dbc7",
+      "given": {
+       "glyph": "fixture",
+       "label": "Failed",
+       "value": "{lang.runs.failed}"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Scenario runner",
+       "value": "{lang.runs.held} of {lang.runs.total} hold"
+      },
+      "then": {
+       "glyph": "funnel",
+       "label": "What each condition tested",
+       "value": "{lang.tested.reads} · {lang.tested.held} held"
+      },
+      "require": {
+       "lang.tested.fixture": "One choice open",
+       "lang.tested.held": 0
+      }
+     }
+    },
+    {
+     "id": "compare-values",
+     "serves": {
+      "scenario": "compare-values",
+      "subjects": []
+     },
+     "do": [
+      {
+       "type": "input:lang-draft",
+       "text": "decide.open() / 2.0 > 0"
+      },
+      {
+       "click": "lang:run"
+      },
+      {
+       "click": "lang:compare"
+      }
+     ],
+     "shows": {
+      "source": "7ae678252b01529b92331f89f039b8873d62aa8409385351ce3e4923d9acd3bd",
+      "given": {
+       "glyph": "pencil",
+       "label": "Draft",
+       "value": "{lang.draft.text}"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Projection verifier",
+       "value": "{lang.verification.agree} of {lang.verification.total} agree"
+      },
+      "then": {
+       "glyph": "finding",
+       "label": "First difference",
+       "value": "{lang.first.pointer} · {lang.language} {lang.first.native} · SEJ {lang.first.sej}"
+      },
+      "require": {
+       "lang.first.pointer": "/outcomes/EXCEPTION/when/left"
+      }
+     }
+    },
+    {
+     "id": "hold-failed-draft",
+     "serves": {
+      "scenario": "hold-failed-draft",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lang:accept"
+      }
+     ],
+     "shows": {
+      "source": "d95027a8e1a91265e64efbd4777bfaca8e0545a1d7b996054606032ea6b90f56",
+      "given": {
+       "glyph": "finding",
+       "label": "Failed",
+       "value": "{lang.runs.failed} · {lang.first.pointer}"
+      },
+      "when": {
+       "glyph": "check",
+       "label": "Edit applier",
+       "value": "{lang.result.check}"
+      },
+      "then": {
+       "glyph": "refused",
+       "label": "Refused",
+       "value": "{lang.result.fixture} · {lang.result.at}"
+      },
+      "require": {
+       "lang.result.status": "REFUSED",
+       "lang.result.check": "fixture"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "accept",
+   "title": "Accept a verified change",
+   "beats": [
+    {
+     "id": "refuse-stale",
+     "serves": {
+      "scenario": "refuse-stale",
+      "subjects": []
+     },
+     "do": [
+      {
+       "type": "input:lang-draft",
+       "text": "decide.open() != 0"
+      },
+      {
+       "click": "lang:run"
+      },
+      {
+       "click": "lang:compare"
+      },
+      {
+       "click": "ide:open:features/transformation-agent.feature"
+      },
+      {
+       "type": "input:build-feature",
+       "after": "bringing it back.",
+       "text": " An open choice is any count of them other than none."
+      },
+      {
+       "click": "lang:front:java"
+      },
+      {
+       "click": "lang:accept"
+      }
+     ],
+     "shows": {
+      "source": "ceb8e692a01331411e2c96b0b52191baa6e372639ecf58e77523616e65d0d06a",
+      "given": {
+       "glyph": "revision",
+       "label": "Verified on",
+       "value": "{lang.result.verified}"
+      },
+      "when": {
+       "glyph": "check",
+       "label": "Edit applier",
+       "value": "{lang.result.check}"
+      },
+      "then": {
+       "glyph": "stale",
+       "label": "Both revisions",
+       "value": "{lang.result.verified} · {lang.result.current}"
+      },
+      "require": {
+       "lang.result.status": "REFUSED",
+       "lang.result.check": "stale"
+      }
+     }
+    },
+    {
+     "id": "accept-change",
+     "serves": {
+      "scenario": "accept-change",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lang:run"
+      },
+      {
+       "click": "lang:compare"
+      },
+      {
+       "click": "lang:open:python"
+      },
+      {
+       "click": "lay:pos:language:python"
+      },
+      {
+       "click": "lay:group:language:python:across"
+      },
+      {
+       "click": "lang:front:java"
+      },
+      {
+       "click": "lang:accept"
+      }
+     ],
+     "shows": {
+      "source": "a1ad3e999fa2b7a64625e8b55fd3429617a2dcc0726d460a3386517cc0844a7a",
+      "given": {
+       "glyph": "shield",
+       "label": "Verified",
+       "value": "{lang.verification.agree} of {lang.verification.total} agree"
+      },
+      "when": {
+       "glyph": "check",
+       "label": "Edit applier",
+       "value": "{lang.result.status} · {lang.result.revision}"
+      },
+      "then": {
+       "glyph": "globe",
+       "label": "Every view",
+       "value": "{lang.rewritten}"
+      },
+      "require": {
+       "lang.result.status": "APPLIED",
+       "lang.views": 2
+      }
+     }
+    },
+    {
+     "id": "edit-savings",
+     "serves": {
+      "scenario": "edit-savings",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ],
+     "shows": {
+      "source": "34f80b63d48a1b1fe8165eff8ac15a8153db923c82c7bb19563f2826064db30e",
+      "given": {
+       "glyph": "history",
+       "label": "Edit record",
+       "value": "{gain.records.runs} runs kept"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Comparison",
+       "value": "{gain.here} presses here"
+      },
+      "then": {
+       "glyph": "stopwatch",
+       "label": "Project editor",
+       "value": "{gain.before} by hand · {gain.compared} values · {gain.proved} fixtures"
+      },
+      "require": {
+       "state.focus": "gain"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -11,6 +11,7 @@
  *   codeOf(D, v, language)        a block: a value as pretty JSON (the default), or a text in the language named
  *   inlineOf(D, v)                a value as compact JSON, on its line
  *   lineOf(D, language, text)     one line in colour, inline (a rule beside a trace's value)
+ *   cutsOf(D, language, text)     each line in colour, cut from one offset to another where the caller draws a part of it apart
  *   languageOf(D, file)           the profile a file is read in, by its extension
  *   paintOf(D, language, text)    a text in colour inside a frame the page draws itself (its own <pre>, its height, its wrapping)
  *   editOf(D, language, text, attrs)  a field that takes code (JSON, as a rule), in colour as it's typed: the field's own text clear over
@@ -113,6 +114,12 @@ export const inlineOf = (D, v) => `<code class="ca-json" data-language="json">${
 export const lineOf = (D, language, text) => spans(tokensOf(D, language, text)[0] ?? []);
 /** Each line of a text in colour, read as the whole text reads (a comment or a string that spans lines keeps its colour on each). @param {any} D @param {string} language @param {string} text */
 export const linesOf = (D, language, text) => tokensOf(D, language, text).map(tokens => spans(tokens, 0, Infinity, false));
+/**
+ * Each line of a text in colour, cut where the caller marks a range on it: for each line, its colour from one offset to another, read as
+ * the whole text reads, so a part of a line drawn apart (a button over an expression) keeps the colours it has in place.
+ * @param {any} D @param {string} language @param {string} text @returns {((from?: number, to?: number) => string)[]}
+ */
+export const cutsOf = (D, language, text) => tokensOf(D, language, text).map((tokens) => (from = 0, to = Infinity) => spans(tokens, from, to, false));
 
 /**
  * A text's lines in colour, with the editor's indentation guides and no breaks of the editor's own, joined as the text joins them: what a

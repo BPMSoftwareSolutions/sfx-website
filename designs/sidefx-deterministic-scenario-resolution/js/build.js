@@ -47,7 +47,8 @@ const isOpen = (v) => !!v && v.op === 'literal' && v.value === null;
 export const buildStart = () => ({ name: '', iface: /** @type {string | null} */ (null), invalid: false, created: false, feature: /** @type {string | null} */ (null), spec: /** @type {any} */ (null), line: /** @type {number | null} */ (null),
   done: /** @type {string[]} */ ([]), typed: /** @type {Record<string, any>} */ ({}), writing: /** @type {any} */ (null), ran: /** @type {string | null} */ (null),
   fixture: /** @type {string | null} */ (null), debug: /** @type {string | null} */ (null), condition: /** @type {any} */ (null), pauses: /** @type {string | null} */ (null),
-  covered: /** @type {string | null} */ (null), assembled: /** @type {any} */ (false), executed: false, sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null) });
+  covered: /** @type {string | null} */ (null), assembled: /** @type {any} */ (false), executed: false, sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null),
+  extra: /** @type {any[]} */ ([]) });
 
 // ------------------------------------------------------------------ the project, worked out from what the engineer wrote
 
@@ -68,8 +69,8 @@ const editKey = (st, e) => `${st.id}:${e.change ?? groupOf(e)}`;
 const fieldOf = (e) => (e.change?.split('/')[4] === 'fields' ? e.change.split('/')[5] : null);
 /** Whether the engineer has written an edit (or the whole step, for one written in a press). @param {any} w @param {any} st @param {any} e */
 const wrote = (w, st, e) => w.done.includes(st.id) || w.done.includes(editKey(st, e));
-/** What the engineer's steps have written over the feature as it last compiled, the key a world is kept under. @param {any} b */
-const workOf = (b) => ({ spec: b.spec, done: b.done, typed: b.typed });
+/** What the engineer's steps have written over the feature as it last compiled, and each change accepted after (an expression edited in its language), the key a world is kept under. @param {any} b */
+export const workOf = (b) => ({ spec: b.spec, done: b.done, typed: b.typed, extra: b.extra ?? [] });
 /** Whether an edit has its place in a circuit: the step or outcome it writes, the provider a step calls, the outcome a fixture reaches. @param {any} src @param {any} e */
 function fits(src, e) {
   if (!src) return false;
@@ -84,18 +85,21 @@ const typedEdit = (e, v) => (v === undefined ? e : e.change ? { ...e, to: v } : 
 const worlds = new WeakMap();
 /**
  * The project's SEJ after what the engineer wrote: the scaffold the compiler writes from the feature as it last compiled, then each
- * step's edits written that still have their place in it, in the data's order, each typed one with its value. A change to the feature
- * changes the scaffold under them, so every expression already written is kept. @param {any} D @param {{ spec: any, done: string[], typed: Record<string, any> }} w
+ * step's edits written that still have their place in it, in the data's order, each typed one with its value, then each change the
+ * engineer accepted after, in order. A change to the feature changes the scaffold under them, so every expression already written is kept.
+ * @param {any} D @param {{ spec: any, done: string[], typed: Record<string, any>, extra?: any[] }} w
  */
 export function worldOf(D, w) {
   if (!worlds.has(D)) worlds.set(D, new Map());
-  const m = worlds.get(D), key = canonical([w.spec, [...w.done].sort(), w.typed]);
+  const m = worlds.get(D), key = canonical([w.spec, [...w.done].sort(), w.typed, w.extra ?? []]);
   if (!m.has(key)) {
     let x = w.spec ? applySejEdits({}, [{ source: w.spec.id, feature: w.spec }]) : {};
     for (const st of D.build.stages) {
       const edits = st.edits.filter((/** @type {any} */ e) => wrote(w, st, e) && fits(x[e.source], e)).map((/** @type {any} */ e) => typedEdit(e, w.typed[keyOf(st.id, groupOf(e))]));
       if (edits.length) x = applySejEdits(x, edits);
     }
+    const extra = (w.extra ?? []).filter((/** @type {any} */ e) => fits(x[e.source], e));
+    if (extra.length) x = applySejEdits(x, extra);
     m.set(key, x);
   }
   return m.get(key);
@@ -243,7 +247,7 @@ const fileSets = new WeakMap();
 /** Every file the project holds, by path: its features, each circuit, its ports and fixtures, and its manifest. @param {any} D @param {any} b */
 function filesOf(D, b) {
   if (!fileSets.has(D)) fileSets.set(D, new Map());
-  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.assembled]);
+  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled]);
   if (m.has(key)) return m.get(key);
   const P = D.surface.workspace.paths, files = /** @type {Record<string, any>} */ ({});
   const put = (/** @type {string} */ path, /** @type {string} */ kind, /** @type {string} */ language, /** @type {any} */ value, text = `${JSON.stringify(value, null, 2)}\n`) => { files[path] = { path, name: path.split('/').at(-1), kind, language, value, text, digest: sha256(text) }; };
@@ -261,6 +265,8 @@ function filesOf(D, b) {
 }
 /** @param {any} D @param {any} s */
 export const buildFiles = (D, s) => (s.build?.created ? filesOf(D, s.build) : {});
+/** The working revision, by digest: every file the project keeps but its manifest, each by its path and digest. @param {any} D @param {any} b */
+export const revisionOf = (D, b) => sha256(canonical(Object.values(filesOf(D, b)).filter((f) => f.path !== D.surface.workspace.paths.manifest).map((f) => [f.path, f.digest])));
 /** The feature files' digests, as the engineer wrote them. @param {any} D @param {any} b */
 const featureDigests = (D, b) => { const P = D.surface.workspace.paths, files = filesOf(D, b); return D.build.features.map((/** @type {any} */ f) => files[`${P.features}/${f.spec.id}.feature`]?.digest ?? sha256(f.text)); };
 /** A run key for every fixture of a world, as it runs there. @param {any} D @param {any} w */
@@ -510,7 +516,7 @@ export function buildData(D, s) {
     sync: { compiled: sync.compiled, refused: sync.refused, drift: sync.drift.length, open: sync.open, inSync: sync.compiled && !sync.refused && sync.drift.length === 0 },
     parsed: spec ? { inputs: spec.input?.fields?.length ?? 0, outcomes: spec.outcomes?.length ?? 0, providers: new Set((spec.providers ?? []).map((/** @type {any} */ p) => p.id)).size, steps: spec.providers?.length ?? 0, scenarios: spec.scenarios?.length ?? 0 } : null,
     circuit: src?.id ?? null, steps: src?.steps.length ?? 0, open: openIn(src ? circuitOf(src) : null), outcomes: src?.outcomes.length ?? 0,
-    stage: last ? (b.edit.group ? `${last.word} · ${b.edit.group}` : last.word) : b.edit ? D.build.compile.word : null, group: b.edit?.group ?? null,
+    stage: b.edit?.word ?? (last ? (b.edit.group ? `${last.word} · ${b.edit.group}` : last.word) : b.edit ? D.build.compile.word : null), group: b.edit?.group ?? null,
     wrote: b.edit ? (last ? b.edit.to.done.length - b.edit.from.done.length : added(before, after)) : 0,
     completed: doneOf('complete'), typedSej: doneOf('type'),
     writing: wr ? { group: wr.condition ? D.build.condition.step : wr.group, fields: wr.how === 'complete' && src ? pendingOf(w, src, stageOf(D, wr.stage), wr.group, wr.fix).length : 0 } : null,
@@ -678,7 +684,9 @@ export function buildWindows(D, s, ui) {
     + (d.conditioned && b.covered !== worldKey(D, w) ? ui.btn('build:cover', `${icon(GL.verify)}<span>${esc(W.cover)}</span>`, 'act', W.coverAbout) : '')
     + (b.feature != null && s.ide.file === `${P.features}/${D.build.features[0].spec.id}.feature` && !d.refused && formatGherkin(b.feature) !== b.feature ? ui.btn('build:format', `${icon(GL.code)}<span>${esc(W.format)}</span>`, 'act', W.formatAbout) : '')
     + (d.ran && d.total && d.held === d.total && !d.built && d.sync.inSync && !d.uncovered ? ui.btn('build:assemble', `${icon(GL.assemble)}<span>${esc(W.assemble)}</span>`, 'act primary', W.assembleAbout) : '')
-    + (d.built ? ui.btn('build:run', `${icon(GL.execute)}<span>${esc(W.run)}</span>`, 'act primary', W.runAbout) : '');
+    + (d.built ? ui.btn('build:run', `${icon(GL.execute)}<span>${esc(W.run)}</span>`, 'act primary', W.runAbout) : '')
+    // What the scene drawing the circuit adds beside: each language the circuit can be written in, where the scene offers them.
+    + (ui.acts ?? '');
   // The project editor: the file open, in colour; the feature always typed into it, compiled as it is typed; and what stands under it.
   const file = (/** @type {string} */ path) => {
     const f = files[path];
