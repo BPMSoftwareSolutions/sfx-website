@@ -38,6 +38,8 @@ const trees = new WeakMap();
 /** Build once per immutable revision and set of declarations.
  * @param {any} D @param {any} api */
 export function projectFiles(D, api) {
+  // A project the engineer is building holds its own files (js/build.js).
+  if (api.files) return api.files;
   const key = api.doc ?? D;
   if (trees.has(key)) return trees.get(key);
   const P = D.surface.workspace.paths;

@@ -1,0 +1,256 @@
+{
+ "$schema": "../contracts/build.draft.schema.json",
+ "about": "The software the Build scene builds: the SideFX agent Transform runs, built from its own canonical feature like any other software. Its fixtures mock the answers Transform’s first and last turns recorded, each document by its digest.",
+ "project": "sidefx-agent",
+ "name": "SideFX agent",
+ "glyph": "sparkle",
+ "interface": "agent",
+ "interfaces": [
+  {
+   "id": "cli",
+   "word": "Command line",
+   "glyph": "keyboard",
+   "entry": "command"
+  },
+  {
+   "id": "ui",
+   "word": "User interface",
+   "glyph": "desktop",
+   "entry": "page"
+  },
+  {
+   "id": "api",
+   "word": "API",
+   "glyph": "protocol",
+   "entry": "endpoint"
+  },
+  {
+   "id": "agent",
+   "word": "Agent",
+   "glyph": "sparkle",
+   "entry": "turn"
+  }
+ ],
+ "features": [
+  "data/build/transformation-agent.feature"
+ ],
+ "kernel": "node",
+ "profiles": {
+  "bound-kernel": "node-page"
+ },
+ "scaffold": {
+  "word": "The scaffold",
+  "glyph": "stages"
+ },
+ "stages": [
+  {
+   "id": "complete",
+   "word": "Every open expression written",
+   "glyph": "pencil",
+   "edits": "data/build/complete.json"
+  },
+  {
+   "id": "bind",
+   "word": "Every provider bound by its port",
+   "glyph": "connect",
+   "edits": "data/build/bind.json"
+  },
+  {
+   "id": "fixtures",
+   "word": "A fixture for every outcome",
+   "glyph": "fixture",
+   "edits": "data/build/fixtures.json"
+  },
+  {
+   "id": "repair",
+   "word": "The repair",
+   "glyph": "wand",
+   "edits": "data/build/repair.json"
+  }
+ ],
+ "condition": {
+  "step": "word",
+  "when": {
+   "op": "greater-than",
+   "left": {
+    "op": "path",
+    "path": "decide.open"
+   },
+   "right": {
+    "op": "literal",
+    "value": 0
+   }
+  }
+ },
+ "run": {
+  "given": {
+   "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+   "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
+  },
+  "answers": "One choice open",
+  "provenance": "bound"
+ },
+ "store": "projects/{project}/{kind}/{hex}.json",
+ "contracts": {
+  "request": "software-build-request.v1",
+  "manifest": "software-manifest.v1",
+  "result": "software-build-result.v1",
+  "spec": "feature-spec",
+  "source": "sej-source"
+ },
+ "outcomes": {
+  "built": "BUILT",
+  "unbuilt": "UNBUILT",
+  "missed": "outcome"
+ },
+ "tiles": [
+  {
+   "id": "project",
+   "shows": "project",
+   "glyph": "folder",
+   "label": "Project",
+   "value": "{name} · {interface}",
+   "none": "Not created",
+   "about": "The new project: its name, how its user reaches it, and its manifest.",
+   "from": "project.json"
+  },
+  {
+   "id": "features",
+   "shows": "features",
+   "glyph": "contract",
+   "label": "Features",
+   "value": "{features} written · {parsed.scenarios} scenarios",
+   "none": "None yet",
+   "about": "Its canonical features, written first in Gherkin, each parsed as it is written.",
+   "from": "features"
+  },
+  {
+   "id": "circuit",
+   "shows": "circuit",
+   "glyph": "route",
+   "label": "Circuit",
+   "value": "{steps} steps · {open} open",
+   "none": "Not built",
+   "about": "The circuit scaffolded from the feature, in SEJ: a step for each provider, and how many expressions are still open.",
+   "from": "circuits"
+  },
+  {
+   "id": "bindings",
+   "shows": "bindings",
+   "glyph": "connect",
+   "label": "Bindings",
+   "value": "{ports} ports · {kernelCount} kernels",
+   "none": "Unbound",
+   "about": "Each provider bound by its port, the request and answer contracts it is held to, under the kernel that runs it.",
+   "from": "bindings"
+  },
+  {
+   "id": "fixtures",
+   "shows": "fixtures",
+   "glyph": "fixture",
+   "label": "Fixtures",
+   "value": "{held} of {total} hold",
+   "none": "Not run",
+   "about": "A computational fixture for every outcome, only provider answers mocked, each run through its kernels.",
+   "from": "fixtures"
+  },
+  {
+   "id": "manifest",
+   "shows": "manifest",
+   "glyph": "receipt",
+   "label": "Manifest",
+   "value": "{manifest.count} files · {manifest.entry}",
+   "none": "Not assembled",
+   "about": "The built software: the entry its interface declares, every file by its digest, and where the build ends.",
+   "from": "project.json"
+  }
+ ],
+ "evidence": {
+  "sej": "Its SEJ",
+  "request": "The request",
+  "run": "The run",
+  "record": "The record",
+  "strip": "What the step changed",
+  "processes": {
+   "part": "js/build.js: the part's SEJ (revealOfDoc) beside the piece of the canonical feature it comes from (specOfPart), linked",
+   "request": "js/build.js buildRequest: the project, its interface and each feature by its digest",
+   "fixture": "fixtureRunOf, through its kernels, every provider answer mocked",
+   "run": "fixtureRunOf, through its kernels, on the project's own input and the answers recorded there",
+   "project": "js/build.js: the project's manifest",
+   "features": "js/build.js: each .feature file, by its digest",
+   "circuit": "applySejEdits: the scaffold from the feature, then each step's SEJ edits",
+   "bindings": "data/build: each port the binder bound, its contracts named by reference",
+   "fixtures": "fixtureRunOf, through its kernels",
+   "manifest": "js/build.js buildResult: where the build ends, every document by digest and what it handled",
+   "strip": "stripOfSources: the step's SEJ before and after, what it drew on the circuit, the feature's lines it wrote and the telemetry it added"
+  }
+ },
+ "gain": {
+  "about": "What this build saved you: every expression the scaffold and the build agent wrote, every provider bound, every payload held to its contract, every fixture run to its outcome and every file stored by digest, beside the presses it took. Pressed, the records behind it.",
+  "tile": "{n} by hand",
+  "compared": "{n} payloads you don’t hold to a contract by hand",
+  "placed": "{n} SEJ expressions you don’t write by hand",
+  "checked": "{n} providers you don’t bind by hand",
+  "traced": "{n} steps you don’t trace by hand",
+  "proved": "{n} fixture runs you don’t do by hand",
+  "stored": "{n} files you don’t store by digest by hand"
+ },
+ "words": {
+  "newTitle": "New SEJ project",
+  "newLine": "A name, and how its user reaches it. No code.",
+  "name": "Project",
+  "create": "Create project",
+  "createAbout": "Create the empty project: its manifest and its folders.",
+  "interface": "Reached as",
+  "invalid": "Name the project with letters, digits and hyphens, and choose how its user reaches it.",
+  "pending": "Create the project to start",
+  "write": "Write feature",
+  "writeAbout": "Write the canonical feature first, in Gherkin.",
+  "build": "Build",
+  "buildAbout": "Ask the build agent to build the software from its canonical features.",
+  "asks": "Build this software from its canonical features.",
+  "run": "Run software",
+  "runAbout": "Run the built software on the project’s own input.",
+  "runFixtures": "Run fixtures",
+  "runFixturesAbout": "Run every fixture through its kernels.",
+  "debug": "Debug",
+  "debugAbout": "Pause where a contract caught it, its request beside the contract.",
+  "debugAll": "Debug every fixture",
+  "debugAllAbout": "Debug every fixture under the conditional breakpoint: the kernel evaluates its condition.",
+  "setCondition": "Set the conditional breakpoint",
+  "removeCondition": "Remove the conditional breakpoint",
+  "condition": "Condition",
+  "when": "The condition the kernel evaluates, in SEJ",
+  "empty": "No circuit yet. Write the canonical feature, then ask for a build.",
+  "ready": "The canonical feature is written. Ask for a build.",
+  "emptyLine": "No circuit yet",
+  "circuitTitle": "Circuit view · {name}",
+  "circuitLine": "{steps} steps · {open} open · {ports} bound",
+  "fixtures": "Fixtures",
+  "fixturesAbout": "A fixture for every outcome, run through its kernels with only provider answers mocked.",
+  "held": "{held} of {total} hold",
+  "caught": "caught at {step}, {side}",
+  "paused": "Paused at {step}",
+  "pausedIn": "Paused in {paused} of {total} fixtures",
+  "passed": "Passed to its outcome",
+  "stop": "Stop debugging",
+  "request": "Its request",
+  "contract": "The contract it’s held to",
+  "refused": "Refused",
+  "user": "What its user receives",
+  "parsed": "Parsed",
+  "inputs": "Inputs",
+  "outcomes": "Outcomes",
+  "providers": "Providers",
+  "scenarios": "Scenarios",
+  "inputsAbout": "The fields of its input contract.",
+  "outcomesAbout": "The outcomes it ends at.",
+  "providersAbout": "The providers it calls, one step each.",
+  "scenariosAbout": "The scenarios that prove it, each with its fixtures.",
+  "strip": "{stage} · SEJ before and after",
+  "editor": "Project editor",
+  "expand": "Give it the whole view",
+  "shrink": "Back beside the circuit",
+  "none": "none"
+ }
+}

@@ -11,11 +11,11 @@ const button = (command,label,cls='',title='') => `<button type="button" data-t=
 /** @param {any} f */
 function badge(f) {
   if (f.kind === 'import') return '<b class="ed-lang">' + (f.language === 'typescript' ? 'TS' : 'JS') + '</b>';
-  return icon(f.kind === 'feature' ? GL.serves : f.kind === 'cases' ? GL.fixture : f.kind === 'manifest' ? GL.files : GL.code);
+  return icon(f.kind === 'feature' ? GL.serves : f.kind === 'cases' || f.kind === 'fixtures' ? GL.fixture : f.kind === 'manifest' ? GL.files : GL.code);
 }
 
-/** @param {any} D @param {any} ide @param {any} files */
-export function explorerHtml(D, ide, files) {
+/** @param {any} D @param {any} ide @param {any} files @param {{ title?: string, pending?: string }} [o] a project of its own: its name, and what stands before it has files */
+export function explorerHtml(D, ide, files, o = {}) {
   if (ide.hidden) return '';
   if (!ide.enabled) ide = {...ide, file:ide.tracked};
   const {words:W,paths:P}=D.surface.workspace;
@@ -37,9 +37,9 @@ export function explorerHtml(D, ide, files) {
   };
   return `<aside id="project-explorer" class="ed-layout ed-explorer" aria-label="${esc(W.explorer)}">
     <header><span>${esc(W.explorer)}</span><button class="ed-button" data-t="explorer" type="button" title="${esc(W.collapseExplorer)} · ${esc(W.sidebarKey)}" aria-label="${esc(W.collapseExplorer)}">${icon(GL.close)}</button></header>
-    <div class="ed-tree">${group(P.repository,W.imported)}
-      <h3>${esc(W.project)}</h3>
-      ${files[P.manifest]? item(files[P.manifest])+[P.features,P.circuits,P.fixtures,P.bindings].map(x=>group(x)).join(''):'<p>'+esc(W.pending)+'</p>'}
+    <div class="ed-tree">${Object.values(files).some(f=>f.path.startsWith(P.repository+'/')) ? group(P.repository,W.imported) : ''}
+      <h3>${esc(o.title ?? W.project)}</h3>
+      ${files[P.manifest]? item(files[P.manifest])+[P.features,P.circuits,P.fixtures,P.bindings].map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? W.pending)+'</p>'}
     </div>
     ${active?.feature?'<footer>'+button('open:'+active.feature,icon(GL.serves)+esc(basename(active.feature)),'',active.feature)+'</footer>':''}
   </aside>`;

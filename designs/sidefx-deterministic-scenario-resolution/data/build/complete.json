@@ -1,0 +1,232 @@
+[
+ {
+  "source": "transformation-agent",
+  "change": "/steps/bind/expression/fields/sej",
+  "to": {
+   "op": "path",
+   "path": "read.sej.digest"
+  },
+  "note": "Bind reads the SEJ the reader kept, by its digest."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/plan/expression/fields/facts",
+  "to": {
+   "op": "path",
+   "path": "read.facts.digest"
+  },
+  "note": "Plan reads the facts and the bound features by digest."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/plan/expression/fields/obligations",
+  "to": {
+   "op": "path",
+   "path": "bind.obligations.digest"
+  },
+  "note": "Plan reads the facts and the bound features by digest."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/observe/expression/fields/requests",
+  "to": {
+   "op": "path",
+   "path": "plan.requests.digest"
+  },
+  "note": "Observe runs the planned requests on the SEJ, by digest."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/observe/expression/fields/sej",
+  "to": {
+   "op": "path",
+   "path": "read.sej.digest"
+  },
+  "note": "Observe runs the planned requests on the SEJ, by digest."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/observe/expression/fields/obligations",
+  "to": {
+   "op": "path",
+   "path": "bind.obligations.digest"
+  },
+  "note": "Observe runs the planned requests on the SEJ, by digest."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/infer/expression/fields/facts",
+  "to": {
+   "op": "path",
+   "path": "read.facts.digest"
+  },
+  "note": "Infer reads what was observed beside the facts and the code."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/infer/expression/fields/observations",
+  "to": {
+   "op": "path",
+   "path": "observe.observations.digest"
+  },
+  "note": "Infer reads what was observed beside the facts and the code."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/infer/expression/fields/sej",
+  "to": {
+   "op": "path",
+   "path": "read.sej.digest"
+  },
+  "note": "Infer reads what was observed beside the facts and the code."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/infer/expression/fields/obligations",
+  "to": {
+   "op": "path",
+   "path": "bind.obligations.digest"
+  },
+  "note": "Infer reads what was observed beside the facts and the code."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/decide/expression/fields/facts",
+  "to": {
+   "op": "path",
+   "path": "read.facts.digest"
+  },
+  "note": "Decide resolves by rule on the facts and what was observed."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/decide/expression/fields/observations",
+  "to": {
+   "op": "path",
+   "path": "observe.observations.digest"
+  },
+  "note": "Decide resolves by rule on the facts and what was observed."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/decide/expression/fields/obligations",
+  "to": {
+   "op": "path",
+   "path": "bind.obligations.digest"
+  },
+  "note": "Decide resolves by rule on the facts and what was observed."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/word/expression/fields/resolution",
+  "to": {
+   "op": "path",
+   "path": "decide.resolution.digest"
+  },
+  "note": "Word names the scenarios the resolution settled."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/decompose/expression/fields/facts",
+  "to": {
+   "op": "path",
+   "path": "read.facts.digest"
+  },
+  "note": "Decompose writes the scenarios document from every document before it."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/decompose/expression/fields/observations",
+  "to": {
+   "op": "path",
+   "path": "observe.observations.digest"
+  },
+  "note": "Decompose writes the scenarios document from every document before it."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/decompose/expression/fields/obligations",
+  "to": {
+   "op": "path",
+   "path": "bind.obligations.digest"
+  },
+  "note": "Decompose writes the scenarios document from every document before it."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/decompose/expression/fields/resolution",
+  "to": {
+   "op": "path",
+   "path": "decide.resolution.digest"
+  },
+  "note": "Decompose writes the scenarios document from every document before it."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/decompose/expression/fields/inference",
+  "to": {
+   "op": "path",
+   "path": "infer.inference.digest"
+  },
+  "note": "Decompose writes the scenarios document from every document before it."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/steps/decompose/expression/fields/wording",
+  "to": {
+   "op": "path",
+   "path": "word.wording.digest"
+  },
+  "note": "Decompose writes the scenarios document from every document before it."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/outcomes/TRANSFORMED/when",
+  "to": {
+   "op": "if",
+   "when": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "decide.open"
+    },
+    "right": {
+     "op": "literal",
+     "value": 0
+    }
+   },
+   "then": {
+    "op": "equals",
+    "left": {
+     "op": "path",
+     "path": "decompose.unassigned"
+    },
+    "right": {
+     "op": "literal",
+     "value": 0
+    }
+   },
+   "else": {
+    "op": "literal",
+    "value": false
+   }
+  },
+  "note": "Transformed only when no choice is open and no step is left unplaced."
+ },
+ {
+  "source": "transformation-agent",
+  "change": "/outcomes/EXCEPTION/when",
+  "to": {
+   "op": "greater-than",
+   "left": {
+    "op": "path",
+    "path": "decide.open"
+   },
+   "right": {
+    "op": "literal",
+    "value": 0
+   }
+  },
+  "note": "An exception whenever a choice is still open."
+ }
+]

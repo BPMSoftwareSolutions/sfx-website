@@ -23,7 +23,7 @@ Feature: Execute a published circuit on project input or computational fixtures 
     And it calls its providers
       | step    | provider             | kind     | takes                                                         | spec                 | what it is asked for                                                                                                          |
       | files   | sej-editor           | module   | circuit-selection.v1, scenario-run.v1, debug-pause.v1         | sej-editor           | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review.       |
-      | prepare | ide-js               | module   | scenario-run.v1                                               | ide-js               | Select the circuit and its fixtures, validate each edit and isolate working copies from published data.                       |
+      | prepare | ide-js               | module   | feature-spec, scenario-run.v1                                 | ide-js               | Select the circuit and its fixtures, validate each edit and isolate working copies from published data.                       |
       | execute | run-scenario-circuit | platform | scenario-run-request.v1, working-project.v1, debug-session.v1 | run-scenario-circuit | Execute the integrated circuit through its bound kernels for each input and compare actual effects with fixture expectations. |
       | display | invocation-join      | module   | scenario-run.v1, run-output.v1, debug-pause.v1                | invocation-join      | Stream the active visit and application or terminal changes together and retain the result of each case.                      |
 

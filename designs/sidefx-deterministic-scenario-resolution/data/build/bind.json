@@ -1,0 +1,457 @@
+[
+ {
+  "source": "transformation-agent",
+  "provider": {
+   "id": "read-code-into-circuit",
+   "request": {
+    "$ref": "flow/repository-transformation-request.v1"
+   },
+   "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "contract": {
+        "const": "project-facts.v1"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+       }
+      }
+     },
+     "sej": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "contract": {
+        "const": "sej-source"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+       }
+      }
+     }
+    },
+    "required": [
+     "facts",
+     "sej"
+    ]
+   }
+  },
+  "note": "The reader takes the transformation request and keeps the facts and the SEJ."
+ },
+ {
+  "source": "transformation-agent",
+  "provider": {
+   "id": "bind-feature-obligation",
+   "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "sej"
+    ],
+    "properties": {
+     "sej": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "obligations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "contract": {
+        "const": "feature-obligation.v1"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+       }
+      }
+     }
+    },
+    "required": [
+     "obligations"
+    ]
+   }
+  },
+  "note": "The binding service binds the declared features to the SEJ."
+ },
+ {
+  "source": "transformation-agent",
+  "provider": {
+   "id": "propose-project-scenarios",
+   "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "facts",
+     "obligations"
+    ],
+    "properties": {
+     "facts": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "obligations": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "observations": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "resolution": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "inference": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "wording": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "requests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "contract": {
+        "const": "observation-request.v1"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+       }
+      }
+     },
+     "scenarios": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "contract": {
+        "const": "project-scenarios.v1"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+       }
+      }
+     },
+     "unassigned": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "minProperties": 1
+   }
+  },
+  "note": "Scenario discovery plans the observations, then writes the scenarios document."
+ },
+ {
+  "source": "transformation-agent",
+  "provider": {
+   "id": "bound-kernel",
+   "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "requests",
+     "sej",
+     "obligations"
+    ],
+    "properties": {
+     "requests": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "sej": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "obligations": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "contract": {
+        "const": "project-observations.v1"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+       }
+      }
+     }
+    },
+    "required": [
+     "observations"
+    ]
+   }
+  },
+  "note": "The bound kernel records what each behavior did."
+ },
+ {
+  "source": "transformation-agent",
+  "provider": {
+   "id": "inference-model",
+   "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "facts",
+     "observations",
+     "sej",
+     "obligations"
+    ],
+    "properties": {
+     "facts": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "observations": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "sej": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "obligations": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "inference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "contract": {
+        "const": "scenario-inference.v1"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+       }
+      }
+     }
+    },
+    "required": [
+     "inference"
+    ]
+   }
+  },
+  "note": "The inference model keeps its proposals."
+ },
+ {
+  "source": "transformation-agent",
+  "provider": {
+   "id": "resolve-scenario-obligation",
+   "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "facts",
+     "observations",
+     "obligations"
+    ],
+    "properties": {
+     "facts": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "observations": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "obligations": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "contract": {
+        "const": "project-resolution.v1"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+       }
+      }
+     },
+     "open": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "resolution",
+     "open"
+    ]
+   }
+  },
+  "note": "The resolver keeps its resolution and counts the open choices."
+ },
+ {
+  "source": "transformation-agent",
+  "provider": {
+   "id": "wording-model",
+   "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "resolution"
+    ],
+    "properties": {
+     "resolution": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "wording": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "contract": {
+        "const": "scenario-wording.v1"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+       }
+      }
+     }
+    },
+    "required": [
+     "wording"
+    ]
+   }
+  },
+  "note": "The wording model keeps its labels."
+ }
+]

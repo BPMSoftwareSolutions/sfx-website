@@ -15,6 +15,10 @@
  *     reason by rule (none, where it says so), the scenarios and digests it names, verified with every fixture holding or published where
  *     it says so; and on what it saves the person (the way before beside this way, worked out from its runs, with the records behind it),
  *     and a scene that saves nothing fails;
+ *   - Build: it plays as a scene of its own and ends built (every fixture holding, the software assembled and run); every feature it
+ *     builds is canonical; it sends its feature's input and ends on its feature's outcome, a provider of it making the manifest; its
+ *     contracts' examples are what the scene ends on, and the result of the software it built names that software's manifest
+ *     (scripts/build-examples.mjs); every document a fixture mocks is one Transform produces or a contract's example holds, by digest;
  *   - the debugger: the screens are what the project's own code draws at each step (scripts/screens.mjs), every declared run captured and
  *     the recorded application's screen among them; a breakpoint and its condition change no file's digest; a condition reading a later
  *     step or no kernel operator can't be kept; debugging every fixture pauses exactly in the fixtures where the kernel finds the condition
@@ -56,7 +60,8 @@ import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { visualFindings } from '../../circuit-maintenance/js/visual.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { captionHtml } from '../../language-foundry/js/player.js';
-import { captionOf } from '../../circuit-maintenance/js/feature.js';
+import { captionOf, gherkinOf } from '../../circuit-maintenance/js/feature.js';
+import { buildData, buildManifest } from '../js/build.js';
 import { checkedDefault } from '../js/resolve.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
 
@@ -94,12 +99,13 @@ const holds = (name, doc, where) => { try { hold(ajv, name, doc, where); n++; } 
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const sprite = new Set([...String(iconSprite().value ?? iconSprite()).matchAll(/id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));
 const glyphs = new Set();
-(function walk(/** @type {any} */ x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk); for (const [k, v] of Object.entries(x)) { if (k === 'glyph' && typeof v === 'string') glyphs.add(v); else walk(v); } })({ s: D.surface, o: D.obligations, d: D.dispositions, a: D.acts, p: D.project, sc: D.scenes, sh: D.shell.places, sb: D.shell.bar });
+(function walk(/** @type {any} */ x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk); for (const [k, v] of Object.entries(x)) { if (k === 'glyph' && typeof v === 'string') glyphs.add(v); else walk(v); } })({ s: D.surface, o: D.obligations, d: D.dispositions, a: D.acts, p: D.project, sc: D.scenes, sh: D.shell.places, sb: D.shell.bar, b: D.build });
 for (const g of [...glyphs, ...Object.entries(D.glyphs).filter(([k]) => !k.startsWith('$')).map(([, v]) => v), ...D.look.camera.controls]) ok(sprite.has(g), `no glyph ${g} in the app's sprite`);
 
 // ---------------------------------------------------------------- every scene, replayed as the player plays it
 const speech = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/video-production.json'), 'utf8')).speech.rules;
 const beatIds = new Set();
+/** @type {Record<string, any>} */ const finals = {};
 const kinds = new Set(D.project.reading.unassigned.map((/** @type {any} */ u) => u.kind));
 for (const [id, scene] of Object.entries(D.scenes)) {
   const beats = beatsOf(scene);
@@ -229,6 +235,8 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   if (E.verified) { const p = proofOf(D, s); ok(s.verified.includes(s.rev) && p && p.held === p.cases, `${id} ends unverified: ${p ? `${p.held} of ${p.cases}` : 'never run'}`); }
   if (E.published) ok(s.published.includes(s.rev), `${id} ends unpublished at ${s.rev}`);
   if (E.executed) ok(s.executed.includes(s.rev) && !!s.run, `${id} ends unexecuted at ${s.rev}`);
+  if (E.built) { const d = buildData(D, s); ok(d?.built && s.build.executed, `${id} ends unbuilt: ${d ? `${d.held} of ${d.total} fixtures hold${s.build.assembled ? '' : ', never assembled'}` : 'no project'}`); }
+  finals[id] = s;
   const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
   if (doc) {
     // What sfx-platform keeps is held to the flow contracts its consumers name: the scenarios document, the resolution beside it and the assembly.
@@ -452,6 +460,45 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
   }
 }
 
+// ---------------------------------------------------------------- Build: software built from a new SEJ project, proved on its fixtures
+{
+  const B = D.build, X = D.experience, id = Object.keys(D.scenes).find((k) => D.scenes[k].start?.build), s = id ? finals[id] : null;
+  const F = X.features.find((/** @type {any} */ f) => f.scene === id)?.feature;
+  ok(!!F && !!s?.build, 'Build plays as a scene of its own, speaking for its feature');
+  if (F && s?.build) {
+    // Every feature it builds is canonical: its file is what its spec writes.
+    for (const f of B.features) ok(gherkinOf(f.spec) === f.text, `${f.path} isn't canonical: its Gherkin isn't what its spec writes`);
+    // The request it sends is its feature's input and the result it reaches its feature's outcome; the manifest is made by a provider of it.
+    ok(B.contracts.request === F.input.contract && B.contracts.result === F.outcomeContract, `Build sends ${B.contracts.request} and ends on ${B.contracts.result}, and ${F.id} takes ${F.input.contract} and answers ${F.outcomeContract}`);
+    ok(X.consumers.some((/** @type {any} */ c) => c.produces.includes(B.contracts.manifest) && F.providers.some((/** @type {any} */ p) => p.id === c.id)), `no provider of ${F.id} produces ${B.contracts.manifest}`);
+    // What the scene ends on is its contracts' examples, and the scene that ends on the built software's outcome names that software (scripts/build-examples.mjs).
+    const { written } = await import(pathToFileURL(path.join(DESIGN, 'scripts/build-examples.mjs')).href);
+    for (const [f, text] of written(D)) ok(fs.readFileSync(f, 'utf8') === text, `${path.relative(DESIGN, f)} isn't what Build ends on (node designs/sidefx-deterministic-scenario-resolution/scripts/build-examples.mjs)`);
+    const agent = sha256(canonical(buildManifest(D, s)));
+    for (const f of B.features) ok(X.features.some((/** @type {any} */ x) => x.scene !== id && x.feature.outcomeContract === f.spec.outcomeContract), `${f.spec.id} answers ${f.spec.outcomeContract}, which no scene ends on`);
+    // Every document a fixture mocks is one Transform produces or a contract's example holds, by digest and contract: the fixtures are the agent's real answers.
+    /** @type {Map<string, string>} */ const made = new Map();
+    const T = Object.keys(D.scenes).find((k) => X.features.find((/** @type {any} */ x) => x.scene === k)?.feature.outcomeContract === B.features[0].spec.outcomeContract);
+    if (T) {
+      const t0 = apply(D, initial(D, T), D.scenes[T].chapters[0].beats[0].do.find((/** @type {any} */ a) => a.click)?.click ?? ''), tN = finals[T];
+      for (const x of [t0, tN]) { made.set(sha256(canonical(R.document(x))), 'project-scenarios.v1'); made.set(sha256(canonical(R.record(x))), 'project-resolution.v1'); }
+    }
+    made.set(sha256(canonical(D.inference)), 'scenario-inference.v1');
+    const dirOf = path.join(DESIGN, 'contracts/flow');
+    for (const f of fs.readdirSync(dirOf)) for (const e of JSON.parse(fs.readFileSync(path.join(dirOf, f), 'utf8')).examples ?? []) {
+      if (e.contractId) made.set(sha256(canonical(e)), e.contractId);
+      for (const d of e.documents ?? []) made.set(d.digest, d.contract);
+      if (e.contractId === B.features[0].spec.outcomeContract) ok(e.agent === agent, `${f}'s example names ${e.agent ?? 'no agent'}, and Build built ${agent}`);
+    }
+    const fixtures = B.stages.flatMap((/** @type {any} */ st) => st.kept).filter((/** @type {any} */ e) => e.example).map((/** @type {any} */ e) => e.example);
+    ok(fixtures.length > 0, 'Build writes no fixture');
+    for (const f of fixtures) for (const [step, a] of Object.entries(f.answers ?? {})) for (const [k, v] of Object.entries(/** @type {any} */ (a))) {
+      if (!v?.digest) continue;
+      ok(made.get(v.digest) === v.contract, `fixture ${f.label}: ${step}'s ${k} (${v.contract} ${v.digest.slice(7, 19)}) is no document Transform produces or a contract holds`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- the experience contract is upstream of every beat
 {
   const X = D.experience, FS = /** @type {any[]} */ (X.features).map((f) => f.feature), subjects = new Set(D.obligations.obligations.map((/** @type {any} */ o) => o.id));
@@ -639,9 +686,12 @@ for (const rec of D.inference.inferences) {
     ...D.dispositions.dispositions.map((/** @type {any} */ x) => x.id), ...D.acts.map((/** @type {any} */ a) => a.id), ...D.fixtures.fixtures.map((/** @type {any} */ f) => f.id),
     ...D.project.revisions.map((/** @type {any} */ r) => r.id), ...R.reading(D.project.revisions[0].id).triggers.map((/** @type {any} */ t) => t.action),
     ...Object.keys(D.surface.changes), ...kinds,
+    // Build's example: the project, the features it builds, their fixtures and outcomes, never written in the code that builds any software.
+    D.build.project, D.build.name, ...D.build.features.flatMap((/** @type {any} */ f) => [f.spec.id, f.spec.input.contract, f.spec.outcomeContract, ...f.spec.outcomes.map((/** @type {any} */ o) => o.id), ...f.spec.scenarios.map((/** @type {any} */ x) => x.id)]),
+    ...D.build.stages.flatMap((/** @type {any} */ st) => st.kept).filter((/** @type {any} */ e) => e.example).map((/** @type {any} */ e) => e.example.label), ...Object.values(D.build.outcomes),
   ]);
   /** @type {string[]} */ const found = [];
-  for (const f of ['js/view.js', 'js/project-files.js', 'js/editor.js', 'js/trials.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'scripts/bundle.mjs']) {
+  for (const f of ['js/view.js', 'js/project-files.js', 'js/editor.js', 'js/trials.js', 'js/resolve.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'js/build.js', 'scripts/bundle.mjs']) {
     fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n').forEach((l, i) => {
       if (/^\s*(\/\/|\*)/.test(l)) return;
       for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"/g)) { const v = m[1] ?? m[2]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }

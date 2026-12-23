@@ -16,6 +16,9 @@
  *     and the case that tells them apart, the design's simulation; tried by the rule, admitted only through the catalogue.
  *   - The experience contract, the first upstream contract (data/experience-contract.json, held to circuit maintenance's): the service the
  *     scenes are views of and, for each scene, the canonical feature its own .feature file holds, every beat's caption one of its scenarios.
+ *   - The software the Build scene builds (data/build.json): a new SEJ project as data, its canonical features each a .feature file held
+ *     to circuit maintenance's feature spec, and each step's SEJ edits after the scaffold held to its SEJ edit contract; a port's contract
+ *     named by reference is the flow contract itself, read where it is kept.
  *   - The screens' words, look, glyphs, use cases, scenes and needs, and the one shell as the parity design keeps it.
  *
  *   import { bundle } from './bundle.mjs'   bundle() → bundle.json; throws on the first contract a document breaks
@@ -28,6 +31,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
 import { readExperience, stepCaptions } from '../../circuit-maintenance/scripts/experience.mjs';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
+import { featureOfGherkin } from '../../circuit-maintenance/js/feature.js';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DESIGNS = path.resolve(DESIGN, '..');
@@ -182,6 +186,7 @@ export function bundle() {
   const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: policy.gherkin };
   for (const x of project.from.files) if (!languages[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
 
+  const build = buildOf(ajv);
   const views = viewData(ajv);
   const scenes = Object.values(views.scenes ?? {});
   const captions = stepCaptions(experience, scenes, obligations.obligations);
@@ -192,8 +197,34 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, ...views,
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, ...views,
   };
+}
+
+/**
+ * The software Build builds: its project, its canonical features as the engineer writes them, and each step's SEJ edits after the
+ * scaffold. A port's contract named by reference ({"$ref": "flow/<id>"}) is the flow contract itself, as contracts/flow keeps it, its
+ * examples aside: the kernel holds each request and answer to it. @param {any} ajv
+ */
+function buildOf(ajv) {
+  const B = mine('data/build.json');
+  hold(ajv, 'build', B, 'data/build.json');
+  const features = B.features.map((/** @type {string} */ p) => {
+    const text = fs.readFileSync(path.join(DESIGN, p), 'utf8'), { spec } = featureOfGherkin(text);
+    hold(ajv, CM('feature-spec'), spec, p);
+    return { path: p, text, spec };
+  });
+  const flow = (/** @type {string} */ id) => { const { examples, ...s } = mine(`contracts/flow/${id}.draft.schema.json`); return s; };
+  /** @type {(v: any) => any} */
+  const resolved = (v) => (Array.isArray(v) ? v.map(resolved) : v && typeof v === 'object'
+    ? (typeof v.$ref === 'string' && v.$ref.startsWith('flow/') ? flow(v.$ref.slice(5)) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolved(x)])))
+    : v);
+  const stages = B.stages.map((/** @type {any} */ st) => {
+    const kept = mine(st.edits);
+    hold(ajv, CM('sej-edit'), kept, st.edits);
+    return { ...st, file: st.edits, kept, edits: resolved(kept) };
+  });
+  return { ...B, features, stages };
 }
 
 /** The screens' own data: words, look, glyphs, use cases, scenes, needs and the shell. @param {any} ajv */

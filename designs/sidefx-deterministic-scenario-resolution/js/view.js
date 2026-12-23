@@ -6,8 +6,8 @@
  * lightsOf). Every disposition is the resolver's run (js/resolve.js): nothing here decides what an action serves. Every word is
  * data/surface.json's; every glyph a role of data/glyphs.json.
  *
- * The experience contract defines five scenes.
- * Transform, Verify, Publish, Execute and Debug. Before Transform, Project code draws the project and nothing else: no function circuit is ever drawn as if it
+ * The experience contract defines six scenes:
+ * Build (js/build.js), Transform, Verify, Publish, Execute and Debug. Before Transform, Project code draws the project and nothing else: no function circuit is ever drawn as if it
  * were a scenario. Transform has the agent read the revision, resolve every action by rule, bind what a declaration lacks, infer what none
  * explains (the rule deciding among its candidates) and account for every behavior no action starts, so every step is accounted for; only
  * what no case can decide comes back. Verify runs every case of every scenario through its kernel, and the rule on its own fixtures.
@@ -40,6 +40,7 @@ import { inputsOf, runCopy, eventsOf } from './trials.js';
 import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf } from '../../coding-agent/js/syntax.js';
+import { buildStart, buildPress, buildType, buildFiles, buildData, buildFacts, buildCounts, buildRecord, buildPage, buildEvidence } from './build.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -87,6 +88,8 @@ export function initial(D, id) {
     fixture: /** @type {string | null} */ (null), ranFixtures: !!st0.ranFixtures, edit: /** @type {any} */ (null), dock: !!st0.dock, said: /** @type {any[]} */ ([]),
     form: /** @type {Record<string, string>} */ ({}), quiet: false, presses: 0, runs: /** @type {string[]} */ ([]),
     inferred: /** @type {Record<string, string[]>} */ ({ ...(st0.inferred ?? {}) }),
+    // Build starts a new project: nothing named, the editor open on nothing yet (js/build.js).
+    ...(st0.build ? { build: buildStart(), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] } } : {}),
   };
 }
 
@@ -125,7 +128,7 @@ export function factsOf(D, s) {
     recommendations: D.inference.inferences.map((/** @type {any} */ i) => `${declOf(D, i.default).title}. ${i.rationale}`).join(' '),
     drafted: s.drafted.length, held: p?.held ?? 0, cases: p?.cases ?? 0, failing: p ? p.cases - p.held : 0,
     rules: D.fixtures.fixtures.filter((/** @type {any} */ f) => fixtureRun(D, f).holds).length, followed: followedOf(D, s).length,
-    fixtures: D.fixtures.fixtures.length, ...counts,
+    fixtures: D.fixtures.fixtures.length, ...counts, ...buildFacts(D, s),
   };
 }
 
@@ -143,6 +146,8 @@ export function begin(D, s, k) {
 
 /** The presses that do the work. */
 const WORK = new Set(['transform', 'verify', 'publish', 'execute', 'choose', 'fixtures', 'run', 'trial', 'condition', 'restore', 'debug', 'proposal', 'repair', 'retry']);
+/** Build's presses that do the work; the rest inspect. */
+const BUILD_WORK = new Set(['interface', 'create', 'write', 'go', 'run-fixtures', 'debug', 'condition', 'debug-all', 'run']);
 /** Nothing open beneath the assembly. */
 const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: null };
 
@@ -172,12 +177,14 @@ export function apply(D, s, t) {
 /** @param {any} D @param {any} s @param {string} t */
 function press(D, s, t) {
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
-  if (WORK.has(kind)) s = { ...s, presses: s.presses + 1 };
+  if (WORK.has(kind) || (kind === 'build' && BUILD_WORK.has(rest[0]))) s = { ...s, presses: s.presses + 1 };
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
   const R = ctx(D);
   switch (kind) {
     case 'explorer': return workspaceAction(D,{...s,ide:{...s.ide,tracked:explorerPath(D,s)}},workspaceApi(D,s),'explorer');
+    case 'build': return buildPress(D, s, id);
     case 'ide': {
+      if (s.build && id.startsWith('open:')) return buildPress(D, s, id);
       const y = workspaceAction(D,s,workspaceApi(D,s),id);
       if (id==='run' && y.ide.result && s.executed.includes(s.rev) && y.ide.file===D.surface.workspace.entry) {
         return {...y,run:y.ide.result.id,trial:null,batch:null,playback:null,outputView:null};
@@ -307,11 +314,11 @@ function press(D, s, t) {
     case 'tie': return s.tie === id ? { ...s, tie: null } : { ...s, tie: id, sel: null, facet: null };
     case 'part': return s.sel === t ? { ...s, sel: null } : open({ ...s, sel: t, focus: null, facet: null, tie: null });
     case 'tile': case 'wire': case 'kind': case 'decl': return s.focus === t ? { ...s, focus: null } : open({ ...s, focus: t, sel: null });
-    case 'gain': s={...s,ide:{...s.ide,enabled:false}}; return s.focus === 'gain' ? { ...s, focus: null } : open({ ...s, focus: 'gain', sel: null });
+    case 'gain': if (!s.build) s={...s,ide:{...s.ide,enabled:false}}; return s.focus === 'gain' ? { ...s, focus: null } : open({ ...s, focus: 'gain', sel: null });
     case 'worded': return { ...s, worded: !s.worded };
     case 'fixtures': return { ...s, ranFixtures: true, runs: [...s.runs, ...D.fixtures.fixtures.map((/** @type {any} */ f) => `fixture|${f.id}`)] };
     case 'fixture': return s.fixture === id ? { ...s, fixture: null } : open({ ...s, fixture: id, sel: null, focus: null });
-    case 'close': return s.focus ? { ...s, focus: null, facet: null } : s.sel ? { ...s, sel: null } : s.fixture ? { ...s, fixture: null } : { ...s, quiet: true };
+    case 'close': return s.build && !s.focus && (s.build.sel || s.build.focus) ? buildPress(D, s, 'close') : s.focus ? { ...s, focus: null, facet: null } : s.sel ? { ...s, sel: null } : s.fixture ? { ...s, fixture: null } : { ...s, quiet: true };
     case 'cam': case 'theme': return s;
     default: throw new Error(`no target ${t}`);
   }
@@ -322,6 +329,7 @@ const rerun = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).resolution(s).map((
 /** @param {any} s @param {string} t @param {string} text */
 export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
   if (t === 'input:sej') return editBuffer(s,text);
+  if (t === 'input:build-name' && s.build) return buildType(s, text);
   if (t === 'input:condition' && s.ide.editing) return { ...s, ide: { ...s.ide, editing: { ...s.ide.editing, text } } };
   if (t.startsWith('input:trial-') && s.trial) {
     const x = reviseTrial(D, s, t.slice('input:trial-'.length), text);
@@ -874,8 +882,9 @@ function chipDrawing(D, s, sc) {
 /** @param {any} D @param {any} s */
 function top(D, s) {
   const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = place(D), v = D.surface.views.find((/** @type {any} */ x) => x.id === s.view);
-  const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(GL.code)}<span>${esc(D.surface.code)}</span></span>`, `<span class="crumb">${icon(D.project.glyph)}<span>${esc(D.project.name)}</span></span>`];
-  crumbs.push(`<span class="crumb here">${icon(s.ide.enabled ? GL.files : v.glyph)}<span>${esc(s.ide.enabled ? s.ide.file.split('/').at(-1) : v.label)}</span></span>`);
+  const B0 = s.build ? D.build : null, project = B0 ? [B0.glyph, s.build.created ? B0.name : B0.words.newTitle] : [D.project.glyph, D.project.name];
+  const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(GL.code)}<span>${esc(D.surface.code)}</span></span>`, `<span class="crumb">${icon(project[0])}<span>${esc(project[1])}</span></span>`];
+  if (!B0 || s.ide.file) crumbs.push(`<span class="crumb here">${icon(s.ide.enabled ? GL.files : v.glyph)}<span>${esc(s.ide.enabled ? s.ide.file.split('/').at(-1) : v.label)}</span></span>`);
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
     + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label)}">${crumbs.join(`<i class="sep">${icon(GL.trail)}</i>`)}</nav>`
     + `<div class="top-acts">${btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)}`
@@ -891,6 +900,8 @@ function viewbar(D, s) {
   const sidebar = `<button type="button" class="tb sr-explorer-toggle" data-t="explorer" aria-controls="project-explorer" aria-expanded="${!s.ide.hidden}" aria-label="${esc(toggle)}" title="${esc(toggle)}">${icon(GL.explorer)}</button>`;
   const command = s.ide.enabled ? verbBtn(D,s) : '';
   const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
+  // Build is a new project of its own: none of the transformed project's views stand over it.
+  if (s.build) return `<div class="viewbar">${sidebar}<span class="hint">${esc(s.build.created ? `${D.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
   return `<div class="viewbar">${sidebar}<div class="seg">${views}</div><span class="hint">${esc(s.ide.enabled ? D.project.name + ' / ' + ctx(D).world(s.rev).label : now)}</span>${gain}${command}</div>`;
 }
 
@@ -1325,7 +1336,7 @@ export function visualData(D, s) {
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
   const review = reviewOf(D, s), spans = review?.spans ?? [];
   return {
-    ...factsOf(D, s), gain: gainOf(D, s), state: s, output: outputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
+    ...factsOf(D, s), gain: gainOf(D, s), state: s, build: buildData(D, s), output: outputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
     suiteVisits: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.trace.visits.length, 0),
     motionFrames: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + eventsOf(D, b).filter((/** @type {any} */ e) => !e.count).length, 0),
     part: s.sel?.startsWith('part:') ? s.sel.slice(5).split(':').slice(1).join(':') : undefined,
@@ -1390,9 +1401,10 @@ function dock(D, s) {
   const W = D.surface.dock;
   const head = `<header>${icon(GL.agent)}<div><b>${esc(W.title)}</b><small>${esc(W.mode)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', D.shell.dock.label)}</header>`;
   const turns = s.said.map((/** @type {any} */ t) => (t.you ? `<li class="rp-item sr-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item sr-turn"><div class="sr-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => `<div class="sr-ev"><p class="sr-q">${icon(e.glyph)} ${esc(e.label)} <code>${esc(e.from)}</code></p>${json(D, e.value)}</div>`).join('')}</li>`)).join('');
-  const V = D.surface.verbs, suggest = s.resolved.includes(s.rev) ? '' : `<p class="ed-note">${icon(GL.agent)}<span>${esc(V.suggest)}</span></p><span class="opts">${btn('transform', `${icon(GL.transform)}<span>${esc(V.transform.asks)}</span>`, 'act', V.transform.about)}</span>`;
+  // Build's next step is on its own page, so the dock suggests Transform only where a project is there to transform.
+  const V = D.surface.verbs, suggest = s.resolved.includes(s.rev) || s.build ? '' : `<p class="ed-note">${icon(GL.agent)}<span>${esc(V.suggest)}</span></p><span class="opts">${btn('transform', `${icon(GL.transform)}<span>${esc(V.transform.asks)}</span>`, 'act', V.transform.about)}</span>`;
   const ask = `${suggest}<textarea class="sr-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
-  const ev = s.quiet || s.ide.enabled ? '' : evidenceHtml(D, s);
+  const ev = s.quiet || (s.ide.enabled && !s.build) ? '' : evidenceHtml(D, s);
   const beat = s.showing && beatsOf(D.scenes[s.scene])[s.at - 1];
   const show = beat?.shows && (!s.trial || !visualFindings(beat, visualData(D, s)).length) ? visualHtml(beat, visualData(D, s), esc) : '';
   const latest = show && beat.agent ? `<div class="sr-latest">${icon(beat.agent.glyph)}<span>${esc(s.said.at(-1)?.says)}</span></div>` : '';
@@ -1427,6 +1439,7 @@ function turnEvidence(D, s, e) {
   else if (e.kind === 'fixtures') v = Object.fromEntries(D.fixtures.fixtures.map((/** @type {any} */ f) => [f.id, { expects: f.expect, reached: fixtureRun(D, f).outcome }]));
   else if (e.kind === 'assembly') v = A ? assemblyRecord(A) : null;
   else if (e.kind === 'trace') v = tr ? traceRecord(tr) : null;
+  else if (e.kind === 'build') v = buildRecord(D, s, e.of);
   return { glyph: K.glyph, label: fill(K.label, { ...factsOf(D, s), ...e, case: caseOf(D, s.run)?.label ?? s.run ?? '' }), from: fill(K.from, e), value: v };
 }
 
@@ -1445,12 +1458,14 @@ const startOf = (D, id) => { if (!starts.has(D)) starts.set(D, new Map()); const
 export function gainOf(D, s) {
   const base = startOf(D, s.scene), R = ctx(D), fresh = s.runs.filter((/** @type {string} */ x) => !base.runs.includes(x));
   if (!fresh.length) return null;
-  let compared = 0, traced = 0, proved = 0, stored = 0;
+  let compared = 0, traced = 0, proved = 0, stored = 0, wrote = 0, bound = 0;
   const seen = new Set();
   for (const key of fresh) {
     if (seen.has(key)) continue;
     seen.add(key);
     const [kind, rev, a] = key.split('|');
+    // What a step of Build handled: each expression written, port bound, payload held, fixture proved, step visited and file stored.
+    if (kind === 'build') { const c = buildCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
     if (kind === 'fixture') { const f = D.fixtures.fixtures.find((/** @type {any} */ x) => `fixture|${x.id}` === key); compared += (fixtureRun(D, f).result?.candidates ?? []).reduce((n, /** @type {any} */ c) => n + 3 + c.cases.length, 0); continue; }
     if (kind === 'trace') { traced += R.trace({ ...s, rev }, a)?.visits.length ?? 0; continue; }
     if (kind === 'case') { proved += 1; continue; }
@@ -1459,8 +1474,8 @@ export function gainOf(D, s) {
     compared += (x?.candidates ?? []).reduce((n, /** @type {any} */ c) => n + 3 + c.cases.length, 0);
   }
   const doc = docOf(D, s), d0 = s.resolved.includes(base.rev) && base.resolved.includes(base.rev) ? R.document(base) : null;
-  const placed = Math.max(0, (doc?.coverage.claimed ?? 0) - (d0?.coverage.claimed ?? 0)) || (doc && !d0 ? doc.coverage.claimed : 0);
-  const checked = doc ? [...R.declarations(s), ...R.members(s)].reduce((n, /** @type {any} */ d) => n + d.bindings.reduce((k, /** @type {any} */ b) => k + b.operations.reduce((j, /** @type {any} */ op) => j + (op.bound?.length ?? 0), 0), 0), 0) : 0;
+  const placed = wrote + (Math.max(0, (doc?.coverage.claimed ?? 0) - (d0?.coverage.claimed ?? 0)) || (doc && !d0 ? doc.coverage.claimed : 0));
+  const checked = bound + (doc ? [...R.declarations(s), ...R.members(s)].reduce((n, /** @type {any} */ d) => n + d.bindings.reduce((k, /** @type {any} */ b) => k + b.operations.reduce((j, /** @type {any} */ op) => j + (op.bound?.length ?? 0), 0), 0), 0) : 0);
   // Count the completed suite once. Inspecting a case or typing partial
   // inputs must never increase the number of visits credited to the set.
   traced += s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ c) => n + c.trace.visits.length, 0) ?? 0;
@@ -1469,7 +1484,7 @@ export function gainOf(D, s) {
 }
 /** @param {any} D @param {any} s */
 function gainTile(D, s) {
-  const g = gainOf(D, s), G = D.surface.gain;
+  const g = gainOf(D, s), G = s.build ? { ...D.surface.gain, ...D.build.gain } : D.surface.gain;
   return g ? tile('green', GL.gain, G.word, fill(G.tile, { n: g.saved }), G.about, 'gain', s.focus === 'gain') : '';
 }
 
@@ -1482,13 +1497,14 @@ function evidenceHtml(D, s) {
   const wrap = (/** @type {string} */ inner) => `<section class="sr-evidence" aria-label="${esc(E.aria)}">${inner}</section>`;
   const onAsm = s.view === D.surface.views[0].id, sc = onAsm ? chipSc(D, s) : null, A = asmOf(D, s), tr = traceOf(D, s);
   if (s.focus === 'gain') {
-    const g = gainOf(D, s), G = D.surface.gain;
+    const g = gainOf(D, s), G = s.build ? { ...D.surface.gain, ...D.build.gain } : D.surface.gain;
     if (g) {
       const bar = (/** @type {string} */ label, /** @type {number} */ n, /** @type {string} */ words, /** @type {string} */ tone) => `<div class="sr-bar tone-${tone}"><span>${esc(label)}</span><i style="--sr-w: ${Math.max(2, Math.round((100 * n) / g.before))}%"></i><b>${esc(words)}</b></div>`;
       const lines = [['compared', GL.compare], ['placed', GL.scenario], ['checked', GL.moved], ['traced', GL.visit], ['proved', GL.verify], ['stored', GL.publish]].filter(([k]) => /** @type {any} */ (g)[k]).map(([k, gl]) => [gl, fill(G[k], { n: /** @type {any} */ (g)[k] })]);
       return wrap(`${head(GL.gain, G.word, G.about)}<div class="sr-gain">${bar(G.before, g.before, fill(G.by, { n: g.before }), 'amber')}${bar(G.here, g.here, fill(g.here === 1 ? G.press : G.presses, { n: g.here }), 'green')}</div><ul class="sr-gainl">${lines.map(([gl, w]) => `<li>${icon(gl)}<span>${esc(w)}</span></li>`).join('')}</ul>${block(G.from, g.records)}${proc(E.processes.gain)}`);
     }
   }
+  if (s.build) return buildEvidence(D, s, { head, block, proc, wrap, paint: paint(D) });
   if (s.focus?.startsWith('tile:')) {
     const t = D.surface.tiles.find((/** @type {any} */ x) => `tile:${x.id}` === s.focus), doc = docOf(D, s), w = R.world(s.rev);
     const v = t.shows === 'revision' ? { id: w.id, digest: w.digest, reported: w.reported ?? null, edits: w.edits ?? null, circuits: Object.keys(w.sources).length }
@@ -1561,6 +1577,7 @@ function page(D, s) {
  * @param {any} D @param {any} s */
 export function workspaceApi(D, s) {
   const R = ctx(D);
+  if (s.build) return { files: buildFiles(D, s), doc: null, world: { label: D.build.name, digest: '' }, issue: null, span: () => null };
   return {
     doc: docOf(D, s), world: R.world(s.rev), issue: issueOf(D, s), spec:s.issue?.spec,
     declaration: (/** @type {any} */ sc) => declOf(D, sc.obligation),
@@ -1611,6 +1628,14 @@ function explorerState(D,s) {
 }
 /** The whole page. @param {any} D @param {any} s */
 export function shellHtml(D, s) {
+  if (s.build) {
+    // Build: a new project in the same shell, its Explorer the project's own files, its page the circuit view beside the project editor.
+    const B = D.build, sidebar = explorerHtml(D, s.ide, buildFiles(D, s), { title: s.build.created ? B.name : B.words.newTitle, pending: B.words.pending });
+    const ui = { btn, lens, tile, guide, canvas, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gainTile: gainTile(D, s),
+      circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => { const c = laid(D, src, K.kernel, K.kernels); return { svg: circuitSvg(D, src, K, o), w: c.lay.w, h: c.lay.h }; },
+      lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run) };
+    return `<div id="sr" class="app sr-app sr-building">${top(D,s)}${viewbar(D,s)}<main class="stage sr-stage${sidebar?' has-explorer':''}${s.dock?' has-dock':''}">${sidebar}${buildPage(D, s, ui)}${s.dock ? dock(D,s) : ''}</main></div>`;
+  }
   const editing = s.ide.enabled;
   const output = editing && s.executed.includes(s.rev) && s.run && !Object.keys(s.ide.edits).length &&
     s.ide.file === D.surface.workspace.entry && (!s.ide.fixture || s.ide.fixture===s.run) && !s.ide.frames.length && !s.ide.message;

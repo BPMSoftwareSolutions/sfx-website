@@ -50,5 +50,7 @@
  "breakpoint": "target",
  "condition": "funnel",
  "cursor": "step-fwd",
- "stop": "stop"
+ "stop": "stop",
+ "build": "cube",
+ "create": "folder-plus"
 }

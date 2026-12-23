@@ -1,0 +1,258 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/flow/software-manifest.v1.draft.json",
+ "title": "Built software: its entry and every file, by digest",
+ "description": "What the assembler writes once every fixture reaches its outcome: the entry the interface declares, taken from the feature’s input and outcome contracts, and every feature, circuit, binding and fixture by digest. Kept in cloud storage by its own digest; a run of the software starts from it, never from a copy.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "interface",
+  "entry",
+  "files",
+  "kernels"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "software-manifest.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "interface": {
+   "type": "string",
+   "enum": [
+    "cli",
+    "ui",
+    "api",
+    "agent"
+   ],
+   "description": "How its user reaches the software."
+  },
+  "entry": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "circuit",
+    "takes",
+    "answers"
+   ],
+   "description": "How its user reaches it: a command, a page, an endpoint or an agent’s turn, each taking the feature’s input contract and answering its outcome contract.",
+   "properties": {
+    "kind": {
+     "enum": [
+      "command",
+      "page",
+      "endpoint",
+      "turn"
+     ]
+    },
+    "circuit": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "The circuit the entry runs, by its content digest."
+    },
+    "takes": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$",
+     "description": "The input contract it takes."
+    },
+    "answers": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$",
+     "description": "The outcome contract it answers."
+    },
+    "kernel": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "The kernel the entry runs on."
+    }
+   }
+  },
+  "files": {
+   "type": "array",
+   "minItems": 4,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "kind",
+     "digest",
+     "at"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "pattern": "^(features|circuits|bindings|fixtures)/[A-Za-z0-9._-]+$",
+      "description": "Where the project keeps it."
+     },
+     "kind": {
+      "enum": [
+       "feature",
+       "circuit",
+       "binding",
+       "fixtures"
+      ],
+      "description": "What it is."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Its content digest."
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$",
+      "description": "Where cloud storage keeps it."
+     }
+    }
+   },
+   "description": "Every feature, circuit, binding and fixture file."
+  },
+  "kernels": {
+   "type": "array",
+   "minItems": 1,
+   "description": "The kernel over each provider: its profile’s, else the run’s through the generic capability invocation.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "provider",
+     "kernel"
+    ],
+    "properties": {
+     "provider": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "kernel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "through": {
+      "const": "generic-capability-invocation",
+      "description": "Present when no profile names the provider’s kernel."
+     }
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "contractId": "software-manifest.v1",
+   "project": "sidefx-agent",
+   "interface": "agent",
+   "entry": {
+    "kind": "turn",
+    "circuit": "sha256:83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468",
+    "takes": "repository-transformation-request.v1",
+    "answers": "repository-transformation-result.v1",
+    "kernel": "node"
+   },
+   "files": [
+    {
+     "path": "features/transformation-agent.feature",
+     "kind": "feature",
+     "digest": "sha256:858c479b04436515baa7c327474c00eaa202cc70e91964d31e9a9a26698663d0",
+     "at": "projects/sidefx-agent/features/858c479b04436515baa7c327474c00eaa202cc70e91964d31e9a9a26698663d0.json"
+    },
+    {
+     "path": "circuits/transformation-agent.sej.json",
+     "kind": "circuit",
+     "digest": "sha256:83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468",
+     "at": "projects/sidefx-agent/circuits/83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468.json"
+    },
+    {
+     "path": "bindings/read-code-into-circuit.json",
+     "kind": "binding",
+     "digest": "sha256:0f1bdbcbd7500ad1e318ec921e8a269d1f3a9276c3e1d21eb448803e89e7cefc",
+     "at": "projects/sidefx-agent/bindings/0f1bdbcbd7500ad1e318ec921e8a269d1f3a9276c3e1d21eb448803e89e7cefc.json"
+    },
+    {
+     "path": "bindings/bind-feature-obligation.json",
+     "kind": "binding",
+     "digest": "sha256:27b2e3595e807d079bc59781dbb9974fa3e87aa15081916bdc4fb14da4310878",
+     "at": "projects/sidefx-agent/bindings/27b2e3595e807d079bc59781dbb9974fa3e87aa15081916bdc4fb14da4310878.json"
+    },
+    {
+     "path": "bindings/propose-project-scenarios.json",
+     "kind": "binding",
+     "digest": "sha256:65420bb95005399c0ebf00033fc44d8c3cf35d6791365a0ed9502787509835ca",
+     "at": "projects/sidefx-agent/bindings/65420bb95005399c0ebf00033fc44d8c3cf35d6791365a0ed9502787509835ca.json"
+    },
+    {
+     "path": "bindings/bound-kernel.json",
+     "kind": "binding",
+     "digest": "sha256:a944cd50d509c0148453ca29aca8b58f974fe95658127de18fd65c4e47a13ed8",
+     "at": "projects/sidefx-agent/bindings/a944cd50d509c0148453ca29aca8b58f974fe95658127de18fd65c4e47a13ed8.json"
+    },
+    {
+     "path": "bindings/inference-model.json",
+     "kind": "binding",
+     "digest": "sha256:dffa4b754e69f2a56a36adb7a70bf58ae3680b94143cf3e41ae1168964247dcb",
+     "at": "projects/sidefx-agent/bindings/dffa4b754e69f2a56a36adb7a70bf58ae3680b94143cf3e41ae1168964247dcb.json"
+    },
+    {
+     "path": "bindings/resolve-scenario-obligation.json",
+     "kind": "binding",
+     "digest": "sha256:6a1cd0977a29721457960767aef741bd269b15ae29b887a2639d15aa64b77933",
+     "at": "projects/sidefx-agent/bindings/6a1cd0977a29721457960767aef741bd269b15ae29b887a2639d15aa64b77933.json"
+    },
+    {
+     "path": "bindings/wording-model.json",
+     "kind": "binding",
+     "digest": "sha256:df19d87d96c8599a9867df1404928be2a72a2b361025e745491142c42d04acac",
+     "at": "projects/sidefx-agent/bindings/df19d87d96c8599a9867df1404928be2a72a2b361025e745491142c42d04acac.json"
+    },
+    {
+     "path": "fixtures/transformation-agent.json",
+     "kind": "fixtures",
+     "digest": "sha256:16364be94f1e2164f7ae838d59292a96e64aebd26b9f66d1cbb85397c1ec2349",
+     "at": "projects/sidefx-agent/fixtures/16364be94f1e2164f7ae838d59292a96e64aebd26b9f66d1cbb85397c1ec2349.json"
+    }
+   ],
+   "kernels": [
+    {
+     "provider": "read-code-into-circuit",
+     "kernel": "node",
+     "through": "generic-capability-invocation"
+    },
+    {
+     "provider": "bind-feature-obligation",
+     "kernel": "node",
+     "through": "generic-capability-invocation"
+    },
+    {
+     "provider": "propose-project-scenarios",
+     "kernel": "node",
+     "through": "generic-capability-invocation"
+    },
+    {
+     "provider": "bound-kernel",
+     "kernel": "node-page"
+    },
+    {
+     "provider": "inference-model",
+     "kernel": "node",
+     "through": "generic-capability-invocation"
+    },
+    {
+     "provider": "resolve-scenario-obligation",
+     "kernel": "node",
+     "through": "generic-capability-invocation"
+    },
+    {
+     "provider": "wording-model",
+     "kernel": "node",
+     "through": "generic-capability-invocation"
+    }
+   ]
+  }
+ ]
+}

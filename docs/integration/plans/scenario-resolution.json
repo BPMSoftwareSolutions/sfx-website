@@ -484,6 +484,44 @@
      "scenario-execution-result.v1"
     ]
    },
+   "Build software from a new SEJ project": {
+    "scenarios": [
+     "build/new-project",
+     "build/write-feature",
+     "build/request-build",
+     "build/scaffold-circuit",
+     "build/complete-circuit",
+     "build/bind-providers",
+     "build/inspect-step",
+     "build/write-fixtures",
+     "build/run-fixtures",
+     "build/debug-caught-fixture",
+     "build/repair-circuit",
+     "build/pause-on-condition",
+     "build/assemble-software",
+     "build/run-software",
+     "build/build-savings"
+    ],
+    "consumers": [
+     "build-agent",
+     "scaffold-feature-circuit",
+     "bind-provider-port",
+     "assemble-software",
+     "sej-editor",
+     "ide-js",
+     "run-scenario-circuit",
+     "invocation-join"
+    ],
+    "contracts": [
+     "software-build-request.v1",
+     "software-manifest.v1",
+     "software-build-result.v1",
+     "feature-spec",
+     "sej-source",
+     "debug-session.v1",
+     "debug-pause.v1"
+    ]
+   },
    "21. Every consumer holds a consumer contract": {
     "scenarios": [
      "*/*"
@@ -507,7 +545,11 @@
      "console-layout-js",
      "ide-js",
      "invocation-join",
-     "sej-editor"
+     "sej-editor",
+     "build-agent",
+     "scaffold-feature-circuit",
+     "bind-provider-port",
+     "assemble-software"
     ]
    },
    "22. Any part of a circuit traces to its original lines": {

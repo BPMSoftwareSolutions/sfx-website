@@ -1,6 +1,6 @@
 # Transform a repository into scenario circuits
 
-The SideFX agent transforms the whole repository into canonical features and executable scenario circuits. The engineer verifies the flow, publishes to cloud storage and executes the circuits through their bound kernels. Execute accepts project input, a working copy of a computational fixture or the entire integrated circuit’s fixture set. The engineer sees the application or terminal respond as the calls happen. Debug traces unexpected results to source and verifies a fix on a separate revision.
+Software of any kind is built from a new SEJ project, the SideFX agent included. The agent transforms the whole repository into canonical features and executable scenario circuits. The engineer verifies the flow, publishes to cloud storage and executes the circuits through their bound kernels. Execute accepts project input, a working copy of a computational fixture or the entire integrated circuit’s fixture set. The engineer sees the application or terminal respond as the calls happen. Debug traces unexpected results to source and verifies a fix on a separate revision.
 
 ## The engineer’s experience contract
 
@@ -14,11 +14,27 @@ The SideFX agent transforms the whole repository into canonical features and exe
 
 The [owner’s original statement](experience-contract/owner's%20original%20statement.md) puts the engineer’s experience first. The [review](experience-contract/review.md#1-the-complete-contractual-hierarchy) traces it down to physical effects and back. The [adopted rules](experience-contract/README.md#apply-the-same-rule-at-every-entry) apply to the design, the agent and the code it modernizes.
 
-The five scenes describe one service, `repository-transformation`. The engineer’s goals have distinct canonical features named `transform-repository.v1`, `verify-repository.v1`, `publish-repository.v1`, `execute-scenario-circuit.v1` and `debug-scenario-circuit.v1`. Each scene starts from its own request and ends on its own outcome: Transform on `repository-transformation-result.v1`, Verify on `scenario-verification.v1`, Publish on `published-scenarios.v1`, Execute on `scenario-execution-result.v1` and Debug on `scenario-debug-result.v1`. The features discovered in the repository describe what their own consumers need.
+The six scenes describe one service, `repository-transformation`. The engineer’s goals have distinct canonical features named `build-software.v1`, `transform-repository.v1`, `verify-repository.v1`, `publish-repository.v1`, `execute-scenario-circuit.v1` and `debug-scenario-circuit.v1`. Each scene starts from its own request and ends on its own outcome: Build on `software-build-result.v1`, Transform on `repository-transformation-result.v1`, Verify on `scenario-verification.v1`, Publish on `published-scenarios.v1`, Execute on `scenario-execution-result.v1` and Debug on `scenario-debug-result.v1`. The features discovered in the repository describe what their own consumers need.
 
 ## The scenes
 
-Start with [Transform](#1-transform), then [Verify](#2-verify), [Publish](#3-publish) and [Execute](#4-execute). The fifth scene, [Debug](#5-debug), is available when verification or execution exposes an issue. It can start before publication. Feature, scenario, revision, fixture and invocation identities connect the work.
+[Build](#build) comes first, because the agent that transforms is software and all software is built the same way. Then start with [Transform](#1-transform), then [Verify](#2-verify), [Publish](#3-publish) and [Execute](#4-execute). [Debug](#5-debug) is available when verification or execution exposes an issue. It can start before publication. Feature, scenario, revision, fixture and invocation identities connect the work.
+
+### Build
+
+[Read how software is built from a new SEJ project, tested and debugged](data/features/build-software.v1.feature).
+
+The engineer builds software of any kind from a new SEJ project: a CLI, a UI, an API or an agent. An agent is software, so the agent that does Transform is built the same way. The example builds that agent ([`data/build.json`](data/build.json)). Nothing in the feature or the code is written for the example.
+
+1. **Start a project.** Name it and choose how its user reaches it. It opens empty, holding only its manifest.
+2. **Write the canonical feature first.** The project editor parses its input, outcomes, providers and scenarios as it's written.
+3. **Ask for a build.** The build agent takes the request with each feature by its digest. The scaffolder writes the circuit from the feature, a step for each provider. The build agent writes every expression the scaffold left open, and the binder binds each provider by its port. Each step's change shows as SEJ before and after. The circuit view draws the circuit from that SEJ, with the kernel above each provider. Pressing a step shows its SEJ beside its piece of the feature.
+4. **Test and debug.** The build agent writes a fixture for every outcome, mocking only the providers' answers, and the scenario runner runs each through its kernels. A fixture a contract catches is a failure to repair, never a pass. Debug it to where it was caught, with its request beside the contract. The build agent repairs the SEJ, and every fixture reruns. A conditional breakpoint pauses only in the fixtures where the kernel finds it true.
+5. **Assemble and run.** Only when every fixture holds on the same digests does the assembler write the entry the interface declares and the manifest, every file by its digest. The built software then runs on the project's own input.
+
+**Build ends with `BUILT` only when every fixture holds and the manifest is written.** Otherwise it answers `UNBUILT`, naming the feature, fixture, step and side that failed. The example's fixtures mock the documents Transform's first and last turns record, each by its digest. Transform's result names the agent it ran by the digest of the manifest Build wrote. [`scripts/build-examples.mjs`](scripts/build-examples.mjs) writes the Build contracts' examples by playing the scene to its end, and the design's check holds every tie.
+
+The owner, 2026-12-22: “The only way for the "Transform" feature can be developed is via the "Build" process. So we're missing a "Build" process where we can "build" an app (e.g., CLI, UI, API, etc.) via a "new" SEJ project. In fact, the agent that will be used to do the "Transform" needs to built.” And: “This is a "Build" feature. A transformation-agent is a bespoke feature that we're using for the example.” And: “We build software. An agent is software.” And: “the build process involves testing and debugging”.
 
 ### 1. Transform
 
@@ -139,7 +155,7 @@ Use the sidebar icon at the top left or Ctrl+B to hide or restore Explorer. The 
 
 **What the prototype proves.** The local player reconstructs the project from pinned declarations, imports and observed bindings. The first transformed revision has ten scenario files. The later repair example has eleven. Both expose 31 executable binding files. The editor runs scenario definitions through the shared fixture engine using recorded provider answers. The repair example accepts the exact reviewed change and replays its recorded revision. An unsupported binding change requires new evidence. Working edits stay in memory and seeking a scene reconstructs its recorded state. The [platform integration](../../docs/scenario-resolution-integration.md#the-sej-project-in-the-editor) must supply durable edits, live kernel control, fresh effects and cloud publication.
 
-## One example through all five scenes
+## One example from Transform to Debug
 
 In the drawing project, one canonical feature is [Save a drawing to its project file](data/obligations.json). The engineer needs the file to contain exactly the drawing on screen. That obligation yields one Save scenario with three possible outcomes. These [recorded cases](assembly-review/observations.json) show what its computational fixtures must distinguish.
 
@@ -179,7 +195,7 @@ The [resolver check](scripts/check.mjs) repeats the trial in both candidate orde
 
 ## How each step gets its caption
 
-**The engineering process is independent of the example repository.** A change of project, language, framework or interface must leave the five engineering features intact. Their scenario IDs, titles, Given, When, Then and provider tags express reusable responsibilities. The sample project supplies the actual operations, data, sources and outcomes through its own subject features, scene bindings, fixtures and run evidence.
+**The engineering process is independent of the example repository.** A change of project, language, framework or interface must leave the six engineering features intact. Their scenario IDs, titles, Given, When, Then and provider tags express reusable responsibilities. The sample project supplies the actual operations, data, sources and outcomes through its own subject features, scene bindings, fixtures and run evidence.
 
 For example, `inspect-refusal` requires the engineer to see the refusal and which effects it prevented. The drawing fixture supplies the active gesture, the selected rectangle and the absence of file access. Replacing that project changes those facts. The governing scenario stays the same.
 
@@ -224,7 +240,7 @@ node docs/integration/scripts/coverage.mjs
 
 ## What it holds to
 
-The [experience contract](data/experience-contract.json) names the service, its canonical feature and its downstream consumers. Follow an input to the work it starts, then follow each result to the next consumer. Use the same identities to trace the evidence back to the engineer. A scene may demonstrate several scenarios. The five scene names describe the engineer’s goals. They place no limit on the number of scenarios, features, providers or fixtures.
+The [experience contract](data/experience-contract.json) names the service, its canonical feature and its downstream consumers. Follow an input to the work it starts, then follow each result to the next consumer. Use the same identities to trace the evidence back to the engineer. A scene may demonstrate several scenarios. The six scene names describe the engineer’s goals. They place no limit on the number of scenarios, features, providers or fixtures.
 
 | What to check | Evidence that establishes it |
 |---|---|
@@ -253,6 +269,7 @@ The [consumer contracts](data/experience-contract.json) describe how the service
 
 | Scene | How the work reaches the engineer |
 |---|---|
+| Build | The circuit view sends `software-build-request.v1`: the project, how its user reaches it and each feature by its digest. The `build-agent` takes it in its loop. `scaffold-feature-circuit` writes the circuit in SEJ from the feature, the agent writes each open expression, and `bind-provider-port` binds each provider by its port. `run-scenario-circuit` runs every fixture through its kernels, and the agent repairs what a contract catches until every fixture holds. `assemble-software` then writes `software-manifest.v1`, every file by its digest. The agent answers `software-build-result.v1`, counting what it handled. Transform's result names the agent it ran by that manifest's digest. |
 | Transform | The circuit view sends `repository-transformation-request.v1`: the repository’s owner and name, and the commit, or the stored import’s digest where that commit no longer stands. `read-code-into-circuit` reads every file of the commit, with no cap, into SEJ and `project-facts.v1`. `propose-project-scenarios` asks the `bound-kernel` to observe each case (`observation-request.v1`, answered as `project-observations.v1`), runs `resolve-scenario-obligation`, asks the inference model for `scenario-inference.v1` and the wording model for `scenario-wording.v1`, and writes `project-scenarios.v1`. `bind-feature-obligation` binds operations by content. Every classified value reaches a model redacted, never refused. The agent’s turn ends on `repository-transformation-result.v1`, which claims no verification and names every document it kept by digest. The page reads each there. The assembly draws the features and typed calls. The engineer’s one choice goes to `retain-scenario-identity` as `identity-choice.v1`, which answers `accepted-identity.v1` naming the scenarios document Verify is asked for next. |
 | Verify | The circuit view sends `scenario-verification-request.v1` to `verify-scenario`, which runs the fixtures on the bound kernels, checks every handoff and runs the resolver on its own [fixtures](data/fixtures.json) in both declaration orders, then answers `scenario-verification.v1`, bound to the working project’s digest, each case with its input, mocked answers and observed effects. `ide-js` keeps the selected component and result in view while `scenarios-js` answers `component-source.v1` for code review. |
 | Publish | The circuit view sends `scenario-publication-request.v1` with the approved pattern’s digest, who approved it and when. `declare-feature-obligation` declares the verified features. `publish-project-scenarios` writes the features, circuits, fixture sets and scenarios document to cloud storage only where absent, reads each back, and answers `published-scenarios.v1` with a receipt for each. The approver is the signed-in engineer the run’s admission records. Otherwise, or on a stale verification or a digest read back that differs, it answers `UNPUBLISHED` with the reason. A published identity is its declaration. |
@@ -265,7 +282,7 @@ The [scenarios document](contracts/document.draft.schema.json) and [resolution r
 
 ## Where the six earlier scenes belong
 
-The following IDs identify earlier prototype demonstrations. They have no authority over the five-scene experience.
+The following IDs identify earlier prototype demonstrations. They have no authority over the six-scene experience.
 
 | Earlier demonstration | Work the agent does within the experience |
 |---|---|

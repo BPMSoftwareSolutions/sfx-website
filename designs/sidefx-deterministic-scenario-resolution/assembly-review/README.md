@@ -1,6 +1,6 @@
 # Recorded save flows in the drawing project
 
-This offline example records an assembly review against `BPMSoftwareSolutions/sfx-platform` revision `ccb347f12bfd83134bc6240513cf97087fa61486`. It supplies evidence for the [Save example](../README.md#one-example-through-all-five-scenes). The [engineer’s experience contract](../README.md#the-scenes) governs the product. The board, proposed patch and local checks here describe the earlier experiment only.
+This offline example records an assembly review against `BPMSoftwareSolutions/sfx-platform` revision `ccb347f12bfd83134bc6240513cf97087fa61486`. It supplies evidence for the [Save example](../README.md#one-example-from-transform-to-debug). The [engineer’s experience contract](../README.md#the-scenes) governs the product. The board, proposed patch and local checks here describe the earlier experiment only.
 
 ## What to try
 

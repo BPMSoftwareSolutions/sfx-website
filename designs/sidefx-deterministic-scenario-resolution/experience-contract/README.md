@@ -2,7 +2,7 @@
 
 [Scenario-Driven Architecture](../../../docs/scenario-driven-architecture.md#the-law) governs this design. The owner adopted the principle on 22 December 2026. The [original statement](owner's%20original%20statement.md) puts the user’s experience first. The [service contract](../data/experience-contract.json) carries that goal into the design and each downstream consumer.
 
-The engineer starts with a repository of code and asks the SideFX agent to transform it. The [five scenes](../README.md#the-scenes) are **Transform**, **Verify**, **Publish**, **Execute** and **Debug**. Enter Debug when a check or execution exposes an issue. The [original review](review.md) records the earlier design. Its six demonstrations, proposed patches and counts are historical evidence. Where any example or instruction conflicts with the engineer’s experience, correct the downstream work.
+The engineer starts with a repository of code and asks the SideFX agent to transform it. The [six scenes](../README.md#the-scenes) are **Build**, **Transform**, **Verify**, **Publish**, **Execute** and **Debug**. Build makes software of any kind from a new SEJ project, the agent that transforms included. Enter Debug when a check or execution exposes an issue. The [original review](review.md) records the earlier design. Its six demonstrations, proposed patches and counts are historical evidence. Where any example or instruction conflicts with the engineer’s experience, correct the downstream work.
 
 ## Keep the engineering process independent of the example
 

@@ -361,6 +361,11 @@
     "glyph": "digest",
     "label": "What was published to cloud storage at {revision}",
     "from": "js/view.js publicationOf"
+   },
+   "build": {
+    "glyph": "braces",
+    "label": "What the {of} step wrote",
+    "from": "data/build.json · {of}"
    }
   },
   "facet": "The {facet} facet, as the declaration gives it",

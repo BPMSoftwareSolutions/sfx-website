@@ -79,6 +79,14 @@ function syncEditors() {
     }
     alignCode(input);
   }
+  // A read-only code block (Build's project editor) brings its paused line into view whenever the file or the line changes.
+  for (const pane of app.querySelectorAll('.ed-code:not(:has(textarea))')) {
+    const pc = /** @type {HTMLElement | null} */ (pane.querySelector('.ed-line.ed-pc')), at = pc ? [...(pc.parentElement?.children ?? [])].indexOf(pc) : -1;
+    const key = [/** @type {HTMLElement} */ (pane).dataset.path, at, pane.clientHeight].join('|');
+    if (positions.get(pane) === key) continue;
+    positions.set(pane, key);
+    pane.scrollTop = pc ? Math.max(0, pc.offsetTop - pane.clientHeight / 3) : 0;
+  }
   const path = [app.querySelector('.ed-tree')?.clientHeight,app.querySelector('.ed-tree .ed-file.on')?.getAttribute('title'),app.querySelector('.ed-tab.active button')?.getAttribute('title')].join('|');
   if (path!==activeFile) {
     for (const selector of ['.ed-tab.active','.ed-file.on','.ed-file.on + .ed-links']) {

@@ -3,14 +3,14 @@
  "about": "The engineer’s experience is the first upstream contract. The .feature file owns the canonical feature and every step’s Given, When and Then. The feature below is its checked projection. The service and all downstream consumers, including the agent and its models, refer to the same scenario identities.",
  "service": {
   "id": "repository-transformation",
-  "title": "Transform, verify, publish, execute and debug a repository’s canonical features",
+  "title": "Build software, then transform, verify, publish, execute and debug a repository’s canonical features",
   "consumer": "An engineer",
-  "goal": "My agent transforms my repository into canonical features and monotonic scenario circuits. I browse the original files and the new SEJ project, verify the flow with fixtures, publish the verified files and watch the integrated circuit run. I edit SEJ with IntelliSense, step across calls and verify a fix against the same case.",
+  "goal": "I build software from a new SEJ project, my agent included, every circuit proved on its fixtures. My agent transforms my repository into canonical features and scenario circuits. I browse the original files and the SEJ project, verify with fixtures, publish the verified files and watch the circuit run. I edit SEJ, step across calls and verify a fix against the same case.",
   "surface": "Project code in the SideFX IDE. Keep the collapsible Explorer beside the editor, Assembly and Rules. Track the selected circuit without leaving the active view.",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "The explorer separates the read-only import from editable SEJ. Each circuit has its own file, linked feature, fixtures and calls. Edit with IntelliSense, inspect a provider, run a fixture, compare UI or terminal output and step between files alongside the active circuit. Preview exactly what will be published.",
+    "says": "A new project starts empty and its canonical features come first. The explorer separates the read-only import from editable SEJ. Each circuit has its own file, linked feature, fixtures and calls. Edit with IntelliSense, inspect a provider, run a fixture, compare UI or terminal output and step between files alongside the active circuit. Preview exactly what will be published.",
     "by": [
      "console-layout-js",
      "ide-js",
@@ -22,7 +22,7 @@
    },
    {
     "side": "backend",
-    "says": "The agent transforms the code, accounts for every behavior and verifies the handoffs. On approval the catalogue declares the features and stores their circuits by digest. The bound kernels run the published circuit on current input or isolated fixtures and stream each result as it occurs. Reproduce and verify repairs in isolation before publication.",
+    "says": "Build scaffolds each circuit from its feature, binds every provider by its port and proves every fixture before it assembles the software. The agent transforms the code and accounts for every behavior. On approval the catalogue declares the features and stores their circuits by digest. The bound kernels run the published circuit on input or fixtures. Repairs are verified in isolation first.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -36,13 +36,446 @@
      "retain-scenario-identity",
      "declare-feature-obligation",
      "publish-project-scenarios",
-     "run-scenario-circuit"
+     "run-scenario-circuit",
+     "build-agent",
+     "scaffold-feature-circuit",
+     "bind-provider-port",
+     "assemble-software"
     ]
    }
   ],
   "boundaries": "One logical service. Its micro frontend and backend realize two sides of this contract; where they deploy is not settled by it, and a boundary between them needs a reason of its own."
  },
  "features": [
+  {
+   "scene": "build",
+   "feature": {
+    "id": "build-software.v1",
+    "title": "Build software from a new SEJ project",
+    "story": {
+     "as": "an engineer",
+     "want": "to start a new SEJ project from canonical features and have the build agent build it into working software: a command line, a user interface, an API or an agent",
+     "soThat": "every behavior of the software is a verified scenario circuit from its first line, and nothing is written outside its features and SEJ."
+    },
+    "input": {
+     "contract": "software-build-request.v1",
+     "fields": [
+      {
+       "name": "project",
+       "type": "string",
+       "says": "The new project’s identity, as identity issues it.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "maxLength": 80
+       }
+      },
+      {
+       "name": "interface",
+       "type": "string",
+       "says": "How its user reaches the software: a command line, a user interface, an API or an agent’s turn.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "cli",
+         "ui",
+         "api",
+         "agent"
+        ]
+       }
+      },
+      {
+       "name": "features",
+       "type": "array",
+       "says": "Its canonical features, each .feature file by its digest in cloud storage.",
+       "schema": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+         "type": "string",
+         "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "software-build-requested",
+     "responsibility": "Build the software from its canonical features: scaffold each circuit in SEJ, bind every provider under its kernel, test and debug every outcome on its fixtures and assemble the entry its interface declares."
+    },
+    "outcomes": [
+     {
+      "id": "BUILT",
+      "classification": "success",
+      "says": "Every fixture of every feature reaches its outcome through its kernels, and the manifest names the entry and every file by digest."
+     },
+     {
+      "id": "UNBUILT",
+      "classification": "failure",
+      "says": "A fixture missed its outcome or a contract caught it, or a provider has no kernel. Name which, and keep nothing as built."
+     }
+    ],
+    "providers": [
+     {
+      "step": "create",
+      "id": "sej-editor",
+      "kind": "module",
+      "takes": [
+       "sej-source",
+       "circuit-selection.v1",
+       "scenario-run.v1",
+       "debug-pause.v1",
+       "software-manifest.v1"
+      ],
+      "spec": "sej-editor",
+      "says": "Create the empty project, parse each feature as it is written and show every file the build writes, by digest."
+     },
+     {
+      "step": "request",
+      "id": "ide-js",
+      "kind": "module",
+      "takes": [
+       "sej-source",
+       "feature-spec",
+       "scenario-run.v1"
+      ],
+      "spec": "ide-js",
+      "says": "Send Build as its request and draw each circuit from its SEJ, the kernel above each provider."
+     },
+     {
+      "step": "build",
+      "id": "build-agent",
+      "kind": "agent",
+      "takes": [
+       "software-build-request.v1",
+       "feature-spec",
+       "sej-source",
+       "scenario-run.v1",
+       "software-manifest.v1"
+      ],
+      "spec": "build-agent",
+      "says": "Take the request, write every open expression and fixture, repair what a run catches and end on the build’s outcome."
+     },
+     {
+      "step": "scaffold",
+      "id": "scaffold-feature-circuit",
+      "kind": "capability",
+      "takes": [
+       "feature-spec"
+      ],
+      "spec": "scaffold-feature-circuit",
+      "says": "Write each feature’s circuit in SEJ by rule, every expression the feature leaves open listed."
+     },
+     {
+      "step": "bind",
+      "id": "bind-provider-port",
+      "kind": "capability",
+      "takes": [
+       "sej-source"
+      ],
+      "spec": "bind-provider-port",
+      "says": "Bind each provider by its port, under the kernel its profile names."
+     },
+     {
+      "step": "run",
+      "id": "run-scenario-circuit",
+      "kind": "platform",
+      "takes": [
+       "working-project.v1",
+       "sej-source",
+       "debug-session.v1",
+       "software-manifest.v1"
+      ],
+      "spec": "run-scenario-circuit",
+      "says": "Run every fixture through its kernels, pause where the engineer debugs, and run the built software on the project’s own input."
+     },
+     {
+      "step": "assemble",
+      "id": "assemble-software",
+      "kind": "capability",
+      "takes": [
+       "software-build-request.v1",
+       "feature-spec",
+       "sej-source",
+       "scenario-run.v1"
+      ],
+      "spec": "assemble-software",
+      "says": "Write the entry the interface declares and the manifest of every file by digest."
+     },
+     {
+      "step": "display",
+      "id": "invocation-join",
+      "kind": "module",
+      "takes": [
+       "scenario-run.v1",
+       "run-output.v1",
+       "debug-pause.v1",
+       "software-build-result.v1"
+      ],
+      "spec": "invocation-join",
+      "says": "Show each fixture’s outcome or the contract that caught it, and what the software’s user receives."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "new-project",
+      "title": "Start a new SEJ project",
+      "given": [
+       "an engineer has named a new project and chosen how its user reaches it"
+      ],
+      "when": [
+       "the engineer creates it in the project editor"
+      ],
+      "then": [
+       "an empty SEJ project opens with only its manifest"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "write-feature",
+      "title": "Write the canonical feature first",
+      "given": [
+       "no feature is written yet"
+      ],
+      "when": [
+       "the engineer writes a canonical feature in the project editor"
+      ],
+      "then": [
+       "the editor parses its input, outcomes and providers"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "request-build",
+      "title": "Ask for a build",
+      "given": [
+       "each canonical feature is written"
+      ],
+      "when": [
+       "the engineer asks for a build in the circuit view"
+      ],
+      "then": [
+       "the build agent takes the request with each feature by its digest"
+      ],
+      "providers": [
+       "ide-js",
+       "build-agent"
+      ]
+     },
+     {
+      "id": "scaffold-circuit",
+      "title": "Scaffold the circuit from its feature",
+      "given": [
+       "a canonical feature names its input, providers and outcomes"
+      ],
+      "when": [
+       "the scaffolder writes its circuit in SEJ"
+      ],
+      "then": [
+       "the project editor shows one step per provider and every open expression"
+      ],
+      "providers": [
+       "scaffold-feature-circuit",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "complete-circuit",
+      "title": "Write every open expression",
+      "given": [
+       "the scaffold leaves expressions open"
+      ],
+      "when": [
+       "the build agent writes each one in SEJ"
+      ],
+      "then": [
+       "the circuit view draws the circuit from that SEJ"
+      ],
+      "providers": [
+       "build-agent",
+       "ide-js"
+      ]
+     },
+     {
+      "id": "bind-providers",
+      "title": "Bind every provider under its kernel",
+      "given": [
+       "every provider of the circuit is unbound"
+      ],
+      "when": [
+       "the binder binds each provider by its port"
+      ],
+      "then": [
+       "the circuit view shows the kernel above each provider"
+      ],
+      "providers": [
+       "bind-provider-port",
+       "ide-js"
+      ]
+     },
+     {
+      "id": "inspect-step",
+      "title": "Reveal a step’s SEJ and its feature",
+      "given": [
+       "the circuit has bound steps"
+      ],
+      "when": [
+       "the engineer selects a step in the circuit view"
+      ],
+      "then": [
+       "the circuit view shows its SEJ beside its piece of the feature"
+      ],
+      "providers": [
+       "ide-js"
+      ]
+     },
+     {
+      "id": "write-fixtures",
+      "title": "Write a fixture for every outcome",
+      "given": [
+       "each outcome of the circuit is declared"
+      ],
+      "when": [
+       "the build agent writes its computational fixtures"
+      ],
+      "then": [
+       "the project editor shows a fixture for every outcome, mocking only provider answers"
+      ],
+      "providers": [
+       "build-agent",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "run-fixtures",
+      "title": "Run every fixture through its kernels",
+      "given": [
+       "every outcome has a fixture"
+      ],
+      "when": [
+       "the scenario runner runs each fixture through its kernels"
+      ],
+      "then": [
+       "the run overlay shows each outcome reached or the contract that caught it"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "debug-caught-fixture",
+      "title": "Debug the caught fixture",
+      "given": [
+       "a contract caught a fixture before its outcome"
+      ],
+      "when": [
+       "the engineer debugs it in the project editor"
+      ],
+      "then": [
+       "the scenario runner pauses where it was caught, its request beside the contract"
+      ],
+      "providers": [
+       "sej-editor",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "repair-circuit",
+      "title": "Repair what a contract caught",
+      "given": [
+       "a port’s contract refused a fixture’s request"
+      ],
+      "when": [
+       "the build agent repairs the SEJ in the project editor"
+      ],
+      "then": [
+       "the scenario runner reruns every fixture to its outcome"
+      ],
+      "providers": [
+       "build-agent",
+       "sej-editor",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "pause-on-condition",
+      "title": "Pause where a condition holds",
+      "given": [
+       "every fixture reaches its outcome"
+      ],
+      "when": [
+       "the engineer debugs them under a conditional breakpoint in the project editor"
+      ],
+      "then": [
+       "the scenario runner pauses only where the kernel finds it true"
+      ],
+      "providers": [
+       "sej-editor",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "assemble-software",
+      "title": "Assemble the software",
+      "given": [
+       "all fixtures hold on the same digests"
+      ],
+      "when": [
+       "the assembler writes the entry its interface declares"
+      ],
+      "then": [
+       "the project editor shows the manifest, every file named by its digest"
+      ],
+      "providers": [
+       "assemble-software",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "run-software",
+      "title": "Run the built software",
+      "given": [
+       "the software is built"
+      ],
+      "when": [
+       "the scenario runner runs it on the project’s own input"
+      ],
+      "then": [
+       "the run overlay shows what its user receives and its outcome"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "build-savings",
+      "title": "Review the build",
+      "given": [
+       "the build kept a record of each step"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the run overlay counts the expressions, bindings and fixture runs the engineer didn’t do by hand"
+      ],
+      "providers": [
+       "invocation-join"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "software-build-result.v1",
+    "purpose": "Software of every kind is built the same way, an agent included. A new project starts empty: a manifest and its folders, with no code. The engineer writes each canonical feature first, in Gherkin, and the project editor parses it as it is written. The scaffolder writes each feature’s circuit in SEJ by rule: the feature’s input as its given, a step for each provider it names in that order, and its outcomes, leaving open whatever the feature doesn’t settle. The build agent writes every open expression, and the circuit is drawn from that SEJ, never the other way round. The binder binds each provider by its port, the request and answer contracts of the capability that carries it out, under the kernel its profile names, else the run’s kernel through the generic capability invocation. A provider nothing carries out yet is built the same way first. The build agent writes a computational fixture for every declared outcome, mocking only provider answers, and the scenario runner runs each through its kernels. A request or answer a contract refuses, a call no fixture answers or a missed outcome is a failure. The engineer debugs any fixture as in any IDE: a breakpoint on a step, a condition the kernel evaluates, and each step’s request beside the contract that judges it. The build agent repairs the SEJ in its loop, shows each change before and after, and every fixture runs again. The assembler then writes the entry the interface declares from the feature’s input and outcome contracts: a command, a page, an endpoint or an agent’s turn. Its manifest names every feature, circuit, binding and fixture by digest, each kept in cloud storage. BUILT is answered only when every fixture reaches its outcome on those digests and the manifest holds its entry. Built software is a provider any feature can bind by its port."
+   }
+  },
   {
    "scene": "transform",
    "feature": {
@@ -259,6 +692,7 @@
       "takes": [
        "project-scenarios.v1",
        "sej-source",
+       "feature-spec",
        "component-source.v1",
        "scenario-repair.v1"
       ],
@@ -708,6 +1142,7 @@
       "id": "ide-js",
       "kind": "module",
       "takes": [
+       "feature-spec",
        "component-source.v1",
        "scenario-verification.v1",
        "scenario-debug-result.v1"
@@ -1357,6 +1792,7 @@
       "id": "ide-js",
       "kind": "module",
       "takes": [
+       "feature-spec",
        "scenario-run.v1"
       ],
       "spec": "ide-js",
@@ -1882,6 +2318,7 @@
       "id": "ide-js",
       "kind": "module",
       "takes": [
+       "feature-spec",
        "component-source.v1",
        "scenario-verification.v1",
        "scenario-run.v1",
@@ -2273,7 +2710,8 @@
     "scenario-run.v1",
     "scenario-execution-result.v1",
     "scenario-debug-result.v1",
-    "working-project.v1"
+    "working-project.v1",
+    "software-manifest.v1"
    ],
    "produces": [
     "repository-transformation-result.v1",
@@ -2302,7 +2740,8 @@
     "a default is drafted only after the evidence and the resolver’s independent result both confirm it",
     "show the cause, the smallest supported change and every affected consumer in scenario-repair.v1, apply the reviewed change only to an isolated working revision, and keep the original input, source, evidence and expectation",
     "every document a turn makes is kept in cloud storage by its digest and named in its scene’s outcome, and the page reads each where it is kept",
-    "it writes a repair itself, in its loop, held to scenario-repair.v1 with its reason, and applies only the repair an approval names by digest"
+    "it writes a repair itself, in its loop, held to scenario-repair.v1 with its reason, and applies only the repair an approval names by digest",
+    "it runs as the software Build built from its own feature, from that build’s manifest by digest, and repository-transformation-result.v1 names that manifest"
    ],
    "never": [
     "publish or declare anything without the engineer’s approval of the pattern",
@@ -2773,7 +3212,8 @@
     "published-scenarios.v1",
     "working-project.v1",
     "sej-source",
-    "debug-session.v1"
+    "debug-session.v1",
+    "software-manifest.v1"
    ],
    "produces": [
     "scenario-run.v1",
@@ -2796,7 +3236,12 @@
     "run-to-cursor",
     "watch-application",
     "retry-failure",
-    "pause-file"
+    "pause-file",
+    "run-fixtures",
+    "repair-circuit",
+    "run-software",
+    "debug-caught-fixture",
+    "pause-on-condition"
    ],
    "given": [
     "a run request: a circuit by its content digest, its mode, the fixture and the input by its digest",
@@ -2818,7 +3263,8 @@
     "capture what the user sees after each step, from the project’s own code: a UI project’s rendered page, a command-line project’s terminal with what it has written so far, and answer each pause with the screen as the steps before it left it, in debug-pause.v1",
     "each call is kept with its provider, kernel, request, answer and provenance, bound or controlled, and a project run takes only bound answers",
     "the project’s interface runs in the kernel its binding names, a page on node-page in a sandboxed frame of its own and a command on node, and what it shows the user is run-output.v1",
-    "for an edited working file it runs the content the working project names by digest, never the published copy"
+    "for an edited working file it runs the content the working project names by digest, never the published copy",
+    "built software runs from its manifest by digest, its entry on the kernel its binding names"
    ],
    "never": [
     "substitute a controlled answer in project mode, mock an internal call or a kernel in fixture mode, or count a trial as verification",
@@ -2982,7 +3428,8 @@
     "scenario-run-request.v1",
     "scenario-debug-request.v1",
     "identity-choice.v1",
-    "circuit-selection.v1"
+    "circuit-selection.v1",
+    "software-build-request.v1"
    ],
    "serves": [
     "inspect-responsibility",
@@ -2999,7 +3446,11 @@
     "compare-fixtures",
     "locate-divergence",
     "apply-fix",
-    "review-debugging"
+    "review-debugging",
+    "request-build",
+    "complete-circuit",
+    "bind-providers",
+    "inspect-step"
    ],
    "given": [
     "a scenario of the document, its published circuit and its computational fixtures with immutable expected outcomes"
@@ -3015,7 +3466,8 @@
     "each run request carries the mode, the circuit’s digest, the fixture and the input’s digest; an invalid edit is refused at its field, and reset restores the original values",
     "the source change is shown for review before it is applied, and the original and working revisions stay apart",
     "an approval of a repair is sent in scenario-debug-request.v1, naming the repair by digest, who approved it and when",
-    "the Saves tile for Debug reads each count from scenario-debug-result.v1’s handled"
+    "the Saves tile for Debug reads each count from scenario-debug-result.v1’s handled",
+    "Build is sent as software-build-request.v1, each feature by its digest, and each circuit it builds is drawn from its SEJ with the kernel above each provider"
    ],
    "never": [
     "list granular circuits beside the chip",
@@ -3042,7 +3494,8 @@
     "scenario-run.v1",
     "run-output.v1",
     "project-assembly.v1",
-    "debug-pause.v1"
+    "debug-pause.v1",
+    "software-build-result.v1"
    ],
    "produces": [
     "scenario-execution-result.v1"
@@ -3067,7 +3520,10 @@
     "retry-failure",
     "step-into",
     "step-over",
-    "step-out"
+    "step-out",
+    "run-fixtures",
+    "run-software",
+    "build-savings"
    ],
    "given": [
     "a run, executed through its kernels, and the output the same invocation produced at the project’s interface"
@@ -3082,7 +3538,8 @@
     "EXECUTED is answered only when the declared outcome reached the consumer and the output belongs to this run, revision, input and circuit; otherwise UNEXECUTED with its reason",
     "compare the same fixture before and after a repair and show the first divergence on the original path",
     "beside a paused step, show the application or the terminal as debug-pause.v1 gives it, after the last step that ran, and the step it is paused before",
-    "what the run handled is counted in scenario-execution-result.v1’s handled"
+    "what the run handled is counted in scenario-execution-result.v1’s handled",
+    "the Saves tile for Build reads software-build-result.v1’s handled"
    ],
    "never": [
     "move the topology for a run",
@@ -3110,11 +3567,13 @@
     "published-scenarios.v1",
     "scenario-run.v1",
     "scenario-repair.v1",
-    "debug-pause.v1"
+    "debug-pause.v1",
+    "software-manifest.v1"
    ],
    "produces": [
     "working-project.v1",
-    "debug-session.v1"
+    "debug-session.v1",
+    "feature-spec"
    ],
    "serves": [
     "browse-projects",
@@ -3136,13 +3595,23 @@
     "pause-file",
     "step-into",
     "step-over",
-    "step-out"
+    "step-out",
+    "new-project",
+    "write-feature",
+    "scaffold-circuit",
+    "write-fixtures",
+    "repair-circuit",
+    "assemble-software",
+    "debug-caught-fixture",
+    "pause-on-condition"
    ],
    "given": [
-    "the imported project, canonical features, transformed SEJ sources, declared calls and original bindings"
+    "the imported project, canonical features, transformed SEJ sources, declared calls and original bindings",
+    "a new project and the canonical features written in it"
    ],
    "when": [
-    "an engineer opens a file, follows a provider, requests IntelliSense, makes an edit, sets a breakpoint or a condition, or steps through a run"
+    "an engineer opens a file, follows a provider, requests IntelliSense, makes an edit, sets a breakpoint or a condition, or steps through a run",
+    "an engineer creates a project or writes a canonical feature"
    ],
    "then": [
     "keep the original tree read-only; the transformed project owns one SEJ file per circuit, with references to features, fixtures and called files",
@@ -3153,7 +3622,10 @@
     "set a breakpoint on any step of a circuit file from its gutter or F9, list every breakpoint, and check each condition by rule as it is typed: an SEJ expression of the kernel’s operators that reads only the circuit’s given and the steps before its own, shown in colour",
     "send debug, continue, run to cursor, step and stop as debug-session.v1, with the working revision, the fixture or every fixture, each breakpoint and its condition, and the cursor",
     "draw each debug-pause.v1 where it stands: the paused file and step, the cursor, the breakpoint that stopped it with its condition’s value, the fixtures it ran on through, the call stack and the variables in scope",
-    "the working project, with each fixture’s working copy, is kept in cloud storage by its digest before any request names it"
+    "the working project, with each fixture’s working copy, is kept in cloud storage by its digest before any request names it",
+    "create an empty SEJ project from a name and how its user reaches it: its manifest and its folders, with no code",
+    "parse a canonical feature as it is written, in colour, into its input, event, outcomes, providers and scenarios, kept as feature-spec",
+    "show each circuit, binding and fixture the build writes as its file, and the software’s manifest once it is assembled"
    ],
    "never": [
     "substitute an imported file or the last successful parse for invalid working SEJ",
@@ -3165,6 +3637,162 @@
    "proven": {
     "by": "render",
     "says": "Follow a repeated call through two SEJ files, edit a value and run the same fixture against the manifest; hide and restore the sidebar and check the selection. Set a conditional breakpoint, debug every fixture and run to the cursor: each session held to debug-session.v1, each pause drawn from debug-pause.v1, the file’s digest unchanged."
+   }
+  },
+  {
+   "id": "build-agent",
+   "word": "build agent",
+   "kind": "agent",
+   "side": "backend",
+   "consumes": [
+    "software-build-request.v1",
+    "feature-spec",
+    "sej-source",
+    "scenario-run.v1",
+    "software-manifest.v1"
+   ],
+   "produces": [
+    "sej-source",
+    "scenario-run-request.v1",
+    "software-build-result.v1"
+   ],
+   "serves": [
+    "request-build",
+    "complete-circuit",
+    "write-fixtures",
+    "repair-circuit"
+   ],
+   "given": [
+    "the build request: a new project, how its user reaches it, and its canonical features by digest",
+    "a fixture a contract caught, that missed its outcome or that made a call no fixture answers"
+   ],
+   "when": [
+    "the engineer asks for a build",
+    "the scenario runner reports a fixture that doesn’t reach its outcome"
+   ],
+   "then": [
+    "it has the scaffolder write each feature’s circuit, then writes every expression the scaffold leaves open as SEJ edits held to the SEJ contracts, so each circuit is drawn from what it writes",
+    "it has the binder bind every provider by its port before any fixture runs",
+    "it writes a computational fixture for every declared outcome, mocking only the circuit’s provider answers, each held to its answer contract",
+    "a request or answer a contract refuses, a call no fixture answers or a missed outcome is a failure it repairs in its loop, each change shown before and after, until every fixture reaches its outcome",
+    "BUILT is answered only when every fixture reaches its outcome and the assembler’s manifest holds the entry; otherwise UNBUILT names the feature, step and fixture that failed",
+    "every document it makes is kept in cloud storage by its digest and named in software-build-result.v1",
+    "what it handled is counted in its outcome’s handled, from its own record"
+   ],
+   "never": [
+    "write anything but SEJ and fixtures: no code file, and no stand-in for a provider",
+    "count a refusal, a caught request, an unanswered call or a missed outcome as a pass",
+    "change a feature’s outcome or a fixture’s expectation to make a run pass",
+    "see a secret’s value, or a classified value before it’s redacted",
+    "ask the engineer what the feature file already answers"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Each SEJ edit and fixture it writes is held to its contract in its loop, each run to scenario-run.v1, and each build ends on software-build-result.v1 as it wrote it."
+   }
+  },
+  {
+   "id": "scaffold-feature-circuit",
+   "word": "scaffolder",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "feature-spec"
+   ],
+   "produces": [
+    "sej-source"
+   ],
+   "serves": [
+    "scaffold-circuit"
+   ],
+   "given": [
+    "a canonical feature, parsed: its input, its providers in order and its outcomes"
+   ],
+   "when": [
+    "the build agent asks for the feature’s circuit"
+   ],
+   "then": [
+    "the circuit is written in SEJ by rule: the input’s fields as its given, a step for each provider the feature names in its order, each request composed from the given fields it takes, and each outcome",
+    "what the feature doesn’t settle is left open and listed by its pointer, for the build agent to write",
+    "the same feature always scaffolds the same SEJ, digest for digest"
+   ],
+   "never": [
+    "draw a circuit before its SEJ is written",
+    "guess an expression the feature doesn’t settle"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each feature it is given scaffolds the SEJ its rule writes, held to sej-source, with every open pointer listed."
+   }
+  },
+  {
+   "id": "bind-provider-port",
+   "word": "binder",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "sej-source"
+   ],
+   "produces": [
+    "sej-source"
+   ],
+   "serves": [
+    "bind-providers"
+   ],
+   "given": [
+    "a circuit whose steps name their providers"
+   ],
+   "when": [
+    "the build agent asks for its providers to be bound"
+   ],
+   "then": [
+    "each provider is bound to the capability that carries it out, by its port: the request and answer contracts that capability declares",
+    "each binding names the kernel the provider’s profile designates, else the run’s kernel through the generic capability invocation",
+    "a provider nothing carries out yet is built the same way first, then bound by its port"
+   ],
+   "never": [
+    "bind a provider to a stand-in, or to a kernel its profile doesn’t name"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each port it binds is the contract its capability declares, and each kernel the one its profile names."
+   }
+  },
+  {
+   "id": "assemble-software",
+   "word": "assembler",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "software-build-request.v1",
+    "feature-spec",
+    "sej-source",
+    "scenario-run.v1"
+   ],
+   "produces": [
+    "software-manifest.v1"
+   ],
+   "serves": [
+    "assemble-software"
+   ],
+   "given": [
+    "the built project: its features, circuits, bindings and fixtures, every fixture run on the same digests"
+   ],
+   "when": [
+    "the build agent asks for the software to be assembled"
+   ],
+   "then": [
+    "the entry is the one the interface declares, from the feature’s input and outcome contracts: a command for a command line, a page for a user interface, an endpoint for an API, or a turn for an agent",
+    "the manifest names every feature, circuit, binding and fixture by digest, each kept in cloud storage put-if-absent and read back",
+    "it assembles only a project whose every fixture reached its outcome on those digests"
+   ],
+   "never": [
+    "assemble around a failing or unrun fixture",
+    "write code for an entry: the entry is data its kernel runs"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each manifest it writes is held to software-manifest.v1, every digest recomputed from what it names."
    }
   }
  ]

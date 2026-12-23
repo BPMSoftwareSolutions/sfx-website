@@ -1,0 +1,680 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "build",
+ "use": "build",
+ "title": "Build software from a new SEJ project",
+ "about": "Software of every kind is built the same way, an agent included. The engineer names a new project, writes its canonical feature first and asks for a build. The build agent scaffolds the circuit from the feature, writes every open expression, binds each provider under its kernel and writes a fixture for every outcome. A contract catches both fixtures; the engineer debugs one, the agent repairs the SEJ and every fixture holds. A conditional breakpoint pauses only where its condition holds, the assembler writes the entry and its manifest, and the built agent runs on the project’s own input.",
+ "start": {
+  "build": true,
+  "dock": true
+ },
+ "chapters": [
+  {
+   "id": "start",
+   "title": "Start a project",
+   "beats": [
+    {
+     "id": "new-project",
+     "serves": {
+      "scenario": "new-project",
+      "subjects": []
+     },
+     "do": [
+      {
+       "type": "input:build-name",
+       "text": "sidefx-agent"
+      },
+      {
+       "click": "build:interface:agent"
+      },
+      {
+       "click": "build:create"
+      }
+     ],
+     "shows": {
+      "source": "32989441182b06bce95ffcc098db624bfaed4da54394bd105ee86babc0bff66b",
+      "given": {
+       "glyph": "folder",
+       "label": "New project",
+       "value": "{build.project} · {build.interface}"
+      },
+      "when": {
+       "glyph": "folder-plus",
+       "label": "Project editor",
+       "value": "{build.file}"
+      },
+      "then": {
+       "glyph": "receipt",
+       "label": "Empty project",
+       "value": "{build.files} file, its manifest"
+      },
+      "require": {
+       "build.created": true,
+       "build.features": 0,
+       "build.files": 1
+      }
+     }
+    },
+    {
+     "id": "write-feature",
+     "serves": {
+      "scenario": "write-feature",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:write"
+      }
+     ],
+     "shows": {
+      "source": "6e17c14117bd097be274379df9e6ac0749beb131c58d379db0bdfc26070b035f",
+      "given": {
+       "glyph": "folder",
+       "label": "Project",
+       "value": "{build.project} · {build.interface}"
+      },
+      "when": {
+       "glyph": "contract",
+       "label": "Canonical feature",
+       "value": "{build.feature}"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Parsed",
+       "value": "{build.parsed.inputs} inputs · {build.parsed.outcomes} outcomes · {build.parsed.providers} providers · {build.parsed.scenarios} scenarios"
+      },
+      "require": {
+       "build.features": 1,
+       "build.parsed.scenarios": 2,
+       "build.path": "features/transformation-agent.feature"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "build",
+   "title": "Build",
+   "beats": [
+    {
+     "id": "request-build",
+     "serves": {
+      "scenario": "request-build",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:go"
+      }
+     ],
+     "shows": {
+      "source": "d8da2be38cda5dc691a9adcb6202fc8645a7ed4d7878d78121ee2e608ff08e7b",
+      "given": {
+       "glyph": "contract",
+       "label": "Canonical features",
+       "value": "{build.features} · {build.request.digest}"
+      },
+      "when": {
+       "glyph": "cube",
+       "label": "Build request",
+       "value": "{build.request.contract}"
+      },
+      "then": {
+       "glyph": "sparkle",
+       "label": "Build agent",
+       "value": "{build.request.features} feature, by its digest"
+      },
+      "require": {
+       "build.request.features": 1,
+       "state.build.focus": "request"
+      }
+     }
+    },
+    {
+     "id": "scaffold-circuit",
+     "by": "agent",
+     "serves": {
+      "scenario": "scaffold-circuit",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "stages",
+      "says": "I scaffolded the {buildName} circuit from its feature. It has {buildSteps} steps, one for each provider, and {buildOpen} expressions are still open.",
+      "press": [
+       "build:scaffold"
+      ],
+      "evidence": [
+       {
+        "kind": "build",
+        "of": "scaffold"
+       }
+      ]
+     },
+     "shows": {
+      "source": "bf56f1abb71a71e8fd4b31fa7f0b50d26827b3eaece8477dd6b9209f94ac1e74",
+      "given": {
+       "glyph": "contract",
+       "label": "Canonical feature",
+       "value": "{build.parsed.steps} provider steps · {build.parsed.outcomes} outcomes"
+      },
+      "when": {
+       "glyph": "stages",
+       "label": "Scaffolder",
+       "value": "{build.circuit} in SEJ"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "Project editor",
+       "value": "{build.steps} steps · {build.open} open"
+      },
+      "require": {
+       "build.steps": 8,
+       "build.path": "circuits/transformation-agent.sej.json"
+      }
+     }
+    },
+    {
+     "id": "complete-circuit",
+     "by": "agent",
+     "serves": {
+      "scenario": "complete-circuit",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "pencil",
+      "says": "I wrote all {buildWrote} open expressions in SEJ. Each step now reads what the step before it kept, by its digest.",
+      "press": [
+       "build:stage:complete"
+      ],
+      "evidence": [
+       {
+        "kind": "build",
+        "of": "complete"
+       }
+      ]
+     },
+     "shows": {
+      "source": "8d164e9ee1cb490ae828fea67bb086d20c62830b29027f379ab68b8957aad5d5",
+      "given": {
+       "glyph": "braces",
+       "label": "Open expressions",
+       "value": "{build.wrote} the scaffold left"
+      },
+      "when": {
+       "glyph": "pencil",
+       "label": "Build agent",
+       "value": "{build.wrote} SEJ edits"
+      },
+      "then": {
+       "glyph": "route",
+       "label": "Circuit view",
+       "value": "{build.steps} steps · {build.open} open"
+      },
+      "require": {
+       "build.open": 0,
+       "build.wrote": 22
+      }
+     }
+    },
+    {
+     "id": "bind-providers",
+     "by": "agent",
+     "serves": {
+      "scenario": "bind-providers",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "connect",
+      "says": "I bound {buildPorts} providers by their ports. Each runs under the kernel its profile names, {buildKernels} kernels in all.",
+      "press": [
+       "build:stage:bind"
+      ],
+      "evidence": [
+       {
+        "kind": "build",
+        "of": "bind"
+       }
+      ]
+     },
+     "shows": {
+      "source": "40b3e90ce9fea931f75a6fca0ba95b2c124bc5282b22fc06c3eaa2f050cda939",
+      "given": {
+       "glyph": "route",
+       "label": "Circuit",
+       "value": "{build.steps} steps · {build.open} open"
+      },
+      "when": {
+       "glyph": "connect",
+       "label": "Binder",
+       "value": "{build.ports} ports"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Kernel above each provider",
+       "value": "{build.kernelCount} kernels",
+       "list": "build.kernels",
+       "style": "table",
+       "columns": [
+        "Provider",
+        "Kernel",
+        "Through"
+       ]
+      },
+      "require": {
+       "build.ports": 7,
+       "build.kernelCount": 2
+      }
+     }
+    },
+    {
+     "id": "inspect-step",
+     "serves": {
+      "scenario": "inspect-step",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:part:operation:observe"
+      }
+     ],
+     "shows": {
+      "source": "2f524ee784d40b1a2a17a640f8e063ab3b59fe223b12cc03eeef25510d0684cb",
+      "given": {
+       "glyph": "route",
+       "label": "Bound steps",
+       "value": "{build.steps} steps · {build.ports} ports"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Selected step",
+       "value": "{build.part}"
+      },
+      "then": {
+       "glyph": "braces",
+       "label": "SEJ beside the feature",
+       "value": "{build.sel.asks}"
+      },
+      "require": {
+       "state.build.sel": "operation:observe",
+       "build.sel.step": "observe"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "test",
+   "title": "Test and debug",
+   "beats": [
+    {
+     "id": "write-fixtures",
+     "by": "agent",
+     "serves": {
+      "scenario": "write-fixtures",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "fixture",
+      "says": "I wrote {buildFixtures} fixtures, one for each of its {buildOutcomes} outcomes. Only the providers’ answers are mocked, each held to its port.",
+      "press": [
+       "build:stage:fixtures"
+      ],
+      "evidence": [
+       {
+        "kind": "build",
+        "of": "fixtures"
+       }
+      ]
+     },
+     "shows": {
+      "source": "7ea36d3ff2de564a3e9a59d3e03be7ada1c30f69d060fb918ee5fbc3f69bb517",
+      "given": {
+       "glyph": "check-circle",
+       "label": "Declared outcomes",
+       "value": "{build.outcomes}"
+      },
+      "when": {
+       "glyph": "fixture",
+       "label": "Build agent",
+       "value": "{build.total} computational fixtures"
+      },
+      "then": {
+       "glyph": "file",
+       "label": "Project editor",
+       "value": "{build.file}",
+       "list": "build.fixtures",
+       "style": "table",
+       "columns": [
+        "Fixture",
+        "Expects"
+       ]
+      },
+      "require": {
+       "build.total": 2,
+       "build.path": "fixtures/transformation-agent.json"
+      }
+     }
+    },
+    {
+     "id": "run-fixtures",
+     "serves": {
+      "scenario": "run-fixtures",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:run-fixtures"
+      }
+     ],
+     "shows": {
+      "source": "b4ec5d452229b7cbf224136292ab8624ddd530d50328330075e7e87a8070a9da",
+      "given": {
+       "glyph": "fixture",
+       "label": "Fixtures",
+       "value": "{build.total} declared"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Scenario runner",
+       "value": "{build.kernelCount} kernels"
+      },
+      "then": {
+       "glyph": "finding",
+       "label": "Run overlay",
+       "value": "{build.held} of {build.total} hold",
+       "list": "build.results",
+       "style": "table",
+       "columns": [
+        "Fixture",
+        "Result"
+       ]
+      },
+      "require": {
+       "build.held": 0,
+       "build.caught": 2
+      }
+     }
+    },
+    {
+     "id": "debug-caught-fixture",
+     "serves": {
+      "scenario": "debug-caught-fixture",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:debug:Choice kept"
+      }
+     ],
+     "shows": {
+      "source": "21f26fc2ea8bfe0f71b60ab6bf3e60a8bbc0746b0bc214cc701d8742d57fd1c2",
+      "given": {
+       "glyph": "finding",
+       "label": "Caught fixture",
+       "value": "{build.debug.fixture} · {build.debug.side}"
+      },
+      "when": {
+       "glyph": "pause",
+       "label": "Project editor",
+       "value": "Paused at {build.debug.step}"
+      },
+      "then": {
+       "glyph": "contract",
+       "label": "Refused by its contract",
+       "value": "{build.debug.error}"
+      },
+      "require": {
+       "build.debug.step": "read",
+       "build.debug.side": "request"
+      }
+     }
+    },
+    {
+     "id": "repair-circuit",
+     "by": "agent",
+     "serves": {
+      "scenario": "repair-circuit",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "wand",
+      "says": "The reader’s port requires the request’s contract id, so I wrote it into the SEJ. Every fixture ran again, and {buildHeld} of {buildFixtures} reach their outcomes.",
+      "press": [
+       "build:stage:repair"
+      ],
+      "evidence": [
+       {
+        "kind": "build",
+        "of": "repair"
+       }
+      ]
+     },
+     "shows": {
+      "source": "b34fb8f48e5fb82fdaf6e5fbe9367d231777c6fb442aad87769a87da42476f09",
+      "given": {
+       "glyph": "finding",
+       "label": "Repair",
+       "value": "{build.wrote} SEJ edit"
+      },
+      "when": {
+       "glyph": "wand",
+       "label": "Build agent",
+       "value": "{build.stage}"
+      },
+      "then": {
+       "glyph": "check-circle",
+       "label": "Scenario runner",
+       "value": "{build.held} of {build.total} hold",
+       "meter": [
+        "build.held",
+        "build.total"
+       ]
+      },
+      "require": {
+       "build.held": 2,
+       "build.caught": 0
+      }
+     }
+    },
+    {
+     "id": "pause-on-condition",
+     "serves": {
+      "scenario": "pause-on-condition",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:condition"
+      },
+      {
+       "click": "build:debug-all"
+      }
+     ],
+     "shows": {
+      "source": "5ba5fa5e05e11dca3a78888472c432f1c5c25a6c503fe82cf2a390a8974cd271",
+      "given": {
+       "glyph": "check-circle",
+       "label": "Fixtures",
+       "value": "{build.held} of {build.total} hold"
+      },
+      "when": {
+       "glyph": "funnel",
+       "label": "Conditional breakpoint",
+       "value": "{build.condition.step} · reads {build.condition.reads}"
+      },
+      "then": {
+       "glyph": "pause",
+       "label": "Scenario runner",
+       "value": "Paused in {build.pauses.paused} of {build.pauses.total}",
+       "list": "build.pauses.rows",
+       "style": "table",
+       "columns": [
+        "Fixture",
+        "Result"
+       ]
+      },
+      "require": {
+       "build.pauses.paused": 1,
+       "build.pauses.total": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ship",
+   "title": "Assemble and run",
+   "beats": [
+    {
+     "id": "assemble-software",
+     "by": "agent",
+     "serves": {
+      "scenario": "assemble-software",
+      "subjects": []
+     },
+     "do": [
+      {
+       "turn": "agent"
+      }
+     ],
+     "agent": {
+      "glyph": "receipt",
+      "says": "I assembled its entry as its interface declares. The manifest names {buildFiles} files, each by its digest.",
+      "press": [
+       "build:assemble"
+      ],
+      "evidence": [
+       {
+        "kind": "build",
+        "of": "manifest"
+       }
+      ]
+     },
+     "shows": {
+      "source": "4c2a88f53114d0f5e7f32e5c94d3a6f9b3af63c2645c202b5613f8fed39dda66",
+      "given": {
+       "glyph": "check-circle",
+       "label": "Fixtures",
+       "value": "{build.held} of {build.total} hold"
+      },
+      "when": {
+       "glyph": "receipt",
+       "label": "Assembler",
+       "value": "{build.manifest.entry} · {build.interface}"
+      },
+      "then": {
+       "glyph": "file",
+       "label": "Manifest",
+       "value": "{build.manifest.count} files by digest",
+       "list": "build.manifest.rows",
+       "style": "table",
+       "columns": [
+        "File",
+        "Digest"
+       ]
+      },
+      "require": {
+       "build.built": true,
+       "build.path": "project.json"
+      }
+     }
+    },
+    {
+     "id": "run-software",
+     "serves": {
+      "scenario": "run-software",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:run"
+      }
+     ],
+     "shows": {
+      "source": "78e48fa82a4605e178e8c9dc6e321e706a662b515a6163ffaeacb9868d3455a3",
+      "given": {
+       "glyph": "cube",
+       "label": "Built software",
+       "value": "{build.name} · {build.manifest.entry}"
+      },
+      "when": {
+       "glyph": "play",
+       "label": "Project input",
+       "value": "{build.run.input}"
+      },
+      "then": {
+       "glyph": "sparkle",
+       "label": "Run overlay",
+       "value": "{build.run.outcome} · {build.run.says}"
+      },
+      "require": {
+       "build.run.outcome": "EXCEPTION",
+       "build.run.holds": true
+      }
+     }
+    },
+    {
+     "id": "build-savings",
+     "serves": {
+      "scenario": "build-savings",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "gain"
+      }
+     ],
+     "shows": {
+      "source": "6973d45d1de349fd6cbfda450ae4a769b3093d5ff34bb2bff3abcb0964463bef",
+      "given": {
+       "glyph": "history",
+       "label": "Build record",
+       "value": "{gain.records.runs} runs kept"
+      },
+      "when": {
+       "glyph": "comparison",
+       "label": "Comparison",
+       "value": "{gain.here} presses here"
+      },
+      "then": {
+       "glyph": "stopwatch",
+       "label": "Run overlay",
+       "value": "{gain.before} by hand · {gain.placed} expressions · {gain.checked} bindings · {gain.proved} fixture runs"
+      },
+      "require": {
+       "state.focus": "gain"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "ends": {
+  "built": true
+ }
+}

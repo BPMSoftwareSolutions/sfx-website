@@ -1,0 +1,11 @@
+[
+ {
+  "source": "transformation-agent",
+  "change": "/steps/read/expression/fields/contractId",
+  "to": {
+   "op": "literal",
+   "value": "repository-transformation-request.v1"
+  },
+  "note": "The reader’s port requires the request’s contract id."
+ }
+]

@@ -173,6 +173,10 @@
     "file": {
      "type": "string",
      "minLength": 1
+    },
+    "build": {
+     "type": "boolean",
+     "description": "The scene starts a new project of its own (Build): nothing named, the editor open on nothing yet."
     }
    }
   },
@@ -336,7 +340,8 @@
                "trace",
                "inferred",
                "proof",
-               "published"
+               "published",
+               "build"
               ]
              },
              "of": {
@@ -462,6 +467,10 @@
     "executed": {
      "type": "boolean",
      "description": "Whether the revision ends executed through its kernels."
+    },
+    "built": {
+     "type": "boolean",
+     "description": "Whether the software ends built: every fixture reaching its outcome on the circuit its manifest names, the manifest holding its entry, and the software run on the project's own input."
     }
    }
   }
