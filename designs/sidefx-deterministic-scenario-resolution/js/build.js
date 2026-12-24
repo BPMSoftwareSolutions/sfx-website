@@ -683,10 +683,10 @@ function completionsHtml(D, b, src, ui) {
  */
 function generationHtml(D, b, src, d, ui) {
   const W = D.build.words, wr = b.writing, g = generationOf(D, src), title = fill(W.generation, d.generation);
-  const rows = g.fixtures.map((f, i) => `<tr><td>${ui.btn(`build:gen:${i}`, `${icon(GL.fixture)}<span>${esc(f.expect.outcome)}</span>`, `sr-pcell tone-green${b.focus === `gen:${i}` ? ' on' : ''}`, `${W.path} · ${f.path.length}`)}</td><td><code>${esc(f.slack.join(' · '))}</code></td>`
-    + `<td><input type="text" data-t="input:build-fixture:${i}" data-form="build-fixture:${i}" value="${esc(wr.names[i])}" aria-label="${esc(fill(W.nameIt, { outcome: f.expect.outcome }))}" placeholder="${esc(fill(W.nameIt, { outcome: f.expect.outcome }))}" spellcheck="false" autocomplete="off"></td></tr>`).join('');
+  const rows = g.fixtures.map((f, i) => `<li>${ui.btn(`build:gen:${i}`, `${icon(GL.fixture)}<span>${esc(f.expect.outcome)}</span>`, `sr-pcell tone-green${b.focus === `gen:${i}` ? ' on' : ''}`, `${W.path} · ${f.path.length}`)}<span class="sr-bslack">${esc(W.slack)} <code>${esc(f.slack.join(' · '))}</code></span>`
+    + `<input type="text" data-t="input:build-fixture:${i}" data-form="build-fixture:${i}" value="${esc(wr.names[i])}" aria-label="${esc(fill(W.nameIt, { outcome: f.expect.outcome }))}" placeholder="${esc(fill(W.nameIt, { outcome: f.expect.outcome }))}" spellcheck="false" autocomplete="off"></li>`).join('');
   return `<section class="sr-bdebug sr-bwrite" data-writing="${esc(wr.stage)}"><header>${icon(GL.fixture)}<b>${esc(title)}</b><small>${esc(fill(W.generationLine, d.generation))}</small>${ui.btn('build:cancel', icon(GL.close), 'tb icon-only', W.cancel)}</header>`
-    + `<table class="sr-ptable"><thead><tr><th>${esc(W.outcomes)}</th><th>${esc(W.slack)}</th><th>${esc(W.name)}</th></tr></thead><tbody>${rows}</tbody></table>`
+    + `<ol class="sr-bgen" aria-label="${esc(W.outcomes)}">${rows}</ol>`
     + (wr.error ? `<p class="sr-q" role="alert">${icon(GL.counterexample)}<span>${esc(wr.error)}</span></p>` : '')
     + `<div class="sr-bacts">${ui.btn('build:keep', `${icon(GL.accept)}<span>${esc(W.keepFixtures)}</span>`, 'act primary', W.keepFixturesAbout)}</div></section>`;
 }

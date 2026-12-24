@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 9,
-      "digest": "sha256:cf26f78c45380f2a9f5787497c1ee3be24a83efc4f14519d229587d4a46ac7f3",
+      "digest": "sha256:cf11c70671c89ec4a63d7509d15bea21eafbf20aee90569d4413203db4278eb1",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -3204,7 +3204,7 @@
       "title": "Prove a capability end to end on every kernel",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:2847493506de9e76eef41b5097f8ef8738d38285a5a6f7c66f997e14090544cc",
+      "digest": "sha256:48b0cd7f73877818122329eb85a2bdc74ce5cead38667c28a02026feabf32a2d",
       "chapters": [
         {
           "id": "backend",
@@ -6998,7 +6998,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:fc7cd7ef8fabfd5ea52a0b864d0f37f5fba3c6ac79851ad473c4417a55f03128"
+        "digest": "sha256:964a8a96915285583f382896d8378a909750315a82b732c8f53cccd04d3c83b3"
       }
     ]
   },

@@ -570,6 +570,12 @@ body.sr-expanded .sr-over .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 /* What is being written: the completions the bound ports' contracts give, or SEJ typed into a field, with Accept or Keep. */
 .sr-bwrite { display: grid; gap: 8px; min-width: 0; }
 .sr-bwrite > .ca-edit { max-height: 16em; }
+.sr-bgen { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.sr-bgen > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); min-width: 0; }
+.sr-bgen .sr-pcell { overflow-wrap: normal; }
+.sr-bslack { color: var(--ink2); white-space: nowrap; }
+.sr-bgen input { flex: 1 1 16em; min-width: 0; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 10px; }
+.sr-bgen input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .sr-bopts { display: grid; gap: 6px; min-width: 0; }
 .sr-bopt { display: grid; grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); }
 .sr-bopt > pre { margin: 0; min-width: 0; font: 12px/1.5 var(--mono, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }

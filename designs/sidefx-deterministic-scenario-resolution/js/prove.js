@@ -287,7 +287,7 @@ export function proveData(D, s) {
     adapterRows: did(s, 'adapters') ? adapterGenerationDoc(D, s).adapters.map((x) => [x.file, String(x.lines), fill(W.ruleRevision, x.rules)]) : [],
     // The fixture generator's answer on real runs, as the proof recorded it.
     generated: did(s, 'fixtures') ? { seeds: Object.values(P.generation.seeds).reduce((a, /** @type {number} */ x) => a + x, 0), tried: P.generation.tried, kernel: kernelWord(D, P.generation.kernel), fixtures: P.generation.fixtures.length, branches: P.generation.branches.all, taken: P.generation.branches.taken, caught: P.generation.caught } : null,
-    generatedRows: did(s, 'fixtures') ? P.generation.fixtures.map((/** @type {any} */ f) => [f.label, f.outcome, f.slack.join(' · ')]) : [],
+    generatedRows: did(s, 'fixtures') ? P.generation.fixtures.map((/** @type {any} */ f) => [f.label, f.outcome]) : [],
     // Each bound provider and the kernels drawn above it, as its profile names them.
     above: src ? Math.max(0, ...src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => [projectData(D, s.build.project).build.profiles[x.provider] ?? []].flat().length)) : 0,
     kernelRows: src ? [...new Set(src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))].map((id) => [id, [projectData(D, s.build.project).build.profiles[id] ?? []].flat().map((/** @type {string} */ k) => kernelWord(D, k)).join(' · ')]) : [],
