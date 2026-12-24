@@ -1,7 +1,7 @@
 {
  "proven": "2026-12-23",
  "sda": {
-  "revision": "1c6010dcfd356bdaacdcc390cd3864b09e5bf337",
+  "revision": "8ca1eb53aa099bf2fd0792f6308d1cba6fb28bb6",
   "clean": true,
   "contract": "sha256:52786939bf3ca51cd3c5772db9e2aa5f32886e70039c24f77c2a736e6dc8e751",
   "profile": {
@@ -19,27 +19,30 @@
  "inputs": {
   "data/prove/plan.json": "sha256:ca25f401eece9c49dfb911055db30323f94906eeeefcc4042cda2e0c820530ec",
   "data/prove/toolchain.json": "sha256:9fc8afd4b3b9f3732dbadc5abcbf9d6e5fb2436389ce4ac9d967d7353022b178",
-  "data/projects/shop.json": "sha256:7ec1ef9df83e6e6ef8a0c49a10e004ba99797fd3220cd8f22ebd001aeb973743",
-  "data/projects/shop/place-order.feature": "sha256:b91b626ab8fe0ec5bfb5550885c211b67d9fd0c188422b685988a6065a2051da",
+  "data/projects/shop.json": "sha256:d428c5527767573e6d4632bd3d2f70bbfc24f95e816c7df79adddc15914c824c",
+  "data/projects/shop/place-order.feature": "sha256:ba46be9ed769e30ed056e4326af242e59af3d6ab441edd10412827d45cb766c3",
   "data/projects/shop/write.json": "sha256:e43eae347df7b1b81ae82b6e3315c4d4399e9f2c543626f8ec507622fbc9ec08",
-  "data/projects/shop/fixtures.json": "sha256:74784354ab7f8c08847b5a192b5a00069a1ec783bfdcf45a23594e3c68999322",
+  "data/projects/shop/fixtures.json": "sha256:42632019b9bbb57ea9a7cb1464708bde4e1f7b8c5d817bd19633465e0970f25e",
   "data/projects/shop/bind.json": "sha256:b5048960a20b9914823b2290b41ca1e6b6f21f6a381208fc2907ee6d42b6031e",
-  "data/projects/shop/providers/orders-db.mjs": "sha256:1903c6a6ee55e1bf044012e1bf61bdcfa15619604946252492a00cce4d3f6f2f",
-  "data/projects/shop/providers/OrdersDb.java": "sha256:05c606da2befa56d4a29ad95342811f719dc134bdd5550f211a0e098237e1e3d",
-  "data/projects/shop/providers/OrdersDb.cs": "sha256:f93b64fb9088f105b39f7335a360f6f59f119d6138d54ab898fee9343de740ca",
-  "data/projects/shop/providers/orders_db.py": "sha256:4433ed4fb995e00e31f98645186b73eb57ba782f2e6425a48296733943e661e0",
+  "data/projects/shop/recipe.json": "sha256:78a17191ff47a5db0a0ef64a147e7fcaf50acc03bb38ed24a2b695340ae7a93c",
+  "data/adapters/node.json": "sha256:32838c3aacda6d060f393bb38f29ae8befa8fb58bcf5776a4dd2c5ca6cdf703f",
+  "data/adapters/java.json": "sha256:998fa4863158dc6c1689909ea9639fda4ce7a355be5f0c34925052d89d9d6554",
+  "data/adapters/csharp.json": "sha256:4afafa60a4556f48488e167c8235c31e3e87147d6f840a58797e78b2d1248a75",
+  "data/adapters/python.json": "sha256:ac7f93ba6183edffa0b175bbd70d1b76434a2d7205fd5671c19d9b2dd46e7b5d",
   "data/projects/shop/shop.sql": "sha256:0cb29a166a0fe0a71d9d71f5c2111cdaa28e4bef3b40be71dc487d6da40aee11",
-  "data/projects/shop/repair.json": "sha256:39727ecb8c57fb95446a30434fcbc292161edfaa1a7f0a5bfc8907985082cba0",
+  "data/projects/shop/repair.json": "sha256:ea2f1a1f1911a867a2d4386a9e9119494570e9e43ab03c2de3dabeae1fba7d3e",
   "data/projects/shop-web.json": "sha256:4141004a02416c699b8edd25de06d24df4e403f3bd6a407acd5aaab9cf362169",
-  "data/projects/shop-web/order-form.feature": "sha256:9901b7530f3a9c3b4d502e8eda3acb5737f323a74790e6fb55e39673e25ce52c",
+  "data/projects/shop-web/order-form.feature": "sha256:1a25483e8dc96d39ef20416a60be15fb04596c56c0511909f64631e2682697e7",
   "data/projects/shop-web/write.json": "sha256:a23d377ea64aba385c5440a1587c89b2c78fa502a7212ac8a800a3bf8eb9edd9",
-  "data/projects/shop-web/fixtures.json": "sha256:cfb31498e1b3541d2a00e2044f110071b645ff2dde0540d06f507e0c84bf94fd",
+  "data/projects/shop-web/fixtures.json": "sha256:e957954c2642b019ed9ab91a4066a56e10c58e9d3162e3955c066bc2a6d77b06",
   "data/projects/shop-web/bind.json": "sha256:94ab8772d957dcc31d4cfb68e02aa6cbc48fdcea17e505de409151b7608e4044",
   "data/projects/shop-web/providers/order-page.mjs": "sha256:8f05b838e2a39ec66d375b7d2eb3ace27d9192d328d18287456a36ffbc75fc63",
   "../circuit-maintenance/js/operators.js": "sha256:d699a60223c80eb84767e77e10c107507fd9f928bf30885dcacaa602073f337b",
-  "../circuit-maintenance/js/expression.js": "sha256:a99e28f9256d577b4ecb32305517b2963e3a41bb0a4ab57d5216635c0e705620",
+  "../circuit-maintenance/js/expression.js": "sha256:d77647792211bd6c2d20c9455edebf3da20e01572436ab7a028513c150602f3b",
   "../circuit-maintenance/js/from-sej.js": "sha256:b277c8f1da54eff50c0d95d7fb40a8c59d64533fbc774cf5d3cad9483ed2830e",
   "../circuit-maintenance/js/sej.js": "sha256:63f530201976bc23c1ad3727e2dea1f0b8a136aa2f1d994d24cd2af892fb3431",
+  "../circuit-maintenance/js/adapter.js": "sha256:4c608b1ca8b76d44944ee32516ead695278cee51bc98a81e3e1218d0e05332f4",
+  "../circuit-maintenance/js/paths.js": "sha256:5e6798eab7c6e939007bba461d35c334ec03627cd74b9710b23976f7e0ff8d12",
   "data/languages/node.json": "sha256:35a4dbc9ee4f2f5a5a2e7051ee30b1d8900bc3ec11f764966888ac43022d53a2",
   "data/languages/python.json": "sha256:fcede6413f8d809a71881fae6e5a18ca5a256bd26fa182a753c3d6d9d27b85cc",
   "data/languages/java.json": "sha256:2cee9eb648c61febeeb30f03bccb62eff54f8e4b3ca0aa24faf91f24e57975f0",
@@ -48,11 +51,406 @@
   "scripts/prove/Host.java": "sha256:62a238a4abd5f3b713b2506643bc46c9a5d8ae410bdda381e1c31b9e51533152",
   "scripts/prove/host.mjs": "sha256:39d3b378f91b43d88322e0e0c105f068d1d8c63ef86933d9b859b655b1cfea29",
   "scripts/prove/host.py": "sha256:e480775b58aa666e1226122db125331bcd90670104a089dda71d498dc62caa38",
-  "scripts/prove/prove.mjs": "sha256:2c76bb539a7e7c481134392af470f4f0b8ca370702622ad809569c97d8da8237"
+  "scripts/prove/prove.mjs": "sha256:a2ed3341d94ae57a22a5f86d94a4dcc62d9b372581e35f95f87fc716197e6190"
  },
  "program": {
   "digest": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
   "transformations": 11
+ },
+ "adapters": {
+  "node": {
+   "port": "orders-db",
+   "file": "data/projects/shop/providers/orders-db.mjs",
+   "lines": 32,
+   "digest": "sha256:6440f0b4ff695d374fdae19555305904383c4073ae3398d4c8ecb90f4e817310",
+   "recipe": "data/projects/shop/recipe.json",
+   "rules": {
+    "path": "data/adapters/node.json",
+    "id": "node",
+    "revision": 1,
+    "digest": "sha256:32838c3aacda6d060f393bb38f29ae8befa8fb58bcf5776a4dd2c5ca6cdf703f"
+   },
+   "credited": 32
+  },
+  "python": {
+   "port": "orders-db",
+   "file": "data/projects/shop/providers/orders_db.py",
+   "lines": 31,
+   "digest": "sha256:1106cae8780e3078453fdcc97685b6e9c96bbc9ac8be572d46d9945e7c0f5b38",
+   "recipe": "data/projects/shop/recipe.json",
+   "rules": {
+    "path": "data/adapters/python.json",
+    "id": "python",
+    "revision": 1,
+    "digest": "sha256:ac7f93ba6183edffa0b175bbd70d1b76434a2d7205fd5671c19d9b2dd46e7b5d"
+   },
+   "credited": 31
+  },
+  "java": {
+   "port": "orders-db",
+   "file": "data/projects/shop/providers/OrdersDb.java",
+   "lines": 62,
+   "digest": "sha256:fa8656ac34ada9640d68fbaab63fc6494a92e7a0c1e8a4e54ef28aa2074ec352",
+   "recipe": "data/projects/shop/recipe.json",
+   "rules": {
+    "path": "data/adapters/java.json",
+    "id": "java",
+    "revision": 2,
+    "digest": "sha256:998fa4863158dc6c1689909ea9639fda4ce7a355be5f0c34925052d89d9d6554"
+   },
+   "credited": 62
+  },
+  "csharp": {
+   "port": "orders-db",
+   "file": "data/projects/shop/providers/OrdersDb.cs",
+   "lines": 50,
+   "digest": "sha256:4b6f6fc4cfb5fe52f75464c7d17b206bf6e29645d855ac3801aef35948f9c2f3",
+   "recipe": "data/projects/shop/recipe.json",
+   "rules": {
+    "path": "data/adapters/csharp.json",
+    "id": "csharp",
+    "revision": 1,
+    "digest": "sha256:4afafa60a4556f48488e167c8235c31e3e87147d6f840a58797e78b2d1248a75"
+   },
+   "credited": 50
+  }
+ },
+ "generation": {
+  "kernel": "node",
+  "recipe": "data/projects/shop/recipe.json",
+  "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
+  "seeds": {
+   "items": 3,
+   "orders": 0
+  },
+  "known": {
+   "given": {
+    "sku": [
+     "MUG-01",
+     "TEE-02",
+     "PEN-03",
+     "AAA-00"
+    ]
+   },
+   "near": {
+    "item.name": [
+     "Mug",
+     "T-shirt",
+     "Pen"
+    ],
+    "item.priceCents": [
+     1250,
+     2400,
+     199
+    ],
+    "item.stock": [
+     40,
+     2,
+     500
+    ],
+    "item.limit": [
+     null,
+     10
+    ]
+   }
+  },
+  "tried": 64,
+  "caught": 0,
+  "branches": {
+   "all": 19,
+   "taken": 19,
+   "untaken": []
+  },
+  "fixtures": [
+   {
+    "label": "One shirt",
+    "given": {
+     "sku": "TEE-02",
+     "quantity": 1
+    },
+    "outcome": "PLACED",
+    "slack": [
+     0,
+     1
+    ],
+    "tried": 19,
+    "path": [
+     {
+      "pointer": "/steps/item/when",
+      "took": "run"
+     },
+     {
+      "pointer": "/steps/refusal/expression",
+      "took": "then"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then/else",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then/else/else",
+      "took": "then"
+     },
+     {
+      "pointer": "/steps/order/when",
+      "took": "run"
+     },
+     {
+      "pointer": "/outcomes/PLACED/when",
+      "took": "reached"
+     }
+    ],
+    "answers": "sha256:4ae5396b886b1f2f3d3b1c93ef4315206cf46d057b2e454f84dbbb8cca699c0f"
+   },
+   {
+    "label": "Ten pens, at the limit",
+    "given": {
+     "sku": "PEN-03",
+     "quantity": 10
+    },
+    "outcome": "PLACED",
+    "slack": [
+     0,
+     9,
+     490
+    ],
+    "tried": 39,
+    "path": [
+     {
+      "pointer": "/steps/item/when",
+      "took": "run"
+     },
+     {
+      "pointer": "/steps/refusal/expression",
+      "took": "then"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then/else",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then/else/else",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then/else/else/else",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/order/when",
+      "took": "run"
+     },
+     {
+      "pointer": "/outcomes/PLACED/when",
+      "took": "reached"
+     }
+    ],
+    "answers": "sha256:908c854e62a9c9349c47ecdb7e600536e4dad5e03190bf216b1d2f4a2b4c94b5"
+   },
+   {
+    "label": "Nothing ordered",
+    "given": {
+     "sku": "MUG-01",
+     "quantity": 0
+    },
+    "outcome": "INVALID_QUANTITY",
+    "slack": [
+     0
+    ],
+    "tried": 2,
+    "path": [
+     {
+      "pointer": "/steps/item/when",
+      "took": "skip"
+     },
+     {
+      "pointer": "/steps/refusal/expression",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/order/when",
+      "took": "skip"
+     },
+     {
+      "pointer": "/outcomes/PLACED/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/INVALID_QUANTITY/when",
+      "took": "reached"
+     }
+    ],
+    "answers": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+   },
+   {
+    "label": "No such item",
+    "given": {
+     "sku": "AAA-00",
+     "quantity": 1
+    },
+    "outcome": "UNKNOWN_ITEM",
+    "slack": [
+     0
+    ],
+    "tried": 51,
+    "path": [
+     {
+      "pointer": "/steps/item/when",
+      "took": "run"
+     },
+     {
+      "pointer": "/steps/refusal/expression",
+      "took": "then"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then",
+      "took": "then"
+     },
+     {
+      "pointer": "/steps/order/when",
+      "took": "skip"
+     },
+     {
+      "pointer": "/outcomes/PLACED/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/INVALID_QUANTITY/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/UNKNOWN_ITEM/when",
+      "took": "reached"
+     }
+    ],
+    "answers": "sha256:4a7eb7f536f96da53d06dc11a0442fa88f171fee416c8d48ad770c0344b4a5d7"
+   },
+   {
+    "label": "More shirts than stocked",
+    "given": {
+     "sku": "TEE-02",
+     "quantity": 3
+    },
+    "outcome": "OUT_OF_STOCK",
+    "slack": [
+     0,
+     2
+    ],
+    "tried": 21,
+    "path": [
+     {
+      "pointer": "/steps/item/when",
+      "took": "run"
+     },
+     {
+      "pointer": "/steps/refusal/expression",
+      "took": "then"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then/else",
+      "took": "then"
+     },
+     {
+      "pointer": "/steps/order/when",
+      "took": "skip"
+     },
+     {
+      "pointer": "/outcomes/PLACED/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/INVALID_QUANTITY/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/UNKNOWN_ITEM/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/OUT_OF_STOCK/when",
+      "took": "reached"
+     }
+    ],
+    "answers": "sha256:cfc59305d9597befd10a77330c59753e88007e71d5f3babc064d04bf4e73b540"
+   },
+   {
+    "label": "Pens past the limit",
+    "given": {
+     "sku": "PEN-03",
+     "quantity": 11
+    },
+    "outcome": "OVER_LIMIT",
+    "slack": [
+     0,
+     10,
+     489
+    ],
+    "tried": 40,
+    "path": [
+     {
+      "pointer": "/steps/item/when",
+      "took": "run"
+     },
+     {
+      "pointer": "/steps/refusal/expression",
+      "took": "then"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then/else",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then/else/else",
+      "took": "else"
+     },
+     {
+      "pointer": "/steps/refusal/expression/then/else/else/else",
+      "took": "then"
+     },
+     {
+      "pointer": "/steps/order/when",
+      "took": "skip"
+     },
+     {
+      "pointer": "/outcomes/PLACED/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/INVALID_QUANTITY/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/UNKNOWN_ITEM/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/OUT_OF_STOCK/when",
+      "took": "passed"
+     },
+     {
+      "pointer": "/outcomes/OVER_LIMIT/when",
+      "took": "reached"
+     }
+    ],
+    "answers": "sha256:d934b0aff6e897959b79a1c537a8e3d12112b14b4c46e37f772b3771f7b32a3a"
+   }
+  ]
  },
  "projections": {
   "node": {
@@ -67,7 +465,14 @@
    "implementations": [
     {
      "file": "data/projects/shop/providers/orders-db.mjs",
-     "digest": "sha256:1903c6a6ee55e1bf044012e1bf61bdcfa15619604946252492a00cce4d3f6f2f"
+     "digest": "sha256:6440f0b4ff695d374fdae19555305904383c4073ae3398d4c8ecb90f4e817310",
+     "recipe": "data/projects/shop/recipe.json",
+     "rules": {
+      "path": "data/adapters/node.json",
+      "id": "node",
+      "revision": 1,
+      "digest": "sha256:32838c3aacda6d060f393bb38f29ae8befa8fb58bcf5776a4dd2c5ca6cdf703f"
+     }
     }
    ]
   },
@@ -83,7 +488,14 @@
    "implementations": [
     {
      "file": "data/projects/shop/providers/orders_db.py",
-     "digest": "sha256:4433ed4fb995e00e31f98645186b73eb57ba782f2e6425a48296733943e661e0"
+     "digest": "sha256:1106cae8780e3078453fdcc97685b6e9c96bbc9ac8be572d46d9945e7c0f5b38",
+     "recipe": "data/projects/shop/recipe.json",
+     "rules": {
+      "path": "data/adapters/python.json",
+      "id": "python",
+      "revision": 1,
+      "digest": "sha256:ac7f93ba6183edffa0b175bbd70d1b76434a2d7205fd5671c19d9b2dd46e7b5d"
+     }
     }
    ]
   },
@@ -99,7 +511,14 @@
    "implementations": [
     {
      "file": "data/projects/shop/providers/OrdersDb.java",
-     "digest": "sha256:05c606da2befa56d4a29ad95342811f719dc134bdd5550f211a0e098237e1e3d"
+     "digest": "sha256:fa8656ac34ada9640d68fbaab63fc6494a92e7a0c1e8a4e54ef28aa2074ec352",
+     "recipe": "data/projects/shop/recipe.json",
+     "rules": {
+      "path": "data/adapters/java.json",
+      "id": "java",
+      "revision": 2,
+      "digest": "sha256:998fa4863158dc6c1689909ea9639fda4ce7a355be5f0c34925052d89d9d6554"
+     }
     }
    ]
   },
@@ -115,7 +534,14 @@
    "implementations": [
     {
      "file": "data/projects/shop/providers/OrdersDb.cs",
-     "digest": "sha256:f93b64fb9088f105b39f7335a360f6f59f119d6138d54ab898fee9343de740ca"
+     "digest": "sha256:4b6f6fc4cfb5fe52f75464c7d17b206bf6e29645d855ac3801aef35948f9c2f3",
+     "recipe": "data/projects/shop/recipe.json",
+     "rules": {
+      "path": "data/adapters/csharp.json",
+      "id": "csharp",
+      "revision": 1,
+      "digest": "sha256:4afafa60a4556f48488e167c8235c31e3e87147d6f840a58797e78b2d1248a75"
+     }
     }
    ]
   }
@@ -126,6 +552,8 @@
    "expect": {
     "admitted": true
    },
+   "program": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
+   "transformations": 11,
    "kernels": {
     "node": {
      "admitted": true
@@ -146,6 +574,8 @@
    "expect": {
     "refused": "SEJ_EXPRESSION_REJECTED"
    },
+   "program": "sha256:b65f0779610b68121b032956ef74e286273593e4fb6b7d24f708c891dcdddc14",
+   "transformations": 11,
    "kernels": {
     "node": {
      "refused": "SEJ_EXPRESSION_REJECTED"
@@ -164,10 +594,10 @@
  ],
  "backend": [
   {
-   "label": "Three mugs",
+   "label": "One shirt",
    "given": {
-    "sku": "MUG-01",
-    "quantity": 3
+    "sku": "TEE-02",
+    "quantity": 1
    },
    "expect": {
     "outcome": "PLACED"
@@ -179,9 +609,9 @@
       "placed": true,
       "refusal": null,
       "order": 1,
-      "totalCents": 3750
+      "totalCents": 2400
      },
-     "rows": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+     "rows": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
     },
     "python": {
      "outcome": "PLACED",
@@ -189,9 +619,9 @@
       "placed": true,
       "refusal": null,
       "order": 1,
-      "totalCents": 3750
+      "totalCents": 2400
      },
-     "rows": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+     "rows": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
     },
     "java": {
      "outcome": "PLACED",
@@ -199,9 +629,9 @@
       "order": 1,
       "placed": true,
       "refusal": null,
-      "totalCents": 3750
+      "totalCents": 2400
      },
-     "rows": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+     "rows": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
     },
     "csharp": {
      "outcome": "PLACED",
@@ -209,9 +639,9 @@
       "placed": true,
       "refusal": null,
       "order": 1,
-      "totalCents": 3750
+      "totalCents": 2400
      },
-     "rows": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+     "rows": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
     }
    },
    "projections": {
@@ -221,9 +651,9 @@
       "placed": true,
       "refusal": null,
       "order": 1,
-      "totalCents": 3750
+      "totalCents": 2400
      },
-     "rows": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+     "rows": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
     },
     "python": {
      "outcome": "PLACED",
@@ -231,9 +661,9 @@
       "placed": true,
       "refusal": null,
       "order": 1,
-      "totalCents": 3750
+      "totalCents": 2400
      },
-     "rows": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+     "rows": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
     },
     "java": {
      "outcome": "PLACED",
@@ -241,9 +671,9 @@
       "order": 1,
       "placed": true,
       "refusal": null,
-      "totalCents": 3750
+      "totalCents": 2400
      },
-     "rows": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+     "rows": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
     },
     "csharp": {
      "outcome": "PLACED",
@@ -251,24 +681,24 @@
       "placed": true,
       "refusal": null,
       "order": 1,
-      "totalCents": 3750
+      "totalCents": 2400
      },
-     "rows": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+     "rows": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
     }
    },
    "rows": {
     "orders": [
      {
       "id": 1,
-      "sku": "MUG-01",
-      "quantity": 3,
-      "total_cents": 3750
+      "sku": "TEE-02",
+      "quantity": 1,
+      "total_cents": 2400
      }
     ],
     "items": [
      {
       "sku": "MUG-01",
-      "stock": 37
+      "stock": 40
      },
      {
       "sku": "PEN-03",
@@ -276,7 +706,7 @@
      },
      {
       "sku": "TEE-02",
-      "stock": 2
+      "stock": 1
      }
     ]
    },
@@ -405,7 +835,7 @@
    "label": "Pens past the limit",
    "given": {
     "sku": "PEN-03",
-    "quantity": 12
+    "quantity": 11
    },
    "expect": {
     "outcome": "OVER_LIMIT"
@@ -628,7 +1058,7 @@
   {
    "label": "No such item",
    "given": {
-    "sku": "HAT-09",
+    "sku": "AAA-00",
     "quantity": 1
    },
    "expect": {
@@ -853,9 +1283,13 @@
  "divergence": {
   "kernel": "java",
   "file": "data/projects/shop/providers/OrdersDb.java",
-  "before": "sha256:acb91f037080dedd3a3173fb0dc62d3f1dbc1cff0c5fa01fe702ada28796c4a2",
-  "after": "sha256:05c606da2befa56d4a29ad95342811f719dc134bdd5550f211a0e098237e1e3d",
-  "fixture": "Three mugs",
+  "before": "sha256:7cd1c0aa7ab071ae74a366d28e99bebf739c1073b05d0bcee424c1197bb1ace0",
+  "after": "sha256:fa8656ac34ada9640d68fbaab63fc6494a92e7a0c1e8a4e54ef28aa2074ec352",
+  "revisions": {
+   "before": 1,
+   "after": 2
+  },
+  "fixture": "One shirt",
   "pointer": "/steps/item/answer/limit",
   "expected": null,
   "observed": 0,
@@ -867,11 +1301,11 @@
    "outcome": "OVER_LIMIT"
   },
   "fixturesParted": [
-   "Three mugs"
+   "One shirt"
   ],
   "runs": [
    {
-    "label": "Three mugs",
+    "label": "One shirt",
     "outcome": "OVER_LIMIT",
     "rows": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
    },
@@ -953,7 +1387,7 @@
    },
    "fixtures": [
     {
-     "label": "Three mugs",
+     "label": "One shirt",
      "kernels": {
       "node": "PLACED",
       "python": "PLACED",
@@ -1095,7 +1529,7 @@
    },
    "fixtures": [
     {
-     "label": "Three mugs",
+     "label": "One shirt",
      "kernels": {
       "node": "PLACED",
       "python": "PLACED",
@@ -1202,10 +1636,10 @@
  ],
  "frontend": [
   {
-   "label": "Three mugs typed",
+   "label": "One shirt typed",
    "given": {
-    "sku": " MUG-01 ",
-    "quantity": "3"
+    "sku": " TEE-02 ",
+    "quantity": "1"
    },
    "expect": {
     "outcome": "CONFIRMED"
@@ -1217,7 +1651,7 @@
    "label": "Pens past the limit typed",
    "given": {
     "sku": "PEN-03",
-    "quantity": "12"
+    "quantity": "11"
    },
    "expect": {
     "outcome": "DECLINED"
@@ -1240,34 +1674,34 @@
  ],
  "endToEnd": [
   {
-   "label": "Three mugs typed",
+   "label": "One shirt typed",
    "given": {
-    "sku": " MUG-01 ",
-    "quantity": "3"
+    "sku": " TEE-02 ",
+    "quantity": "1"
    },
    "kernels": {
     "node": {
      "outcome": "CONFIRMED",
-     "shown": "Order 1 placed · $37.50",
+     "shown": "Order 1 placed · $24.00",
      "order": {
       "placed": true,
       "refusal": null,
       "order": 1,
-      "totalCents": 3750
+      "totalCents": 2400
      },
      "rows": {
       "orders": [
        {
         "id": 1,
-        "sku": "MUG-01",
-        "quantity": 3,
-        "total_cents": 3750
+        "sku": "TEE-02",
+        "quantity": 1,
+        "total_cents": 2400
        }
       ],
       "items": [
        {
         "sku": "MUG-01",
-        "stock": 37
+        "stock": 40
        },
        {
         "sku": "PEN-03",
@@ -1275,7 +1709,7 @@
        },
        {
         "sku": "TEE-02",
-        "stock": 2
+        "stock": 1
        }
       ]
      },
@@ -1288,26 +1722,26 @@
     },
     "python": {
      "outcome": "CONFIRMED",
-     "shown": "Order 1 placed · $37.50",
+     "shown": "Order 1 placed · $24.00",
      "order": {
       "placed": true,
       "refusal": null,
       "order": 1,
-      "totalCents": 3750
+      "totalCents": 2400
      },
      "rows": {
       "orders": [
        {
         "id": 1,
-        "sku": "MUG-01",
-        "quantity": 3,
-        "total_cents": 3750
+        "sku": "TEE-02",
+        "quantity": 1,
+        "total_cents": 2400
        }
       ],
       "items": [
        {
         "sku": "MUG-01",
-        "stock": 37
+        "stock": 40
        },
        {
         "sku": "PEN-03",
@@ -1315,7 +1749,7 @@
        },
        {
         "sku": "TEE-02",
-        "stock": 2
+        "stock": 1
        }
       ]
      },
@@ -1328,26 +1762,26 @@
     },
     "java": {
      "outcome": "CONFIRMED",
-     "shown": "Order 1 placed · $37.50",
+     "shown": "Order 1 placed · $24.00",
      "order": {
       "order": 1,
       "placed": true,
       "refusal": null,
-      "totalCents": 3750
+      "totalCents": 2400
      },
      "rows": {
       "orders": [
        {
         "id": 1,
-        "sku": "MUG-01",
-        "quantity": 3,
-        "total_cents": 3750
+        "sku": "TEE-02",
+        "quantity": 1,
+        "total_cents": 2400
        }
       ],
       "items": [
        {
         "sku": "MUG-01",
-        "stock": 37
+        "stock": 40
        },
        {
         "sku": "PEN-03",
@@ -1355,7 +1789,7 @@
        },
        {
         "sku": "TEE-02",
-        "stock": 2
+        "stock": 1
        }
       ]
      },
@@ -1368,26 +1802,26 @@
     },
     "csharp": {
      "outcome": "CONFIRMED",
-     "shown": "Order 1 placed · $37.50",
+     "shown": "Order 1 placed · $24.00",
      "order": {
       "placed": true,
       "refusal": null,
       "order": 1,
-      "totalCents": 3750
+      "totalCents": 2400
      },
      "rows": {
       "orders": [
        {
         "id": 1,
-        "sku": "MUG-01",
-        "quantity": 3,
-        "total_cents": 3750
+        "sku": "TEE-02",
+        "quantity": 1,
+        "total_cents": 2400
        }
       ],
       "items": [
        {
         "sku": "MUG-01",
-        "stock": 37
+        "stock": 40
        },
        {
         "sku": "PEN-03",
@@ -1395,7 +1829,7 @@
        },
        {
         "sku": "TEE-02",
-        "stock": 2
+        "stock": 1
        }
       ]
      },
@@ -1413,7 +1847,7 @@
    "label": "Pens past the limit typed",
    "given": {
     "sku": "PEN-03",
-    "quantity": "12"
+    "quantity": "11"
    },
    "kernels": {
     "node": {
@@ -1614,5 +2048,5 @@
  ],
  "verdict": "PROVEN",
  "failures": [],
- "seconds": 44
+ "seconds": 65
 }

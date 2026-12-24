@@ -502,7 +502,7 @@
      "build/cover-outcomes",
      "build/settle-outcome",
      "build/close-coverage",
-     "build/write-fixtures",
+     "build/generate-fixtures",
      "build/run-fixtures",
      "build/debug-caught-fixture",
      "build/repair-circuit",
@@ -519,7 +519,8 @@
      "sej-editor",
      "ide-js",
      "run-scenario-circuit",
-     "invocation-join"
+     "invocation-join",
+     "generate-fixtures"
     ],
     "contracts": [
      "software-build-request.v1",
@@ -601,8 +602,10 @@
      "prove/write-backend",
      "prove/admit-backend",
      "prove/refuse-operator",
+     "prove/generate-adapters",
      "prove/bind-database",
      "prove/read-implementation",
+     "prove/generate-backend-fixtures",
      "prove/run-every-kernel",
      "prove/find-divergence",
      "prove/repair-implementation",
@@ -624,7 +627,9 @@
      "compare-kernel-runs",
      "project-sej-expression",
      "ide-js",
-     "invocation-join"
+     "invocation-join",
+     "generate-adapters",
+     "generate-fixtures"
     ],
     "contracts": [
      "end-to-end-proof-request.v1",
@@ -670,7 +675,9 @@
      "verify-expression-projection",
      "apply-circuit-edit",
      "admit-sej-program",
-     "compare-kernel-runs"
+     "compare-kernel-runs",
+     "generate-fixtures",
+     "generate-adapters"
     ]
    },
    "22. Any part of a circuit traces to its original lines": {

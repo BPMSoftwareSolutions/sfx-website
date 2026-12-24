@@ -1,0 +1,37 @@
+{
+ "$schema": "../../../../circuit-maintenance/contracts/adapter-recipe.draft.schema.json",
+ "port": "orders-db",
+ "engine": "sqlite",
+ "about": "The orders database's two operations as the engineer writes them: the SQL, each parameter by its request field's name, and each answer field from a column the SQL answers or a request field. The adapter generator writes the rest in every kernel's language.",
+ "operations": [
+  {
+   "operation": "find-item",
+   "read": "SELECT name, price_cents, stock, per_order_limit FROM items WHERE sku = :sku",
+   "found": "found",
+   "fields": {
+    "name": "name",
+    "priceCents": "price_cents",
+    "stock": "stock",
+    "limit": "per_order_limit"
+   }
+  },
+  {
+   "operation": "place-order",
+   "write": [
+    {
+     "sql": "UPDATE items SET stock = stock - :quantity WHERE sku = :sku AND stock >= :quantity",
+     "changes": 1,
+     "otherwise": "STOCK_CHANGED"
+    },
+    {
+     "sql": "INSERT INTO orders (sku, quantity, total_cents) VALUES (:sku, :quantity, :totalCents) RETURNING id",
+     "returns": true
+    }
+   ],
+   "fields": {
+    "id": "id",
+    "totalCents": ":totalCents"
+   }
+  }
+ ]
+}

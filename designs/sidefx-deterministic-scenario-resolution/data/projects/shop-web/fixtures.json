@@ -2,20 +2,20 @@
  {
   "source": "order-form",
   "example": {
-   "label": "Three mugs typed",
+   "label": "One shirt typed",
    "given": {
-    "sku": " MUG-01 ",
-    "quantity": "3"
+    "sku": " TEE-02 ",
+    "quantity": "1"
    },
    "answers": {
     "order": {
      "placed": true,
      "refusal": null,
      "order": 1,
-     "totalCents": 3750
+     "totalCents": 2400
     },
     "notice": {
-     "shown": "Order 1 placed · $37.50"
+     "shown": "Order 1 placed · $24.00"
     }
    },
    "expect": {
@@ -30,7 +30,7 @@
    "label": "Pens past the limit typed",
    "given": {
     "sku": "PEN-03",
-    "quantity": "12"
+    "quantity": "11"
    },
    "answers": {
     "order": {

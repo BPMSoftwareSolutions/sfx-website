@@ -23,6 +23,7 @@
 import { applySejEdits, fixtureRunOf, circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { specOfPart, featureOfGherkin, formatGherkin } from '../../circuit-maintenance/js/feature.js';
 import { coverageOf, inputWords } from '../../circuit-maintenance/js/coverage.js';
+import { trialsOf, recordedRunOf, fixturesOf } from '../../circuit-maintenance/js/paths.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
 import { validate } from '../../circuit-maintenance/js/schema.js';
 import { kernelOfProvider } from '../../circuit-maintenance/js/layout.js';
@@ -48,7 +49,7 @@ export const buildStart = (/** @type {string | null} */ project = null) => ({ pr
   done: /** @type {string[]} */ ([]), typed: /** @type {Record<string, any>} */ ({}), writing: /** @type {any} */ (null), ran: /** @type {string | null} */ (null),
   fixture: /** @type {string | null} */ (null), debug: /** @type {string | null} */ (null), condition: /** @type {any} */ (null), pauses: /** @type {string | null} */ (null),
   covered: /** @type {string | null} */ (null), assembled: /** @type {any} */ (false), executed: false, sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null),
-  extra: /** @type {any[]} */ ([]), repaired: false });
+  extra: /** @type {any[]} */ ([]), repaired: false, generated: false, adapted: false });
 
 // ------------------------------------------------------------------ the project, worked out from what the engineer wrote
 
@@ -62,7 +63,8 @@ export function projectData(D, project) {
   if (!project || !D.projects?.[project] || D.build.project === project) return D;
   if (!bound.has(D)) bound.set(D, new Map());
   const m = bound.get(D);
-  if (!m.has(project)) m.set(project, { ...D, build: { ...D.build, ...D.projects[project] } });
+  // The answers recorded on a project's own input are its own: a project that records none is generated from real runs (scripts/prove/prove.mjs).
+  if (!m.has(project)) m.set(project, { ...D, build: { ...D.build, run: null, ...D.projects[project] } });
   return m.get(project);
 }
 /** The Build feature the scene speaks for: its input fields hold what the engineer names. @param {any} D @param {any} s */
@@ -95,6 +97,12 @@ function fits(src, e) {
   const [, part, id] = String(e.change).split('/');
   return part === 'steps' ? src.steps.some((/** @type {any} */ x) => x.name === id) : part === 'outcomes' ? src.outcomes.some((/** @type {any} */ o) => o.id === id) : true;
 }
+/** The key a generated fixture's name is kept under: its place among the generator's. @param {string} stage @param {number} i */
+const nameKey = (stage, i) => `${stage}:#${i}`;
+/** The name a circuit keeps a generated fixture under: the fixture of its input and answers. @param {any} src @param {any} f */
+const genName = (src, f) => (src?.examples ?? []).find((/** @type {any} */ x) => canonical([x.given, x.answers]) === canonical([f.given, f.answers]))?.label ?? '';
+/** A generated fixture with the name the engineer gave it, in place of the data's. @param {any} e @param {string | undefined} name */
+const namedEdit = (e, name) => (name === undefined ? e : { ...e, example: { ...e.example, label: name } });
 /** An edit with the value the engineer typed in place of the data's. @param {any} e @param {any} v */
 const typedEdit = (e, v) => (v === undefined ? e : e.change ? { ...e, to: v } : e.example ? { ...e, example: v } : e);
 
@@ -112,7 +120,7 @@ export function worldOf(D, w) {
   if (!m.has(key)) {
     let x = w.spec ? applySejEdits({}, [{ source: w.spec.id, feature: w.spec }]) : {};
     for (const st of D.build.stages) {
-      const edits = st.edits.filter((/** @type {any} */ e) => wrote(w, st, e) && fits(x[e.source], e)).map((/** @type {any} */ e) => typedEdit(e, w.typed[keyOf(st.id, groupOf(e))]));
+      const edits = st.edits.flatMap((/** @type {any} */ e, /** @type {number} */ i) => (wrote(w, st, e) && fits(x[e.source], e) ? [st.how === 'generate' ? namedEdit(e, w.typed[nameKey(st.id, i)]) : typedEdit(e, w.typed[keyOf(st.id, groupOf(e))])] : []));
       if (edits.length) x = applySejEdits(x, edits);
     }
     const extra = (w.extra ?? []).filter((/** @type {any} */ e) => fits(x[e.source], e));
@@ -212,8 +220,22 @@ function pauseOf(D, src, f, C) {
 }
 /** The paths an expression reads, in order, once each. @param {any} v @returns {string[]} */
 const readsOf = (v) => { const out = /** @type {string[]} */ ([]); JSON.stringify(v ?? null, (_, x) => { if (x && x.op === 'path' && typeof x.path === 'string' && !out.includes(x.path)) out.push(x.path); return x; }); return out; };
+const generations = new WeakMap();
+/**
+ * What the fixture generator writes for a circuit, by rule (circuit maintenance's js/paths.js): each value a decision reads tried at its
+ * boundaries on the answers recorded on the project's own input, every other answer as recorded, and a fixture kept for every path, the
+ * run nearest its boundaries. Once per circuit. @param {any} D @param {any} src
+ * @returns {{ fixtures: any[], branches: { all: number, taken: number, untaken: string[] }, caught: number, tried: number }}
+ */
+export function generationOf(D, src) {
+  if (!generations.has(src)) {
+    const R = D.build.run, trials = trialsOf(src, { base: R.given, answers: R.answers });
+    generations.set(src, { ...fixturesOf(src, trials.map((t) => recordedRunOf(src, t))), tried: trials.length });
+  }
+  return generations.get(src);
+}
 /** The project's own input, run on the answers recorded from its providers there. @param {any} D @param {any} src */
-const softwareRunOf = (D, src) => runOf(D, src, { label: D.build.words.run, given: D.build.run.given, answers: src.examples.find((/** @type {any} */ x) => x.label === D.build.run.answers)?.answers ?? {} });
+const softwareRunOf = (D, src) => runOf(D, src, { label: D.build.words.run, given: D.build.run.given, answers: D.build.run.answers });
 
 const compiles = new Map();
 /**
@@ -266,7 +288,7 @@ const fileSets = new WeakMap();
 /** Every file the project holds, by path: its features, each circuit, its ports and fixtures, and its manifest. @param {any} D @param {any} b */
 function filesOf(D, b) {
   if (!fileSets.has(D)) fileSets.set(D, new Map());
-  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled, !!b.repaired]);
+  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled, !!b.repaired, !!b.adapted]);
   if (m.has(key)) return m.get(key);
   const P = D.surface.workspace.paths, files = /** @type {Record<string, any>} */ ({});
   const put = (/** @type {string} */ path, /** @type {string} */ kind, /** @type {string} */ language, /** @type {any} */ value, text = `${JSON.stringify(value, null, 2)}\n`) => { files[path] = { path, name: path.split('/').at(-1), kind, language, value, text, digest: sha256(text) }; };
@@ -276,14 +298,13 @@ function filesOf(D, b) {
     for (const p of src.providers ?? []) put(`${P.bindings}/${p.id}.json`, 'binding', 'json', keptPort(D, p));
     if (src.examples?.length) put(`${P.fixtures}/${src.id}.json`, 'fixtures', 'json', src.examples);
   }
-  // A project whose ports are implemented in each kernel's language keeps each implementation, and the schema of the database they reach,
-  // once the steps that bind its ports are written.
-  if (D.build.implementations && D.build.stages.filter((/** @type {any} */ st) => st.edits.some((/** @type {any} */ e) => e.provider)).every((/** @type {any} */ st) => b.done.includes(st.id))) {
-    // The implementation the project repairs stands as it was written until the engineer repairs it: each edit's text after taken back.
-    const R = D.build.repair, before = (/** @type {string} */ text) => [...R.edits].reverse().reduce((t, /** @type {any} */ e) => t.replace(e.after, e.before), text);
-    for (const x of D.build.implementations) put(`${P.providers}/${x.path.split('/').at(-1)}`, 'provider', x.language, null, R && x.path === R.file && !b.repaired ? before(x.text) : x.text);
-    if (D.build.database) put(`${P.database}/${D.build.database.path.split('/').at(-1)}`, 'database', D.build.database.language, null, D.build.database.text);
-  }
+  // A project whose ports are implemented in each kernel's language keeps each implementation, and the schema of the database they reach:
+  // a port the adapter generator writes once it has written it, a port written by hand once the steps that bind its ports are written.
+  const bound = D.build.stages.filter((/** @type {any} */ st) => st.edits.some((/** @type {any} */ e) => e.provider)).every((/** @type {any} */ st) => b.done.includes(st.id));
+  const shown = (D.build.implementations ?? []).filter((/** @type {any} */ x) => (x.recipe ? b.adapted : bound));
+  // A port the adapter generator wrote stands as the rules before the project's repair wrote it, until the engineer revises them, each line credited to its rule.
+  for (const x of shown) { const now = x.before && !b.repaired ? x.before : x; put(`${P.providers}/${x.path.split('/').at(-1)}`, 'provider', x.language, x.recipe ? { credits: now.credits } : null, now.text); }
+  if (D.build.database && shown.length) put(`${P.database}/${D.build.database.path.split('/').at(-1)}`, 'database', D.build.database.language, null, D.build.database.text);
   const listed = Object.values(files);
   // Once assembled, the manifest is the one the assembler kept, never rewritten by a later change: what was built stays what was built.
   put(P.manifest, 'manifest', 'json', b.assembled ? b.assembled : { project: b.name, interface: b.iface, files: listed.map((f) => ({ path: f.path, kind: f.kind, digest: f.digest })) });
@@ -310,6 +331,16 @@ function manifestOf(D, b, files) {
     entry: { kind: iface.entry, circuit: files[`${P.circuits}/${src.id}${P.sej}`].digest, takes: F.input.contract, answers: F.outcomeContract, kernel: K.kernel },
     files: Object.values(files).map((f) => ({ path: f.path, kind: f.kind, digest: f.digest, at: atOf(D, b, f.path.split('/')[0], f.digest) })),
     kernels: sourcesOf(D, workOf(b)).flatMap(providersOf).filter((p, i, a) => a.indexOf(p) === i).map((p) => { const k = kernelOfProvider(K.kernels, p, K.kernel); return { provider: p, kernel: k?.kernel, ...(k?.through === 'profile' ? {} : { through: k?.through }) }; }) };
+}
+/**
+ * What the fixture generator answers for a circuit on the recorded answers (fixture-generation.v1): every input it ran, the branches its
+ * fixtures take between them, and each fixture with the name the circuit keeps it under, its path, its slacks and its answers by digest.
+ * @param {any} D @param {any} src @param {string} project
+ */
+export function fixtureGenerationDoc(D, src, project) {
+  const g = generationOf(D, src), named = src.examples ?? [];
+  return { contractId: D.build.contracts.generation, project, circuit: sha256(canonical(circuitOf(src))), on: D.build.generation.on, tried: g.tried, caught: g.caught, branches: g.branches,
+    fixtures: g.fixtures.map((f) => ({ label: named.find((/** @type {any} */ x) => canonical([x.given, x.answers]) === canonical([f.given, f.answers]))?.label ?? '', given: f.given, outcome: f.expect.outcome, slack: f.slack, tried: f.tried, path: f.path, answers: sha256(canonical(f.answers)) })) };
 }
 /** What the coverage verifier answers for a circuit: every input its outcomes' conditions read, tried at the boundaries its contracts admit. @param {any} D @param {any} src @param {string} project */
 export function coverageDoc(D, src, project) {
@@ -345,6 +376,7 @@ export function buildCounts(key) {
   if (kind === 'software') { c.traced = n(x[1]); c.compared = n(x[2]); }
   if (kind === 'assemble') c.stored = n(x[0]);
   if (kind === 'cover') c.checked = n(x[1]);
+  if (kind === 'generate') { c.proved = n(x[1]); c.placed = n(x[2]); }
   return c;
 }
 /** What the build handled, from the runs it kept, each counted once. @param {any} s */
@@ -415,6 +447,16 @@ export function buildPress(D, s, id) {
       if (!st || !(fix || offersOf(D, w, src).some((o) => o.stage === stage && o.group === group))) return s;
       return set({ writing: { stage, group, how: st.how, fix, text: '', error: '' }, sel: null, focus: null }, open(circuit));
     }
+    // The fixture generator asked, by rule: every decision's boundaries tried on the answers recorded on the project's own input, and a
+    // fixture kept for every path, each for the engineer to name before it is kept.
+    case 'generate': {
+      const st = D.build.stages.find((/** @type {any} */ x) => x.how === 'generate');
+      if (!st || !src || !D.build.run || b.done.includes(st.id) || openIn(circuitOf(src))) return s;
+      const g = generationOf(D, src);
+      return set({ writing: { generate: true, stage: st.id, names: g.fixtures.map(() => ''), error: '' }, generated: true, debug: null, pauses: null, sel: null, focus: null },
+        { ...open(circuit), ...kept([`build|generate|${worldKey(D, w)}|${g.tried}|${g.fixtures.length}`]) });
+    }
+    case 'gen': return set({ focus: b.focus === `gen:${arg}` ? null : `gen:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
     case 'condition': {
       if (b.condition) return set({ condition: null, pauses: null, writing: null });
       return set({ writing: { condition: true, text: '', error: '' }, pauses: null, debug: null, sel: null, focus: null }, open(circuit));
@@ -425,6 +467,12 @@ export function buildPress(D, s, id) {
       if (wr.condition) {
         const v = sejOf(wr.text);
         return v.error ? set({ writing: { ...wr, error: v.error } }) : set({ writing: null, condition: { step: D.build.condition.step, when: v.value } });
+      }
+      if (wr.generate) {
+        // Every generated fixture named, each name its own: the names are how the engineer and the runner tell them apart.
+        const names = wr.names.map((/** @type {string} */ x) => x.trim());
+        if (names.some((x) => !x) || new Set(names).size !== names.length) return set({ writing: { ...wr, error: D.build.words.nameEvery } });
+        return applied({ done: [...b.done, wr.stage], typed: { ...b.typed, ...Object.fromEntries(names.map((x, i) => [nameKey(wr.stage, i), x])) } }, wr.stage, '', `build|edits|${wr.stage}|${names.length}|0`, '');
       }
       const st = stageOf(D, wr.stage), k = keyOf(wr.stage, wr.group);
       if (wr.how === 'complete') {
@@ -510,7 +558,10 @@ export function buildType(D, s, t, text) {
     return { ...s, form, runs: [...s.runs, ...keys], ide: { ...s.ide, expanded: [...new Set([...s.ide.expanded, P.circuits])] },
       build: { ...typed, spec: c.spec, edit: { from, to, stage: COMPILE, group: '' }, ran: b.ran ? worldKey(D, to) : null, covered: b.covered ? worldKey(D, to) : null, debug: null, pauses: null, writing: null } };
   }
-  return b.writing ? { ...s, form, build: { ...b, writing: { ...b.writing, text, error: '' } } } : { ...s, form };
+  // A generated fixture's name, by its place among the generator's.
+  const named = /^build-fixture:(\d+)$/.exec(field);
+  if (named && b.writing?.generate) return { ...s, form, build: { ...b, writing: { ...b.writing, names: b.writing.names.map((/** @type {string} */ x, /** @type {number} */ i) => (i === Number(named[1]) ? text : x)), error: '' } } };
+  return b.writing && !b.writing.generate ? { ...s, form, build: { ...b, writing: { ...b.writing, text, error: '' } } } : { ...s, form };
 }
 
 // ------------------------------------------------------------------ what the screens read
@@ -539,7 +590,7 @@ export function buildData(D, s) {
   const before = b.edit ? sourcesOf(D, b.edit.from)[0] : null, after = b.edit ? sourcesOf(D, b.edit.to)[0] : null;
   const added = (/** @type {any} */ x, /** @type {any} */ y) => (y ? [y.steps, y.outcomes, y.providers ?? [], y.examples ?? []].map((list, i) => list.filter((/** @type {any} */ v) => !canonical([x?.steps, x?.outcomes, x?.providers ?? [], x?.examples ?? []][i] ?? []).includes(canonical(v))).length).reduce((n, v) => n + v, 0) : 0);
   const hash = (/** @type {any} */ v) => (/^[0-9a-f]{40}$/.test(String(v)) ? String(v).slice(0, 10) : String(v));
-  const wr = b.writing;
+  const wr = b.writing, gen = b.generated && src && D.build.run ? generationOf(D, src) : null;
   return {
     project: b.name, name: D.build.name, interface: iface?.word ?? null, entry: iface?.entry ?? null, created: b.created, file: s.ide.file?.split('/').at(-1) || null, path: s.ide.file || null,
     files: Object.keys(files).length, features: spec ? 1 : 0, feature: b.feature != null ? `${F.spec.id}.feature` : null, title: spec?.title ?? null,
@@ -566,6 +617,10 @@ export function buildData(D, s) {
       input: cov.gaps[0] ? inputWords(cov.gaps[0]) : W.none, conditions: cov.gaps[0] ? cov.gaps[0].conditions.map((c) => `${c.outcome} ${c.value}`).join(' · ') : W.none,
       rows: (cov.gaps[0]?.conditions ?? []).map((c) => [c.outcome, String(c.value)]) } : null,
     uncovered: cov ? cov.gaps.length : 0, conditioned,
+    // The answers recorded on the project's own input, by provider step; and the fixture generator's answer, once asked.
+    recorded: Object.keys(D.build.run?.answers ?? {}).length,
+    generation: gen ? { tried: gen.tried, fixtures: gen.fixtures.length, branches: gen.branches.all, taken: gen.branches.taken, caught: gen.caught,
+      rows: gen.fixtures.map((f, i) => [b.writing?.generate ? b.writing.names[i] || W.none : genName(src, f), f.expect.outcome, f.slack.join(' · ')]) } : null,
     built: asBuilt(D, b) && total > 0 && held === total && !!cov && !cov.gaps.length,
   };
 }
@@ -606,7 +661,9 @@ function codeHtml(D, f, b, offers) {
   const label = `${b.condition ? W.removeCondition : W.setCondition} · ${D.build.condition.step}`;
   const mark = (/** @type {number} */ i) => (i === at ? `<button type="button" class="ed-bp${b.condition ? ' on cond' : ''}" data-t="build:condition" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${!!b.condition}"></button>` : '') + (fix[i] ?? '');
   const cls = (/** @type {number} */ i) => [i === pc ? 'ed-pc' : '', here && i >= here[0] && i <= here[1] ? 'ed-here' : '', open(i) ? 'ed-open' : ''].filter(Boolean).join(' ');
-  const numbers = lines.map((_, i) => `<span class="${cls(i)}">${mark(i)}${i + 1}</span>`).join('');
+  // A generated port's lines each name the rules that wrote them.
+  const rule = new Map((f.kind === 'provider' ? f.value?.credits ?? [] : []).map((/** @type {any} */ c) => [c.line - 1, c.rules.join(' · ')]));
+  const numbers = lines.map((_, i) => `<span class="${cls(i)}"${rule.get(i) ? ` title="${esc(rule.get(i))}" data-rule="${esc(rule.get(i))}"` : ''}>${mark(i)}${i + 1}</span>`).join('');
   const body = lines.map((l, i) => `<div class="ed-line ${cls(i)}">${l || ' '}</div>`).join('');
   return `<div class="ed-code sr-bcode" data-path="${esc(f.path)}"><div class="ed-gutter">${numbers}</div><div class="ed-text"><pre class="ed-paint">${body}</pre></div></div>`;
 }
@@ -618,6 +675,20 @@ function completionsHtml(D, b, src, ui) {
   return `<div class="sr-bwrite"><p class="sr-q">${icon(GL.code)}<b>${esc(title)}</b><small>${esc(W.completionsLine)}</small></p>`
     + `<div class="sr-bopts" role="listbox" aria-label="${esc(title)}">${completionsOf(src, group).filter((c) => fields.has(c.field)).map((c) => `<div class="sr-bopt" role="option" aria-selected="true"><b>${esc(c.field)}</b><pre>${ui.paint('json', JSON.stringify(c.to))}</pre><small>${esc(c.from)}</small></div>`).join('')}</div>`
     + `<div class="sr-bacts">${ui.btn('build:keep', `${icon(GL.accept)}<span>${esc(W.accept)}</span>`, 'act primary', W.acceptAbout)}${ui.btn('build:cancel', `<span>${esc(W.cancel)}</span>`, 'act', W.cancel)}</div></div>`;
+}
+
+/**
+ * The fixture generator's answer, for the engineer to name: each path's fixture with the outcome it reaches, how near its boundaries it
+ * ran and a field for its name, each pressed for its record; Keep once every one is named. @param {any} D @param {any} b @param {any} src @param {any} d @param {any} ui
+ */
+function generationHtml(D, b, src, d, ui) {
+  const W = D.build.words, wr = b.writing, g = generationOf(D, src), title = fill(W.generation, d.generation);
+  const rows = g.fixtures.map((f, i) => `<tr><td>${ui.btn(`build:gen:${i}`, `${icon(GL.fixture)}<span>${esc(f.expect.outcome)}</span>`, `sr-pcell tone-green${b.focus === `gen:${i}` ? ' on' : ''}`, `${W.path} · ${f.path.length}`)}</td><td><code>${esc(f.slack.join(' · '))}</code></td>`
+    + `<td><input type="text" data-t="input:build-fixture:${i}" data-form="build-fixture:${i}" value="${esc(wr.names[i])}" aria-label="${esc(fill(W.nameIt, { outcome: f.expect.outcome }))}" placeholder="${esc(fill(W.nameIt, { outcome: f.expect.outcome }))}" spellcheck="false" autocomplete="off"></td></tr>`).join('');
+  return `<section class="sr-bdebug sr-bwrite" data-writing="${esc(wr.stage)}"><header>${icon(GL.fixture)}<b>${esc(title)}</b><small>${esc(fill(W.generationLine, d.generation))}</small>${ui.btn('build:cancel', icon(GL.close), 'tb icon-only', W.cancel)}</header>`
+    + `<table class="sr-ptable"><thead><tr><th>${esc(W.outcomes)}</th><th>${esc(W.slack)}</th><th>${esc(W.name)}</th></tr></thead><tbody>${rows}</tbody></table>`
+    + (wr.error ? `<p class="sr-q" role="alert">${icon(GL.counterexample)}<span>${esc(wr.error)}</span></p>` : '')
+    + `<div class="sr-bacts">${ui.btn('build:keep', `${icon(GL.accept)}<span>${esc(W.keepFixtures)}</span>`, 'act primary', W.keepFixturesAbout)}</div></section>`;
 }
 
 /** SEJ being typed: a field in colour as it is typed, what it reads or why it isn't SEJ yet, and Keep once it is. @param {any} D @param {any} b @param {any} ui */
@@ -645,6 +716,7 @@ function belowHtml(D, s, d, f, ui) {
       + `<div class="sr-bpair"><div><p class="sr-q">${icon(GL.visit)}${esc(W.request)}</p>${ui.json(c?.request ?? null)}</div><div><p class="sr-q">${icon(GL.serves)}${esc(W.contract)} · ${esc(st.provider)}</p>${ui.json(st.contracts?.request ?? null)}</div></div>`
       + `<p class="sr-brefused" role="alert">${icon(GL.counterexample)}<b>${esc(W.refused)}</b> ${r.caught.errors.map((/** @type {any} */ e) => `<code>${esc(e.at || '/')}</code> ${esc(e.message)}`).join('; ')}</p>${writing}</section>`;
   }
+  if (b.writing?.generate && src) return generationHtml(D, b, src, d, ui);
   if (b.writing?.how === 'complete' && src) return `<section class="sr-bdebug" data-writing="${esc(b.writing.group)}">${completionsHtml(D, b, src, ui)}</section>`;
   if (b.writing) return typingHtml(D, b, ui);
   if (d.pauses) {
@@ -710,6 +782,7 @@ export function buildWindows(D, s, ui) {
   // The engineer's next steps, each a press of the engineer's: no request goes to a model.
   const acts = (b.feature == null ? ui.btn('build:feature', `${icon(GL.serves)}<span>${esc(W.feature)}</span>`, 'act primary', W.featureAbout) : '')
     + D.build.stages.filter((/** @type {any} */ st) => st.how === 'press' && src && !b.done.includes(st.id)).map((/** @type {any} */ st) => ui.btn(`build:stage:${st.id}`, `${icon(st.glyph)}<span>${esc(st.act)}</span>`, 'act primary', st.about)).join('')
+    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'generate' && src && D.build.run && !b.done.includes(st.id) && !d.open && d.conditioned).map((/** @type {any} */ st) => ui.btn('build:generate', `${icon(st.glyph)}<span>${esc(st.act)}</span>`, `act primary${b.writing?.generate ? ' on' : ''}`, st.about)).join('')
     + offers.filter((o) => o.kind === 'fixture').map((o) => ui.btn(`build:edit:${o.stage}:${o.group}`, `${icon(GL.fixture)}<span>${esc(fill(W.newFixture, o))}</span>`, `act${b.writing?.group === o.group && b.writing?.stage === o.stage ? ' on' : ''}`, fill(W.newFixtureAbout, o))).join('')
     // Once built, the project is what was built until it changes: a change offers the fixtures and assembly again, and a refused feature never assembles.
     + (d.total && !d.built ? ui.btn('build:run-fixtures', `${icon(GL.run)}<span>${esc(W.runFixtures)}</span>`, 'act', W.runFixturesAbout) : '')
@@ -745,6 +818,10 @@ export function buildEvidence(D, s, ui) {
     return ui.wrap(`${ui.head(GL.edit, part.split(':').slice(1).join(':') || part, `${src.id} · ${part}`)}${unlinked(reveal)}${ui.proc(E.processes.part)}`);
   }
   if (b.focus === 'request' && b.assembled) return ui.wrap(`${ui.head(GL.assemble, W.assemble, W.assembleAbout)}${ui.block(E.request, buildRequest(D, s), D.build.contracts.request)}${ui.proc(E.processes.request)}`);
+  if (b.focus?.startsWith('gen:') && b.generated && src && D.build.run) {
+    const g = generationOf(D, src), f = g.fixtures[Number(b.focus.slice(4))];
+    if (f) return ui.wrap(`${ui.head(GL.fixture, genName(src, f) || f.expect.outcome, `${W.slack} ${f.slack.join(' · ')}`)}${ui.block(E.generation, f, D.build.contracts.generation)}${ui.proc(E.processes.generation)}`);
+  }
   if (b.focus === 'coverage' && b.covered && src) { const doc = coverageDoc(D, src, b.name), cv = { tried: doc.tried, gaps: doc.gaps.length }; return ui.wrap(`${ui.head(GL.verify, W.coverage, fill(cv.gaps ? W.uncovered : W.covered, cv))}${ui.block(E.coverage, doc, D.build.contracts.coverage)}${ui.proc(E.processes.coverage)}`); }
   if (b.focus === 'fixture' && b.fixture && src && b.ran) {
     const r = runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.fixture));

@@ -51,8 +51,8 @@
     "decide": {
      "resolution": {
       "contract": "project-resolution.v1",
-      "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
-      "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+      "digest": "sha256:1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025",
+      "at": "projects/tiny-svg-editor/resolution/1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025.json"
      },
      "open": 0
     },
@@ -66,8 +66,8 @@
     "decompose": {
      "scenarios": {
       "contract": "project-scenarios.v1",
-      "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
-      "at": "projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json"
+      "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+      "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
      },
      "unassigned": 0
     }
@@ -148,14 +148,14 @@
       "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
       "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
      },
-     "unassigned": 3
+     "unassigned": 0
     }
    },
    "expect": {
     "outcome": "EXCEPTION"
    }
   },
-  "note": "The first turn: one choice no case decides, three steps waiting on it."
+  "note": "One choice no case decides, nearest that boundary: every other answer as the first turn recorded it."
  },
  {
   "source": "transformation-agent",
@@ -209,8 +209,8 @@
     "decide": {
      "resolution": {
       "contract": "project-resolution.v1",
-      "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
-      "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+      "digest": "sha256:1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025",
+      "at": "projects/tiny-svg-editor/resolution/1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025.json"
      },
      "open": 0
     },
@@ -227,13 +227,13 @@
       "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
       "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
      },
-     "unassigned": 3
+     "unassigned": 1
     }
    },
    "expect": {
     "outcome": "UNTRANSFORMED"
    }
   },
-  "note": "The choice kept, yet the scenarios document still leaves the first turn's steps unplaced: each document one Transform produced, by its digest."
+  "note": "The choice kept, yet one step left unplaced, nearest that boundary: each document one Transform produced, by its digest."
  }
 ]

@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/build.draft.schema.json",
- "about": "The software the Build scene has the engineer build: the SideFX agent Transform runs, built from its own canonical feature like any other software, by hand and by rule, no model writing any of it. Its fixtures mock the answers Transform’s first and last turns recorded, each document by its digest.",
+ "about": "The software the Build scene has the engineer build: the SideFX agent Transform runs, built from its own canonical feature like any other software, by hand and by rule, no model writing any of it. Its fixtures are the fixture generator’s, on the answers Transform’s turn recorded, each document by its digest.",
  "project": "sidefx-agent",
  "name": "SideFX agent",
  "glyph": "sparkle",
@@ -68,9 +68,11 @@
   },
   {
    "id": "fixtures",
-   "how": "type",
-   "word": "A fixture for the outcome",
+   "how": "generate",
+   "word": "A fixture for every path",
    "glyph": "fixture",
+   "act": "Generate fixtures",
+   "about": "Have the fixture generator try each condition at its boundaries on the recorded answers, a fixture kept for every path.",
    "edits": "data/build/fixtures.json"
   },
   {
@@ -100,8 +102,11 @@
    "repository": "BPMSoftwareSolutions/tiny-svg-editor",
    "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
   },
-  "answers": "One choice open",
+  "answers": "data/build/recorded.json",
   "provenance": "bound"
+ },
+ "generation": {
+  "on": "recorded"
  },
  "store": "projects/{project}/{kind}/{hex}.json",
  "contracts": {
@@ -110,7 +115,8 @@
   "result": "software-build-result.v1",
   "spec": "feature-spec",
   "source": "sej-source",
-  "coverage": "circuit-coverage.v1"
+  "coverage": "circuit-coverage.v1",
+  "generation": "fixture-generation.v1"
  },
  "outcomes": {
   "built": "BUILT",
@@ -203,9 +209,11 @@
    "fixtures": "fixtureRunOf, through its kernels",
    "manifest": "js/build.js buildResult: where the build ends, every document by digest and what it handled",
    "strip": "stripOfSources: the step's SEJ before and after (the compiler's update when the feature changed), what it drew on the circuit, the feature's lines it wrote and the telemetry it added",
-   "coverage": "coverageOf (circuit maintenance's js/coverage.js): every outcome's condition tried at the boundary values its inputs' contracts admit, by rule"
+   "coverage": "coverageOf (circuit maintenance's js/coverage.js): every outcome's condition tried at the boundary values its inputs' contracts admit, by rule",
+   "generation": "generationOf (circuit maintenance’s js/paths.js): each value a decision reads tried at its boundaries on the recorded answers, the run nearest each path’s boundaries kept, by rule"
   },
-  "coverage": "The coverage"
+  "coverage": "The coverage",
+  "generation": "The generation"
  },
  "gain": {
   "about": "What this build saved you: every expression the Gherkin compiler wrote and the editor completed from a contract, every provider bound, every payload held to its contract, every fixture run to its outcome and every file stored by digest, beside the presses it took. What you typed is yours. Pressed, the records behind it.",
@@ -314,6 +322,15 @@
   "uncovered": "{gaps} of {tried} inputs reach no outcome",
   "uncoveredAbout": "At {input}, no outcome’s condition holds: {conditions}.",
   "format": "Format document",
-  "formatAbout": "Lay the feature out as its spec writes it, every table’s columns aligned. Its meaning and its SEJ stay as they are."
+  "formatAbout": "Lay the feature out as its spec writes it, every table’s columns aligned. Its meaning and its SEJ stay as they are.",
+  "generation": "Fixture generator · {tried} runs",
+  "generationLine": "{taken} of {branches} branches · a fixture for every path, nearest its boundaries",
+  "generationAbout": "Each value a decision reads tried at its boundaries on the answers recorded on the project’s own input.",
+  "nameIt": "Name the fixture that reaches {outcome}",
+  "nameEvery": "Name every fixture, each with a name of its own.",
+  "slack": "Slack",
+  "path": "Path",
+  "keepFixtures": "Keep fixtures",
+  "keepFixturesAbout": "Write every named fixture into the project’s fixtures."
  }
 }

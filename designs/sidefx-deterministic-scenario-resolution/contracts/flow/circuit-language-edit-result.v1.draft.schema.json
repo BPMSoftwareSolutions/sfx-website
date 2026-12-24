@@ -197,32 +197,32 @@
   {
    "contractId": "circuit-language-edit-result.v1",
    "status": "UNCHANGED",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
-   "was": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+   "was": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/steps/order/expression/fields/totalCents",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "change": "sha256:18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32",
+   "change": "sha256:a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb",
    "documents": [
     {
      "contract": "expression-projection.v1",
-     "digest": "sha256:249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5",
-     "at": "projects/shop/expression-projection.v1/249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5.json"
+     "digest": "sha256:6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3",
+     "at": "projects/shop/expression-projection.v1/6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3.json"
     },
     {
      "contract": "expression-draft.v1",
-     "digest": "sha256:513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c",
-     "at": "projects/shop/expression-draft.v1/513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c.json"
+     "digest": "sha256:acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba",
+     "at": "projects/shop/expression-draft.v1/acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba.json"
     },
     {
      "contract": "expression-change.v1",
-     "digest": "sha256:18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32",
-     "at": "projects/shop/expression-change.v1/18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32.json"
+     "digest": "sha256:a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb",
+     "at": "projects/shop/expression-change.v1/a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb.json"
     },
     {
      "contract": "edit-decision.v1",
-     "digest": "sha256:9580b48ae42a5ba6305458e2059f033e808057ed59f5d25cb674046a3ec62800",
-     "at": "projects/shop/edit-decision.v1/9580b48ae42a5ba6305458e2059f033e808057ed59f5d25cb674046a3ec62800.json"
+     "digest": "sha256:e7557badf595a3ddceb28dd75276d2d656f2e10a40e3681a37665498b81b7f01",
+     "at": "projects/shop/edit-decision.v1/e7557badf595a3ddceb28dd75276d2d656f2e10a40e3681a37665498b81b7f01.json"
     }
    ],
    "handled": {
@@ -237,13 +237,13 @@
   {
    "contractId": "circuit-language-edit-result.v1",
    "status": "REFUSED",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
-   "was": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+   "was": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
-   "verification": "sha256:d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2",
+   "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
+   "verification": "sha256:83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6",
    "refused": {
     "check": "fixture",
     "says": "Pens past the limit failed, and the two disagree at /outcomes/OVER_LIMIT/when/then/left.",
@@ -253,28 +253,28 @@
    "documents": [
     {
      "contract": "expression-projection.v1",
-     "digest": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99",
-     "at": "projects/shop/expression-projection.v1/8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99.json"
+     "digest": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17",
+     "at": "projects/shop/expression-projection.v1/fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17.json"
     },
     {
      "contract": "expression-draft.v1",
-     "digest": "sha256:3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24",
-     "at": "projects/shop/expression-draft.v1/3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24.json"
+     "digest": "sha256:72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531",
+     "at": "projects/shop/expression-draft.v1/72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531.json"
     },
     {
      "contract": "expression-change.v1",
-     "digest": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
-     "at": "projects/shop/expression-change.v1/6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48.json"
+     "digest": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
+     "at": "projects/shop/expression-change.v1/3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d.json"
     },
     {
      "contract": "expression-verification.v1",
-     "digest": "sha256:d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2",
-     "at": "projects/shop/expression-verification.v1/d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2.json"
+     "digest": "sha256:83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6",
+     "at": "projects/shop/expression-verification.v1/83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6.json"
     },
     {
      "contract": "edit-decision.v1",
-     "digest": "sha256:bc3af83a2fd90cf8960becaeee075f98005827d60fd0e518b078d7600eea4a5c",
-     "at": "projects/shop/edit-decision.v1/bc3af83a2fd90cf8960becaeee075f98005827d60fd0e518b078d7600eea4a5c.json"
+     "digest": "sha256:5e77288774853e764b46fce5dd73bd09c07bb913ecdbd570d81cae6ca72f7bd5",
+     "at": "projects/shop/edit-decision.v1/5e77288774853e764b46fce5dd73bd09c07bb913ecdbd570d81cae6ca72f7bd5.json"
     }
    ],
    "handled": {
@@ -289,41 +289,41 @@
   {
    "contractId": "circuit-language-edit-result.v1",
    "status": "REFUSED",
-   "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
-   "was": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+   "was": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-   "verification": "sha256:a0d41a0c0c90d29788f3e18719c180d0771b910502fa503fc296e327ded08efd",
+   "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+   "verification": "sha256:d2043649dd6c5a5f8893b4428e8ab137b1d638c9c34d952b149ab67cc017d4cd",
    "refused": {
     "check": "stale",
-    "says": "Verified on 20ae6f58c5, and the revision is now 5a9829e341.",
+    "says": "Verified on fface528d5, and the revision is now dc4650f1b4.",
     "revisions": {
-     "verified": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
-     "current": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf"
+     "verified": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "current": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728"
     }
    },
    "documents": [
     {
      "contract": "expression-projection.v1",
-     "digest": "sha256:d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f",
-     "at": "projects/shop/expression-projection.v1/d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f.json"
+     "digest": "sha256:361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897",
+     "at": "projects/shop/expression-projection.v1/361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897.json"
     },
     {
      "contract": "expression-draft.v1",
-     "digest": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
-     "at": "projects/shop/expression-draft.v1/ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c.json"
+     "digest": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
+     "at": "projects/shop/expression-draft.v1/9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862.json"
     },
     {
      "contract": "expression-change.v1",
-     "digest": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-     "at": "projects/shop/expression-change.v1/68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378.json"
+     "digest": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "at": "projects/shop/expression-change.v1/90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018.json"
     },
     {
      "contract": "edit-decision.v1",
-     "digest": "sha256:fb3298cbb63032978355fb5f5a55d343bbfd3d728b4305eeab68f8420f4b2686",
-     "at": "projects/shop/edit-decision.v1/fb3298cbb63032978355fb5f5a55d343bbfd3d728b4305eeab68f8420f4b2686.json"
+     "digest": "sha256:582555ab2f69504cabf13243e01f1540cd4d12a509d5c1983defa8c7e2fcb4b3",
+     "at": "projects/shop/edit-decision.v1/582555ab2f69504cabf13243e01f1540cd4d12a509d5c1983defa8c7e2fcb4b3.json"
     }
    ],
    "handled": {
@@ -338,38 +338,38 @@
   {
    "contractId": "circuit-language-edit-result.v1",
    "status": "APPLIED",
-   "revision": "sha256:2e85e096d456484f491e8192a28bd9d5bb8ddaa636049baf419b7e54b6707bf7",
-   "was": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "revision": "sha256:8999175e6ffbd09b849f5ad03e2089bc2d36171881a9c89f6da82a2da124026f",
+   "was": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-   "verification": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
+   "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+   "verification": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
    "documents": [
     {
      "contract": "expression-projection.v1",
-     "digest": "sha256:d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f",
-     "at": "projects/shop/expression-projection.v1/d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f.json"
+     "digest": "sha256:361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897",
+     "at": "projects/shop/expression-projection.v1/361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897.json"
     },
     {
      "contract": "expression-draft.v1",
-     "digest": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
-     "at": "projects/shop/expression-draft.v1/ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c.json"
+     "digest": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
+     "at": "projects/shop/expression-draft.v1/9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862.json"
     },
     {
      "contract": "expression-change.v1",
-     "digest": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-     "at": "projects/shop/expression-change.v1/68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378.json"
+     "digest": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "at": "projects/shop/expression-change.v1/90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018.json"
     },
     {
      "contract": "expression-verification.v1",
-     "digest": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
-     "at": "projects/shop/expression-verification.v1/15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4.json"
+     "digest": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
+     "at": "projects/shop/expression-verification.v1/987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90.json"
     },
     {
      "contract": "edit-decision.v1",
-     "digest": "sha256:9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f",
-     "at": "projects/shop/edit-decision.v1/9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f.json"
+     "digest": "sha256:d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4",
+     "at": "projects/shop/edit-decision.v1/d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4.json"
     }
    ],
    "handled": {

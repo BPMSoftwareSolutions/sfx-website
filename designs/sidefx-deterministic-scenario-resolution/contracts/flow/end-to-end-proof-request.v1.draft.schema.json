@@ -49,7 +49,7 @@
  "examples": [
   {
    "contractId": "end-to-end-proof-request.v1",
-   "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+   "revision": "sha256:faa22568a26ec43e5d56f57d158961f09d902f3c66302ec191f14ad6f0b65954",
    "frontend": "order-form",
    "backend": "place-order",
    "kernels": [

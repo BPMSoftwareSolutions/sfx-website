@@ -1,0 +1,580 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/flow/fixture-generation.v1.draft.json",
+ "title": "What the fixture generator answers: a fixture for every path to an outcome",
+ "description": "Each value a decision reads tried at its boundaries (the coverage verifier’s, the values either side of every number it is compared with, and the keys a database holds), run for real against a fresh database or decided on the answers the providers recorded, by rule (circuit maintenance’s js/paths.js), never a model and never sampling. For each path the run nearest its boundaries is kept, its input and every answer recorded, for the engineer to name. A run caught before an outcome is a failure, never a fixture.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "circuit",
+  "on",
+  "tried",
+  "caught",
+  "branches",
+  "fixtures"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "fixture-generation.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The circuit tried, by its SEJ digest."
+  },
+  "on": {
+   "type": "string",
+   "enum": [
+    "recorded",
+    "run"
+   ],
+   "description": "How each input was run: on the answers the providers recorded on the project’s own input, or for real on a kernel against a fresh database."
+  },
+  "kernel": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The kernel each input ran on, where they ran for real."
+  },
+  "tried": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "How many inputs were run."
+  },
+  "caught": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many runs a contract caught before an outcome: failures to repair."
+  },
+  "branches": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "all",
+    "taken",
+    "untaken"
+   ],
+   "properties": {
+    "all": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every side of every decision and every outcome."
+    },
+    "taken": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "How many the kept fixtures take between them."
+    },
+    "untaken": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Each side no kept fixture takes, by its pointer."
+    }
+   }
+  },
+  "fixtures": {
+   "type": "array",
+   "minItems": 1,
+   "description": "One for every path, in the order of the outcomes they reach.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "given",
+     "outcome",
+     "slack",
+     "tried",
+     "path",
+     "answers"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The name the engineer gave it."
+     },
+     "given": {
+      "type": "object",
+      "description": "Its input."
+     },
+     "outcome": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "description": "The outcome its path reaches."
+     },
+     "slack": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "description": "How far each comparison it decided stood from tipping, nearest first: 0 on its boundary."
+     },
+     "tried": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Which run it is, in the order they were tried."
+     },
+     "path": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "pointer",
+        "took"
+       ],
+       "properties": {
+        "pointer": {
+         "type": "string",
+         "minLength": 1
+        },
+        "took": {
+         "type": "string",
+         "enum": [
+          "run",
+          "skip",
+          "then",
+          "else",
+          "reached",
+          "passed"
+         ]
+        }
+       }
+      },
+      "description": "Each decision it reached, by its pointer, and the side it took."
+     },
+     "answers": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Every answer its providers gave, by digest."
+     }
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "on": {
+      "const": "run"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "kernel"
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "contractId": "fixture-generation.v1",
+   "project": "sidefx-agent",
+   "circuit": "sha256:8c5c5b68459ca1f9b4b52230a50612f2d2d0d7f086f98f5a792fd77396d79286",
+   "on": "recorded",
+   "tried": 6,
+   "caught": 0,
+   "branches": {
+    "all": 3,
+    "taken": 3,
+    "untaken": []
+   },
+   "fixtures": [
+    {
+     "label": "Choice kept",
+     "given": {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
+     },
+     "outcome": "TRANSFORMED",
+     "slack": [
+      0,
+      0
+     ],
+     "tried": 4,
+     "path": [
+      {
+       "pointer": "/outcomes/TRANSFORMED/when",
+       "took": "reached"
+      }
+     ],
+     "answers": "sha256:91c0e1421600616447a5ba3e5a8cf36ae66d3f980e1a43dd14d52955ba7c2337"
+    },
+    {
+     "label": "One choice open",
+     "given": {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
+     },
+     "outcome": "EXCEPTION",
+     "slack": [
+      0,
+      0,
+      0
+     ],
+     "tried": 1,
+     "path": [
+      {
+       "pointer": "/outcomes/TRANSFORMED/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/EXCEPTION/when",
+       "took": "reached"
+      }
+     ],
+     "answers": "sha256:ba55d5c1553463af52f5bfb09849b85256ac1070e909eecd823ea20b4df31a4c"
+    },
+    {
+     "label": "Steps left unplaced",
+     "given": {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
+     },
+     "outcome": "UNTRANSFORMED",
+     "slack": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "tried": 5,
+     "path": [
+      {
+       "pointer": "/outcomes/TRANSFORMED/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/EXCEPTION/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/UNTRANSFORMED/when",
+       "took": "reached"
+      }
+     ],
+     "answers": "sha256:d5e05c1fd1ed60613f4f5d3f708d72d0675cc347e0c83371fcefff39477ab347"
+    }
+   ]
+  },
+  {
+   "contractId": "fixture-generation.v1",
+   "project": "shop",
+   "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
+   "on": "run",
+   "kernel": "node",
+   "tried": 64,
+   "caught": 0,
+   "branches": {
+    "all": 19,
+    "taken": 19,
+    "untaken": []
+   },
+   "fixtures": [
+    {
+     "label": "One shirt",
+     "given": {
+      "sku": "TEE-02",
+      "quantity": 1
+     },
+     "outcome": "PLACED",
+     "slack": [
+      0,
+      1
+     ],
+     "tried": 19,
+     "path": [
+      {
+       "pointer": "/steps/item/when",
+       "took": "run"
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "took": "then"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else",
+       "took": "then"
+      },
+      {
+       "pointer": "/steps/order/when",
+       "took": "run"
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "took": "reached"
+      }
+     ],
+     "answers": "sha256:4ae5396b886b1f2f3d3b1c93ef4315206cf46d057b2e454f84dbbb8cca699c0f"
+    },
+    {
+     "label": "Ten pens, at the limit",
+     "given": {
+      "sku": "PEN-03",
+      "quantity": 10
+     },
+     "outcome": "PLACED",
+     "slack": [
+      0,
+      9,
+      490
+     ],
+     "tried": 39,
+     "path": [
+      {
+       "pointer": "/steps/item/when",
+       "took": "run"
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "took": "then"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/order/when",
+       "took": "run"
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "took": "reached"
+      }
+     ],
+     "answers": "sha256:908c854e62a9c9349c47ecdb7e600536e4dad5e03190bf216b1d2f4a2b4c94b5"
+    },
+    {
+     "label": "Nothing ordered",
+     "given": {
+      "sku": "MUG-01",
+      "quantity": 0
+     },
+     "outcome": "INVALID_QUANTITY",
+     "slack": [
+      0
+     ],
+     "tried": 2,
+     "path": [
+      {
+       "pointer": "/steps/item/when",
+       "took": "skip"
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/order/when",
+       "took": "skip"
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when",
+       "took": "reached"
+      }
+     ],
+     "answers": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+     "label": "No such item",
+     "given": {
+      "sku": "AAA-00",
+      "quantity": 1
+     },
+     "outcome": "UNKNOWN_ITEM",
+     "slack": [
+      0
+     ],
+     "tried": 51,
+     "path": [
+      {
+       "pointer": "/steps/item/when",
+       "took": "run"
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "took": "then"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then",
+       "took": "then"
+      },
+      {
+       "pointer": "/steps/order/when",
+       "took": "skip"
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/UNKNOWN_ITEM/when",
+       "took": "reached"
+      }
+     ],
+     "answers": "sha256:4a7eb7f536f96da53d06dc11a0442fa88f171fee416c8d48ad770c0344b4a5d7"
+    },
+    {
+     "label": "More shirts than stocked",
+     "given": {
+      "sku": "TEE-02",
+      "quantity": 3
+     },
+     "outcome": "OUT_OF_STOCK",
+     "slack": [
+      0,
+      2
+     ],
+     "tried": 21,
+     "path": [
+      {
+       "pointer": "/steps/item/when",
+       "took": "run"
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "took": "then"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else",
+       "took": "then"
+      },
+      {
+       "pointer": "/steps/order/when",
+       "took": "skip"
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/UNKNOWN_ITEM/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/OUT_OF_STOCK/when",
+       "took": "reached"
+      }
+     ],
+     "answers": "sha256:cfc59305d9597befd10a77330c59753e88007e71d5f3babc064d04bf4e73b540"
+    },
+    {
+     "label": "Pens past the limit",
+     "given": {
+      "sku": "PEN-03",
+      "quantity": 11
+     },
+     "outcome": "OVER_LIMIT",
+     "slack": [
+      0,
+      10,
+      489
+     ],
+     "tried": 40,
+     "path": [
+      {
+       "pointer": "/steps/item/when",
+       "took": "run"
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "took": "then"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else",
+       "took": "else"
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else",
+       "took": "then"
+      },
+      {
+       "pointer": "/steps/order/when",
+       "took": "skip"
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/UNKNOWN_ITEM/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/OUT_OF_STOCK/when",
+       "took": "passed"
+      },
+      {
+       "pointer": "/outcomes/OVER_LIMIT/when",
+       "took": "reached"
+      }
+     ],
+     "answers": "sha256:d934b0aff6e897959b79a1c537a8e3d12112b14b4c46e37f772b3771f7b32a3a"
+    }
+   ]
+  }
+ ]
+}

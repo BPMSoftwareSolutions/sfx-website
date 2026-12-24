@@ -1,0 +1,72 @@
+{
+ "$schema": "../../../circuit-maintenance/contracts/adapter-profile.draft.schema.json",
+ "id": "python",
+ "engine": "sqlite",
+ "revision": 1,
+ "colour": "python",
+ "about": "A port on SQLite under the Python kernel: sqlite3 in autocommit, one connection per run, a NULL read as None.",
+ "placeholder": "?",
+ "binds": "occurrence",
+ "names": { "local": "snake" },
+ "row": "row",
+ "separator": ", ",
+ "param": "{name}",
+ "literals": { "true": "True", "false": "False", "null": "None" },
+ "quote": { "open": "\"", "close": "\"", "escape": [["\\", "\\\\"], ["\"", "\\\""]] },
+ "record": "{Name}",
+ "construct": "{Answer}({args})",
+ "pair": "{field}={value}",
+ "tuple": { "one": "({items},)", "many": "({items})" },
+ "returning": { "pair": "{name}", "one": "{items}," },
+ "layout": [
+  "\"\"\"Written by the adapter generator from the {port} port's contracts and recipe, by the Python adapter rules at revision {revision}.\"\"\"",
+  "import sqlite3",
+  "",
+  "from {circuitFile} import {records}",
+  "",
+  "",
+  "class {Port}:",
+  "    def __init__(self, path):",
+  "        self.db = sqlite3.connect(path, isolation_level=None)",
+  { "each": "operation" },
+  "",
+  "    def close(self):",
+  "        self.db.close()"
+ ],
+ "read": [
+  "",
+  "    def {method}(self, {params}):",
+  "        row = self.db.execute({sql}, {tuple}).fetchone()",
+  "        if row is None:",
+  "            return {absent}",
+  "        return {present}"
+ ],
+ "write": [
+  "",
+  "    def {method}(self, {params}):",
+  "        self.db.execute(\"BEGIN IMMEDIATE\")",
+  "        try:",
+  { "each": "statement", "lines": [
+   { "if": "changes", "lines": [
+    "            {local} = self.db.execute({sql}, {tuple})",
+    "            if {local}.rowcount != {changes}:",
+    "                raise RuntimeError({otherwise})"
+   ] },
+   { "if": "returns", "lines": [
+    "            [({returning})] = self.db.execute({sql}, {tuple}).fetchall()"
+   ] }
+  ] },
+  "            self.db.execute(\"COMMIT\")",
+  "        except Exception:",
+  "            self.db.execute(\"ROLLBACK\")",
+  "            raise",
+  "        return {answer}"
+ ],
+ "column": {
+  "integer": "{row}[{index}]",
+  "integer?": "{row}[{index}]",
+  "string": "{row}[{index}]",
+  "string?": "{row}[{index}]"
+ },
+ "helpers": {}
+}

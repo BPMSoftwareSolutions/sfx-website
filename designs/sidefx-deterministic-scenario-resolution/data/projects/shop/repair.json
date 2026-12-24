@@ -1,14 +1,9 @@
 {
-  "kernel": "java",
-  "file": "data/projects/shop/providers/OrdersDb.java",
-  "edits": [
-    {
-      "before": "row.getLong(\"per_order_limit\")",
-      "after": "nullable(row, \"per_order_limit\")"
-    },
-    {
-      "before": "\n    @Override\n    public void close()",
-      "after": "\n    private static Long nullable(ResultSet row, String column) throws SQLException {\n        long value = row.getLong(column);\n        return row.wasNull() ? null : value;\n    }\n\n    @Override\n    public void close()"
-    }
-  ]
+ "rules": "java",
+ "about": "The Java adapter rules' revision 2: a nullable integer column is read and then checked with wasNull, where revision 1 read it with getLong alone, which answers 0 for NULL.",
+ "edits": [
+  { "pointer": "/revision", "before": 1, "after": 2 },
+  { "pointer": "/column/integer?", "before": "{row}.getLong(\"{column}\")", "after": { "read": "nullable({row}, \"{column}\")", "helper": "nullable" } },
+  { "pointer": "/helpers/nullable", "before": null, "after": ["", "    private static Long nullable(ResultSet row, String column) throws SQLException {", "        long value = row.getLong(column);", "        return row.wasNull() ? null : value;", "    }"] }
+ ]
 }

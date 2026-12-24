@@ -9,7 +9,10 @@
  * the layout kept and where arranging ends become the examples of the contracts its windows document names (data/windows.json contracts).
  * The scene that edits a circuit in its language (its ends.edited) is played press by press, and every distinct document the edit wrote
  * (request, projection, draft, change, verification, decision and each result it answered) becomes an example of its contract, in the
- * order the scene wrote it (data/language.json contracts).
+ * order the scene wrote it (data/language.json contracts). What the generators answer are examples too: the fixture generator's on
+ * Build's recorded answers (the scene's end) and on the proof's real runs, the recipe the Prove scene's port is written from, and the
+ * adapter generator's answer as the ports stood before the rules' repair and after it, and what the proof was asked, admitted, compared
+ * and ended on, every value the proof's own record (data/prove.json contracts).
  *
  *   node designs/sidefx-deterministic-scenario-resolution/scripts/build-examples.mjs          writes the examples into contracts/flow
  *   node designs/sidefx-deterministic-scenario-resolution/scripts/build-examples.mjs --check  fails unless they are what it writes
@@ -20,7 +23,8 @@ import { pathToFileURL } from 'node:url';
 import { bundle, DESIGN } from './bundle.mjs';
 import { seek, beatsOf, modeOf, presentOf, gainOf, initial, begin, act } from '../js/view.js';
 import { langDocs } from '../js/language.js';
-import { buildRequest, buildManifest, buildResult, coverageDoc, worldOf } from '../js/build.js';
+import { buildRequest, buildManifest, buildResult, coverageDoc, fixtureGenerationDoc, worldOf } from '../js/build.js';
+import { adapterGenerationDoc, adapterRecipeDoc, fixtureGenerationOfProof, proofRequestDoc, admissionDocs, comparisonDocs, proofResultDoc } from '../js/prove.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 
 const fileOf = (/** @type {string} */ id) => path.join(DESIGN, `contracts/flow/${id}.draft.schema.json`);
@@ -63,6 +67,22 @@ export function written(D) {
   const covered = (/** @type {any} */ x) => coverageDoc(D, Object.values(worldOf(D, { spec: x.build.spec, done: x.build.done, typed: x.build.typed }))[0], x.build.name);
   put(C.coverage, () => [...(asked >= 0 ? [covered(seek(D, scene.id, asked + 1))] : []), covered(s)]);
   for (const id of new Set(D.build.features.map((/** @type {any} */ f) => f.spec.outcomeContract))) put(id, (x) => (x.examples ?? []).map((/** @type {any} */ e) => ({ ...e, agent })));
+  // What the generators answer: Build's fixtures on its recorded answers, the backend's on real runs; the port's recipe, and the adapters
+  // as they stood before the repair revised their rules and after.
+  put(C.generation, () => [fixtureGenerationDoc(D, Object.values(worldOf(D, { spec: s.build.spec, done: s.build.done, typed: s.build.typed }))[0], s.build.name), fixtureGenerationOfProof(D)]);
+  const pv = Object.keys(D.scenes).find((k) => beatsOf(D.scenes[k]).some((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click === 'prove:repair')));
+  if (pv) {
+    const Pc = D.prove.contracts, beats = beatsOf(D.scenes[pv]), at = beats.findIndex((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click === 'prove:repair'));
+    put(Pc.recipe, () => [adapterRecipeDoc(D)]);
+    put(Pc.adapters, () => [adapterGenerationDoc(D, seek(D, pv, at)), adapterGenerationDoc(D, seek(D, pv, at + 1))]);
+    // What the proof was asked, what the admitter and the comparer answered, and where it ended: every value the proof's record, what it
+    // handled the Saves tile's counts at the scene's end.
+    const g = gainOf(D, seek(D, pv, beats.length));
+    put(Pc.request, () => [proofRequestDoc(D)]);
+    put(Pc.admission, () => admissionDocs(D));
+    put(Pc.comparison, () => comparisonDocs(D));
+    put(proofResultDoc(D, null).contractId, () => [proofResultDoc(D, { compared: g.compared, placed: g.placed, checked: g.checked, traced: g.traced, proved: g.proved, stored: g.stored })]);
+  }
   const t = arrangedEnd(D);
   if (t) {
     const W = D.windows.contracts, mode = modeOf(D, t), project = buildRequest(D, t).project, kept = t.lay.saved.filter((/** @type {any} */ x) => x.mode === mode), last = kept.at(-1);

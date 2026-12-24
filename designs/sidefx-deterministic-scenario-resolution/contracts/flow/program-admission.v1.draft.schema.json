@@ -104,7 +104,7 @@
  "examples": [
   {
    "contractId": "program-admission.v1",
-   "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+   "revision": "sha256:faa22568a26ec43e5d56f57d158961f09d902f3c66302ec191f14ad6f0b65954",
    "circuit": "place-order",
    "program": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
    "transformations": 11,
@@ -135,9 +135,9 @@
   },
   {
    "contractId": "program-admission.v1",
-   "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+   "revision": "sha256:faa22568a26ec43e5d56f57d158961f09d902f3c66302ec191f14ad6f0b65954",
    "circuit": "place-order",
-   "program": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
+   "program": "sha256:b65f0779610b68121b032956ef74e286273593e4fb6b7d24f708c891dcdddc14",
    "transformations": 11,
    "contract": "sha256:52786939bf3ca51cd3c5772db9e2aa5f32886e70039c24f77c2a736e6dc8e751",
    "profile": {

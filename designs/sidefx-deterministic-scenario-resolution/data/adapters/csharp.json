@@ -1,0 +1,82 @@
+{
+ "$schema": "../../../circuit-maintenance/contracts/adapter-profile.draft.schema.json",
+ "id": "csharp",
+ "engine": "sqlite",
+ "revision": 1,
+ "colour": "csharp",
+ "about": "A port on SQLite under the C# kernel: Microsoft.Data.Sqlite, one connection per run, a NULL checked with IsDBNull before it is read.",
+ "placeholder": "${name}",
+ "binds": "name",
+ "names": { "local": "camel" },
+ "row": "row",
+ "separator": ", ",
+ "param": "{type} {name}",
+ "literals": { "true": "true", "false": "false", "null": "null" },
+ "quote": { "open": "\"", "close": "\"", "escape": [["\\", "\\\\"], ["\"", "\\\""]] },
+ "record": "{Name}",
+ "construct": "new {Answer}({args})",
+ "pair": "{field}: {value}",
+ "layout": [
+  "// Written by the adapter generator from the {port} port's contracts and recipe, by the C# adapter rules at revision {revision}.",
+  "using Microsoft.Data.Sqlite;",
+  "",
+  "public sealed class {Port} : IDisposable",
+  "{",
+  "    private readonly SqliteConnection db;",
+  "",
+  "    public {Port}(string path)",
+  "    {",
+  "        db = new SqliteConnection($\"Data Source={path};Pooling=False\");",
+  "        db.Open();",
+  "    }",
+  { "each": "operation" },
+  "",
+  "    public void Dispose() => db.Dispose();",
+  "}"
+ ],
+ "read": [
+  "",
+  "    public {Answer} {method}({params})",
+  "    {",
+  "        using var read = db.CreateCommand();",
+  "        read.CommandText = {sql};",
+  { "each": "bind", "lines": ["        read.Parameters.AddWithValue({placeholder}, {value});"] },
+  "        using var row = read.ExecuteReader();",
+  "        if (!row.Read()) return {absent};",
+  "        return {present};",
+  "    }"
+ ],
+ "write": [
+  "",
+  "    public {Answer} {method}({params})",
+  "    {",
+  "        using var transaction = db.BeginTransaction();",
+  { "each": "statement", "lines": [
+   "        using var {local} = db.CreateCommand();",
+   "        {local}.Transaction = transaction;",
+   "        {local}.CommandText = {sql};",
+   { "each": "bind", "lines": ["        {local}.Parameters.AddWithValue({placeholder}, {value});"] },
+   { "if": "changes", "lines": [
+    "        if ({local}.ExecuteNonQuery() != {changes}) throw new InvalidOperationException({otherwise});"
+   ] },
+   { "if": "returns", "lines": [
+    { "each": "returned", "lines": ["        {type} {name};"] },
+    "        using (var row = {local}.ExecuteReader())",
+    "        {",
+    "            row.Read();",
+    { "each": "returned", "lines": ["            {name} = {read};"] },
+    "        }"
+   ] }
+  ] },
+  "        transaction.Commit();",
+  "        return {answer};",
+  "    }"
+ ],
+ "column": {
+  "integer": "{row}.GetInt64({index})",
+  "integer?": "{row}.IsDBNull({index}) ? null : {row}.GetInt64({index})",
+  "string": "{row}.GetString({index})",
+  "string?": "{row}.IsDBNull({index}) ? null : {row}.GetString({index})"
+ },
+ "helpers": {}
+}

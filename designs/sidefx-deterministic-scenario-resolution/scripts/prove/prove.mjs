@@ -31,6 +31,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import '../../../circuit-maintenance/js/operators.js';
 import { nodeAt, projectCircuit, readExpression } from '../../../circuit-maintenance/js/expression.js';
 import { applySejEdits, fixtureRunOf } from '../../../circuit-maintenance/js/from-sej.js';
+import { seedsOf } from '../../../circuit-maintenance/js/adapter.js';
+import { fixturesOf, trialsOf } from '../../../circuit-maintenance/js/paths.js';
 import { validate } from '../../../circuit-maintenance/js/schema.js';
 import { preview } from '../../../circuit-maintenance/js/sej.js';
 import { hold, ID, projectsOf, validator } from '../bundle.mjs';
@@ -39,7 +41,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const design = path.resolve(here, '../..');
 const data = path.join(design, 'data');
 const prove = path.join(data, 'prove');
-const engines = ['operators.js', 'expression.js', 'from-sej.js', 'sej.js'].map((f) => path.resolve(design, '../circuit-maintenance/js', f));
+const engines = ['operators.js', 'expression.js', 'from-sej.js', 'sej.js', 'adapter.js', 'paths.js'].map((f) => path.resolve(design, '../circuit-maintenance/js', f));
 
 // ------------------------------------------------------------------ arguments and toolchains
 const argv = process.argv.slice(2);
@@ -74,7 +76,7 @@ const B = projects[plan.backend], F = projects[plan.frontend];
 if (!B || !F) throw new Error(`data/prove/plan.json names ${!B ? plan.backend : plan.frontend}, which no project is`);
 const backend = worlds[B.project][B.features[0].spec.id], frontend = worlds[F.project][F.features[0].spec.id];
 const repair = B.repair;
-if (repair) hold(ajv, `${ID('prove')}#/$defs/repair`, { kernel: repair.kernel, file: repair.file, edits: repair.edits }, repair.path);
+if (repair) hold(ajv, `${ID('prove')}#/$defs/repair`, { rules: repair.rules, about: repair.about, edits: repair.edits }, repair.path);
 const fixtures = { admission: plan.admission, backend: backend.examples ?? [], frontend: frontend.examples ?? [] };
 const schema = path.join(design, B.database.schema);
 const profiles = Object.fromEntries(kernels.map((k) => [k, json(path.join(data, 'languages', `${k}.json`))]));
@@ -127,24 +129,26 @@ const programFile = path.join(work, 'program.json');
 fs.writeFileSync(programFile, JSON.stringify(program.authority, null, 1));
 
 /**
- * The implementation of a port in a kernel's language, as the project keeps it. Its file is named as the language profile's file rule names
- * the port, so the projected circuit reaches it by that name: a project file named otherwise can't be projected, and the proof stops there.
+ * The implementation of a port in a kernel's language, as the bundle reads the project: the file it keeps, or what the adapter generator
+ * wrote from the port's recipe by that language's adapter rules. Its file is named as the language profile's file rule names the port, so
+ * the projected circuit reaches it by that name: a file named otherwise can't be projected, and the proof stops there.
  */
 function implementationOf(k, profile, port, Type) {
   const x = B.implementations.find((i) => i.port === port && i.kernel === k);
   if (!x) throw new Error(`${B.project} implements the ${port} port in no file for the ${k} kernel`);
   const named = profile.file.replace('{file}', port.replace(/-/g, profile.names.file === 'snake' ? '_' : '-')).replace('{id}', port).replace('{Type}', Type);
   if (path.basename(x.path) !== named) throw new Error(`${x.path}: the ${k} profile names the ${port} port's file ${named}`);
-  return path.join(design, x.path);
+  return x;
 }
 const sourceHash = (files) => digest(files.map((f) => `${f}\n${read(f)}`).join('\n')).slice(7, 23);
 const listFiles = (dir, ext) => fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(ext)).map((f) => path.join(dir, f)).sort();
 
 /**
  * One build of a language: the projected circuit, its plan and how to start its host; the backend as written, or a draft of it, its
- * source the projection's or the text the engineer typed. @param {string} k @param {{ variant?: string, providers?: Record<string, string>, circuit?: any, text?: string }} [o]
+ * source the projection's or the text the engineer typed. @param {string} k @param {{ variant?: string, adapters?: Record<string, string>, circuit?: any, text?: string }} [o]
  */
 function build(k, o = {}) {
+  // o.adapters: a port's text in place of the project's (the adapter its rules wrote before the repair).
   const src = o.circuit ?? backend, prog = o.circuit ? programOf(o.circuit) : program;
   const profile = profiles[k], projected = projectCircuit(src, profile), calls = projected.calls;
   const dir = path.join(cache, k, o.variant ?? 'as-written');
@@ -153,11 +157,11 @@ function build(k, o = {}) {
   if (o.circuit) fs.writeFileSync(progFile, JSON.stringify(prog.authority, null, 1));
   const circuitFile = path.join(dir, projected.file);
   fs.writeFileSync(circuitFile, `${o.text ?? projected.text}\n`);
-  const impl = calls.ports.map((q) => ({ ...q, file: implementationOf(k, profile, q.id, q.Type) }));
+  const impl = calls.ports.map((q) => ({ ...q, x: implementationOf(k, profile, q.id, q.Type) }));
   for (const q of impl) {
-    const text = o.providers?.[q.file] ?? read(q.file);
-    fs.writeFileSync(path.join(dir, path.basename(q.file)), text);
-    q.built = path.join(dir, path.basename(q.file));
+    q.text = o.adapters?.[q.id] ?? q.x.text;
+    q.built = path.join(dir, path.basename(q.x.path));
+    fs.writeFileSync(q.built, q.text);
   }
   const module = (file) => (k === 'node' ? pathToFileURL(file).href : path.basename(file).replace(/\.[^.]+$/, ''));
   const plan = {
@@ -172,7 +176,7 @@ function build(k, o = {}) {
   const planFile = path.join(dir, 'plan.json');
   fs.writeFileSync(planFile, JSON.stringify(plan, null, 1));
   const files = [circuitFile, ...impl.map((q) => q.built)];
-  const out = { k, dir, plan, planFile, projected, circuitFile, implementations: impl.map((q) => ({ file: path.relative(design, q.file), digest: digest(read(q.built)) })) };
+  const out = { k, dir, plan, planFile, projected, circuitFile, implementations: impl.map((q) => ({ file: q.x.path, digest: digest(q.text), ...(q.x.recipe ? { recipe: q.x.recipe, rules: q.x.rules } : {}) })) };
   if (k === 'node') {
     const host = path.join(here, 'host.mjs'), kernelModule = pathToFileURL(path.join(sda, toolchain.sda.node)).href;
     return { ...out, compiler: `node ${process.version}`, start: (mode) => [process.execPath, [host, mode, planFile, ...(mode === 'projection' ? [] : [progFile, sdaProfile, kernelModule])], {}] };
@@ -275,7 +279,7 @@ const stepsByName = (steps) => Object.fromEntries((steps ?? []).map((s) => [s.na
 
 // ------------------------------------------------------------------ the proof
 const started = Date.now();
-const proof = { proven: null, sda: {}, toolchains: {}, inputs: {}, program: {}, projections: {}, admission: [], backend: [], divergence: null, drafts: [], frontend: [], endToEnd: [] };
+const proof = { proven: null, sda: {}, toolchains: {}, inputs: {}, program: {}, adapters: {}, generation: null, projections: {}, admission: [], backend: [], divergence: null, drafts: [], frontend: [], endToEnd: [] };
 const failures = [];
 const fail = (what) => { failures.push(what); say(`  ✗ ${what}`); };
 
@@ -289,6 +293,8 @@ const builds = {};
 for (const k of kernels) {
   const t = Date.now();
   builds[k] = build(k);
+  // Each port the adapter generator wrote for this kernel: its file, its lines and the rules that wrote it, by digest.
+  for (const x of B.implementations.filter((i) => i.kernel === k && i.recipe)) proof.adapters[k] = { port: x.port, file: x.path, lines: x.text.split('\n').length - 1, digest: x.digest, recipe: x.recipe, rules: x.rules, credited: x.credits.filter((c) => c.rules.length).length };
   // Every expression the projection writes reads back, by the same profile, to the SEJ it was written from.
   const p = builds[k].projected, read = p.ranges.filter((r) => !r.step && !r.opaque);
   const parted = read.filter((r) => { const got = readExpression(p.text.slice(r.from, r.to), profiles[k], backend, r.pointer); return !('sej' in got) || canonical(got.sej) !== canonical(nodeAt(backend, r.pointer)); });
@@ -300,13 +306,43 @@ for (const k of kernels) {
 // Admission: the program as written is admitted by every kernel's contract; the draft with an operator the profile lacks is refused.
 for (const a of fixtures.admission) {
   const authority = a.edit ? programOf(applySejEdits({ [backend.id]: backend }, [a.edit])[backend.id]).authority : program.authority;
-  const row = { label: a.label, expect: a.expect, kernels: {} };
+  const row = { label: a.label, expect: a.expect, program: digest(canonical(authority)), transformations: authority.transformations.length, kernels: {} };
   for (const k of kernels) {
     row.kernels[k] = await admit(builds[k], authority);
     if (canonical(row.kernels[k]) !== canonical(a.expect)) fail(`admission "${a.label}" on ${k}: ${canonical(row.kernels[k])}`);
   }
   proof.admission.push(row);
   say(`admission "${a.label}": ${kernels.map((k) => `${k} ${row.kernels[k].admitted ? 'admitted' : row.kernels[k].refused}`).join(', ')}`);
+}
+
+// The fixture generator: every input the coverage verifier's boundaries and the database's seed rows give (read through the port's recipe),
+// run for real on the backend's own kernel against a fresh database; for each path the run nearest its boundaries is kept, its answers
+// recorded from that run. The project's fixtures are exactly these, each named by the engineer: a fixture nobody generated, or a path
+// with no fixture, is a failure.
+{
+  const t = Date.now(), recipe = json(path.join(design, B.implementations.find((x) => x.recipe).recipe));
+  const seedFile = freshDatabase('seed'), seed = new DatabaseSync(seedFile, { readOnly: true });
+  const rows = Object.fromEntries(seed.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(({ name }) => [name, JSON.parse(JSON.stringify(seed.prepare(`SELECT * FROM "${name}"`).all()))]));
+  seed.close();
+  const known = seedsOf(backend, recipe, rows), trials = trialsOf(backend, known), host = startHost(builds[B.kernel], 'kernel'), runs = [];
+  for (const [i, trial] of trials.entries()) {
+    const r = await host.ask({ input: trial.given, database: freshDatabase(`generate-${i}`) }), scope = { ...trial.given }, answers = {};
+    for (const st of r.steps ?? []) { scope[st.name] = st.skipped ? null : st.answer; if (st.request !== undefined) answers[st.name] = st.answer; }
+    runs.push({ given: trial.given, scope, answers, outcome: r.outcome ?? null, caught: r.error ?? null });
+  }
+  await host.stop();
+  const gen = fixturesOf(backend, runs), sameAs = (/** @type {any} */ f) => canonical({ given: f.given, answers: f.answers ?? {}, expect: { outcome: f.expect.outcome } });
+  const { providers, examples, feature, ...circuit } = backend;
+  proof.generation = {
+    kernel: B.kernel, recipe: path.relative(design, path.join(design, B.implementations.find((x) => x.recipe).recipe)), circuit: digest(canonical(circuit)),
+    seeds: Object.fromEntries(Object.entries(rows).map(([t, r]) => [t, r.length])), known, tried: trials.length, caught: gen.caught, branches: gen.branches,
+    fixtures: gen.fixtures.map((g) => ({ label: fixtures.backend.find((f) => sameAs(f) === sameAs(g))?.label ?? null, given: g.given, outcome: g.expect.outcome, slack: g.slack, tried: g.tried, path: g.path, answers: digest(canonical(g.answers)) })),
+  };
+  for (const g of gen.fixtures) if (!fixtures.backend.some((f) => sameAs(f) === sameAs(g))) fail(`the fixture generator's path to ${g.expect.outcome} (${canonical(g.given)}, slack ${canonical(g.slack)}) has no fixture: ${canonical({ given: g.given, answers: g.answers, expect: g.expect })}`);
+  for (const f of fixtures.backend) if (!gen.fixtures.some((g) => sameAs(f) === sameAs(g))) fail(`fixture "${f.label}" is none the fixture generator wrote`);
+  if (gen.branches.untaken.length) fail(`no generated fixture takes ${gen.branches.untaken.join(', ')}`);
+  if (gen.caught) fail(`${gen.caught} of the generator's runs were caught before an outcome`);
+  say(`generated ${gen.fixtures.length} fixtures from ${trials.length} runs on ${B.kernel}, ${gen.branches.taken} of ${gen.branches.all} branches: ${gen.fixtures.map((g) => `${g.expect.outcome} ${canonical(g.given)} slack ${canonical(g.slack)}`).join('; ')} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
 }
 
 // Backend: every fixture on every kernel and every projection, each on its own fresh database.
@@ -347,31 +383,27 @@ for (const [i, f] of fixtures.backend.entries()) {
   proof.backend.push(row);
 }
 
-// The provider before its repair: run on its kernel, and the first pointer where it parts from the rest is the divergence the engineer finds.
-if (kernels.includes(repair.kernel)) {
-  const file = path.join(design, repair.file);
-  let before = read(file);
-  for (const e of [...repair.edits].reverse()) {
-    if (before.split(e.after).length !== 2) throw new Error(`repair edit not found once in ${repair.file}: ${e.after.slice(0, 60)}`);
-    before = before.replace(e.after, e.before);
-  }
-  const b = build(repair.kernel, { variant: 'before-repair', providers: { [file]: before } });
+// The adapter before the repair, as its kernel's adapter rules wrote it before their revision: run on its kernel, and the first pointer
+// where it parts from the rest is the divergence the engineer finds.
+const repaired = B.implementations.find((x) => x.kernel === repair.rules && x.before);
+if (repaired && kernels.includes(repair.rules)) {
+  const b = build(repair.rules, { variant: 'before-repair', adapters: { [repaired.port]: repaired.before.text } });
   const runs = await backendRuns(b, 'kernel', 'before');
   const projected = await backendRuns(b, 'projection', 'before');
-  const other = kernels.find((k) => k !== repair.kernel) ?? repair.kernel;
+  const other = kernels.find((k) => k !== repair.rules) ?? repair.rules;
   const i = fixtures.backend.findIndex((_, n) => canonical({ o: runs[n].outcome, s: stepsByName(runs[n].steps) }) !== canonical({ o: kernelRuns[other][n].outcome, s: stepsByName(kernelRuns[other][n].steps) }));
-  if (i < 0) fail(`the ${repair.kernel} provider before its repair parts from no other kernel`);
+  if (i < 0) fail(`the ${repair.rules} adapter before its rules' repair parts from no other kernel`);
   else {
     const d = firstDifference({ steps: stepsByName(kernelRuns[other][i].steps) }, { steps: stepsByName(runs[i].steps) });
     proof.divergence = {
-      kernel: repair.kernel, file: repair.file, before: digest(before), after: digest(read(file)),
+      kernel: repair.rules, file: repaired.path, before: repaired.before.digest, after: repaired.digest, revisions: { before: repaired.before.revision, after: repaired.rules.revision },
       fixture: fixtures.backend[i].label, pointer: d.pointer, expected: d.left, observed: d.right,
-      outcomes: { [repair.kernel]: runs[i].outcome, others: kernelRuns[other][i].outcome },
+      outcomes: { [repair.rules]: runs[i].outcome, others: kernelRuns[other][i].outcome },
       projection: { outcome: projected[i].outcome },
       fixturesParted: fixtures.backend.filter((_, n) => runs[n].outcome !== kernelRuns[other][n].outcome).map((f) => f.label),
       runs: fixtures.backend.map((f, n) => ({ label: f.label, outcome: runs[n].outcome ?? null, rows: digest(canonical(runs[n].rows)) })),
     };
-    say(`before repair, ${repair.kernel} parts at "${fixtures.backend[i].label}" ${d.pointer}: ${canonical(d.right)} where the others answer ${canonical(d.left)} (${runs[i].outcome} vs ${kernelRuns[other][i].outcome})`);
+    say(`before repair, ${repair.rules} parts at "${fixtures.backend[i].label}" ${d.pointer}: ${canonical(d.right)} where the others answer ${canonical(d.left)} (${runs[i].outcome} vs ${kernelRuns[other][i].outcome})`);
   }
 }
 
@@ -479,7 +511,7 @@ const versions = {
 };
 proof.toolchains = Object.fromEntries(Object.entries(versions).map(([k, v]) => [k, String(v).trim().split('\n')[0]]));
 const rel = (f) => path.relative(design, f);
-const projectFiles = (P) => [`data/projects/${P.project}.json`, ...P.features.map((f) => f.path), ...P.stages.map((st) => st.file), ...P.implementations.map((x) => x.path),
+const projectFiles = (P) => [`data/projects/${P.project}.json`, ...P.features.map((f) => f.path), ...P.stages.map((st) => st.file), ...new Set(P.implementations.flatMap((x) => (x.recipe ? [x.recipe, x.rules.path] : [x.path]))),
   ...(P.database ? [P.database.schema] : []), ...(P.repair ? [P.repair.path] : [])].map((f) => path.join(design, f));
 proof.inputs = Object.fromEntries([
   path.join(prove, 'plan.json'), path.join(prove, 'toolchain.json'), ...projectFiles(B), ...projectFiles(F), ...engines,

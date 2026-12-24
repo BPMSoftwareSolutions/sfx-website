@@ -37,6 +37,7 @@ import { readExperience, stepCaptions } from '../../circuit-maintenance/scripts/
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 import { featureOfGherkin } from '../../circuit-maintenance/js/feature.js';
 import { applySejEdits, takesOf } from '../../circuit-maintenance/js/from-sej.js';
+import { adapterOf, rulesAt } from '../../circuit-maintenance/js/adapter.js';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DESIGNS = path.resolve(DESIGN, '..');
@@ -56,7 +57,7 @@ export function validator() {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
   ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
-  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'consumer-contract', 'experience-contract', 'panels', 'glyphs', 'windows', 'language-profile']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
+  for (const n of ['sej-source', 'sej-edit', 'feature-spec', 'consumer-contract', 'experience-contract', 'panels', 'glyphs', 'windows', 'language-profile', 'adapter-profile', 'adapter-recipe']) { const f = `circuit-maintenance/contracts/${n}.draft.schema.json`; if (fs.existsSync(path.join(DESIGNS, f))) ajv.addSchema(read(f)); }
   for (const f of dir('contracts')) ajv.addSchema(mine(`contracts/${f}`));
   // Every contract a consumer of the experience names, one file each, by its id (contracts/flow/<id>.draft.schema.json).
   for (const f of dir('contracts/flow')) ajv.addSchema(mine(`contracts/flow/${f}`));
@@ -246,7 +247,8 @@ function buildOf(ajv) {
     hold(ajv, CM('sej-edit'), kept, st.edits);
     return { ...st, file: st.edits, kept, edits: resolved(kept) };
   });
-  return { ...B, features, stages };
+  // The answers recorded on the project's own input, by provider step: the kernel holds each to its port's contract when the software runs.
+  return { ...B, features, stages, run: { ...B.run, file: B.run.answers, answers: mine(B.run.answers) } };
 }
 
 /**
@@ -295,12 +297,30 @@ export function projectsOf(ajv, languages = null) {
       let world = applySejEdits({}, features.map((/** @type {any} */ f) => ({ source: f.spec.id, feature: f.spec })));
       for (const st of stages) world = applySejEdits(world, st.edits);
       for (const [id, src] of Object.entries(world)) capabilities[id] = src;
+      const repair = P.repair ? mine(P.repair) : null;
       const implementations = P.implementations.map((/** @type {any} */ x) => {
-        if (languages && !languages[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
-        return { ...x, text: fs.readFileSync(path.join(DESIGN, x.path), 'utf8'), digest: bytesOf(x.path) };
+        if (languages && !languages[x.language]) throw new Error(`${x.path ?? x.recipe} is painted as ${x.language}, which no language profile is`);
+        if (x.path) return { ...x, text: fs.readFileSync(path.join(DESIGN, x.path), 'utf8'), digest: bytesOf(x.path) };
+        // A port written by the adapter generator: from its recipe, its circuit's contracts, the database's schema and the kernel
+        // language's adapter rules, every line credited to its rule; the rules before the project's repair write it as it stood before.
+        const recipe = mine(x.recipe), rulesPath = `data/adapters/${x.kernel}.json`, rules = mine(rulesPath), language = mine(`data/languages/${x.kernel}.json`);
+        hold(ajv, CM('adapter-recipe'), recipe, x.recipe);
+        hold(ajv, CM('adapter-profile'), rules, rulesPath);
+        const src = Object.values(world).find((/** @type {any} */ c) => (c.providers ?? []).some((/** @type {any} */ q) => String(q.id).startsWith(`${recipe.port}/`)));
+        if (!src) throw new Error(`${x.recipe}: no circuit of ${P.project} calls the ${recipe.port} port`);
+        const schema = P.database ? fs.readFileSync(path.join(DESIGN, P.database.schema), 'utf8') : '';
+        const written = (/** @type {any} */ r) => {
+          const a = adapterOf({ src, port: recipe.port, recipe, schema, rules: r, language });
+          if (!a.text) throw new Error(`${x.recipe} on the ${x.kernel} kernel: ${a.findings.map((f) => `${f.at} ${f.says}`).join('; ')}`);
+          return { file: a.file, text: a.text, credits: a.credits, revision: r.revision, digest: `sha256:${crypto.createHash('sha256').update(a.text).digest('hex')}`, rules: { id: r.id, revision: r.revision, digest: sha256(canonical(r)) } };
+        };
+        const now = written(rules), before = repair?.rules === x.kernel ? written(rulesAt(rules, repair.edits, true)) : null;
+        return { ...x, path: `data/projects/${P.project}/providers/${now.file}`, text: now.text, digest: now.digest, credits: now.credits, rules: { path: rulesPath, id: rules.id, revision: now.revision, digest: bytesOf(rulesPath) }, written: now.rules, ...(before ? { before } : {}) };
       });
       const extra = (/** @type {string | undefined} */ p, /** @type {string} */ language) => (p ? { path: p, language, text: fs.readFileSync(path.join(DESIGN, p), 'utf8'), digest: bytesOf(p) } : null);
-      projects[P.project] = { ...P, features, stages, implementations, ...(P.database ? { database: { ...P.database, ...extra(P.database.schema, 'sql') } } : {}), ...(P.repair ? { repair: { path: P.repair, ...mine(P.repair) } } : {}) };
+      // Each recipe the engineer wrote, by its path: what the adapter generator wrote each port from.
+      const recipes = Object.fromEntries([...new Set(P.implementations.filter((/** @type {any} */ x) => x.recipe).map((/** @type {any} */ x) => x.recipe))].map((r) => [r, mine(r)]));
+      projects[P.project] = { ...P, features, stages, implementations, recipes, ...(P.database ? { database: { ...P.database, ...extra(P.database.schema, 'sql') } } : {}), ...(repair ? { repair: { path: P.repair, ...repair } } : {}) };
       worlds[P.project] = world;
     }
     pending = pending.filter((x) => !ready.includes(x));

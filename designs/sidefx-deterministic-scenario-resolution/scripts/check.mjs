@@ -18,7 +18,8 @@
  *   - Build: it plays as a scene of its own and ends built (every fixture holding, the software assembled and run); every feature it
  *     builds is canonical; it sends its feature's input and ends on its feature's outcome, a provider of it making the manifest; its
  *     contracts' examples are what the scene ends on, and the result of the software it built names that software's manifest
- *     (scripts/build-examples.mjs); every document a fixture mocks is one Transform produces or a contract's example holds, by digest;
+ *     (scripts/build-examples.mjs); its fixtures are the fixture generator's on the recorded answers (scripts/generate-fixtures.mjs);
+ *     every document a fixture mocks is one Transform produces or a contract's example holds, by digest;
  *     the feature typed ends as the example's file, which the Gherkin compiler compiles; its SEJ never drifts from it at any beat; every
  *     completion is what the bound ports' contracts give (completionsOf), and every condition, fixture and breakpoint typed is the data's;
  *   - Arrange: every window of the workspace is laid out by circuit maintenance's windows engine (js/windows.js) from data/windows.json;
@@ -537,6 +538,9 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
     // What the scene ends on is its contracts' examples, and the scene that ends on the built software's outcome names that software (scripts/build-examples.mjs).
     const { written } = await import(pathToFileURL(path.join(DESIGN, 'scripts/build-examples.mjs')).href);
     for (const [f, text] of written(D)) ok(fs.readFileSync(f, 'utf8') === text, `${path.relative(DESIGN, f)} isn't what Build ends on (node designs/sidefx-deterministic-scenario-resolution/scripts/build-examples.mjs)`);
+    // Build's fixtures are the fixture generator's on the recorded answers, never typed: only each one's name and note are the engineer's.
+    const { generated } = await import(pathToFileURL(path.join(DESIGN, 'scripts/generate-fixtures.mjs')).href), g = generated(D);
+    ok(fs.readFileSync(g.file, 'utf8') === g.text, `${path.relative(DESIGN, g.file)} isn't what the fixture generator writes (node designs/sidefx-deterministic-scenario-resolution/scripts/generate-fixtures.mjs)`);
     const agent = sha256(canonical(buildManifest(D, s)));
     for (const f of B.features) ok(X.features.some((/** @type {any} */ x) => x.scene !== id && x.feature.outcomeContract === f.spec.outcomeContract), `${f.spec.id} answers ${f.spec.outcomeContract}, which no scene ends on`);
     // Every document a fixture mocks is one Transform produces or a contract's example holds, by digest and contract: the fixtures are the agent's real answers.

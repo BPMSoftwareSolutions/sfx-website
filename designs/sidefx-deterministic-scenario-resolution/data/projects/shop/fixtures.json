@@ -2,29 +2,29 @@
  {
   "source": "place-order",
   "example": {
-   "label": "Three mugs",
+   "label": "One shirt",
    "given": {
-    "sku": "MUG-01",
-    "quantity": 3
+    "sku": "TEE-02",
+    "quantity": 1
    },
    "answers": {
     "item": {
      "found": true,
-     "name": "Mug",
-     "priceCents": 1250,
-     "stock": 40,
+     "name": "T-shirt",
+     "priceCents": 2400,
+     "stock": 2,
      "limit": null
     },
     "order": {
      "id": 1,
-     "totalCents": 3750
+     "totalCents": 2400
     }
    },
    "expect": {
     "outcome": "PLACED"
    }
   },
-  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+  "note": "The fixture generator's: the run on the seed database nearest this path's boundaries, every answer recorded from it; the engineer named it."
  },
  {
   "source": "place-order",
@@ -51,7 +51,7 @@
     "outcome": "PLACED"
    }
   },
-  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+  "note": "The fixture generator's: the run on the seed database nearest this path's boundaries, every answer recorded from it; the engineer named it."
  },
  {
   "source": "place-order",
@@ -59,7 +59,7 @@
    "label": "Pens past the limit",
    "given": {
     "sku": "PEN-03",
-    "quantity": 12
+    "quantity": 11
    },
    "answers": {
     "item": {
@@ -74,7 +74,7 @@
     "outcome": "OVER_LIMIT"
    }
   },
-  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+  "note": "The fixture generator's: the run on the seed database nearest this path's boundaries, every answer recorded from it; the engineer named it."
  },
  {
   "source": "place-order",
@@ -97,14 +97,14 @@
     "outcome": "OUT_OF_STOCK"
    }
   },
-  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+  "note": "The fixture generator's: the run on the seed database nearest this path's boundaries, every answer recorded from it; the engineer named it."
  },
  {
   "source": "place-order",
   "example": {
    "label": "No such item",
    "given": {
-    "sku": "HAT-09",
+    "sku": "AAA-00",
     "quantity": 1
    },
    "answers": {
@@ -120,7 +120,7 @@
     "outcome": "UNKNOWN_ITEM"
    }
   },
-  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+  "note": "The fixture generator's: the run on the seed database nearest this path's boundaries, every answer recorded from it; the engineer named it."
  },
  {
   "source": "place-order",
@@ -135,6 +135,6 @@
     "outcome": "INVALID_QUANTITY"
    }
   },
-  "note": "Each answer is the one the database gave on every kernel, recorded by the proof."
+  "note": "The fixture generator's: the run on the seed database nearest this path's boundaries, every answer recorded from it; the engineer named it."
  }
 ]

@@ -1,0 +1,257 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/designs/sidefx-deterministic-scenario-resolution/flow/adapter-generation.v1.draft.json",
+ "title": "What the adapter generator answers: the port written in every kernel’s language",
+ "description": "Each kernel’s implementation of the port, written by rule from the recipe and the port’s contracts (circuit maintenance’s js/adapter.js), never by a model: every line credited to the rules that wrote it, at their revision. A finding names the pointer a rule couldn’t write, and nothing is written while one stands.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "port",
+  "recipe",
+  "adapters",
+  "findings"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "adapter-generation.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "port": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The port written."
+  },
+  "recipe": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The recipe it was written from, by its digest (adapter-recipe.v1)."
+  },
+  "adapters": {
+   "type": "array",
+   "minItems": 1,
+   "description": "One file for each kernel the port’s profile names.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kernel",
+     "language",
+     "file",
+     "lines",
+     "credited",
+     "digest",
+     "rules"
+    ],
+    "properties": {
+     "kernel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The kernel the file runs under."
+     },
+     "language": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The language it is written in, by its colour profile."
+     },
+     "file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The file, by the name its language gives it."
+     },
+     "lines": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "credited": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many of its lines name the rules that wrote them: every line, or the generator wrote nothing."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The file, by digest."
+     },
+     "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "revision",
+       "digest"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "description": "The language’s adapter rules, by the id they are kept under."
+       },
+       "revision": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The rules’ revision the file was written by: a repair is a new revision, never an edit to a file."
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "description": "The rules at that revision, by digest."
+       }
+      }
+     }
+    }
+   }
+  },
+  "findings": {
+   "type": "array",
+   "description": "What a rule couldn’t write, at its pointer.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pointer",
+     "says"
+    ],
+    "properties": {
+     "pointer": {
+      "type": "string"
+     },
+     "says": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "contractId": "adapter-generation.v1",
+   "project": "shop",
+   "port": "orders-db",
+   "recipe": "sha256:f3538533ed90d1161485b537e0ebaf7e481a38736bc01e9df2c967d07134af2b",
+   "adapters": [
+    {
+     "kernel": "node",
+     "language": "javascript",
+     "file": "orders-db.mjs",
+     "lines": 32,
+     "credited": 32,
+     "digest": "sha256:6440f0b4ff695d374fdae19555305904383c4073ae3398d4c8ecb90f4e817310",
+     "rules": {
+      "id": "node",
+      "revision": 1,
+      "digest": "sha256:07f7af64163ff648c9fea6b3b02f5a8e404434d27b03c8fefac64be1ee96ea52"
+     }
+    },
+    {
+     "kernel": "java",
+     "language": "java",
+     "file": "OrdersDb.java",
+     "lines": 57,
+     "credited": 57,
+     "digest": "sha256:7cd1c0aa7ab071ae74a366d28e99bebf739c1073b05d0bcee424c1197bb1ace0",
+     "rules": {
+      "id": "java",
+      "revision": 1,
+      "digest": "sha256:d0825b607bceb711aaaff7ec25cc0c254c3819dd0ac5140a4dbfb98a00aa9451"
+     }
+    },
+    {
+     "kernel": "csharp",
+     "language": "csharp",
+     "file": "OrdersDb.cs",
+     "lines": 50,
+     "credited": 50,
+     "digest": "sha256:4b6f6fc4cfb5fe52f75464c7d17b206bf6e29645d855ac3801aef35948f9c2f3",
+     "rules": {
+      "id": "csharp",
+      "revision": 1,
+      "digest": "sha256:0f59eae3c63c4ad807df8ee3da01a43b60e96710c6455ae9226817e54d4b2089"
+     }
+    },
+    {
+     "kernel": "python",
+     "language": "python",
+     "file": "orders_db.py",
+     "lines": 31,
+     "credited": 31,
+     "digest": "sha256:1106cae8780e3078453fdcc97685b6e9c96bbc9ac8be572d46d9945e7c0f5b38",
+     "rules": {
+      "id": "python",
+      "revision": 1,
+      "digest": "sha256:2e235d37c3c1b62f0fb9b198bbdb6ba3e8bb94ae69728e947b859df188edd353"
+     }
+    }
+   ],
+   "findings": []
+  },
+  {
+   "contractId": "adapter-generation.v1",
+   "project": "shop",
+   "port": "orders-db",
+   "recipe": "sha256:f3538533ed90d1161485b537e0ebaf7e481a38736bc01e9df2c967d07134af2b",
+   "adapters": [
+    {
+     "kernel": "node",
+     "language": "javascript",
+     "file": "orders-db.mjs",
+     "lines": 32,
+     "credited": 32,
+     "digest": "sha256:6440f0b4ff695d374fdae19555305904383c4073ae3398d4c8ecb90f4e817310",
+     "rules": {
+      "id": "node",
+      "revision": 1,
+      "digest": "sha256:07f7af64163ff648c9fea6b3b02f5a8e404434d27b03c8fefac64be1ee96ea52"
+     }
+    },
+    {
+     "kernel": "java",
+     "language": "java",
+     "file": "OrdersDb.java",
+     "lines": 62,
+     "credited": 62,
+     "digest": "sha256:fa8656ac34ada9640d68fbaab63fc6494a92e7a0c1e8a4e54ef28aa2074ec352",
+     "rules": {
+      "id": "java",
+      "revision": 2,
+      "digest": "sha256:246851dd2ab4e135335a2bfea37753bbdbb7d4ada82b16cd1f6e4e770270a44a"
+     }
+    },
+    {
+     "kernel": "csharp",
+     "language": "csharp",
+     "file": "OrdersDb.cs",
+     "lines": 50,
+     "credited": 50,
+     "digest": "sha256:4b6f6fc4cfb5fe52f75464c7d17b206bf6e29645d855ac3801aef35948f9c2f3",
+     "rules": {
+      "id": "csharp",
+      "revision": 1,
+      "digest": "sha256:0f59eae3c63c4ad807df8ee3da01a43b60e96710c6455ae9226817e54d4b2089"
+     }
+    },
+    {
+     "kernel": "python",
+     "language": "python",
+     "file": "orders_db.py",
+     "lines": 31,
+     "credited": 31,
+     "digest": "sha256:1106cae8780e3078453fdcc97685b6e9c96bbc9ac8be572d46d9945e7c0f5b38",
+     "rules": {
+      "id": "python",
+      "revision": 1,
+      "digest": "sha256:2e235d37c3c1b62f0fb9b198bbdb6ba3e8bb94ae69728e947b859df188edd353"
+     }
+    }
+   ],
+   "findings": []
+  }
+ ]
+}

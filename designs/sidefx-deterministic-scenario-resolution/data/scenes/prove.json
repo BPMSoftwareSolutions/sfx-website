@@ -3,7 +3,7 @@
  "id": "prove",
  "use": "prove",
  "title": "Prove a capability end to end on every kernel",
- "about": "The engineer builds a backend capability on a SQLite database and proves it on the Node, Python, Java and C# kernels. Its SEJ is admitted as a program, an operator the backend’s profile leaves out is refused, and every fixture runs on every kernel. Java parts on one fixture, the comparer names the pointer, and the repair brings it level. The circuit is written in every language and run natively, then a frontend built on the backend runs end to end on every kernel. Every value is what the proof ran.",
+ "about": "The engineer builds a backend capability on a SQLite database and proves it on the Node, Python, Java and C# kernels. Its SEJ is admitted as a program, an operator the backend’s profile leaves out is refused, and every fixture runs on every kernel. The adapter generator writes the database calls in every language from the engineer’s SQL, and the fixture generator keeps a fixture for every path from real runs. Java parts on one fixture, the comparer names the pointer, and a revision of one adapter rule brings it level. The circuit is written in every language and run natively, then a frontend built on the backend runs end to end on every kernel. Every value is what the proof ran.",
  "start": {
   "build": "shop",
   "dock": true,
@@ -45,7 +45,7 @@
       },
       {
        "type": "input:build-feature",
-       "text": "@capability:place-order\nFeature: Place an order for an item the shop stocks\n  As a shopper\n  I want to order an item in a quantity the shop can fill\n  So that I get a receipt for what I ordered, or the reason it can't be placed.\n\n  The circuit finds the item in the orders database and refuses a quantity under one, an item the shop doesn't stock, more than it holds and more than its per-order limit. Otherwise it places the order, taking the stock and keeping the order in one transaction. It answers the receipt either way.\n\n  Background:\n    Given the input order-request.v1\n      | field    | type    | what it is                      | schema                                            |\n      | sku      | string  | The item’s stock-keeping unit.  | {\"type\":\"string\",\"pattern\":\"^[A-Z]{3}-[0-9]{2}$\"} |\n      | quantity | integer | How many the shopper asks for.  | {\"type\":\"integer\",\"minimum\":-1000,\"maximum\":1000} |\n    When Place the order within the item’s stock and its per-order limit, and answer the receipt.\n    Then it ends at one of its outcomes in order-receipt.v1\n      | outcome          | classification | what it means                           | decided by |\n      | PLACED           | success        | The order is kept and the stock taken.  |            |\n      | INVALID_QUANTITY | failure        | The quantity is under one.              |            |\n      | UNKNOWN_ITEM     | failure        | The shop stocks no item by that SKU.    |            |\n      | OUT_OF_STOCK     | failure        | The shop holds fewer than asked.        |            |\n      | OVER_LIMIT       | failure        | The item allows fewer in one order.     |            |\n    And it calls its providers\n      | step  | provider              | kind     | takes                     | spec      | what it is asked for                 |\n      | item  | orders-db/find-item   | platform | sku                       | orders-db | Find the item by its SKU.            |\n      | order | orders-db/place-order | platform | sku, quantity, totalCents | orders-db | Take the stock and keep the order.   |\n\n  @scenario:place-order @providers:orders-db/find-item,orders-db/place-order\n  Scenario: Place an order within stock and limit\n    Given the shop stocks the item with enough left and no lower limit\n    When the shopper orders it\n    Then it answers PLACED with the order kept and its total\n\n    Examples: the fixtures that prove it\n      | fixture                |\n      | Three mugs             |\n      | Ten pens, at the limit |\n\n  @scenario:refuse-quantity @providers:orders-db/find-item\n  Scenario: Refuse a quantity under one\n    Given the shopper asks for none\n    When the shopper orders it\n    Then it answers INVALID_QUANTITY without asking the database\n\n    Examples: the fixtures that prove it\n      | fixture         |\n      | Nothing ordered |\n\n  @scenario:refuse-unknown @providers:orders-db/find-item\n  Scenario: Refuse an item the shop doesn't stock\n    Given the database holds no item by that SKU\n    When the shopper orders it\n    Then it answers UNKNOWN_ITEM\n\n    Examples: the fixtures that prove it\n      | fixture      |\n      | No such item |\n\n  @scenario:refuse-stock @providers:orders-db/find-item\n  Scenario: Refuse more than the shop holds\n    Given the shop holds fewer than the shopper asks for\n    When the shopper orders it\n    Then it answers OUT_OF_STOCK and takes nothing\n\n    Examples: the fixtures that prove it\n      | fixture                  |\n      | More shirts than stocked |\n\n  @scenario:refuse-limit @providers:orders-db/find-item\n  Scenario: Refuse more than one order allows\n    Given the item allows fewer in one order than the shopper asks for\n    When the shopper orders it\n    Then it answers OVER_LIMIT and takes nothing\n\n    Examples: the fixtures that prove it\n      | fixture             |\n      | Pens past the limit |\n",
+       "text": "@capability:place-order\nFeature: Place an order for an item the shop stocks\n  As a shopper\n  I want to order an item in a quantity the shop can fill\n  So that I get a receipt for what I ordered, or the reason it can't be placed.\n\n  The circuit finds the item in the orders database and refuses a quantity under one, an item the shop doesn't stock, more than it holds and more than its per-order limit. Otherwise it places the order, taking the stock and keeping the order in one transaction. It answers the receipt either way.\n\n  Background:\n    Given the input order-request.v1\n      | field    | type    | what it is                      | schema                                            |\n      | sku      | string  | The item’s stock-keeping unit.  | {\"type\":\"string\",\"pattern\":\"^[A-Z]{3}-[0-9]{2}$\"} |\n      | quantity | integer | How many the shopper asks for.  | {\"type\":\"integer\",\"minimum\":-1000,\"maximum\":1000} |\n    When Place the order within the item’s stock and its per-order limit, and answer the receipt.\n    Then it ends at one of its outcomes in order-receipt.v1\n      | outcome          | classification | what it means                           | decided by |\n      | PLACED           | success        | The order is kept and the stock taken.  |            |\n      | INVALID_QUANTITY | failure        | The quantity is under one.              |            |\n      | UNKNOWN_ITEM     | failure        | The shop stocks no item by that SKU.    |            |\n      | OUT_OF_STOCK     | failure        | The shop holds fewer than asked.        |            |\n      | OVER_LIMIT       | failure        | The item allows fewer in one order.     |            |\n    And it calls its providers\n      | step  | provider              | kind     | takes                     | spec      | what it is asked for                 |\n      | item  | orders-db/find-item   | platform | sku                       | orders-db | Find the item by its SKU.            |\n      | order | orders-db/place-order | platform | sku, quantity, totalCents | orders-db | Take the stock and keep the order.   |\n\n  @scenario:place-order @providers:orders-db/find-item,orders-db/place-order\n  Scenario: Place an order within stock and limit\n    Given the shop stocks the item with enough left and no lower limit\n    When the shopper orders it\n    Then it answers PLACED with the order kept and its total\n\n    Examples: the fixtures that prove it\n      | fixture                |\n      | One shirt              |\n      | Ten pens, at the limit |\n\n  @scenario:refuse-quantity @providers:orders-db/find-item\n  Scenario: Refuse a quantity under one\n    Given the shopper asks for none\n    When the shopper orders it\n    Then it answers INVALID_QUANTITY without asking the database\n\n    Examples: the fixtures that prove it\n      | fixture         |\n      | Nothing ordered |\n\n  @scenario:refuse-unknown @providers:orders-db/find-item\n  Scenario: Refuse an item the shop doesn't stock\n    Given the database holds no item by that SKU\n    When the shopper orders it\n    Then it answers UNKNOWN_ITEM\n\n    Examples: the fixtures that prove it\n      | fixture      |\n      | No such item |\n\n  @scenario:refuse-stock @providers:orders-db/find-item\n  Scenario: Refuse more than the shop holds\n    Given the shop holds fewer than the shopper asks for\n    When the shopper orders it\n    Then it answers OUT_OF_STOCK and takes nothing\n\n    Examples: the fixtures that prove it\n      | fixture                  |\n      | More shirts than stocked |\n\n  @scenario:refuse-limit @providers:orders-db/find-item\n  Scenario: Refuse more than one order allows\n    Given the item allows fewer in one order than the shopper asks for\n    When the shopper orders it\n    Then it answers OVER_LIMIT and takes nothing\n\n    Examples: the fixtures that prove it\n      | fixture             |\n      | Pens past the limit |\n",
        "paste": true
       }
      ],
@@ -143,6 +143,47 @@
      }
     },
     {
+     "id": "generate-adapters",
+     "serves": {
+      "scenario": "generate-adapters",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:adapters"
+      }
+     ],
+     "shows": {
+      "source": "fed3c5514b4f9869c5ef776b4eadc93446834a96af88a31f2e391d68329341d9",
+      "given": {
+       "glyph": "braces",
+       "label": "Recipe",
+       "value": "{prove.recipe.calls} calls in SQL"
+      },
+      "when": {
+       "glyph": "wand",
+       "label": "Adapter generator",
+       "value": "{prove.recipe.rules} rule sets · {prove.kernels} languages"
+      },
+      "then": {
+       "glyph": "layers",
+       "label": "Project editor",
+       "value": "{prove.adapted.files} files · {prove.adapted.credited} of {prove.adapted.lines} lines credited",
+       "list": "prove.adapterRows",
+       "style": "table",
+       "columns": [
+        "File",
+        "Lines",
+        "Rules"
+       ]
+      },
+      "require": {
+       "prove.adapted.files": 4,
+       "prove.adapted.uncredited": 0
+      }
+     }
+    },
+    {
      "id": "bind-database",
      "serves": {
       "scenario": "bind-database",
@@ -221,6 +262,47 @@
    "title": "Prove it on every kernel",
    "beats": [
     {
+     "id": "generate-backend-fixtures",
+     "serves": {
+      "scenario": "generate-backend-fixtures",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "prove:fixtures"
+      }
+     ],
+     "shows": {
+      "source": "53a15cfeaee4975f39f88c4651ab77df3df559be4a98997b17edcb5e59b5be49",
+      "given": {
+       "glyph": "database",
+       "label": "Seed database",
+       "value": "{prove.generated.seeds} rows"
+      },
+      "when": {
+       "glyph": "fixture",
+       "label": "Fixture generator",
+       "value": "{prove.generated.tried} runs on {prove.generated.kernel}"
+      },
+      "then": {
+       "glyph": "fixture",
+       "label": "Project editor",
+       "value": "{prove.generated.fixtures} fixtures · {prove.generated.taken} of {prove.generated.branches} branches",
+       "list": "prove.generatedRows",
+       "style": "table",
+       "columns": [
+        "Fixture",
+        "Outcome",
+        "Slack"
+       ]
+      },
+      "require": {
+       "prove.generated.fixtures": 6,
+       "prove.generated.caught": 0
+      }
+     }
+    },
+    {
      "id": "run-every-kernel",
      "serves": {
       "scenario": "run-every-kernel",
@@ -298,20 +380,20 @@
       }
      ],
      "shows": {
-      "source": "c42236acd38aa215f66454b784d03ecd4697210f07b5268484953d78fa68da89",
+      "source": "9af79720e8152a1065ae0851a9c891d087b6bcb5ef45ba5ff224f3c43342ac38",
       "given": {
        "glyph": "braces",
-       "label": "Implementation",
-       "value": "{prove.divergence.file}"
+       "label": "Adapter rule",
+       "value": "{prove.divergence.rule}"
       },
       "when": {
-       "glyph": "play",
-       "label": "Scenario runner",
-       "value": "{prove.kernels} kernels"
+       "glyph": "wand",
+       "label": "Adapter generator",
+       "value": "revision {prove.repaired.before} → {prove.repaired.after}"
       },
       "then": {
        "glyph": "check-circle",
-       "label": "Project editor",
+       "label": "Scenario runner",
        "value": "{prove.agree} of {prove.fixtures} agree"
       },
       "require": {
@@ -403,7 +485,7 @@
       },
       {
        "type": "input:prove-feature",
-       "text": "@capability:order-form\nFeature: Order from the shop's page\n  As a shopper\n  I want to type the item and how many I want, and see at once what happened to my order\n  So that I know it's placed, or why it isn't, without asking anyone.\n\n  The form reads the quantity as a number and, when it reads, asks the place-order capability to place the order with the SKU as typed, spaces trimmed. The page shows the order and its total when it's placed, the reason when it isn't, and asks for a whole number when the quantity doesn't read.\n\n  Background:\n    Given the input order-form.v1\n      | field    | type   | what it is                      | schema                           |\n      | sku      | string | The item’s SKU, as typed.       | {\"type\":\"string\",\"maxLength\":40} |\n      | quantity | string | How many, as typed.             | {\"type\":\"string\",\"maxLength\":12} |\n    When Read the quantity, place the order through the place-order capability, and show what happened.\n    Then it ends at one of its outcomes in order-notice.v1\n      | outcome      | classification | what it means                                      | decided by |\n      | CONFIRMED    | success        | The order is placed and the page shows its total.  |            |\n      | DECLINED     | failure        | The order isn’t placed and the page shows why.     |            |\n      | NOT_A_NUMBER | failure        | The quantity doesn’t read as a number.             |            |\n    And it calls its providers\n      | step   | provider        | kind       | takes                             | spec        | what it is asked for          |\n      | order  | place-order     | capability | sku, quantity                     | place-order | Place the order.              |\n      | notice | order-page/show | module     | tone, order, totalCents, refusal  | order-page  | Show the shopper what happened. |\n\n  @scenario:confirm-order @providers:place-order,order-page/show\n  Scenario: Confirm an order the shop places\n    Given the shopper types an item the shop can fill\n    When the shopper submits the form\n    Then the page shows the order and its total\n\n    Examples: the fixtures that prove it\n      | fixture          |\n      | Three mugs typed |\n\n  @scenario:decline-order @providers:place-order,order-page/show\n  Scenario: Say why an order isn't placed\n    Given the shop refuses the order\n    When the shopper submits the form\n    Then the page shows the reason\n\n    Examples: the fixtures that prove it\n      | fixture                   |\n      | Pens past the limit typed |\n\n  @scenario:ask-for-number @providers:order-page/show\n  Scenario: Ask for a whole number\n    Given the quantity doesn’t read as a number\n    When the shopper submits the form\n    Then the page asks for a whole number without placing anything\n\n    Examples: the fixtures that prove it\n      | fixture           |\n      | Quantity in words |\n",
+       "text": "@capability:order-form\nFeature: Order from the shop's page\n  As a shopper\n  I want to type the item and how many I want, and see at once what happened to my order\n  So that I know it's placed, or why it isn't, without asking anyone.\n\n  The form reads the quantity as a number and, when it reads, asks the place-order capability to place the order with the SKU as typed, spaces trimmed. The page shows the order and its total when it's placed, the reason when it isn't, and asks for a whole number when the quantity doesn't read.\n\n  Background:\n    Given the input order-form.v1\n      | field    | type   | what it is                      | schema                           |\n      | sku      | string | The item’s SKU, as typed.       | {\"type\":\"string\",\"maxLength\":40} |\n      | quantity | string | How many, as typed.             | {\"type\":\"string\",\"maxLength\":12} |\n    When Read the quantity, place the order through the place-order capability, and show what happened.\n    Then it ends at one of its outcomes in order-notice.v1\n      | outcome      | classification | what it means                                      | decided by |\n      | CONFIRMED    | success        | The order is placed and the page shows its total.  |            |\n      | DECLINED     | failure        | The order isn’t placed and the page shows why.     |            |\n      | NOT_A_NUMBER | failure        | The quantity doesn’t read as a number.             |            |\n    And it calls its providers\n      | step   | provider        | kind       | takes                             | spec        | what it is asked for          |\n      | order  | place-order     | capability | sku, quantity                     | place-order | Place the order.              |\n      | notice | order-page/show | module     | tone, order, totalCents, refusal  | order-page  | Show the shopper what happened. |\n\n  @scenario:confirm-order @providers:place-order,order-page/show\n  Scenario: Confirm an order the shop places\n    Given the shopper types an item the shop can fill\n    When the shopper submits the form\n    Then the page shows the order and its total\n\n    Examples: the fixtures that prove it\n      | fixture          |\n      | One shirt typed  |\n\n  @scenario:decline-order @providers:place-order,order-page/show\n  Scenario: Say why an order isn't placed\n    Given the shop refuses the order\n    When the shopper submits the form\n    Then the page shows the reason\n\n    Examples: the fixtures that prove it\n      | fixture                   |\n      | Pens past the limit typed |\n\n  @scenario:ask-for-number @providers:order-page/show\n  Scenario: Ask for a whole number\n    Given the quantity doesn’t read as a number\n    When the shopper submits the form\n    Then the page asks for a whole number without placing anything\n\n    Examples: the fixtures that prove it\n      | fixture           |\n      | Quantity in words |\n",
        "paste": true
       }
      ],

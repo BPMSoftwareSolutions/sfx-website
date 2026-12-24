@@ -1,0 +1,73 @@
+{
+ "$schema": "../../../circuit-maintenance/contracts/adapter-profile.draft.schema.json",
+ "id": "node",
+ "engine": "sqlite",
+ "revision": 1,
+ "colour": "javascript",
+ "about": "A port on SQLite under the Node kernel: node:sqlite, one connection per run, a NULL read as null.",
+ "placeholder": "?",
+ "binds": "occurrence",
+ "names": { "local": "camel" },
+ "row": "row",
+ "separator": ", ",
+ "param": "{name}",
+ "literals": { "true": "true", "false": "false", "null": "null" },
+ "quote": { "open": "'", "close": "'", "escape": [["\\", "\\\\"], ["'", "\\'"]] },
+ "record": "{Name}",
+ "construct": "{ {pairs} }",
+ "pair": "{field}: {value}",
+ "same": "{field}",
+ "returning": { "pair": "{column}: {name}", "same": "{name}" },
+ "layout": [
+  "// Written by the adapter generator from the {port} port's contracts and recipe, by the Node adapter rules at revision {revision}.",
+  "import { DatabaseSync } from 'node:sqlite';",
+  "",
+  "export class {Port} {",
+  "  constructor(path) {",
+  "    this.db = new DatabaseSync(path);",
+  "  }",
+  { "each": "operation" },
+  "",
+  "  close() {",
+  "    this.db.close();",
+  "  }",
+  "}"
+ ],
+ "read": [
+  "",
+  "  {method}({params}) {",
+  "    const row = this.db.prepare({sql}).get({args});",
+  "    if (!row) return {absent};",
+  "    return {present};",
+  "  }"
+ ],
+ "write": [
+  "",
+  "  {method}({params}) {",
+  "    this.db.exec('BEGIN IMMEDIATE');",
+  "    try {",
+  { "each": "statement", "lines": [
+   { "if": "changes", "lines": [
+    "      const {local} = this.db.prepare({sql}).run({args});",
+    "      if ({local}.changes !== {changes}) throw new Error({otherwise});"
+   ] },
+   { "if": "returns", "lines": [
+    "      const { {returning} } = this.db.prepare({sql}).get({args});"
+   ] }
+  ] },
+  "      this.db.exec('COMMIT');",
+  "      return {answer};",
+  "    } catch (error) {",
+  "      this.db.exec('ROLLBACK');",
+  "      throw error;",
+  "    }",
+  "  }"
+ ],
+ "column": {
+  "integer": "{row}.{column}",
+  "integer?": "{row}.{column}",
+  "string": "{row}.{column}",
+  "string?": "{row}.{column}"
+ },
+ "helpers": {}
+}

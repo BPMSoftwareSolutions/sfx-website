@@ -41,28 +41,28 @@
  "examples": [
   {
    "contractId": "circuit-language-edit-request.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
   },
   {
    "contractId": "circuit-language-edit-request.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/steps/order/expression/fields/totalCents",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
   },
   {
    "contractId": "circuit-language-edit-request.v1",
-   "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
   },
   {
    "contractId": "circuit-language-edit-request.v1",
-   "revision": "sha256:2e85e096d456484f491e8192a28bd9d5bb8ddaa636049baf419b7e54b6707bf7",
+   "revision": "sha256:8999175e6ffbd09b849f5ad03e2089bc2d36171881a9c89f6da82a2da124026f",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"

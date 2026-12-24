@@ -155,11 +155,11 @@
  "examples": [
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "draft": "sha256:312faf38af2baf49ed241980138cba0a685946a0104e7ded4307bb14fe1d9105",
+   "draft": "sha256:fdf46a3db8b40b039adbc64c4c45906470c47d6c08231c58879da35c6b938186",
    "status": "unchanged",
    "before": {
     "op": "equals",
@@ -175,11 +175,11 @@
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/steps/order/expression/fields/totalCents",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "draft": "sha256:6e56218c690d823e7f5c7cd033e29440cdf774d093d9d5855fed73fcb83b96f5",
+   "draft": "sha256:131c25c09712368e17098ec7a7c6bb5e13982be86455840a195e747ec7ac8819",
    "status": "unchanged",
    "before": {
     "op": "multiply",
@@ -195,11 +195,11 @@
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/steps/order/expression/fields/totalCents",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "draft": "sha256:513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c",
+   "draft": "sha256:acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba",
    "status": "changed",
    "before": {
     "op": "multiply",
@@ -255,11 +255,11 @@
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "draft": "sha256:d0bd85cf6069ff5ea582376aa6b10ead997c0f0558350bf64c2dea933273516f",
+   "draft": "sha256:87547dabb596df4eb225fceccdddb694e0a263f33a3fa522c191a863e3e00200",
    "status": "refused",
    "before": {
     "op": "equals",
@@ -282,11 +282,11 @@
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "draft": "sha256:6030e63b11fbc783029d0ef05dfcd988c431d8a32ddb405b35c1f7557d2aab43",
+   "draft": "sha256:91a38e83a2a0bbe15d84d1cd24dbdb90a0c5c8868bf41f991c933d95a8272384",
    "status": "refused",
    "before": {
     "op": "equals",
@@ -309,11 +309,11 @@
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "draft": "sha256:cd74b58262ef3e6f3df2c06ffada337e1cfdaf4ce75050eadf31c28ce98279f4",
+   "draft": "sha256:a23ce72bf7044d0778e35c3c11cab442ba3b88ba7435a6b6500081fc86dc98cd",
    "status": "changed",
    "before": {
     "op": "equals",
@@ -391,11 +391,11 @@
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "draft": "sha256:3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24",
+   "draft": "sha256:72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531",
    "status": "changed",
    "before": {
     "op": "equals",
@@ -501,11 +501,11 @@
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "draft": "sha256:ffd82388b865639636d6c34e163db90c2fb4877f972be16219459a270f8f99cd",
+   "draft": "sha256:e0d51a676574c5901c6f3420c85297074ead8c8129f5ab60da54b04e514ca74d",
    "status": "changed",
    "before": {
     "op": "equals",
@@ -583,11 +583,11 @@
   },
   {
    "contractId": "expression-change.v1",
-   "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "draft": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
+   "draft": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
    "status": "changed",
    "before": {
     "op": "equals",

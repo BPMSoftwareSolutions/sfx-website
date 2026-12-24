@@ -32,7 +32,7 @@ Feature: Place an order for an item the shop stocks
 
     Examples: the fixtures that prove it
       | fixture                |
-      | Three mugs             |
+      | One shirt              |
       | Ten pens, at the limit |
 
   @scenario:refuse-quantity @providers:orders-db/find-item

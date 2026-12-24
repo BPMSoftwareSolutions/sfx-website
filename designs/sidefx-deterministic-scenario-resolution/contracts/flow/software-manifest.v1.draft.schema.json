@@ -213,8 +213,8 @@
     {
      "path": "fixtures/transformation-agent.json",
      "kind": "fixtures",
-     "digest": "sha256:724fddb1f421561ad9da9c70c08d8ecf84df78cfe0571424450bc0ab00210ab2",
-     "at": "projects/sidefx-agent/fixtures/724fddb1f421561ad9da9c70c08d8ecf84df78cfe0571424450bc0ab00210ab2.json"
+     "digest": "sha256:cf08ec7dac5345525afe0f17542590d648f8fd4a3695119d550bd61f59dd4ff0",
+     "at": "projects/sidefx-agent/fixtures/cf08ec7dac5345525afe0f17542590d648f8fd4a3695119d550bd61f59dd4ff0.json"
     }
    ],
    "kernels": [

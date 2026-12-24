@@ -269,7 +269,7 @@
    "status": "BUILT",
    "project": "sidefx-agent",
    "interface": "agent",
-   "manifest": "sha256:07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd",
+   "manifest": "sha256:6ac11ae595a518deb6e0c849cb5eedac871c9b0ae4602a68868cedfd187f290a",
    "features": [
     {
      "feature": "transformation-agent",
@@ -296,16 +296,16 @@
     },
     {
      "contract": "software-manifest.v1",
-     "digest": "sha256:07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd",
-     "at": "projects/sidefx-agent/software-manifest.v1/07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd.json"
+     "digest": "sha256:6ac11ae595a518deb6e0c849cb5eedac871c9b0ae4602a68868cedfd187f290a",
+     "at": "projects/sidefx-agent/software-manifest.v1/6ac11ae595a518deb6e0c849cb5eedac871c9b0ae4602a68868cedfd187f290a.json"
     }
    ],
    "handled": {
     "compared": 104,
-    "placed": 32,
-    "checked": 43,
+    "placed": 38,
+    "checked": 35,
     "traced": 8,
-    "proved": 3,
+    "proved": 9,
     "stored": 10
    }
   }

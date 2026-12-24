@@ -112,7 +112,7 @@
        "click": "lang:break:receipt"
       },
       {
-       "click": "lang:replay:Three mugs"
+       "click": "lang:replay:One shirt"
       }
      ],
      "shows": {
@@ -196,7 +196,7 @@
        "click": "lang:run"
       },
       {
-       "click": "lang:fixture:Three mugs"
+       "click": "lang:fixture:One shirt"
       }
      ],
      "shows": {

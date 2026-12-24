@@ -149,14 +149,14 @@
  "examples": [
   {
    "contractId": "expression-verification.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
+   "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
    "fixtures": [
     {
-     "label": "Three mugs",
+     "label": "One shirt",
      "expect": "PLACED",
      "reached": "PLACED",
      "holds": true
@@ -194,7 +194,7 @@
    ],
    "compared": [
     {
-     "fixture": "Three mugs",
+     "fixture": "One shirt",
      "native": false,
      "sej": false,
      "agree": true
@@ -212,7 +212,7 @@
      "agree": false,
      "first": {
       "pointer": "/outcomes/OVER_LIMIT/when/then/left",
-      "native": 1.2,
+      "native": 1.1,
       "sej": 1
      }
     },
@@ -239,14 +239,14 @@
   },
   {
    "contractId": "expression-verification.v1",
-   "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+   "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "change": "sha256:3b8eb7aa21e0e6f312248f89df73c50e507ac0486bdde506f56da44cc8d3bc2b",
+   "change": "sha256:cc440f55cda29babc79c693ebc1f7fea23ad0bdca5a4360bcca13c8aa7f75cd1",
    "fixtures": [
     {
-     "label": "Three mugs",
+     "label": "One shirt",
      "expect": "PLACED",
      "reached": "PLACED",
      "holds": true
@@ -284,7 +284,7 @@
    ],
    "compared": [
     {
-     "fixture": "Three mugs",
+     "fixture": "One shirt",
      "native": false,
      "sej": false,
      "agree": true
@@ -324,14 +324,14 @@
   },
   {
    "contractId": "expression-verification.v1",
-   "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+   "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
    "circuit": "place-order",
    "pointer": "/outcomes/OVER_LIMIT/when",
    "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-   "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
+   "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
    "fixtures": [
     {
-     "label": "Three mugs",
+     "label": "One shirt",
      "expect": "PLACED",
      "reached": "PLACED",
      "holds": true
@@ -369,7 +369,7 @@
    ],
    "compared": [
     {
-     "fixture": "Three mugs",
+     "fixture": "One shirt",
      "native": false,
      "sej": false,
      "agree": true

@@ -1,0 +1,99 @@
+{
+ "$schema": "../../../circuit-maintenance/contracts/adapter-profile.draft.schema.json",
+ "id": "java",
+ "engine": "sqlite",
+ "revision": 2,
+ "colour": "java",
+ "about": "A port on SQLite under the Java kernel: JDBC over sqlite-jdbc, one connection per run, a nullable number read and then checked with wasNull.",
+ "placeholder": "?",
+ "binds": "occurrence",
+ "names": { "local": "camel" },
+ "row": "row",
+ "separator": ", ",
+ "param": "{type} {name}",
+ "literals": { "true": "true", "false": "false", "null": "null" },
+ "quote": { "open": "\"", "close": "\"", "escape": [["\\", "\\\\"], ["\"", "\\\""]] },
+ "record": "{Circuit}.{Name}",
+ "construct": "new {Answer}({args})",
+ "pair": "{field}: {value}",
+ "layout": [
+  "// Written by the adapter generator from the {port} port's contracts and recipe, by the Java adapter rules at revision {revision}.",
+  "import java.sql.Connection;",
+  "import java.sql.DriverManager;",
+  "import java.sql.ResultSet;",
+  "import java.sql.SQLException;",
+  "",
+  "public final class {Port} implements AutoCloseable {",
+  "    private final Connection db;",
+  "",
+  "    public {Port}(String path) throws SQLException {",
+  "        db = DriverManager.getConnection(\"jdbc:sqlite:\" + path);",
+  "    }",
+  { "each": "operation" },
+  { "each": "helper" },
+  "",
+  "    @Override",
+  "    public void close() throws SQLException {",
+  "        db.close();",
+  "    }",
+  "}"
+ ],
+ "read": [
+  "",
+  "    public {Answer} {method}({params}) throws SQLException {",
+  "        try (var read = db.prepareStatement({sql})) {",
+  { "each": "bind", "lines": ["            read.{bind}({n}, {value});"] },
+  "            try (var row = read.executeQuery()) {",
+  "                if (!row.next()) return {absent};",
+  "                return {present};",
+  "            }",
+  "        }",
+  "    }"
+ ],
+ "write": [
+  "",
+  "    public {Answer} {method}({params}) throws SQLException {",
+  "        db.setAutoCommit(false);",
+  "        try {",
+  { "each": "statement", "lines": [
+   { "if": "returns", "lines": [{ "each": "returned", "lines": ["            {type} {name};"] }] },
+   "            try (var {local} = db.prepareStatement({sql})) {",
+   { "each": "bind", "lines": ["                {local}.{bind}({n}, {value});"] },
+   { "if": "changes", "lines": [
+    "                if ({local}.executeUpdate() != {changes}) throw new SQLException({otherwise});"
+   ] },
+   { "if": "returns", "lines": [
+    "                try (var row = {local}.executeQuery()) {",
+    "                    row.next();",
+    { "each": "returned", "lines": ["                    {name} = {read};"] },
+    "                }"
+   ] },
+   "            }"
+  ] },
+  "            db.commit();",
+  "            return {answer};",
+  "        } catch (SQLException error) {",
+  "            db.rollback();",
+  "            throw error;",
+  "        } finally {",
+  "            db.setAutoCommit(true);",
+  "        }",
+  "    }"
+ ],
+ "bind": { "integer": "setLong", "string": "setString" },
+ "column": {
+  "integer": "{row}.getLong(\"{column}\")",
+  "integer?": { "read": "nullable({row}, \"{column}\")", "helper": "nullable" },
+  "string": "{row}.getString(\"{column}\")",
+  "string?": "{row}.getString(\"{column}\")"
+ },
+ "helpers": {
+  "nullable": [
+   "",
+   "    private static Long nullable(ResultSet row, String column) throws SQLException {",
+   "        long value = row.getLong(column);",
+   "        return row.wasNull() ? null : value;",
+   "    }"
+  ]
+ }
+}

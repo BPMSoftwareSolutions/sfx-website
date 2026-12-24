@@ -1,6 +1,6 @@
 {
  "$schema": "../../contracts/build-project.draft.schema.json",
- "about": "The shop's backend: placing an order against its SQLite database, one circuit run on every kernel, its database port implemented once in each kernel's language.",
+ "about": "The shop's backend: placing an order against its SQLite database, one circuit run on every kernel, its database port written by the adapter generator from the engineer's recipe in every kernel's language.",
  "project": "shop",
  "name": "Shop orders",
  "glyph": "database",
@@ -56,25 +56,25 @@
   {
    "port": "orders-db",
    "kernel": "node",
-   "path": "data/projects/shop/providers/orders-db.mjs",
+   "recipe": "data/projects/shop/recipe.json",
    "language": "javascript"
   },
   {
    "port": "orders-db",
    "kernel": "java",
-   "path": "data/projects/shop/providers/OrdersDb.java",
+   "recipe": "data/projects/shop/recipe.json",
    "language": "java"
   },
   {
    "port": "orders-db",
    "kernel": "csharp",
-   "path": "data/projects/shop/providers/OrdersDb.cs",
+   "recipe": "data/projects/shop/recipe.json",
    "language": "csharp"
   },
   {
    "port": "orders-db",
    "kernel": "python",
-   "path": "data/projects/shop/providers/orders_db.py",
+   "recipe": "data/projects/shop/recipe.json",
    "language": "python"
   }
  ],

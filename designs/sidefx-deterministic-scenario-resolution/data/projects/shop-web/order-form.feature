@@ -30,7 +30,7 @@ Feature: Order from the shop's page
 
     Examples: the fixtures that prove it
       | fixture          |
-      | Three mugs typed |
+      | One shirt typed  |
 
   @scenario:decline-order @providers:place-order,order-page/show
   Scenario: Say why an order isn't placed

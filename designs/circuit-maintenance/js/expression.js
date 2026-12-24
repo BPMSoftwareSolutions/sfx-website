@@ -35,7 +35,7 @@ import { preview } from './sej.js';
 /** An id's words. @param {string} id */
 const wordsOf = (id) => String(id).split(/[^A-Za-z0-9]+|(?<=[a-z0-9])(?=[A-Z])/).filter(Boolean).map((w) => w.toLowerCase());
 /** An id in the case a profile names. @param {string} id @param {string} kase */
-function cased(id, kase) {
+export function cased(id, kase) {
   const w = wordsOf(id), up = (/** @type {string} */ x) => x.charAt(0).toUpperCase() + x.slice(1);
   if (kase === 'pascal') return w.map(up).join('');
   if (kase === 'camel') return w.map((x, i) => (i ? up(x) : x)).join('');
@@ -100,7 +100,7 @@ const formOf = (profile, x) => profile.forms.find((/** @type {any} */ f) => f.pr
 // ------------------------------------------------------------------ types, from the contracts
 
 /** The type a schema's value holds and whether it may be null: a list of types names its one non-null type and null. @param {any} s */
-function typeIn(s) {
+export function typeIn(s) {
   if (!s || typeof s !== 'object') return { type: 'object', nullable: true };
   const ts = [s.type].flat().filter(Boolean), one = ts.find((t) => t !== 'null');
   const type = one ?? (Array.isArray(s.enum) && s.enum.every((/** @type {any} */ v) => typeof v === 'string') ? 'string' : s.const !== undefined ? typeof s.const : 'object');
