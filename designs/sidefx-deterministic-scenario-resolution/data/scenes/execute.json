@@ -476,7 +476,7 @@
        "click": "up:0"
       },
       {
-       "click": "run:busy"
+       "click": "part:fixture:Drag active"
       }
      ],
      "shows": {

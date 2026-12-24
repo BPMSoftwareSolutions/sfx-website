@@ -17,6 +17,165 @@
  },
  "chapters": [
   {
+   "id": "fold",
+   "title": "Fold and slide out",
+   "beats": [
+    {
+     "id": "slide-inspector",
+     "serves": {
+      "scenario": "slide-inspector",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:part:operation:read"
+      }
+     ],
+     "shows": {
+      "source": "1ecabbf2b62e3f931458e63130a1f87cf1145bd024761b0b7412f6cca5e5b6ac",
+      "given": {
+       "glyph": "history",
+       "label": "Inspector, as the step began",
+       "value": "{layout.began.inspector} · {layout.fold.inspector} edge"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Part pressed",
+       "value": "{build.part}"
+      },
+      "then": {
+       "glyph": "history",
+       "label": "Beside the work",
+       "value": "{layout.peek} {layout.size.inspector} · {layout.under} under least size"
+      },
+      "require": {
+       "layout.peek": "Inspector",
+       "layout.edge.inspector": "folded",
+       "layout.under": 0,
+       "state.build.sel": "operation:read"
+      }
+     }
+    },
+    {
+     "id": "fold-again",
+     "serves": {
+      "scenario": "fold-again",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "build:part:operation:read"
+      }
+     ],
+     "shows": {
+      "source": "762940ff83dde6613386041311a9bff53456f0f4b8a90fbc9366468d9558509c",
+      "given": {
+       "glyph": "history",
+       "label": "Slid out with a record",
+       "value": "{layout.beganSlid} · {layout.beganWith}"
+      },
+      "when": {
+       "glyph": "pointer",
+       "label": "Part pressed again",
+       "value": "{layout.beganWith}"
+      },
+      "then": {
+       "glyph": "sidebar",
+       "label": "Folded to its edge",
+       "value": "{layout.edge.inspector} · {layout.fold.inspector} edge"
+      },
+      "require": {
+       "layout.beganSlid": "Inspector",
+       "layout.beganWith": "read",
+       "layout.peek": "",
+       "layout.edge.inspector": "folded"
+      }
+     }
+    },
+    {
+     "id": "slide-explorer",
+     "serves": {
+      "scenario": "slide-explorer",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "ide:open:features/transformation-agent.feature"
+      }
+     ],
+     "shows": {
+      "source": "7063db312995d7ee4f1a4d4978678821996d03eb794e2c4d0ea8d868a54b417d",
+      "given": {
+       "glyph": "sidebar",
+       "label": "Explorer, as the step began",
+       "value": "{layout.began.explorer} · {layout.fold.explorer} edge"
+      },
+      "when": {
+       "glyph": "braces",
+       "label": "Tab opened",
+       "value": "{layout.active}"
+      },
+      "then": {
+       "glyph": "sidebar",
+       "label": "Beside the work",
+       "value": "{layout.peek} {layout.size.explorer} · {layout.active} lit · {layout.under} under least size"
+      },
+      "require": {
+       "layout.peek": "Explorer",
+       "layout.edge.explorer": "folded",
+       "layout.under": 0,
+       "layout.active": "transformation-agent.feature"
+      }
+     }
+    },
+    {
+     "id": "pin-open",
+     "serves": {
+      "scenario": "pin-open",
+      "subjects": []
+     },
+     "do": [
+      {
+       "click": "lay:peek:explorer"
+      },
+      {
+       "click": "lay:pin:explorer"
+      },
+      {
+       "click": "lay:peek:inspector"
+      },
+      {
+       "click": "lay:pin:inspector"
+      }
+     ],
+     "shows": {
+      "source": "4184944f497c138e4ca8adeba6f1d08ac7738131be013188102704ce67c58845",
+      "given": {
+       "glyph": "sidebar",
+       "label": "Folded as the step began",
+       "value": "{layout.began.explorer} · {layout.began.inspector}"
+      },
+      "when": {
+       "glyph": "pin",
+       "label": "Slid out and pinned",
+       "value": "{layout.title.explorer} · {layout.title.inspector}"
+      },
+      "then": {
+       "glyph": "arrange",
+       "label": "Docked where they folded from",
+       "value": "{layout.edge.explorer} · {layout.edge.inspector} · {layout.under} under least size"
+      },
+      "require": {
+       "layout.edge.explorer": "left",
+       "layout.edge.inspector": "right",
+       "layout.peek": "",
+       "layout.under": 0
+      }
+     }
+    }
+   ]
+  },
+  {
    "id": "dock",
    "title": "Dock and tab",
    "beats": [
@@ -36,8 +195,8 @@
       "source": "0aeb98fd645e89736423d34c07d1873fc6d85b7e0cbacde3bb8aeb58ef15a6aa",
       "given": {
        "glyph": "history",
-       "label": "Inspector, by default",
-       "value": "{layout.home.inspector}"
+       "label": "Inspector, as the step began",
+       "value": "{layout.began.inspector}"
       },
       "when": {
        "glyph": "move",
@@ -51,7 +210,8 @@
       },
       "require": {
        "layout.edge.inspector": "bottom",
-       "layout.under": 0
+       "layout.under": 0,
+       "layout.began.inspector": "right"
       }
      }
     },
@@ -224,7 +384,7 @@
       "given": {
        "glyph": "sidebar",
        "label": "Explorer, pinned",
-       "value": "{layout.home.explorer}"
+       "value": "{layout.began.explorer}"
       },
       "when": {
        "glyph": "pin",
@@ -239,7 +399,8 @@
       "require": {
        "layout.edge.explorer": "folded",
        "layout.fold.explorer": "left",
-       "layout.peek": "Explorer"
+       "layout.peek": "Explorer",
+       "layout.began.explorer": "left"
       }
      }
     },
@@ -433,7 +594,7 @@
       }
      ],
      "shows": {
-      "source": "4438b97379337757e7732f21419f8da402a8384d27b9ced5cfa2c504ada99485",
+      "source": "0c6d48d38bb25e2585cfd9e62bfd6c059f746dda6630348db19f96144edaa46a",
       "given": {
        "glyph": "archive",
        "label": "Kept",
@@ -445,12 +606,14 @@
        "value": "{layout.mode}"
       },
       "then": {
-       "glyph": "arrange",
-       "label": "Default",
-       "value": "{layout.edge.inspector} · {layout.edge.explorer}"
+       "glyph": "restart",
+       "label": "Default, the work in view",
+       "value": "{layout.edge.explorer} · {layout.edge.inspector} · {layout.inView}"
       },
       "require": {
-       "layout.isHome": true
+       "layout.isHome": true,
+       "layout.edge.explorer": "folded",
+       "layout.edge.inspector": "folded"
       }
      }
     },

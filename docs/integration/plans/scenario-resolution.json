@@ -536,6 +536,10 @@
    },
    "Arrange the windows of the workspace": {
     "scenarios": [
+     "arrange/slide-inspector",
+     "arrange/fold-again",
+     "arrange/slide-explorer",
+     "arrange/pin-open",
      "arrange/dock-window",
      "arrange/tab-windows",
      "arrange/hide-window",

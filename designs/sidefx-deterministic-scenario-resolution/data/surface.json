@@ -688,7 +688,9 @@
    "fixtures": "fixtures",
    "bindings": "bindings",
    "manifest": "project.json",
-   "sej": ".sej.json", "providers": "providers", "database": "database"
+   "sej": ".sej.json",
+   "providers": "providers",
+   "database": "database"
   },
   "words": {
    "explorer": "Explorer",
@@ -791,7 +793,8 @@
    "application": "Application",
    "after": "After",
    "beforeRun": "Before the run",
-   "noScreen": "No screen was captured for this run."
+   "noScreen": "No screen was captured for this run.",
+   "noStep": "No step has run yet."
   },
   "keys": [
    "id",

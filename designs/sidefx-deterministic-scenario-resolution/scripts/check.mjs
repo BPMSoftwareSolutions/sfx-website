@@ -129,8 +129,10 @@ for (const [id, scene] of Object.entries(D.scenes)) {
     ok(circuits.length > 0, `${id}: no transformed circuits to inspect`);
     for (const sc of circuits) {
       const chip = apply(D, start, `chip:${sc.obligation}`);
-      const parts = [...targets(D, chip)].filter(t => t.startsWith('part:'));
+      // A fixture standing in the chip's Given is the scenario runner's, not a component of the source: pressed, it runs its case there.
+      const all = [...targets(D, chip)], fixtures = all.filter(t => /^part:fixture:/.test(t)), parts = all.filter(t => t.startsWith('part:') && !/^part:fixtures?(:|$)/.test(t));
       ok(parts.length > 0, `${sc.id}: no selectable components`);
+      for (const t of fixtures) { const ran = apply(D, chip, t); ok(ran.chip === chip.chip && !!ran.run && ran.run !== chip.run, `${sc.id} / ${t.slice(5)}: the fixture pressed on its chip doesn't run its case`); }
       for (const t of parts) {
         const selected = apply(D, chip, t), part = t.slice(5);
         const spans = spansOf(D, chip, sc, part);
@@ -401,7 +403,8 @@ for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene
   ok(!shellHtml(D,nested).includes('id="project-explorer"') && nested.chip===files[edge.target].sc.obligation &&
     visualData(D,restoredSidebar).explorer.path===edge.target && !restoredSidebar.ide.enabled &&
     restoredSidebar.trail.length===1, 'restoring Explorer must reveal the current callee without navigating away');
-  const rules = apply(D,restoredSidebar,'view:'+D.surface.views[1].id);
+  // The Explorer folds to its edge as the view changes; slid out, as a person presses its tab, it still holds the tracked file.
+  const rules = apply(D,apply(D,restoredSidebar,'view:'+D.surface.views[1].id),'lay:peek:explorer');
   ok(shellHtml(D,rules).includes('ed-file on" title="'+edge.target+'"'), 'Rules must retain the tracked file');
   const paused = apply(D,opened,'ide:debug');
   const enter = apply(D,apply(D,paused,'explorer'),'ide:into');

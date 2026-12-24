@@ -241,7 +241,7 @@
      },
      "do": [
       {
-       "click": "run:drop-group"
+       "click": "part:fixture:Dropped on a group"
       }
      ],
      "shows": {
@@ -462,7 +462,7 @@
        "click": "chip:ide.save-drawing"
       },
       {
-       "click": "run:mismatch"
+       "click": "part:fixture:Readback mismatch"
       }
      ],
      "shows": {
@@ -507,7 +507,7 @@
        "click": "view:rules"
       },
       {
-       "click": "fixture:open-competitor-reversed"
+       "click": "part:fixture:A competitor not fully observed blocks a unique match, in reverse order"
       }
      ],
      "shows": {
