@@ -491,6 +491,13 @@ export function buildPress(D, s, id) {
       return set({ ran: worldKey(D, w), fixture: (caught ?? rs[0])?.label ?? null, debug: null, pauses: null, sel: null, focus: null, edit: null, writing: null }, kept(fixtureKeys(D, w)));
     }
     case 'fixture': return set({ fixture: b.fixture === arg ? null : arg, sel: null, focus: b.fixture === arg ? null : 'fixture' }, { dock: true, quiet: false, focus: null });
+    // A fixture pressed where it stands on the circuit: the scenario runner runs the fixtures, this one driving the run lit; once they have
+    // run on this SEJ, the press lights this one's run, and again puts it away.
+    case 'drive': {
+      if (!src?.examples?.some((/** @type {any} */ x) => x.label === arg)) return s;
+      if (b.ran === worldKey(D, w)) return set({ fixture: b.fixture === arg ? null : arg, debug: null, sel: null, focus: b.fixture === arg ? null : 'fixture' }, { dock: true, quiet: false, focus: null });
+      return set({ ran: worldKey(D, w), fixture: arg, debug: null, pauses: null, sel: null, focus: 'fixture', edit: null, writing: null }, { dock: true, quiet: false, focus: null, ...kept(fixtureKeys(D, w)) });
+    }
     case 'debug': {
       const f = src?.examples?.find((/** @type {any} */ x) => x.label === arg);
       if (!f) return s;
@@ -525,7 +532,6 @@ export function buildPress(D, s, id) {
       return set({ executed: true, fixture: null, debug: null, pauses: null, sel: null, focus: 'run' }, { dock: true, quiet: false, focus: null, ...kept([`build|software|${worldKey(D, w)}|${r.steps.filter((/** @type {any} */ x) => !x.skipped).length}|${payloadsOf(r)}`]) });
     }
     case 'part': return set({ sel: b.sel === arg ? null : arg, focus: null }, { dock: true, quiet: false, focus: null });
-    case 'tile': return set({ focus: b.focus === `tile:${arg}` ? null : `tile:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
     case 'show': return set({ focus: b.focus === arg ? null : arg, sel: null }, { dock: true, quiet: false, focus: null });
     case 'strip': return set({ focus: b.focus === `strip:${arg}` ? null : `strip:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
     case 'close': return set({ sel: null, focus: null });
@@ -730,12 +736,9 @@ function belowHtml(D, s, d, f, ui) {
     return `<section class="sr-bdebug" data-run="${esc(d.run.outcome)}"><header>${icon(GL.run)}<b>${esc(W.user)}</b><small>${esc(d.run.input)}</small></header><p class="sr-q">${icon(d.run.holds ? GL.ok : GL.counterexample)}<b>${esc(d.run.outcome)}</b> · ${esc(d.run.says)}</p>${ui.json(r.result)}</section>`;
   }
   if (f.kind === 'feature') {
-    // What the Gherkin compiler answers as the feature is typed: the line it refuses, and the SEJ it keeps as it last compiled; else what it compiled, and the SEJ in step with it.
-    const refused = d.refused ? ui.guide(GL.counterexample, fill(W.refusedAt, d.refused), d.refused.says, 'tone-red') : '';
-    const sync = !d.sync.compiled ? '' : d.sync.refused ? ui.guide(GL.process, W.lastCompiled, fill(W.lastCompiledAbout, d), 'tone-amber')
-      : ui.guide(GL.sync, fill(W.inSync, d.sync), fill(W.inSyncAbout, d.sync), d.sync.inSync ? 'tone-green' : 'tone-red');
-    const parsed = d.parsed && !d.refused ? `${ui.guide(GL.compile, W.compiled, b.spec.title)}${[['inputs', GL.visit], ['outcomes', GL.ok], ['providers', GL.member], ['scenarios', GL.scenario]].map(([k, g]) => ui.guide(g, `${W[k]} · ${d.parsed[k]}`, W[`${k}About`])).join('')}` : '';
-    return refused || sync || parsed ? `<div class="sr-obs">${refused}${sync}${parsed}</div>` : '';
+    // The Gherkin compiler answers at every keystroke: a line it refuses stands under the editor as an IDE puts a problem, with the SEJ kept
+    // as it last compiled; a feature it compiles needs nothing said, its SEJ updated in step.
+    return d.refused ? `<p class="sr-diag" role="alert">${icon(GL.counterexample)}<b>${esc(fill(W.refusedAt, d.refused))}</b><span>${esc(d.refused.says)}</span>${d.sync.compiled ? `<small>${esc(fill(W.lastCompiledAbout, d))}</small>` : ''}</p>` : '';
   }
   return '';
 }
@@ -753,14 +756,10 @@ export function buildWindows(D, s, ui) {
     const kinds = D.build.interfaces.map((/** @type {any} */ i) => ui.btn(`build:interface:${i.id}`, `${icon(i.glyph)}<span>${esc(i.word)}</span>`, `seg-b${b.iface === i.id ? ' on' : ''}`, `${W.interface} · ${i.word}`)).join('');
     const body = `<div class="sr-bnew"><label class="sr-bfield"><span>${esc(W.name)}</span><input type="text" data-t="input:build-name" data-form="build-name" value="${esc(b.name)}" spellcheck="false" autocomplete="off"${b.invalid ? ' aria-invalid="true"' : ''}></label>`
       + `<div class="sr-bfield"><span>${esc(W.interface)}</span><div class="seg" role="radiogroup" aria-label="${esc(W.interface)}">${kinds}</div></div>${b.invalid ? `<p class="ed-note" role="alert">${icon(GL.counterexample)}<span>${esc(W.invalid)}</span></p>` : ''}</div>`;
-    const circuit = `<div class="sr-page sr-win">${ui.lens('info', GL.create, W.newTitle, W.newLine, body, 'sr-run sr-bcircuit', ui.btn('build:create', `${icon(GL.create)}<span>${esc(W.create)}</span>`, 'act primary', W.createAbout))}</div>`;
+    const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${ui.cbar(W.newTitle, ui.cmd('build:create', GL.create, W.create, W.createAbout))}${body}</section></div>`;
     return { circuit, title: W.newTitle, file: () => null, changes: `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };
   }
   const P = D.surface.workspace.paths, files = buildFiles(D, s), w = workOf(b), src = sourcesOf(D, w)[0] ?? null, K = kernelsOf(D), offers = offersOf(D, w, src);
-  // The tiles: what each counts, each opening its record.
-  const ready = { project: true, features: !!b.spec, circuit: !!src, bindings: d.ports > 0, fixtures: d.ran, manifest: b.assembled };
-  const tone = { project: 'info', features: 'info', circuit: d.open ? 'amber' : 'green', bindings: 'green', fixtures: d.ran ? (d.held === d.total ? 'green' : 'red') : 'info', manifest: 'green' };
-  const tiles = `<div class="tiles sr-tiles sr-compact">${D.build.tiles.map((/** @type {any} */ t) => { const on = /** @type {any} */ (ready)[t.shows], v = on ? fill(t.value, d) : t.none; return ui.tile(on ? /** @type {any} */ (tone)[t.shows] : 'info', t.glyph, t.label, v, t.about, `build:tile:${t.id}`, b.focus === `tile:${t.id}`); }).join('')}${ui.gainTile}</div>`;
   // What the last step changed in the SEJ, before and after: circuit maintenance's shared strip.
   let strip = '';
   if (b.edit && src) {
@@ -769,29 +768,27 @@ export function buildWindows(D, s, ui) {
   }
   // The run on the circuit: the fixture debugged, else the software's run, else the fixture open.
   const lit = !src ? null : b.debug ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : b.executed ? softwareRunOf(D, src) : b.ran ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.fixture) ?? src.examples[0]) : null;
-  const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights: ui.lights(src, K, lit), prefix: 'build:part:' }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
+  // Each fixture where it stands in the Given, run from there, lit once run by what it reached: held, or caught; the one driving the run marked.
+  const lights = src ? ui.lights(src, K, lit) : new Map(), runs = d.ran && src ? (src.examples ?? []).map((/** @type {any} */ f) => ({ f, r: runOf(D, src, f) })) : [];
+  for (const { f, r } of runs) lights.set(`fixture:${f.label}`, `${r.holds ? 'lt-ok' : 'lt-fail'}${f.label === (b.debug ?? b.fixture) ? ' sr-drive' : ''}`);
+  if (runs.length) lights.set('fixtures', runs.every(({ r }) => r.holds) ? 'lt-ok' : 'lt-fail');
+  const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights, prefix: 'build:part:', driven: true }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
     : `<p class="ed-note">${icon(GL.build)}<span>${esc(b.feature != null ? W.ready : W.empty)}</span></p>`;
-  // The run overlay: each fixture and what it reached, the caught ones debuggable; the conditional breakpoint's run of every fixture.
-  // The coverage verifier's answer: every input reaching an outcome, or the input none reaches, pressed for its record.
-  const cv = d.coverage, coverage = cv ? ui.guide(cv.gaps ? GL.counterexample : GL.ok, `${W.coverage} · ${fill(cv.gaps ? W.uncovered : W.covered, cv)}`, cv.gaps ? fill(W.uncoveredAbout, cv) : fill(W.coveredAbout, cv), `${cv.gaps ? 'tone-red' : 'tone-green'}${b.focus === 'coverage' ? ' on' : ''}`, 'build:show:coverage') : '';
-  const overlay = d.total || cv ? `<div class="sr-obs sr-runs">${coverage}${d.total ? ui.guide(GL.fixture, `${W.fixtures} · ${d.ran ? fill(W.held, d) : d.total}`, W.fixturesAbout) : ''}${(d.total ? src?.examples ?? [] : []).map((/** @type {any} */ f) => {
-    const r = d.ran ? runOf(D, src, f) : null;
-    return ui.guide(r ? (r.holds ? GL.ok : GL.counterexample) : GL.fixture, r ? `${f.label} · ${r.holds ? r.outcome : fill(W.caught, r.caught)}` : f.label, r?.caught ? r.caught.errors.map((/** @type {any} */ e) => e.message).join('; ') : f.expect?.outcome ?? '', `${r ? (r.holds ? 'tone-green' : 'tone-red') : ''}${b.fixture === f.label ? ' on' : ''}`, `build:fixture:${f.label}`)
-      + (r && !r.holds ? ui.btn(`build:debug:${f.label}`, `${icon(GL.debug)}<span>${esc(W.debug)}</span>`, `act${b.debug === f.label ? ' on' : ''}`, W.debugAbout) : '');
-  }).join('')}${d.run ? ui.guide(GL.execute, `${W.user} · ${d.run.outcome}`, d.run.says, `${d.run.holds ? 'tone-green' : 'tone-red'}${b.focus === 'run' ? ' on' : ''}`, 'build:show:run') : ''}${b.condition && !d.built ? ui.btn('build:debug-all', `${icon(GL.condition)}<span>${esc(W.debugAll)}</span>`, `act${b.pauses ? ' on' : ''}`, W.debugAllAbout) : ''}</div>` : '';
-  // The engineer's next steps, each a press of the engineer's: no request goes to a model.
-  const acts = (b.feature == null ? ui.btn('build:feature', `${icon(GL.serves)}<span>${esc(W.feature)}</span>`, 'act primary', W.featureAbout) : '')
-    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'press' && src && !b.done.includes(st.id)).map((/** @type {any} */ st) => ui.btn(`build:stage:${st.id}`, `${icon(st.glyph)}<span>${esc(st.act)}</span>`, 'act primary', st.about)).join('')
-    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'generate' && src && D.build.run && !b.done.includes(st.id) && !d.open && d.conditioned).map((/** @type {any} */ st) => ui.btn('build:generate', `${icon(st.glyph)}<span>${esc(st.act)}</span>`, `act primary${b.writing?.generate ? ' on' : ''}`, st.about)).join('')
-    + offers.filter((o) => o.kind === 'fixture').map((o) => ui.btn(`build:edit:${o.stage}:${o.group}`, `${icon(GL.fixture)}<span>${esc(fill(W.newFixture, o))}</span>`, `act${b.writing?.group === o.group && b.writing?.stage === o.stage ? ' on' : ''}`, fill(W.newFixtureAbout, o))).join('')
-    // Once built, the project is what was built until it changes: a change offers the fixtures and assembly again, and a refused feature never assembles.
-    + (d.total && !d.built ? ui.btn('build:run-fixtures', `${icon(GL.run)}<span>${esc(W.runFixtures)}</span>`, 'act', W.runFixturesAbout) : '')
-    + (d.conditioned && b.covered !== worldKey(D, w) ? ui.btn('build:cover', `${icon(GL.verify)}<span>${esc(W.cover)}</span>`, 'act', W.coverAbout) : '')
-    + (b.feature != null && s.ide.file === `${P.features}/${D.build.features[0].spec.id}.feature` && !d.refused && formatGherkin(b.feature) !== b.feature ? ui.btn('build:format', `${icon(GL.code)}<span>${esc(W.format)}</span>`, 'act', W.formatAbout) : '')
-    + (d.ran && d.total && d.held === d.total && !d.built && d.sync.inSync && !d.uncovered ? ui.btn('build:assemble', `${icon(GL.assemble)}<span>${esc(W.assemble)}</span>`, 'act primary', W.assembleAbout) : '')
-    + (d.built ? ui.btn('build:run', `${icon(GL.execute)}<span>${esc(W.run)}</span>`, 'act primary', W.runAbout) : '')
-    // What the scene drawing the circuit adds beside: each language the circuit can be written in, where the scene offers them.
-    + (ui.acts ?? '');
+  // The toolbar: each provider's action where it applies, a press of the engineer's (no request goes to a model). The fixtures run from
+  // the circuit; the one in focus there, when caught, is debugged from here; the views each language writes the circuit in come after.
+  const C = ui.cmd, focused = runs.find(({ f }) => f.label === (b.debug ?? b.fixture)), caught = focused && !focused.r.holds ? [focused.f.label] : [];
+  const cmds = (b.feature == null ? C('build:feature', GL.serves, W.feature, W.featureAbout) : '')
+    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'press' && src && !b.done.includes(st.id)).map((/** @type {any} */ st) => C(`build:stage:${st.id}`, st.glyph, st.act, st.about)).join('')
+    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'generate' && src && D.build.run && !b.done.includes(st.id) && !d.open && d.conditioned).map((/** @type {any} */ st) => C('build:generate', st.glyph, st.act, st.about, !!b.writing?.generate)).join('')
+    + offers.filter((o) => o.kind === 'fixture').map((o) => C(`build:edit:${o.stage}:${o.group}`, GL.fixture, fill(W.newFixture, o), fill(W.newFixtureAbout, o), b.writing?.group === o.group && b.writing?.stage === o.stage)).join('')
+    + (d.conditioned && b.covered !== worldKey(D, w) ? C('build:cover', GL.verify, W.cover, W.coverAbout) : '')
+    + (b.feature != null && s.ide.file === `${P.features}/${D.build.features[0].spec.id}.feature` && !d.refused && formatGherkin(b.feature) !== b.feature ? C('build:format', GL.code, W.format, W.formatAbout) : '')
+    + caught.map((label) => C(`build:debug:${label}`, GL.debug, fill(W.debugIt, { fixture: label }), W.debugAbout, b.debug === label)).join('')
+    + (b.condition && !d.built && src ? C('build:debug-all', GL.condition, W.debugAll, W.debugAllAbout, !!b.pauses) : '')
+    // Once built, the project is what was built until it changes: a change offers the assembly again, and a refused feature never assembles.
+    + (d.ran && d.total && d.held === d.total && !d.built && d.sync.inSync && !d.uncovered ? C('build:assemble', GL.assemble, W.assemble, W.assembleAbout) : '')
+    + (d.built ? C('build:run', GL.execute, W.run, W.runAbout) : '');
+  const bar = ui.cbar(fill(W.circuitTitle, d), cmds + (ui.acts ? `<span class="sr-sep" aria-hidden="true"></span>${ui.acts}` : ''), `${ui.gain}${ui.camBar}`);
   // The project editor: the file open, in colour; the feature always typed into it, compiled as it is typed; and what stands under it.
   const file = (/** @type {string} */ path) => {
     const f = files[path];
@@ -801,8 +798,7 @@ export function buildWindows(D, s, ui) {
       : codeHtml(D, f, b, offers);
     return { html: `<section class="sr-output sr-project" aria-label="${esc(`${W.editor} · ${f.path}`)}">${pane}${belowHtml(D, s, d, f, ui)}</section>`, title: f.name, sub: short(f.digest) };
   };
-  const body = `<div class="sr-runh">${overlay}${ui.camBar}</div>${drawing}`;
-  const circuit = `<div class="sr-page sr-win">${tiles}${ui.lens(d.ran && d.held < d.total ? 'red' : 'info', GL.build, fill(W.circuitTitle, d), src ? fill(W.circuitLine, d) : W.emptyLine, body, 'sr-run sr-bcircuit', acts)}</div>`;
+  const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${bar}${drawing}</section></div>`;
   return { circuit, title: fill(W.circuitTitle, d), file, changes: strip || `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };
 }
 
@@ -836,15 +832,6 @@ export function buildEvidence(D, s, ui) {
     // A part of the strip pressed: what the step changed, the part's own piece of it where the strip keeps one by that name.
     const item = /** @type {any} */ (stripOfSources(keptOf(D, sourcesOf(D, b.edit.from)[0]), keptOf(D, sourcesOf(D, b.edit.to)[0]), { D: D.cm })), part = b.focus.slice(6), d = /** @type {any} */ (buildData(D, s));
     return ui.wrap(`${ui.head(GL.edit, fill(W.strip, d), part)}${ui.block(E.strip, part in item ? item[part] : item, `${item.cap} · ${part}`)}${ui.proc(E.processes.strip)}`);
-  }
-  if (b.focus?.startsWith('tile:')) {
-    const t = D.build.tiles.find((/** @type {any} */ x) => `tile:${x.id}` === b.focus), v = t.shows === 'project' ? files[P.manifest]?.value ?? null
-      : t.shows === 'features' ? (b.spec ? [{ feature: b.spec.id, digest: featureDigests(D, b)[0], scenarios: b.spec.scenarios.map((/** @type {any} */ x) => x.id) }] : null)
-      : t.shows === 'circuit' ? (src ? circuitOf(src) : null)
-      : t.shows === 'bindings' ? (src?.providers ?? []).map((/** @type {any} */ p) => keptPort(D, p))
-      : t.shows === 'fixtures' ? (src?.examples ?? []).map((/** @type {any} */ f) => { const r = b.ran ? runOf(D, src, f) : null; return { fixture: f.label, expect: f.expect?.outcome ?? null, reached: r?.outcome ?? null, caught: r?.caught ?? null }; })
-      : b.assembled ? buildResult(D, s) : null;
-    return ui.wrap(`${ui.head(t.glyph, t.label, t.about)}${ui.block(E.record, v, t.from)}${ui.proc(E.processes[t.shows])}`);
   }
   return '';
 }

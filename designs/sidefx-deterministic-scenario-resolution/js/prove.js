@@ -320,7 +320,7 @@ export function proveWindows(D, s, ui) {
   if (!p || !s.build?.spec) return null;
   const P = X(D), K = P.kernels, W = D.prove.words, G = D.prove.glyphs, d = /** @type {any} */ (proveData(D, s)), plan = D.prove.plan, B = backProject(D);
   const next = d.next, sel = p.sel;
-  const act = (/** @type {string} */ cmd, /** @type {string} */ g, /** @type {string} */ word, /** @type {string} */ about) => (next === cmd ? ui.btn(`prove:${cmd}`, `${icon(g)}<span>${esc(word)}</span>`, 'act primary', about) : '');
+  const act = (/** @type {string} */ cmd, /** @type {string} */ g, /** @type {string} */ word, /** @type {string} */ about) => (next === cmd ? ui.cmd(`prove:${cmd}`, g, word, about) : '');
   const refused = plan.admission.find((/** @type {any} */ a) => a.edit);
   const acts = act('write', G.write, W.write, W.writeAbout) + act('admit', G.admit, W.admit, W.admitAbout) + (refused ? act('try', G.refuse, refused.label, W.tryAbout) : '')
     + act('adapters', G.adapt, W.adapters, W.adaptersAbout) + act('fixtures', G.fixture, W.generate, W.generateAbout)
@@ -378,7 +378,7 @@ export function proveWindows(D, s, ui) {
   // The frontend: its feature typed and compiled, its circuit with the backend's drawn inside the step that calls it, and its preview.
   if (did(s, 'web')) out.push(frontendHtml(D, s, ui, d));
   const body = out.length ? out.join('') : `<p class="ed-note sr-win-note">${icon(G.write)}<span>${esc(W.pending)}</span></p>`;
-  return { proof: `<div class="sr-page sr-win sr-proof">${ui.lens(d.parted && !d.repaired ? 'red' : 'info', G.kernel, W.title, fill(W.line, d), `<div class="sr-pbody">${body}</div>`, 'sr-run', acts)}</div>` };
+  return { proof: `<div class="sr-page sr-win sr-proof sr-ide"><section class="lens sr-run sr-prun">${ui.cbar(W.title, acts)}<div class="sr-pbody">${body}</div></section></div>` };
 }
 
 /** The frontend's part of the proof window. @param {any} D @param {any} s @param {any} ui @param {any} d */

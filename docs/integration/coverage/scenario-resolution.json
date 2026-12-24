@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 9,
-      "digest": "sha256:cf11c70671c89ec4a63d7509d15bea21eafbf20aee90569d4413203db4278eb1",
+      "digest": "sha256:705c5c007535425c5a793f0306c7f441cea30217ee97f6647929a8bf61ea52fd",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -686,7 +686,7 @@
       "title": "Build software from a new SEJ project",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:37556da64e5ccb3d0943c2c37ee37204aea32e7472db24c7c408aba6a5274800",
+      "digest": "sha256:c302fb35f870042b8c9dcdba6107601589783c693e9205fd463fc4a9335c1d8c",
       "chapters": [
         {
           "id": "start",
@@ -1159,7 +1159,7 @@
             {
               "id": "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
               "hooks": [
-                "build:run-fixtures"
+                "build:part:fixtures"
               ],
               "keys": [],
               "sej": 0,
@@ -2728,7 +2728,7 @@
       "title": "Edit a circuit in its language",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:2ebf29e602d0a515d278df554b490f8018bce7e07de0b5c6503c84b85cbfbd2c",
+      "digest": "sha256:5dcfcf9a26d989ea62049097a913e985d3a67d47911ed00fc25b79c926019772",
       "chapters": [
         {
           "id": "read",
@@ -2798,7 +2798,7 @@
               "id": "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
               "hooks": [
                 "lang:break:receipt",
-                "lang:replay:One shirt"
+                "build:part:fixture:One shirt"
               ],
               "keys": [],
               "sej": 0,
@@ -6998,7 +6998,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:964a8a96915285583f382896d8378a909750315a82b732c8f53cccd04d3c83b3"
+        "digest": "sha256:c557474a15bf44c7702b0498fa53bdd5cfb42bef1fcc755b8eede9a4e8f6bada"
       }
     ]
   },

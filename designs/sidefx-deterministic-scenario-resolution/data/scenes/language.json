@@ -112,7 +112,7 @@
        "click": "lang:break:receipt"
       },
       {
-       "click": "lang:replay:One shirt"
+       "click": "build:part:fixture:One shirt"
       }
      ],
      "shows": {

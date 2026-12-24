@@ -175,6 +175,22 @@ The [Debug feature](data/features/debug-scenario-circuit.v1.feature) owns reprod
 
 **Debug ends with `FIX_VERIFIED` only when the original failure is resolved and all required checks hold.** Otherwise keep `ISSUE_OPEN`, identify the missing or failing evidence and block publication. The engineer can return to the existing Publish flow once the repair is verified. Applying a change grants no approval to publish.
 
+## The code and the circuit
+
+An engineer works in two things: the code and the circuit. The code is the feature's Gherkin, which governs what is built, its SEJ, and that SEJ written in a language the engineer reads. The circuit is the scenario circuit in focus, drawn from that SEJ and in step with it. Every pane of Project code holds one of them, whole, and nothing else.
+
+**Every component acts.** Nothing on a pane only reports: no tiles, no header cards, no rows of chips, no popup text. What the engineer needs to know is read off the work itself, the circuit lit by the run and the code marked where it was caught.
+
+**Every action is a deterministic provider's, run where the work is, its result landing in the code and the circuit.**
+
+- The fixtures stand in the circuit's Given. The head runs them all through the scenario runner, and each fixture runs from where it stands. Each is lit by what it reached, held or caught, and the one driving the run lit on the circuit is marked.
+- With a breakpoint held in a language view, a fixture pressed on the circuit is replayed to it.
+- A pane's toolbar holds its providers' commands, flat and keyed, as an IDE's tool window does: bind, generate the fixtures, cover every input, debug the fixture in focus when it's caught, assemble, run, and the languages the circuit is written in. Each stands only where it applies. The camera's controls end the toolbar.
+- The Gherkin compiler answers at every keystroke. A line it refuses stands under the editor as an IDE puts a problem; a feature it compiles needs nothing said, its SEJ updated in step.
+- What a run answers in an editor's pane is a list of results, each row opening its record in the Inspector.
+
+The owner, 2026-12-23: “This application is still being presented like a basic consumer application. An engineer does not want to see a bunch of components. An engineer wants to work directly with the "code" and the "circuit", period.” And: “Fixtures need to be available and accessible via the circuit.” And: “engineers don't want informational components, they want actionable components.” And: “our deterministic providers in every scenario must facilitate actionable execution with aligned automation.”
+
 ## Work in the transformed project
 
 Start every change in the [canonical feature files](data/features). They define the observable behavior, the providers responsible for it and the captions. Change the scenarios first, then update the contract projection, scene actions, visible evidence and checks together. A caption alone cannot establish that a scenario works.

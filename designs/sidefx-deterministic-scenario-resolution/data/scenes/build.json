@@ -671,7 +671,7 @@
      },
      "do": [
       {
-       "click": "build:run-fixtures"
+       "click": "build:part:fixtures"
       }
      ],
      "shows": {
